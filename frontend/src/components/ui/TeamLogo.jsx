@@ -1,0 +1,61 @@
+import { useState } from 'react'
+import { initials } from '@/utils/formatters'
+
+/**
+ * Team logo with graceful fallback to initials.
+ * Image is always centered (object-fit: contain; object-position: center)
+ * and rendered as block to avoid inline-whitespace offset.
+ */
+export default function TeamLogo({ name, src, size = 28 }) {
+  const [errored, setErrored] = useState(!src)
+
+  if (errored) {
+    return (
+      <div
+        className="flex items-center justify-center rounded-full font-display font-semibold shrink-0"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: size,
+          height: size,
+          fontSize: size * 0.34,
+          background: 'linear-gradient(135deg, rgba(18,226,154,0.18), rgba(62,123,250,0.18))',
+          color: 'var(--color-white)',
+          border: '1px solid rgba(255,255,255,0.08)',
+        }}
+      >
+        {initials(name)}
+      </div>
+    )
+  }
+
+  return (
+    <div
+      className="shrink-0 rounded-full flex items-center justify-center"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: size,
+        height: size,
+      }}
+    >
+      <img
+        src={src}
+        alt={name || ''}
+        width={size}
+        height={size}
+        className="rounded-full"
+        style={{
+          display: 'block',
+          width: size,
+          height: size,
+          objectFit: 'contain',
+          objectPosition: 'center',
+        }}
+        onError={() => setErrored(true)}
+      />
+    </div>
+  )
+}

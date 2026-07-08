@@ -1,0 +1,98 @@
+// Converts raw backend payloads (see API_SETUP.md) into the flat shapes the
+// UI components already consume (see src/data/mockData.js for the target shape).
+
+function teamLogoUrl(teamId) {
+  if (teamId == null) return null
+  return `https://images.fotmob.com/image_resources/logo/teamlogo/${teamId}_small.png`
+}
+
+function deriveStatus(raw) {
+  if (!raw) return 'UPCOMING'
+  if (raw.finished) return 'FT'
+  if (raw.started) return 'LIVE'
+  return 'UPCOMING'
+}
+
+function parseScoreStr(scoreStr) {
+  if (!scoreStr) return [null, null]
+  const parts = String(scoreStr).split('-').map((n) => parseInt(n.trim(), 10))
+  return [Number.isNaN(parts[0]) ? null : parts[0], Number.isNaN(parts[1]) ? null : parts[1]]
+}
+
+/** GET /leagues → leagueData[] */
+export function mapLeague(raw) {
+  if (!raw) return null
+  return {
+    id: raw.id,
+    name: raw.name,
+    country: raw.ccode,
+  }
+}
+
+/**
+ * Maps one entry from matchData[] — used by /matches/today, /matches?date=,
+ * /matches/live and the matchData[] block inside /leagues/:id.
+ */
+export function mapMatch(raw) {
+  if (!raw) return null
+  const [homeScore, awayScore] = parseScoreStr(raw.scoreStr)
+  const status = deriveStatus(raw)
+  const homeTeam = raw.homeTeam ?? { id: null, name: 'Home', shortName: 'Home' }
+  const awayTeam = raw.awayTeam ?? { id: null, name: 'Away', shortName: 'Away' }
+  const teams = Array.isArray(raw.teams) ? raw.teams : []
+
+  return {
+    id: Number(raw.matchId),
+    leagueId: raw.leagueId ?? raw.parentLeagueId ?? null,
+    leagueName: raw.leagueName ?? null,
+    round: raw.roundName ?? raw.round ?? null,
+    status,
+    minute: raw.liveTime?.short || (status === 'LIVE' ? raw.statusShort : status === 'FT' ? 'FT' : raw.statusShort),
+    home: {
+      id: homeTeam.id,
+      name: homeTeam.name,
+      short: homeTeam.shortName ?? homeTeam.name,
+      score: homeScore,
+      logo: teams?.[0]?.imageUrl || teamLogoUrl(homeTeam.id),
+    },
+    away: {
+      id: awayTeam.id,
+      name: awayTeam.name,
+      short: awayTeam.shortName ?? awayTeam.name,
+      score: awayScore,
+      logo: teams?.[1]?.imageUrl || teamLogoUrl(awayTeam.id),
+    },
+    venue: raw.venue ?? null,
+    kickoff: raw.utcTime,
+  }
+}
+
+/** One row from tableData.groups[].standings[] */
+export function mapStandingRow(raw) {
+  if (!raw) return null
+  const [gf, ga] = (raw.scoresStr || '0-0').split('-').map((n) => parseInt(n, 10) || 0)
+  return {
+    teamId: raw.teamId,
+    name: raw.shortName ?? raw.name,
+    played: raw.played ?? 0,
+    wins: raw.wins ?? 0,
+    draws: raw.draws ?? 0,
+    losses: raw.losses ?? 0,
+    gf,
+    ga,
+    pts: raw.pts ?? 0,
+  }
+}
+
+/**
+ * /leagues/:id groups tables by stage (e.g. World Cup groups). For flat
+ * single-table leagues, pass groups[0].standings straight to StandingsTable.
+ */
+export function mapLeagueTable(tableData) {
+  const groups = tableData?.groups
+  if (!Array.isArray(groups)) return []
+  return groups.map((g) => ({
+    groupName: g?.groupName ?? 'Group',
+    standings: (g?.standings || []).map(mapStandingRow).filter(Boolean),
+  }))
+}

@@ -1,0 +1,58 @@
+import { useMemo, useState } from 'react'
+import MatchCard from '@/components/ui/MatchCard'
+import SectionHeader from '@/components/ui/SectionHeader'
+import { groupMatchesByDay } from '@/utils/dateGroups'
+
+export default function TodaysMatches({ matches }) {
+  const list = Array.isArray(matches) ? matches : []
+  const days = useMemo(() => groupMatchesByDay(list), [list])
+  const [activeKey, setActiveKey] = useState(days[0]?.key)
+  const activeDay = days.find((d) => d.key === activeKey) || days[0]
+
+  const grouped = (activeDay?.matches || []).reduce((acc, m) => {
+    const key = m?.leagueName ?? 'Other'
+    acc[key] = acc[key] || []
+    acc[key].push(m)
+    return acc
+  }, {})
+
+  if (!days.length) return null
+
+  return (
+    <section className="mb-8">
+      <SectionHeader title="Matches" to="/matches" />
+
+      <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 lg:mx-0 lg:px-0 mb-4 scrollbar-none">
+        {days.map((d) => (
+          <button
+            key={d.key}
+            onClick={() => setActiveKey(d.key)}
+            className="shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200"
+            style={{
+              background: activeKey === d.key ? 'rgba(18,226,154,0.14)' : 'rgba(255,255,255,0.03)',
+              border: `1px solid ${activeKey === d.key ? 'rgba(18,226,154,0.35)' : 'rgba(255,255,255,0.07)'}`,
+              color: activeKey === d.key ? 'var(--color-emerald)' : 'var(--color-muted)',
+            }}
+          >
+            {d.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="space-y-5">
+        {Object.entries(grouped).map(([league, list]) => (
+          <div key={league}>
+            <div className="sticky top-0 z-10 py-1.5 mb-2 backdrop-blur-md bg-[var(--color-void)]/70 -mx-1 px-1 rounded-lg">
+              <span className="text-xs font-semibold text-[var(--color-muted)] uppercase tracking-wide">{league}</span>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {list.map((m) => (
+                <MatchCard key={m.id} match={m} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}

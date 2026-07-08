@@ -1,0 +1,207 @@
+import TeamLogo from '@/components/ui/TeamLogo'
+
+/**
+ * Compact bracket match card.
+ * Renders two team rows with their scores.
+ */
+function BracketMatch({ match, label }) {
+  if (!match) {
+    return (
+      <div
+        className="rounded-lg px-3 py-2 text-[11px] text-[var(--color-muted-dim)]"
+        style={{ background: 'rgba(255,255,255,0.02)', border: '1px dashed rgba(255,255,255,0.08)' }}
+      >
+        {label ? `${label} · ` : ''}TBD
+      </div>
+    )
+  }
+  const home = match.home ?? { name: 'TBD' }
+  const away = match.away ?? { name: 'TBD' }
+  const homeScore = home.score
+  const awayScore = away.score
+  const homeWins = homeScore != null && awayScore != null && Number(homeScore) > Number(awayScore)
+  const awayWins = homeScore != null && awayScore != null && Number(awayScore) > Number(homeScore)
+
+  return (
+    <div
+      className="rounded-lg overflow-hidden"
+      style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}
+      title={label}
+    >
+      <Row team={home} score={homeScore} won={homeWins} />
+      <div style={{ height: 1, background: 'rgba(255,255,255,0.05)' }} />
+      <Row team={away} score={awayScore} won={awayWins} />
+    </div>
+  )
+}
+
+function Row({ team, score, won }) {
+  return (
+    <div className="flex items-center gap-2 px-2.5 py-1.5 min-w-0">
+      <TeamLogo name={team?.name ?? 'TBD'} src={team?.logo} size={18} />
+      <span
+        className="text-[12px] truncate flex-1"
+        style={{ fontWeight: won ? 600 : 400, color: won ? 'var(--color-white)' : 'var(--color-muted)' }}
+      >
+        {team?.name ?? 'TBD'}
+      </span>
+      <span
+        className="font-mono text-[12px] tabular-nums w-5 text-right"
+        style={{ color: won ? 'var(--color-emerald)' : 'var(--color-muted)', fontWeight: 600 }}
+      >
+        {score ?? ''}
+      </span>
+    </div>
+  )
+}
+
+/**
+ * A single column of matches in one round.
+ * `side` is 'left' or 'right' — only affects ordering for visual symmetry.
+ */
+function RoundColumn({ title, matches, side }) {
+  const ordered = side === 'right' ? [...matches].reverse() : matches
+  return (
+    <div className="flex flex-col justify-around gap-3 flex-1 min-w-[170px]">
+      <div className="text-[10px] uppercase tracking-wider text-[var(--color-muted-dim)] font-mono text-center">
+        {title}
+      </div>
+      <div className="flex flex-col gap-3">
+        {ordered.map((m, i) => (
+          <BracketMatch key={m?.id ?? i} match={m} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Renders the playoff bracket for a tournament.
+ *
+ * Layout (for a 32-team bracket):
+ *   [1/16 left] [1/8 left] [1/4 left] [1/2 left] | [Final + Bronze] | [1/2 right] [1/4 right] [1/8 right] [1/16 right]
+ *
+ * If the data has fewer rounds/teams, columns with no matches are skipped and
+ * the layout collapses gracefully — or, when only one side has data, we fall
+ * back to a simple linear stacked layout per round.
+ *
+ * `playoffs` is an array of { code, stage, matches } sorted in KNOCKOUT_ORDER:
+ * ['1/16','1/8','1/4','1/2','bronze','final'].
+ */
+export default function PlayoffBracket({ playoffs = [] }) {
+  if (!Array.isArray(playoffs) || !playoffs.length) {
+    return (
+      <div
+        className="rounded-2xl p-6 text-center text-sm text-[var(--color-muted)]"
+        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}
+      >
+        No playoff fixtures yet.
+      </div>
+    )
+  }
+
+  const byCode = (code) => (playoffs.find((p) => p?.code === code) || { matches: [] }).matches
+
+  const r16 = byCode('1/16')
+  const r8 = byCode('1/8')
+  const r4 = byCode('1/4')
+  const r2 = byCode('1/2')
+  const finalM = byCode('final')
+  const bronzeM = byCode('bronze')
+
+  const split = (arr) => {
+    const list = Array.isArray(arr) ? arr : []
+    const mid = Math.ceil(list.length / 2)
+    return { left: list.slice(0, mid), right: list.slice(mid) }
+  }
+
+  const r16s = split(r16)
+  const r8s = split(r8)
+  const r4s = split(r4)
+  const r2s = split(r2)
+
+  const finalMatch = finalM?.[0] ?? null
+  const bronzeMatch = bronzeM?.[0] ?? null
+
+  const hasFullBracket =
+    r16s.left.length > 0 &&
+    (r16s.right.length > 0 || r8s.right.length > 0 || r4s.right.length > 0 || r2s.right.length > 0)
+
+  if (!hasFullBracket) {
+    return (
+      <div className="space-y-4">
+        {playoffs.map((stage) => (
+          <div
+            key={stage?.code}
+            className="rounded-2xl p-4"
+            style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}
+          >
+            <h3 className="font-bold mb-3 text-sm">{stage?.stage || stage?.code}</h3>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {(stage?.matches ?? []).map((m) => (
+                <BracketMatch key={m?.id} match={m} label={stage?.stage} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  const LEFT_ROUNDS = [
+    { code: '1/16', title: 'Round of 32', matches: r16s.left },
+    { code: '1/8', title: 'Round of 16', matches: r8s.left },
+    { code: '1/4', title: 'Quarter-finals', matches: r4s.left },
+    { code: '1/2', title: 'Semi-finals', matches: r2s.left },
+  ].filter((r) => r.matches.length > 0)
+
+  const RIGHT_ROUNDS = [
+    { code: '1/2', title: 'Semi-finals', matches: r2s.right },
+    { code: '1/4', title: 'Quarter-finals', matches: r4s.right },
+    { code: '1/8', title: 'Round of 16', matches: r8s.right },
+    { code: '1/16', title: 'Round of 32', matches: r16s.right },
+  ].filter((r) => r.matches.length > 0)
+
+  return (
+    <div
+      className="rounded-2xl p-4 lg:p-6 overflow-x-auto"
+      style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)' }}
+    >
+      <div className="flex items-stretch gap-3 lg:gap-5 min-w-max">
+        {LEFT_ROUNDS.map((r) => (
+          <RoundColumn key={`L-${r.code}`} title={r.title} matches={r.matches} side="left" />
+        ))}
+
+        {/* Center: Final + Bronze */}
+        <div className="flex flex-col justify-center gap-3 px-2 lg:px-3 min-w-[180px]">
+          <div className="text-[10px] uppercase tracking-wider text-[var(--color-muted-dim)] font-mono text-center">
+            Final
+          </div>
+          <div
+            className="rounded-xl px-1 py-1"
+            style={{
+              background: 'rgba(18,226,154,0.08)',
+              border: '1px solid rgba(18,226,154,0.3)',
+              boxShadow: '0 0 0 4px rgba(18,226,154,0.04)',
+            }}
+          >
+            <BracketMatch match={finalMatch} label="Final" />
+          </div>
+
+          {bronzeMatch && (
+            <>
+              <div className="text-[10px] uppercase tracking-wider text-[var(--color-muted-dim)] font-mono text-center mt-1">
+                Bronze
+              </div>
+              <BracketMatch match={bronzeMatch} label="Bronze" />
+            </>
+          )}
+        </div>
+
+        {RIGHT_ROUNDS.map((r) => (
+          <RoundColumn key={`R-${r.code}`} title={r.title} matches={r.matches} side="right" />
+        ))}
+      </div>
+    </div>
+  )
+}

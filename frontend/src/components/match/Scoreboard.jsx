@@ -1,0 +1,78 @@
+import { motion } from 'framer-motion'
+import TeamLogo from '@/components/ui/TeamLogo'
+import LiveBadge from '@/components/ui/LiveBadge'
+import GoalFlash from '@/components/animations/GoalFlash'
+import { useGoalFlash } from '@/hooks/useGoalFlash'
+
+export default function Scoreboard({ detail }) {
+  const header = detail?.header ?? { home: {}, away: {}, status: {} }
+  const general = detail?.general ?? {}
+
+  const homeScore = Number(header?.home?.score ?? 0)
+  const awayScore = Number(header?.away?.score ?? 0)
+  const isLive = !!(header?.status?.started && !header?.status?.finished)
+  const scorer = useGoalFlash(homeScore, awayScore, isLive)
+
+  return (
+    <div className="relative rounded-[28px] overflow-hidden mb-5" style={{ border: '1px solid rgba(255,255,255,0.07)' }}>
+      <div className="absolute inset-0 bg-[var(--color-surface)]">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(70% 60% at 20% 0%, rgba(18,226,154,0.22), transparent 60%), radial-gradient(60% 50% at 90% 20%, rgba(62,123,250,0.20), transparent 60%)',
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 p-6 lg:p-8">
+        <div className="flex items-center justify-center gap-2 mb-6">
+          <LiveBadge minute={header?.status?.short || ''} size="md" />
+          <span className="text-xs text-[var(--color-muted)]">
+            {general?.leagueName ?? ''}{general?.leagueName && general?.round ? ' · ' : ''}{general?.round ?? ''}
+          </span>
+        </div>
+
+        <div className="flex items-center justify-center gap-6 lg:gap-10 mx-auto max-w-lg">
+          <TeamCol team={header?.home ?? {}} />
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="font-display text-5xl font-bold tabular-nums tracking-tight px-4"
+          >
+            {homeScore}
+            <span className="text-[var(--color-muted-dim)] mx-1">-</span>
+            {awayScore}
+          </motion.div>
+          <TeamCol team={header?.away ?? {}} />
+        </div>
+
+        <div className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 mt-7 text-[11px] font-mono text-[var(--color-muted)]">
+          {general?.venue && <span>{general.venue}</span>}
+          {general?.referee && <span>Ref: {general.referee}</span>}
+          {general?.attendance != null && (
+            <span>{Number(general.attendance).toLocaleString()} attendance</span>
+          )}
+        </div>
+      </div>
+
+      <GoalFlash show={!!scorer} color={scorer === 'away' ? 'var(--color-electric)' : 'var(--color-emerald)'} />
+    </div>
+  )
+}
+
+function TeamCol({ team }) {
+  const name = team?.name ?? '—'
+  const fifaRank = team?.fifaRank
+  return (
+    <div className="flex flex-col items-center gap-2.5 w-28">
+      <TeamLogo name={name} src={team?.logo} size={48} />
+      <div className="text-center">
+        <div className="text-sm font-semibold leading-tight">{name}</div>
+        {fifaRank != null && (
+          <div className="text-[10px] font-mono text-[var(--color-muted)] mt-0.5">FIFA #{fifaRank}</div>
+        )}
+      </div>
+    </div>
+  )
+}
