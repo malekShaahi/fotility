@@ -37,6 +37,7 @@ const updateAllMatchDitail = async () => {
     for (const m of matches) {
       await updateMatchDitail(m.matchId);
     }
+    console.log("Done.");
   } catch (error) {
     console.error(`Failed to update match `, error.message);
   } finally {
