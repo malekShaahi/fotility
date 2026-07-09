@@ -3,11 +3,13 @@ import TeamLogo from '@/components/ui/TeamLogo'
 import LiveBadge from '@/components/ui/LiveBadge'
 import GoalFlash from '@/components/animations/GoalFlash'
 import { useGoalFlash } from '@/hooks/useGoalFlash'
+import { formatKickoffFull } from '@/utils/formatters'
 
 export default function Scoreboard({ detail }) {
   const header = detail?.header ?? { home: {}, away: {}, status: {} }
   const general = detail?.general ?? {}
 
+  const hasStarted = !!header?.status?.started
   const homeScore = Number(header?.home?.score ?? 0)
   const awayScore = Number(header?.away?.score ?? 0)
   const isLive = !!(header?.status?.started && !header?.status?.finished)
@@ -35,15 +37,28 @@ export default function Scoreboard({ detail }) {
 
         <div className="flex items-center justify-center gap-6 lg:gap-10 mx-auto max-w-lg">
           <TeamCol team={header?.home ?? {}} />
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="font-display text-5xl font-bold tabular-nums tracking-tight px-4"
-          >
-            {homeScore}
-            <span className="text-[var(--color-muted-dim)] mx-1">-</span>
-            {awayScore}
-          </motion.div>
+          {hasStarted ? (
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="font-display text-5xl font-bold tabular-nums tracking-tight px-4"
+            >
+              {homeScore}
+              <span className="text-[var(--color-muted-dim)] mx-1">-</span>
+              {awayScore}
+            </motion.div>
+          ) : (
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="flex flex-col items-center px-4"
+            >
+              <span className="text-[10px] uppercase tracking-wide text-[var(--color-muted)] mb-1.5">Kickoff</span>
+              <span className="font-display text-lg lg:text-xl font-semibold tracking-tight text-center whitespace-nowrap">
+                {formatKickoffFull(general?.kickoff)}
+              </span>
+            </motion.div>
+          )}
           <TeamCol team={header?.away ?? {}} />
         </div>
 

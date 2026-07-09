@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '@/services/api'
 import { mapMatch, mapLeague } from '@/services/mappers'
+import { toLocalISODate, sortMatchesByPriority } from '@/utils/dateGroups'
 import HeroBanner from '@/components/sections/HeroBanner'
 import LiveMatchesRail from '@/components/sections/LiveMatchesRail'
 import FeaturedLeagues from '@/components/sections/FeaturedLeagues'
@@ -25,12 +26,25 @@ export default function Home() {
 
         if (!alive) return
 
-        let result = [...(live?.liveMatches || []), ...(today?.matchData || [])]
+        // Priority 1 (live) + Priority 2 (today). A match that's live today
+        // is returned by both endpoints, so dedupe by matchId before
+        // anything else touches the list.
+        const seen = new Set()
+        let result = [...(live?.liveMatches || []), ...(today?.matchData || [])].filter((m) => {
+          const id = m?.matchId
+          if (id == null) return true
+          if (seen.has(id)) return false
+          seen.add(id)
+          return true
+        })
 
         if (!result.length) {
+          // Priority 3: fall back to upcoming fixtures when nothing is
+          // live or on today. toLocalISODate avoids the UTC-rollback bug
+          // that could request the wrong calendar day near midnight.
           const tomorrow = new Date()
           tomorrow.setDate(tomorrow.getDate() + 1)
-          const date = tomorrow.toISOString().slice(0, 10)
+          const date = toLocalISODate(tomorrow)
           const next = await api.getMatchesByDate(date).catch(() => ({ matchData: [] }))
           if (alive && next?.matchData?.length) {
             result = next.matchData
@@ -39,7 +53,7 @@ export default function Home() {
         }
 
         if (!alive) return
-        setMatches(result.map(mapMatch))
+        setMatches(sortMatchesByPriority(result.map(mapMatch)))
         setLeagues((lg?.leagueData || []).map(mapLeague))
       } catch {
         if (alive) {

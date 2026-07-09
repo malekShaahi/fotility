@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '@/services/api'
 import { mapMatch } from '@/services/mappers'
+import { toLocalISODate } from '@/utils/dateGroups'
 import MatchCard from '@/components/ui/MatchCard'
 import GlassCard from '@/components/ui/GlassCard'
 
 function isoDaysFromToday(offset) {
+  // NOTE: previously used `d.toISOString().slice(0, 10)`, which reports the
+  // date in UTC. For any timezone ahead of UTC, local midnight rolls back
+  // to the previous UTC day, so every date sent to the backend — and every
+  // date header shown to the user — was off by one day. toLocalISODate
+  // reads the local calendar fields directly instead.
   const d = new Date()
-  d.setHours(0, 0, 0, 0)
   d.setDate(d.getDate() + offset)
-  return d.toISOString().slice(0, 10)
+  return toLocalISODate(d)
 }
 
 function dayLabel(iso) {
@@ -138,7 +143,7 @@ export default function Matches() {
           <button
             key={t.key}
             onClick={() => setSection(t.key)}
-            className="shrink-0 rounded-full px-5 py-2 text-sm font-semibold transition-all duration-200"
+            className="shrink-0 rounded-full px-5 py-2 text-sm font-semibold transition-all duration-200 hover:scale-105 active:scale-95"
             style={{
               background: section === t.key ? 'rgba(18,226,154,0.14)' : 'rgba(255,255,255,0.03)',
               border: `1px solid ${section === t.key ? 'rgba(18,226,154,0.35)' : 'rgba(255,255,255,0.07)'}`,
@@ -157,7 +162,7 @@ export default function Matches() {
             <button
               key={iso}
               onClick={() => loadDate(iso)}
-              className="shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200"
+              className="shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 hover:scale-105 active:scale-95"
               style={{
                 background: activeDate === iso ? 'rgba(18,226,154,0.14)' : 'rgba(255,255,255,0.03)',
                 border: `1px solid ${activeDate === iso ? 'rgba(18,226,154,0.35)' : 'rgba(255,255,255,0.07)'}`,

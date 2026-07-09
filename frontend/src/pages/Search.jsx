@@ -48,7 +48,7 @@ export default function Search() {
               const Icon = getLeagueIcon(l?.name)
               return (
                 <span key={l?.id} className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-full glass">
-                  <Icon className="w-3.5 h-3.5" style={{ color: l?.color, display: 'block' }} />
+                  <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: l?.color, display: 'block' }} />
                   {l?.name}
                 </span>
               )

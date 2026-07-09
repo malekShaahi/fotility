@@ -21,7 +21,7 @@ export default function Profile() {
           const Icon = getLeagueIcon(l.name)
           return (
             <GlassCard key={l.id} tilt={false} className="p-4 flex items-center gap-3">
-              <Icon className="w-5 h-5" style={{ color: l.color }} />
+              <Icon className="w-5 h-5 shrink-0" style={{ color: l.color, display: 'block' }} />
               <span className="text-sm font-medium">{l.name}</span>
             </GlassCard>
           )

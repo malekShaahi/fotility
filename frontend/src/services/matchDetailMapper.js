@@ -7,20 +7,37 @@ function teamLogoUrl(teamId) {
   return `https://images.fotmob.com/image_resources/logo/teamlogo/${teamId}_small.png`
 }
 
-function positionFromX(x) {
-  if (x == null) return 'MF'
-  if (x < 0.16) return 'GK'
-  if (x < 0.4) return 'DF'
-  if (x < 0.65) return 'MF'
+// Fotmob-style positionId ranges (see API_SETUP.md sample payload):
+// GK < 20, DF 20-59, MF 60-89, FW >= 90. Used only as a fallback grouping
+// when per-player pitch coordinates aren't available.
+function positionBucket(positionId) {
+  if (positionId == null) return 'MF'
+  if (positionId < 20) return 'GK'
+  if (positionId < 60) return 'DF'
+  if (positionId < 90) return 'MF'
   return 'FW'
 }
 
 function mapStartXI(starters = []) {
-  return (starters || []).map((p) => ({
-    num: p?.shirtNumber,
-    name: p?.name,
-    pos: positionFromX(p?.horizontalLayout?.x),
-  }))
+  return (starters || []).map((p) => {
+    // verticalLayout gives {x, y} already laid out for a top-down (vertical)
+    // pitch: y runs from a team's own goal (~0) to the opposing goal (~1),
+    // x is the lateral position (0 = left touchline, 1 = right touchline).
+    // horizontalLayout is the same data for a left-to-right pitch, so its
+    // axes are swapped relative to verticalLayout — fall back to that,
+    // swapped, if verticalLayout is missing.
+    const vLayout = p?.verticalLayout
+    const hLayout = p?.horizontalLayout
+    const x = vLayout?.x ?? hLayout?.y ?? null
+    const y = vLayout?.y ?? hLayout?.x ?? null
+    return {
+      num: p?.shirtNumber,
+      name: p?.name,
+      pos: positionBucket(p?.positionId),
+      x,
+      y,
+    }
+  })
 }
 
 function mapPlayerRatings(team) {

@@ -12,6 +12,16 @@ export function formatKickoff(iso) {
   return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
 
+/** Full date + time for a kickoff, used when a match hasn't started yet
+ *  and there's no score to show. */
+export function formatKickoffFull(iso) {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const datePart = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })
+  const timePart = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  return `${datePart} · ${timePart}`
+}
+
 export function formatStat(value, format) {
   if (value === null || value === undefined) return '-'
   if (format === 'percentage') return `${value}%`

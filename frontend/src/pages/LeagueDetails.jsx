@@ -3,6 +3,7 @@ import { useParams, useLocation, Link } from 'react-router-dom'
 import { FiChevronLeft } from 'react-icons/fi'
 import { api } from '@/services/api'
 import { mapMatch, mapLeagueTable, mapLeague } from '@/services/mappers'
+import { sortMatchesByPriority } from '@/utils/dateGroups'
 import GlassCard from '@/components/ui/GlassCard'
 import MatchCard from '@/components/ui/MatchCard'
 import StandingsTable from '@/components/sections/StandingsTable'
@@ -85,7 +86,7 @@ export default function LeagueDetails() {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className="px-4 py-2 rounded-xl capitalize text-sm font-medium transition-colors"
+            className="px-4 py-2 rounded-xl capitalize text-sm font-medium transition-all duration-200 hover:scale-105 active:scale-95"
             style={{
               background: tab === t ? 'rgba(18,226,154,0.14)' : 'rgba(255,255,255,0.06)',
               color: tab === t ? 'var(--color-emerald)' : 'var(--color-muted)',
@@ -99,7 +100,7 @@ export default function LeagueDetails() {
       {tab === 'matches' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           {matches.length ? (
-            matches.map((m) => <MatchCard key={m.id} match={m} />)
+            sortMatchesByPriority(matches).map((m) => <MatchCard key={m.id} match={m} />)
           ) : (
             <GlassCard className="p-4">No matches</GlassCard>
           )}

@@ -11,6 +11,8 @@ export default function GlassCard({
   tilt = true,
   strong = false,
   as: Component = motion.div,
+  whileHover,
+  whileTap,
   ...props
 }) {
   const ref = useRef(null)
@@ -38,6 +40,8 @@ export default function GlassCard({
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
       style={{ rotateX, rotateY, transformPerspective: 800 }}
+      whileHover={whileHover ?? { scale: tilt ? 1.015 : 1.02, transition: { duration: 0.2, ease: 'easeOut' } }}
+      whileTap={whileTap ?? { scale: 0.97 }}
       className={`relative rounded-3xl ${strong ? 'glass-strong' : 'glass'} overflow-hidden ${className}`}
       {...props}
     >

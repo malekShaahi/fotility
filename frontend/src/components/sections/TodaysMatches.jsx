@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import MatchCard from '@/components/ui/MatchCard'
 import SectionHeader from '@/components/ui/SectionHeader'
-import { groupMatchesByDay } from '@/utils/dateGroups'
+import { groupMatchesByDay, sortMatchesByPriority } from '@/utils/dateGroups'
 
 export default function TodaysMatches({ matches }) {
   const list = Array.isArray(matches) ? matches : []
@@ -9,7 +9,9 @@ export default function TodaysMatches({ matches }) {
   const [activeKey, setActiveKey] = useState(days[0]?.key)
   const activeDay = days.find((d) => d.key === activeKey) || days[0]
 
-  const grouped = (activeDay?.matches || []).reduce((acc, m) => {
+  // Within the active day, live matches should always surface first,
+  // ahead of merely-upcoming or already-finished ones (priority 1/2/3).
+  const grouped = sortMatchesByPriority(activeDay?.matches || []).reduce((acc, m) => {
     const key = m?.leagueName ?? 'Other'
     acc[key] = acc[key] || []
     acc[key].push(m)
@@ -27,7 +29,7 @@ export default function TodaysMatches({ matches }) {
           <button
             key={d.key}
             onClick={() => setActiveKey(d.key)}
-            className="shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200"
+            className="shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 hover:scale-105 active:scale-95"
             style={{
               background: activeKey === d.key ? 'rgba(18,226,154,0.14)' : 'rgba(255,255,255,0.03)',
               border: `1px solid ${activeKey === d.key ? 'rgba(18,226,154,0.35)' : 'rgba(255,255,255,0.07)'}`,
