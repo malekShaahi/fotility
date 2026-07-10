@@ -1,4 +1,4 @@
-import { ratingColor } from '@/utils/formatters'
+import { sanitizeNumber, ratingColor } from '@/utils/formatters'
 
 // Fallback grouping (used only when per-player x/y coordinates aren't
 // available, e.g. the local mock data). Covers both specific position
@@ -21,14 +21,15 @@ function groupByLine(startXI = []) {
 
 function PlayerDot({ player, rating }) {
   if (!player) return null
+  const safeRating = sanitizeNumber(rating, null)
   return (
     <div className="flex flex-col items-center gap-1 w-12">
-      {rating != null && (
+      {safeRating != null && (
         <span
           className="font-mono text-[10px] font-bold px-1.5 py-[1px] rounded-full mb-0.5"
-          style={{ background: `${ratingColor(rating)}22`, color: ratingColor(rating) }}
+          style={{ background: `${ratingColor(safeRating)}22`, color: ratingColor(safeRating) }}
         >
-          {rating.toFixed(1)}
+          {safeRating.toFixed(1)}
         </span>
       )}
       <div
@@ -46,17 +47,14 @@ function Pitch({ team, ratingsMap, flip }) {
   const starters = team?.startXI ?? []
   if (!starters.length) {
     return (
-      <div className="rounded-2xl p-6 text-center text-xs text-[var(--color-muted)]"
-        style={{ background: 'linear-gradient(180deg, rgba(18,226,154,0.06), transparent)' }}
+      <div className="rounded-2xl p-8 text-center text-xs text-[var(--color-muted)]"
+        style={{ background: 'linear-gradient(180deg, rgba(18,226,154,0.06), transparent)', minHeight: 200 }}
       >
         No lineup data
       </div>
     )
   }
   const allRated = ratingsMap && starters.every((p) => ratingsMap[p?.name] != null)
-  // Real per-player pitch coordinates (from the backend) give an accurate,
-  // position-specific vertical layout. Only fall back to coarse line
-  // grouping when they're missing (e.g. local mock data).
   const hasCoords = starters.every((p) => p?.x != null && p?.y != null)
 
   return (
@@ -65,7 +63,6 @@ function Pitch({ team, ratingsMap, flip }) {
 
       {hasCoords ? (
         <div className="relative w-full" style={{ aspectRatio: '3 / 4' }}>
-          {/* pitch markings */}
           <div className="absolute inset-0 rounded-xl" style={{ border: '1px solid rgba(255,255,255,0.08)' }} />
           <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-px" style={{ background: 'rgba(255,255,255,0.08)' }} />
           <div
@@ -73,10 +70,6 @@ function Pitch({ team, ratingsMap, flip }) {
             style={{ border: '1px solid rgba(255,255,255,0.08)' }}
           />
           {starters.map((p, i) => {
-            // y: 0 = own goal, 1 = opposing goal. Lay the team out with its
-            // GK at the top and forwards at the bottom by default; flip
-            // (used for the away side) mirrors that so the two teams read
-            // as facing one another.
             const top = (flip ? 1 - p.y : p.y) * 100
             const left = p.x * 100
             return (
@@ -91,7 +84,7 @@ function Pitch({ team, ratingsMap, flip }) {
           })}
         </div>
       ) : (
-        <div className={`flex flex-col gap-5 ${flip ? 'flex-col-reverse' : ''}`}>
+        <div className={`flex flex-col gap-5 py-4 ${flip ? 'flex-col-reverse' : ''}`}>
           {groupByLine(starters).map((line, i) => (
             <div key={i} className="flex justify-around">
               {line.map((p, j) => (
@@ -118,13 +111,13 @@ export default function Lineups({ lineups, ratings, homeName, awayName }) {
     : null
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
       <div>
-        <h3 className="text-sm font-semibold mb-2">{homeName}</h3>
+        <h3 className="text-sm font-semibold mb-3">{homeName}</h3>
         <Pitch team={home} ratingsMap={homeRatingsMap} />
       </div>
       <div>
-        <h3 className="text-sm font-semibold mb-2">{awayName}</h3>
+        <h3 className="text-sm font-semibold mb-3">{awayName}</h3>
         <Pitch team={away} ratingsMap={awayRatingsMap} flip />
       </div>
     </div>

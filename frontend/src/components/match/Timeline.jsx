@@ -18,22 +18,29 @@ const ICONS = {
 export default function Timeline({ events, homeName }) {
   const list = Array.isArray(events) ? events : []
   if (!list.length) {
-    return <p className="text-sm text-[var(--color-muted)] text-center py-6">No events yet.</p>
+    return (
+      <div className="flex flex-col items-center justify-center py-10 text-[var(--color-muted)]">
+        <div className="w-10 h-10 rounded-full flex items-center justify-center mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+          <span className="text-lg">⏱️</span>
+        </div>
+        <p className="text-sm">No events yet.</p>
+      </div>
+    )
   }
   return (
     <div className="relative pl-6">
       <div className="absolute left-[9px] top-1 bottom-1 w-px bg-white/10" />
-      <div className="space-y-5">
+      <div className="space-y-4">
         {[...list].reverse().map((e, i) => {
           const meta = ICONS[e?.type] || ICONS.corner
           const Icon = meta.icon
           const isHome = e?.team === 'home'
           return (
             <motion.div
-              key={i}
+              key={`${e?.minute ?? i}-${e?.player ?? i}`}
               initial={{ opacity: 0, x: -8 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.03 }}
+              transition={{ delay: Math.min(i * 0.03, 0.5) }}
               className="relative flex items-start gap-3"
             >
               <span
@@ -52,7 +59,9 @@ export default function Timeline({ events, homeName }) {
                   {e?.text ?? ''}
                 </p>
                 {e?.team && (
-                  <span className="text-[10px] text-[var(--color-muted)]">{isHome ? (homeName || 'Home') : 'Away'}</span>
+                  <span className="text-[10px] text-[var(--color-muted)]">
+                    {isHome ? (homeName || 'Home') : 'Away'}
+                  </span>
                 )}
               </div>
             </motion.div>

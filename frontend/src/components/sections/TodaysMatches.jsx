@@ -3,14 +3,13 @@ import MatchCard from '@/components/ui/MatchCard'
 import SectionHeader from '@/components/ui/SectionHeader'
 import { groupMatchesByDay, sortMatchesByPriority } from '@/utils/dateGroups'
 
-export default function TodaysMatches({ matches }) {
+export default function TodaysMatches({ matches, title = 'Matches' }) {
   const list = Array.isArray(matches) ? matches : []
   const days = useMemo(() => groupMatchesByDay(list), [list])
   const [activeKey, setActiveKey] = useState(days[0]?.key)
   const activeDay = days.find((d) => d.key === activeKey) || days[0]
 
-  // Within the active day, live matches should always surface first,
-  // ahead of merely-upcoming or already-finished ones (priority 1/2/3).
+  // Within the active day, live matches should always surface first
   const grouped = sortMatchesByPriority(activeDay?.matches || []).reduce((acc, m) => {
     const key = m?.leagueName ?? 'Other'
     acc[key] = acc[key] || []
@@ -22,33 +21,36 @@ export default function TodaysMatches({ matches }) {
 
   return (
     <section className="mb-8">
-      <SectionHeader title="Matches" to="/matches" />
+      <SectionHeader title={title} to="/matches" />
 
-      <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 lg:mx-0 lg:px-0 mb-4 scrollbar-none">
-        {days.map((d) => (
-          <button
-            key={d.key}
-            onClick={() => setActiveKey(d.key)}
-            className="shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 hover:scale-105 active:scale-95"
-            style={{
-              background: activeKey === d.key ? 'rgba(18,226,154,0.14)' : 'rgba(255,255,255,0.03)',
-              border: `1px solid ${activeKey === d.key ? 'rgba(18,226,154,0.35)' : 'rgba(255,255,255,0.07)'}`,
-              color: activeKey === d.key ? 'var(--color-emerald)' : 'var(--color-muted)',
-            }}
-          >
-            {d.label}
-          </button>
-        ))}
-      </div>
+      {/* Day selector tabs (only show if there's more than one day) */}
+      {days.length > 1 && (
+        <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 lg:mx-0 lg:px-0 mb-4 scrollbar-none">
+          {days.map((d) => (
+            <button
+              key={d.key}
+              onClick={() => setActiveKey(d.key)}
+              className="shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 hover:scale-105 active:scale-95"
+              style={{
+                background: activeKey === d.key ? 'rgba(18,226,154,0.14)' : 'rgba(255,255,255,0.03)',
+                border: `1px solid ${activeKey === d.key ? 'rgba(18,226,154,0.35)' : 'rgba(255,255,255,0.07)'}`,
+                color: activeKey === d.key ? 'var(--color-emerald)' : 'var(--color-muted)',
+              }}
+            >
+              {d.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="space-y-5">
-        {Object.entries(grouped).map(([league, list]) => (
+        {Object.entries(grouped).map(([league, lgMatches]) => (
           <div key={league}>
             <div className="sticky top-0 z-10 py-1.5 mb-2 backdrop-blur-md bg-[var(--color-void)]/70 -mx-1 px-1 rounded-lg">
               <span className="text-xs font-semibold text-[var(--color-muted)] uppercase tracking-wide">{league}</span>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-              {list.map((m) => (
+              {lgMatches.map((m) => (
                 <MatchCard key={m.id} match={m} />
               ))}
             </div>

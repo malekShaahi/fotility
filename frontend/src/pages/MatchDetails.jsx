@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { FiChevronLeft } from 'react-icons/fi'
@@ -18,40 +18,60 @@ export default function MatchDetails() {
   const { id } = useParams()
   const [tab, setTab] = useState('Overview')
   const [detail, setDetail] = useState(null)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
 
-  useEffect(() => {
-    let alive = true
-    setDetail(null)
+  const fetchDetail = useCallback((matchId) => {
+    setLoading(true)
     setError(false)
-    setTab('Overview')
+    setDetail(null)
 
     api
-      .getMatchDetail(id)
+      .getMatchDetail(matchId)
       .then((res) => {
-        if (!alive) return
         const mapped = mapMatchDetail(res)
         if (!mapped) setError(true)
         else setDetail(mapped)
       })
       .catch(() => {
-        if (alive) setError(true)
+        setError(true)
       })
+      .finally(() => {
+        setLoading(false)
+      })
+  }, [])
 
-    return () => {
-      alive = false
-    }
-  }, [id])
+  useEffect(() => {
+    setTab('Overview')
+    fetchDetail(id)
+  }, [id, fetchDetail])
 
-  if (error) {
+  if (loading) {
     return (
-      <div className="py-20 text-center text-sm text-[var(--color-muted)]">
-        Could not load this match's details.
+      <div className="space-y-4 animate-pulse">
+        <div className="h-4 w-16 rounded bg-[var(--color-surface-2)]" />
+        <div className="h-52 rounded-[28px] bg-[var(--color-surface-2)]" />
+        <div className="h-10 rounded-2xl bg-[var(--color-surface-2)]" />
+        <div className="h-48 rounded-3xl bg-[var(--color-surface-2)]" />
       </div>
     )
   }
 
-  if (!detail) return <div className="py-20 text-center">Loading...</div>
+  if (error) {
+    return (
+      <div className="py-20 text-center">
+        <FiChevronLeft className="w-5 h-5 mx-auto mb-4 text-[var(--color-muted)]" />
+        <p className="text-sm text-[var(--color-muted)]">
+          Could not load this match's details.
+        </p>
+        <Link to="/" className="text-sm text-[var(--color-emerald)] hover:underline mt-2 inline-block">
+          Go home
+        </Link>
+      </div>
+    )
+  }
+
+  if (!detail) return null
 
   const header = detail?.header ?? { home: {}, away: {}, status: {}, general: {} }
   const general = detail?.general ?? {}
@@ -76,11 +96,11 @@ export default function MatchDetails() {
 
       <AnimatePresence mode="wait">
         <motion.div
-          key={tab}
+          key={`${id}-${tab}`}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.25 }}
+          transition={{ duration: 0.2 }}
         >
           {tab === 'Overview' && (
             <div className="space-y-4">
@@ -103,9 +123,7 @@ export default function MatchDetails() {
                 {stats.length > 0 ? (
                   stats.slice(0, 5).map((s, i) => <StatBar key={s?.key ?? i} stat={s} />)
                 ) : (
-                  <p className="text-sm text-[var(--color-muted)] text-center py-6">
-                    No stats available for this match.
-                  </p>
+                  <EmptyState message="No stats available for this match." />
                 )}
               </GlassCard>
 
@@ -127,7 +145,7 @@ export default function MatchDetails() {
               {stats.length ? (
                 stats.map((s, i) => <StatBar key={s?.key ?? i} stat={s} />)
               ) : (
-                <p className="text-sm text-[var(--color-muted)] text-center py-6">No stats available for this match.</p>
+                <EmptyState message="No stats available for this match." />
               )}
             </GlassCard>
           )}
@@ -142,7 +160,7 @@ export default function MatchDetails() {
                   awayName={header?.away?.name ?? 'Away'}
                 />
               ) : (
-                <p className="text-sm text-[var(--color-muted)] text-center py-6">Lineups aren't available yet.</p>
+                <EmptyState message="Lineups aren't available yet." />
               )}
             </GlassCard>
           )}
@@ -152,7 +170,7 @@ export default function MatchDetails() {
               {events.length ? (
                 <Timeline events={events} homeName={header?.home?.name ?? 'Home'} />
               ) : (
-                <p className="text-sm text-[var(--color-muted)] text-center py-6">No events yet.</p>
+                <EmptyState message="No events yet." />
               )}
             </GlassCard>
           )}
@@ -162,6 +180,17 @@ export default function MatchDetails() {
       <div className="mt-5 text-center text-[11px] font-mono text-[var(--color-muted-dim)]">
         {general?.round ?? ''}{general?.round && general?.matchId != null ? ' · ' : ''}Match #{general?.matchId ?? '—'}
       </div>
+    </div>
+  )
+}
+
+function EmptyState({ message }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-10 text-[var(--color-muted)]">
+      <div className="w-10 h-10 rounded-full flex items-center justify-center mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+        <span className="text-lg">⚽</span>
+      </div>
+      <p className="text-sm">{message}</p>
     </div>
   )
 }

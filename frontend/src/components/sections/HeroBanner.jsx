@@ -1,79 +1,204 @@
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
+import { FiChevronLeft, FiChevronRight } from 'react-icons/fi'
 import TeamLogo from '@/components/ui/TeamLogo'
 import LiveBadge from '@/components/ui/LiveBadge'
 import GoalFlash from '@/components/animations/GoalFlash'
 import { useGoalFlash } from '@/hooks/useGoalFlash'
-import { isMatchLive, formatKickoff } from '@/utils/formatters'
+import { isMatchLive, formatKickoffDate, formatKickoffTime } from '@/utils/formatters'
 
-export default function HeroBanner({ match }) {
+/**
+ * Hero section for the home page.
+ *
+ * Props:
+ *   matches  — array of mapped match objects to show
+ *   loading  — true while data is fetching
+ *
+ * Behavior:
+ *   - If multiple matches: carousel/slider
+ *   - If exactly one: static display
+ *   - If none: empty state
+ *   - Upcoming matches show date + time ABOVE the match card
+ */
+export default function HeroBanner({ matches, loading }) {
   const navigate = useNavigate()
-  const isLive = match ? isMatchLive(match) : false
-  const scorer = useGoalFlash(match?.home?.score, match?.away?.score, isLive)
-  if (!match) return null
+  const list = Array.isArray(matches) ? matches : []
+  const [idx, setIdx] = useState(0)
+  const timerRef = useRef(null)
+
+  // ALL hooks must be called before any conditional return (Rules of Hooks)
+  const currentMatch = list[idx] ?? null
+  const isLive = currentMatch ? isMatchLive(currentMatch) : false
+  const isUpcoming = currentMatch?.status === 'UPCOMING'
+  const scorer = useGoalFlash(currentMatch?.home?.score, currentMatch?.away?.score, isLive)
+
+  // Auto-advance carousel every 6s
+  const startTimer = useCallback(() => {
+    clearInterval(timerRef.current)
+    if (list.length <= 1) return
+    timerRef.current = setInterval(() => {
+      setIdx((i) => (i + 1) % list.length)
+    }, 6000)
+  }, [list.length])
+
+  useEffect(() => {
+    setIdx(0)
+    startTimer()
+    return () => clearInterval(timerRef.current)
+  }, [list.length, startTimer])
+
+  // ── Early returns (AFTER all hooks) ──
+
+  if (loading) {
+    return (
+      <div className="relative rounded-[28px] overflow-hidden mb-6 lg:mb-8" style={{ border: '1px solid rgba(255,255,255,0.07)' }}>
+        <div className="absolute inset-0 bg-[var(--color-surface)]">
+          <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 60% at 15% 20%, rgba(18,226,154,0.28), transparent 60%)' }} />
+        </div>
+        <div className="relative z-10 p-6 lg:p-9 flex flex-col items-center gap-5 animate-pulse">
+          <div className="h-6 w-28 rounded-full bg-white/5" />
+          <div className="flex items-center gap-8">
+            <div className="w-16 h-16 rounded-full bg-white/5" />
+            <div className="h-14 w-24 rounded-lg bg-white/5" />
+            <div className="w-16 h-16 rounded-full bg-white/5" />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (!list.length || !currentMatch) {
+    return (
+      <div
+        className="relative rounded-[28px] overflow-hidden mb-6 lg:mb-8 flex flex-col items-center justify-center py-14 px-6 text-center"
+        style={{ border: '1px solid rgba(255,255,255,0.07)', background: 'var(--color-surface)' }}
+      >
+        <div className="w-12 h-12 rounded-full flex items-center justify-center mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+          <span className="text-2xl">⚽</span>
+        </div>
+        <p className="text-sm text-[var(--color-muted)]">No matches scheduled right now</p>
+        <p className="text-xs text-[var(--color-muted-dim)] mt-1">Check back later for upcoming fixtures</p>
+      </div>
+    )
+  }
+
+  const match = currentMatch
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      onClick={() => navigate(`/match/${match.id}`)}
-      className="relative rounded-[28px] overflow-hidden cursor-pointer mb-6 lg:mb-8"
-      style={{ border: '1px solid rgba(255,255,255,0.07)' }}
-    >
-      {/* Mesh gradient + moving spotlight backdrop */}
-      <div className="absolute inset-0 bg-[var(--color-surface)]">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(70% 60% at 15% 20%, rgba(18,226,154,0.28), transparent 60%), radial-gradient(60% 50% at 90% 10%, rgba(62,123,250,0.24), transparent 60%), radial-gradient(50% 50% at 50% 100%, rgba(139,92,246,0.18), transparent 60%)',
-          }}
-        />
-        <motion.div
-          className="absolute w-[380px] h-[380px] rounded-full blur-3xl"
-          style={{ background: 'rgba(18,226,154,0.16)', top: '-10%', left: '-5%' }}
-          animate={{ x: [0, 40, 0], y: [0, 20, 0] }}
-          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      </div>
-
-      <div className="relative z-10 p-6 lg:p-9">
-        <div className="flex items-center justify-center gap-2 mb-5">
-          {isLive ? (
-            <LiveBadge minute={match?.minute ?? ''} size="md" />
-          ) : (
-            <span
-              className="text-xs font-mono px-2.5 py-1 rounded-full"
-              style={{
-                color: match?.status === 'FT' ? 'var(--color-muted)' : 'var(--color-electric)',
-                background: match?.status === 'FT' ? 'rgba(255,255,255,0.06)' : 'rgba(62,123,250,0.12)',
-              }}
-            >
-              {match?.status === 'FT' ? 'Full-time' : `Upcoming · ${formatKickoff(match?.kickoff)}`}
-            </span>
-          )}
-          <span className="text-xs font-medium text-[var(--color-muted)]">
-            {match?.leagueName ?? ''}{match?.leagueName && match?.round ? ' · ' : ''}{match?.round ?? ''}
-          </span>
+    <div className="relative mb-6 lg:mb-8">
+      <motion.div
+        key={match.id}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        onClick={() => match.id != null && typeof match.id === 'number' && navigate(`/match/${match.id}`)}
+        className="relative rounded-[28px] overflow-hidden cursor-pointer"
+        style={{ border: '1px solid rgba(255,255,255,0.07)' }}
+      >
+        {/* Mesh gradient backdrop */}
+        <div className="absolute inset-0 bg-[var(--color-surface)]">
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                isLive
+                  ? 'radial-gradient(70% 60% at 15% 20%, rgba(255,92,114,0.18), transparent 60%), radial-gradient(60% 50% at 90% 10%, rgba(18,226,154,0.22), transparent 60%)'
+                  : 'radial-gradient(70% 60% at 15% 20%, rgba(18,226,154,0.28), transparent 60%), radial-gradient(60% 50% at 90% 10%, rgba(62,123,250,0.24), transparent 60%), radial-gradient(50% 50% at 50% 100%, rgba(139,92,246,0.18), transparent 60%)',
+            }}
+          />
+          <motion.div
+            className="absolute w-[380px] h-[380px] rounded-full blur-3xl"
+            style={{ background: isLive ? 'rgba(255,92,114,0.12)' : 'rgba(18,226,154,0.16)', top: '-10%', left: '-5%' }}
+            animate={{ x: [0, 40, 0], y: [0, 20, 0] }}
+            transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+          />
         </div>
 
-        <div className="flex items-center justify-center gap-6 lg:gap-10 mx-auto max-w-xl">
-          <TeamBlock team={match?.home ?? {}} />
-          <div className="flex flex-col items-center gap-1 px-2">
-            <div className="font-display text-4xl lg:text-5xl font-bold tabular-nums tracking-tight">
-              {match?.home?.score ?? '-'} <span className="text-[var(--color-muted-dim)]">-</span> {match?.away?.score ?? '-'}
-            </div>
-            {match?.venue && (
-              <span className="text-[11px] font-mono text-[var(--color-muted)]">{match.venue}</span>
+        <div className="relative z-10 p-6 lg:p-9">
+          {/* Status badge + league info */}
+          <div className="flex items-center justify-center gap-2 mb-4">
+            {isLive ? (
+              <LiveBadge minute={match?.minute ?? ''} size="md" />
+            ) : match?.status === 'FT' ? (
+              <span
+                className="text-xs font-mono px-2.5 py-1 rounded-full"
+                style={{ color: 'var(--color-muted)', background: 'rgba(255,255,255,0.06)' }}
+              >
+                Full-time
+              </span>
+            ) : null}
+            {match?.leagueName && (
+              <span className="text-xs font-medium text-[var(--color-muted)]">
+                {match.leagueName}{match?.round ? ` · ${match.round}` : ''}
+              </span>
             )}
           </div>
-          <TeamBlock team={match?.away ?? {}} align="right" />
-        </div>
-      </div>
 
-      <GoalFlash show={!!scorer} color={scorer === 'away' ? 'var(--color-electric)' : 'var(--color-emerald)'} />
-    </motion.div>
+          {/* Upcoming: date + time ABOVE the teams */}
+          {isUpcoming && match.kickoff && (
+            <div className="flex flex-col items-center mb-5">
+              <span className="text-xs text-[var(--color-muted)] mb-0.5">{formatKickoffDate(match.kickoff)}</span>
+              <span className="text-xl font-display font-semibold tracking-tight">{formatKickoffTime(match.kickoff)}</span>
+            </div>
+          )}
+
+          {/* Teams + Score */}
+          <div className="flex items-center justify-center gap-6 lg:gap-10 mx-auto max-w-xl">
+            <TeamBlock team={match?.home ?? {}} />
+            <div className="flex flex-col items-center gap-1 px-2">
+              {isUpcoming ? (
+                <span className="font-display text-lg font-medium text-[var(--color-muted)] tracking-tight">vs</span>
+              ) : (
+                <div className="font-display text-4xl lg:text-5xl font-bold tabular-nums tracking-tight">
+                  {match?.home?.score ?? '-'} <span className="text-[var(--color-muted-dim)]">-</span> {match?.away?.score ?? '-'}
+                </div>
+              )}
+              {match?.venue && (
+                <span className="text-[11px] font-mono text-[var(--color-muted)]">{match.venue}</span>
+              )}
+            </div>
+            <TeamBlock team={match?.away ?? {}} align="right" />
+          </div>
+        </div>
+
+        <GoalFlash show={!!scorer} color={scorer === 'away' ? 'var(--color-electric)' : isLive ? 'var(--color-red)' : 'var(--color-emerald)'} />
+      </motion.div>
+
+      {/* Carousel indicators + navigation */}
+      {list.length > 1 && (
+        <div className="flex items-center justify-center gap-3 mt-4">
+          <button
+            onClick={(e) => { e.stopPropagation(); setIdx((i) => (i - 1 + list.length) % list.length) }}
+            className="w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-white/5"
+            style={{ border: '1px solid rgba(255,255,255,0.08)' }}
+          >
+            <FiChevronLeft className="w-4 h-4 text-[var(--color-muted)]" />
+          </button>
+          <div className="flex gap-1.5">
+            {list.map((m, i) => (
+              <button
+                key={m?.id ?? i}
+                onClick={(e) => { e.stopPropagation(); setIdx(i) }}
+                className="rounded-full transition-all duration-300"
+                style={{
+                  width: i === idx ? 20 : 6,
+                  height: 6,
+                  background: i === idx ? 'var(--color-emerald)' : 'rgba(255,255,255,0.15)',
+                }}
+              />
+            ))}
+          </div>
+          <button
+            onClick={(e) => { e.stopPropagation(); setIdx((i) => (i + 1) % list.length) }}
+            className="w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-white/5"
+            style={{ border: '1px solid rgba(255,255,255,0.08)' }}
+          >
+            <FiChevronRight className="w-4 h-4 text-[var(--color-muted)]" />
+          </button>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -82,7 +207,7 @@ function TeamBlock({ team, align = 'left' }) {
   return (
     <div className={`flex flex-col items-center gap-2 w-24 ${align === 'right' ? 'items-center' : ''}`}>
       <TeamLogo name={t.name} src={t.logo} size={44} />
-      <span className="text-sm font-semibold text-center leading-tight">{t.name ?? '—'}</span>
+      <span className="text-sm font-semibold text-center leading-tight max-w-[100px]">{t.name ?? '—'}</span>
     </div>
   )
 }

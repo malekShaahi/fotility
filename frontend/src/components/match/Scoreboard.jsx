@@ -3,15 +3,15 @@ import TeamLogo from '@/components/ui/TeamLogo'
 import LiveBadge from '@/components/ui/LiveBadge'
 import GoalFlash from '@/components/animations/GoalFlash'
 import { useGoalFlash } from '@/hooks/useGoalFlash'
-import { formatKickoffFull } from '@/utils/formatters'
+import { formatKickoffFull, sanitizeNumber } from '@/utils/formatters'
 
 export default function Scoreboard({ detail }) {
   const header = detail?.header ?? { home: {}, away: {}, status: {} }
   const general = detail?.general ?? {}
 
   const hasStarted = !!header?.status?.started
-  const homeScore = Number(header?.home?.score ?? 0)
-  const awayScore = Number(header?.away?.score ?? 0)
+  const homeScore = sanitizeNumber(header?.home?.score, null)
+  const awayScore = sanitizeNumber(header?.away?.score, null)
   const isLive = !!(header?.status?.started && !header?.status?.finished)
   const scorer = useGoalFlash(homeScore, awayScore, isLive)
 
@@ -21,8 +21,9 @@ export default function Scoreboard({ detail }) {
         <div
           className="absolute inset-0"
           style={{
-            background:
-              'radial-gradient(70% 60% at 20% 0%, rgba(18,226,154,0.22), transparent 60%), radial-gradient(60% 50% at 90% 20%, rgba(62,123,250,0.20), transparent 60%)',
+            background: isLive
+              ? 'radial-gradient(70% 60% at 20% 0%, rgba(255,92,114,0.15), transparent 60%), radial-gradient(60% 50% at 90% 20%, rgba(18,226,154,0.18), transparent 60%)'
+              : 'radial-gradient(70% 60% at 20% 0%, rgba(18,226,154,0.22), transparent 60%), radial-gradient(60% 50% at 90% 20%, rgba(62,123,250,0.20), transparent 60%)',
           }}
         />
       </div>
@@ -43,9 +44,9 @@ export default function Scoreboard({ detail }) {
               animate={{ scale: 1, opacity: 1 }}
               className="font-display text-5xl font-bold tabular-nums tracking-tight px-4"
             >
-              {homeScore}
+              {homeScore ?? '-'}
               <span className="text-[var(--color-muted-dim)] mx-1">-</span>
-              {awayScore}
+              {awayScore ?? '-'}
             </motion.div>
           ) : (
             <motion.div
@@ -66,7 +67,7 @@ export default function Scoreboard({ detail }) {
           {general?.venue && <span>{general.venue}</span>}
           {general?.referee && <span>Ref: {general.referee}</span>}
           {general?.attendance != null && (
-            <span>{Number(general.attendance).toLocaleString()} attendance</span>
+            <span>{sanitizeNumber(general.attendance).toLocaleString()} attendance</span>
           )}
         </div>
       </div>

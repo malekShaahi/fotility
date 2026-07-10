@@ -71,6 +71,18 @@ function collectGoalEvents(goalsBlock, isHome) {
   return events
 }
 
+/** Extract a safe number from a stat value that may be an object like {value:5}. */
+function extractStatValue(v) {
+  if (v === null || v === undefined) return 0
+  // If it's a plain object with a numeric `value` field, unwrap it
+  if (typeof v === 'object' && !Array.isArray(v)) {
+    const n = Number(v?.value ?? 0)
+    return Number.isNaN(n) ? 0 : n
+  }
+  const n = Number(v)
+  return Number.isNaN(n) ? 0 : n
+}
+
 function flattenStats(statsRoot) {
   const groups = statsRoot?.Periods?.All?.stats || []
   const seen = new Set()
@@ -79,7 +91,8 @@ function flattenStats(statsRoot) {
     ;(group?.stats || []).forEach((s) => {
       if (seen.has(s?.key) || !Array.isArray(s?.stats) || s.stats.length < 2) return
       seen.add(s.key)
-      const [home, away] = s.stats
+      const home = extractStatValue(s.stats[0])
+      const away = extractStatValue(s.stats[1])
       let format
       if (s?.format === 'double') format = 'decimal'
       else if (/possession/i.test(s?.title || '')) format = 'percentage'
@@ -108,6 +121,34 @@ export function mapMatchDetail(raw) {
   const lineupAway = content?.lineup?.awayTeam
   const hasLineups = !!(lineupHome?.starters?.length && lineupAway?.starters?.length)
 
+  // Build a proper minute string for live matches.
+  // The backend may provide the minute in different places:
+  //   status.reason.short  (e.g. "67'", "HT", "45+2'")
+  //   status.matchTime      (numeric, e.g. 67)
+  //   status.liveTime.short (e.g. "67'")
+  let statusShort = ''
+  if (isLive) {
+    const reasonShort = status?.reason?.short ?? ''
+    const liveTimeShort = status?.liveTime?.short ?? ''
+    const matchTime = status?.matchTime ?? ''
+    // Prefer reason.short if it looks like a minute (contains a digit or '+')
+    if (/\d/.test(reasonShort)) {
+      statusShort = reasonShort
+    } else if (/\d/.test(liveTimeShort)) {
+      statusShort = liveTimeShort
+    } else if (matchTime != null && matchTime !== '') {
+      statusShort = `${matchTime}'`
+    } else if (reasonShort) {
+      statusShort = reasonShort
+    } else {
+      statusShort = 'LIVE'
+    }
+  } else if (status?.finished) {
+    statusShort = status?.reason?.short || 'FT'
+  } else {
+    statusShort = status?.reason?.short || ''
+  }
+
   return {
     general: {
       matchId: general?.matchId,
@@ -120,7 +161,7 @@ export function mapMatchDetail(raw) {
     },
     header: {
       status: {
-        short: status?.reason?.short || (isLive ? 'LIVE' : ''),
+        short: statusShort,
         long: status?.reason?.long || null,
         finished: !!status?.finished,
         started: !!status?.started,

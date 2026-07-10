@@ -1,8 +1,10 @@
 import TeamLogo from '@/components/ui/TeamLogo'
+import { formatKickoffTime, formatKickoffDate } from '@/utils/formatters'
 
 /**
  * Compact bracket match card.
  * Renders two team rows with their scores.
+ * Shows kickoff date/time for upcoming matches.
  */
 function BracketMatch({ match, label }) {
   if (!match) {
@@ -19,8 +21,9 @@ function BracketMatch({ match, label }) {
   const away = match.away ?? { name: 'TBD' }
   const homeScore = home.score
   const awayScore = away.score
-  const homeWins = homeScore != null && awayScore != null && Number(homeScore) > Number(awayScore)
-  const awayWins = homeScore != null && awayScore != null && Number(awayScore) > Number(homeScore)
+  const isUpcoming = match.status === 'UPCOMING'
+  const homeWins = !isUpcoming && homeScore != null && awayScore != null && Number(homeScore) > Number(awayScore)
+  const awayWins = !isUpcoming && homeScore != null && awayScore != null && Number(awayScore) > Number(homeScore)
 
   return (
     <div
@@ -28,6 +31,13 @@ function BracketMatch({ match, label }) {
       style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}
       title={label}
     >
+      {/* Show kickoff info for upcoming matches */}
+      {isUpcoming && match.kickoff && (
+        <div className="flex flex-col items-center py-1.5 border-b border-white/5">
+          <span className="text-[9px] text-[var(--color-muted-dim)]">{formatKickoffDate(match.kickoff)}</span>
+          <span className="text-[10px] font-mono font-medium text-[var(--color-electric)]">{formatKickoffTime(match.kickoff)}</span>
+        </div>
+      )}
       <Row team={home} score={homeScore} won={homeWins} />
       <div style={{ height: 1, background: 'rgba(255,255,255,0.05)' }} />
       <Row team={away} score={awayScore} won={awayWins} />
@@ -49,7 +59,7 @@ function Row({ team, score, won }) {
         className="font-mono text-[12px] tabular-nums w-5 text-right"
         style={{ color: won ? 'var(--color-emerald)' : 'var(--color-muted)', fontWeight: 600 }}
       >
-        {score ?? ''}
+        {score != null ? score : ''}
       </span>
     </div>
   )
@@ -77,16 +87,6 @@ function RoundColumn({ title, matches, side }) {
 
 /**
  * Renders the playoff bracket for a tournament.
- *
- * Layout (for a 32-team bracket):
- *   [1/16 left] [1/8 left] [1/4 left] [1/2 left] | [Final + Bronze] | [1/2 right] [1/4 right] [1/8 right] [1/16 right]
- *
- * If the data has fewer rounds/teams, columns with no matches are skipped and
- * the layout collapses gracefully — or, when only one side has data, we fall
- * back to a simple linear stacked layout per round.
- *
- * `playoffs` is an array of { code, stage, matches } sorted in KNOCKOUT_ORDER:
- * ['1/16','1/8','1/4','1/2','bronze','final'].
  */
 export default function PlayoffBracket({ playoffs = [] }) {
   if (!Array.isArray(playoffs) || !playoffs.length) {
@@ -95,6 +95,9 @@ export default function PlayoffBracket({ playoffs = [] }) {
         className="rounded-2xl p-6 text-center text-sm text-[var(--color-muted)]"
         style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}
       >
+        <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+          <span className="text-lg">🏆</span>
+        </div>
         No playoff fixtures yet.
       </div>
     )

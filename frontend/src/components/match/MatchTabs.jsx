@@ -9,7 +9,7 @@ export default function MatchTabs({ active, onChange }) {
         <button
           key={tab}
           onClick={() => onChange(tab)}
-          className="relative flex-1 min-w-[92px] py-2.5 text-sm font-medium rounded-xl transition-colors"
+          className="relative flex-1 min-w-[80px] py-2.5 text-sm font-medium rounded-xl transition-colors"
           style={{ color: active === tab ? '#06070A' : 'var(--color-muted)' }}
         >
           {active === tab && (

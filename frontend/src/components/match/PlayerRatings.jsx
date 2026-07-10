@@ -1,4 +1,4 @@
-import { ratingColor } from '@/utils/formatters'
+import { ratingColor, sanitizeNumber } from '@/utils/formatters'
 
 export default function PlayerRatings({ ratings, homeName, awayName }) {
   const home = ratings?.home ?? []
@@ -12,16 +12,16 @@ export default function PlayerRatings({ ratings, homeName, awayName }) {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       {groups.map((group) => (
         <div key={group.label}>
-          <h3 className="text-sm font-semibold mb-2">{group.label}</h3>
-          <div className="space-y-2">
+          <h3 className="text-sm font-semibold mb-3">{group.label}</h3>
+          <div className="space-y-1">
             {group.list.length ? (
               group.list.map((p, i) => {
-                const rating = Number(p?.rating ?? 0)
+                const rating = sanitizeNumber(p?.rating, 0)
                 return (
-                  <div key={p?.name ?? i} className="flex items-center justify-between py-1.5">
+                  <div key={p?.name ?? i} className="flex items-center justify-between py-2 px-2 rounded-lg hover:bg-white/[0.02] transition-colors">
                     <span className="text-sm">{p?.name ?? '—'}</span>
                     <span
-                      className="font-mono text-xs font-bold w-8 h-6 rounded-md flex items-center justify-center"
+                      className="font-mono text-xs font-bold w-9 h-6 rounded-md flex items-center justify-center"
                       style={{ background: `${ratingColor(rating)}22`, color: ratingColor(rating) }}
                     >
                       {rating.toFixed(1)}

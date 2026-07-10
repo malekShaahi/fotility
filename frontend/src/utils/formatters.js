@@ -1,3 +1,32 @@
+/** Sanitize a numeric value — never returns NaN.
+ *  Returns the fallback when the input is null, undefined, or NaN. */
+export function sanitizeNumber(value, fallback = 0) {
+  const n = Number(value)
+  return Number.isNaN(n) ? fallback : n
+}
+
+/** Format a percentage stat — never renders NaN.
+ *  Returns '—' for null/undefined/NaN, otherwise 'X%'. */
+export function safePercent(value) {
+  if (value === null || value === undefined) return '—'
+  const n = Number(value)
+  if (Number.isNaN(n)) return '—'
+  return `${n}%`
+}
+
+/** Generic safe stat formatter — never renders NaN.
+ *  Returns '—' for null/undefined/NaN, otherwise the number.
+ *  For percentage format, appends '%' (or '—' if invalid).
+ *  For decimal format, formats to 2 decimal places (or '—' if invalid). */
+export function safeStat(value, format) {
+  if (value === null || value === undefined) return '—'
+  const n = Number(value)
+  if (Number.isNaN(n)) return '—'
+  if (format === 'percentage') return `${n}%`
+  if (format === 'decimal') return n.toFixed(2)
+  return String(n)
+}
+
 export function initials(name = '') {
   return name
     .split(' ')
@@ -8,13 +37,16 @@ export function initials(name = '') {
 }
 
 export function formatKickoff(iso) {
+  if (!iso) return ''
   const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
   return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
 
 /** Full date + time for a kickoff, used when a match hasn't started yet
  *  and there's no score to show. */
 export function formatKickoffFull(iso) {
+  if (!iso) return ''
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return ''
   const datePart = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })
@@ -22,11 +54,29 @@ export function formatKickoffFull(iso) {
   return `${datePart} · ${timePart}`
 }
 
+/** Format just the date portion for display above match cards. */
+export function formatKickoffDate(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })
+}
+
+/** Format just the time portion for display above match cards. */
+export function formatKickoffTime(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}
+
 export function formatStat(value, format) {
-  if (value === null || value === undefined) return '-'
-  if (format === 'percentage') return `${value}%`
-  if (format === 'decimal') return value.toFixed(2)
-  return value
+  if (value === null || value === undefined) return '—'
+  const n = Number(value)
+  if (Number.isNaN(n)) return '—'
+  if (format === 'percentage') return `${n}%`
+  if (format === 'decimal') return n.toFixed(2)
+  return String(n)
 }
 
 export function statusColor(status) {

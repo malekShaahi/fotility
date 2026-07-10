@@ -13,24 +13,41 @@ import PlayoffBracket from '@/components/league/PlayoffBracket'
 // numeric round codes ("1", "2", "3"...) and are excluded from the bracket.
 const KNOCKOUT_ORDER = ['1/16', '1/8', '1/4', '1/2', 'bronze', 'final']
 
+// Display-friendly names for knockout rounds
+const ROUND_LABELS = {
+  '1/16': 'Round of 16',
+  '1/8': 'Quarter Finals',
+  '1/4': 'Semi Finals',
+  '1/2': 'Semi Finals',
+  bronze: 'Third Place',
+  final: 'Final',
+}
+
 export default function LeagueDetails() {
   const { id } = useParams()
   const location = useLocation()
   const [data, setData] = useState(null)
   const [leagueMeta, setLeagueMeta] = useState(location.state?.league || null)
   const [tab, setTab] = useState('matches')
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let alive = true
     setData(null)
+    setLoading(true)
     api
       .getLeagueDetail(id)
       .then((r) => {
         if (!alive) return
-        setData(r?.resualt ?? null)
+        // Try both possible key names from backend
+        const result = r?.result ?? r?.resualt ?? r?.data ?? null
+        setData(result)
       })
       .catch(() => {
         if (alive) setData(null)
+      })
+      .finally(() => {
+        if (alive) setLoading(false)
       })
 
     if (!location.state?.league) {
@@ -45,13 +62,35 @@ export default function LeagueDetails() {
     }
   }, [id])
 
-  if (!data) return <div className="py-20 text-center">Loading...</div>
+  if (loading) {
+    return (
+      <div className="space-y-4 animate-pulse">
+        <div className="h-4 w-16 rounded bg-[var(--color-surface-2)]" />
+        <div className="h-8 w-56 rounded bg-[var(--color-surface-2)]" />
+        <div className="h-10 w-72 rounded-xl bg-[var(--color-surface-2)]" />
+        <div className="h-40 rounded-3xl bg-[var(--color-surface-2)]" />
+      </div>
+    )
+  }
+
+  if (!data) {
+    return (
+      <div className="py-20 text-center">
+        <FiChevronLeft className="w-5 h-5 mx-auto mb-4 text-[var(--color-muted)]" />
+        <p className="text-sm text-[var(--color-muted)]">Could not load league data.</p>
+        <Link to="/leagues" className="text-sm text-[var(--color-emerald)] hover:underline mt-2 inline-block">
+          Back to leagues
+        </Link>
+      </div>
+    )
+  }
 
   const rawMatches = data?.matchData ?? []
-  const matches = rawMatches.map(mapMatch)
+  const matches = rawMatches.map(mapMatch).filter(Boolean)
   const tables = mapLeagueTable(data?.tableData)
   const season = data?.tableData?.season
 
+  // Build playoffs from rawMatches (existing logic)
   const playoffs = KNOCKOUT_ORDER
     .map((code) => {
       const idxs = []
@@ -61,34 +100,52 @@ export default function LeagueDetails() {
       if (!idxs.length) return null
       return {
         code,
-        stage: rawMatches[idxs[0]]?.roundName || code,
+        stage: ROUND_LABELS[code] || rawMatches[idxs[0]]?.roundName || code,
         matches: idxs.map((i) => matches[i]),
       }
     })
     .filter(Boolean)
 
+  // Also check for playOffsData from the backend
+  const playOffsRaw = data?.playOffsData
+  let playoffsFromApi = []
+  if (Array.isArray(playOffsRaw) && playOffsRaw.length > 0) {
+    playoffsFromApi = playOffsRaw.map((round) => {
+      const roundMatches = (round?.matchData || []).map(mapMatch).filter(Boolean)
+      return {
+        code: round?.roundCode || round?.round || '',
+        stage: ROUND_LABELS[round?.roundCode] || round?.roundName || round?.round || 'Playoff',
+        matches: roundMatches,
+      }
+    }).filter((r) => r.matches.length > 0)
+  }
+
+  const hasPlayoffs = playoffs.length > 0 || playoffsFromApi.length > 0
+  const showPlayoffsTab = hasPlayoffs || data?.playOffsData != null
+
   return (
     <div>
-      <Link to="/leagues" className="inline-flex items-center gap-1 mb-5 text-sm text-[var(--color-muted)] hover:text-[var(--color-white)]">
+      <Link to="/leagues" className="inline-flex items-center gap-1 mb-5 text-sm text-[var(--color-muted)] hover:text-[var(--color-white)] transition-colors">
         <FiChevronLeft /> Back
       </Link>
 
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">{leagueMeta?.name || `League #${id}`}</h1>
-        <p className="text-sm opacity-70">
+        <h1 className="text-2xl font-bold tracking-tight">{leagueMeta?.name || `League #${id}`}</h1>
+        <p className="text-sm text-[var(--color-muted)] mt-1">
           {leagueMeta?.country ? `${leagueMeta.country} · ` : ''}
           {season ? `Season ${season}` : ''}
         </p>
       </div>
 
       <div className="flex gap-2 mb-6">
-        {['matches', 'table', 'playoffs'].map((t) => (
+        {['matches', 'table', ...(showPlayoffsTab ? ['playoffs'] : [])].map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className="px-4 py-2 rounded-xl capitalize text-sm font-medium transition-all duration-200 hover:scale-105 active:scale-95"
             style={{
               background: tab === t ? 'rgba(18,226,154,0.14)' : 'rgba(255,255,255,0.06)',
+              border: `1px solid ${tab === t ? 'rgba(18,226,154,0.35)' : 'transparent'}`,
               color: tab === t ? 'var(--color-emerald)' : 'var(--color-muted)',
             }}
           >
@@ -102,7 +159,12 @@ export default function LeagueDetails() {
           {matches.length ? (
             sortMatchesByPriority(matches).map((m) => <MatchCard key={m.id} match={m} />)
           ) : (
-            <GlassCard className="p-4">No matches</GlassCard>
+            <GlassCard className="p-6 text-center text-sm text-[var(--color-muted)]">
+              <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+                <span className="text-lg">🏟️</span>
+              </div>
+              No matches found
+            </GlassCard>
           )}
         </div>
       )}
@@ -117,12 +179,33 @@ export default function LeagueDetails() {
               </div>
             ))
           ) : (
-            <GlassCard className="p-4">No table available</GlassCard>
+            <GlassCard className="p-6 text-center text-sm text-[var(--color-muted)]">
+              <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+                <span className="text-lg">📊</span>
+              </div>
+              No table available
+            </GlassCard>
           )}
         </div>
       )}
 
-      {tab === 'playoffs' && <PlayoffBracket playoffs={playoffs} />}
+      {tab === 'playoffs' && (
+        <>
+          {/* Prefer playOffsData from API, fall back to round-based extraction */}
+          {playoffsFromApi.length > 0 ? (
+            <PlayoffBracket playoffs={playoffsFromApi} />
+          ) : playoffs.length > 0 ? (
+            <PlayoffBracket playoffs={playoffs} />
+          ) : (
+            <GlassCard className="p-6 text-center text-sm text-[var(--color-muted)]">
+              <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+                <span className="text-lg">🏆</span>
+              </div>
+              No playoff fixtures yet.
+            </GlassCard>
+          )}
+        </>
+      )}
     </div>
   )
 }

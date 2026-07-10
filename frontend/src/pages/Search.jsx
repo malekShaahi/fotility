@@ -1,26 +1,37 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { FiSearch } from 'react-icons/fi'
-import { matches, leagues } from '@/data/mockData'
-import MatchCard from '@/components/ui/MatchCard'
+import { useNavigate } from 'react-router-dom'
+import { api } from '@/services/api'
 import { getLeagueIcon } from '@/utils/leagueIcons'
 
 export default function Search() {
   const [q, setQ] = useState('')
+  const [results, setResults] = useState([])
+  const [loading, setLoading] = useState(false)
+  const navigate = useNavigate()
+  const timerRef = useRef(null)
 
-  const results = useMemo(() => {
-    if (!q.trim()) return { matches: [], leagues: [] }
-    const query = q.toLowerCase()
-    const safeMatches = Array.isArray(matches) ? matches : []
-    const safeLeagues = Array.isArray(leagues) ? leagues : []
-    return {
-      matches: safeMatches.filter(
-        (m) =>
-          (m?.home?.name ?? '').toLowerCase().includes(query) ||
-          (m?.away?.name ?? '').toLowerCase().includes(query),
-      ),
-      leagues: safeLeagues.filter((l) => (l?.name ?? '').toLowerCase().includes(query)),
+  const search = useCallback((query) => {
+    if (!query.trim()) {
+      setResults([])
+      return
     }
-  }, [q])
+    setLoading(true)
+    api
+      .searchLeagues(query.trim())
+      .then((res) => {
+        const data = res?.leagueData ?? res?.data ?? res ?? []
+        setResults(Array.isArray(data) ? data : [])
+      })
+      .catch(() => setResults([]))
+      .finally(() => setLoading(false))
+  }, [])
+
+  useEffect(() => {
+    clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => search(q), 300)
+    return () => clearTimeout(timerRef.current)
+  }, [q, search])
 
   return (
     <div>
@@ -31,37 +42,54 @@ export default function Search() {
           autoFocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search teams, leagues, matches…"
+          placeholder="Search leagues…"
           className="bg-transparent outline-none text-sm flex-1 placeholder:text-[var(--color-muted-dim)]"
         />
       </div>
 
-      {q && results.matches.length === 0 && results.leagues.length === 0 && (
-        <p className="text-sm text-[var(--color-muted)] text-center py-10">No results for "{q}"</p>
-      )}
-
-      {results.leagues.length > 0 && (
-        <div className="mb-6">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)] mb-2">Leagues</h2>
-          <div className="flex flex-wrap gap-2">
-            {results.leagues.map((l) => {
-              const Icon = getLeagueIcon(l?.name)
-              return (
-                <span key={l?.id} className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-full glass">
-                  <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: l?.color, display: 'block' }} />
-                  {l?.name}
-                </span>
-              )
-            })}
+      {q && !loading && results.length === 0 && (
+        <div className="text-center py-12">
+          <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+            <FiSearch className="w-5 h-5 text-[var(--color-muted)]" />
           </div>
+          <p className="text-sm text-[var(--color-muted)]">No results for "{q}"</p>
         </div>
       )}
 
-      {results.matches.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          {results.matches.map((m) => (
-            <MatchCard key={m.id} match={m} />
+      {loading && (
+        <div className="space-y-2">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="h-12 rounded-xl bg-[var(--color-surface-2)] animate-pulse" />
           ))}
+        </div>
+      )}
+
+      {results.length > 0 && !loading && (
+        <div>
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)] mb-3">Leagues</h2>
+          <div className="space-y-2">
+            {results.map((l) => {
+              const Icon = getLeagueIcon(l?.name)
+              return (
+                <button
+                  key={l?.id}
+                  onClick={() => navigate(`/leagues/${l?.id}`)}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl glass hover:border-white/10 transition-colors text-left"
+                >
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                    style={{ background: 'rgba(18,226,154,0.1)', border: '1px solid rgba(18,226,154,0.2)' }}
+                  >
+                    <Icon className="w-4 h-4" style={{ color: 'var(--color-emerald)', display: 'block' }} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium truncate">{l?.name}</div>
+                    <div className="text-[11px] text-[var(--color-muted)]">{l?.ccode ?? ''}</div>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
         </div>
       )}
     </div>
