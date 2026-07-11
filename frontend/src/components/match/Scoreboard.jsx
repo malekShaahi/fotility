@@ -36,13 +36,13 @@ export default function Scoreboard({ detail }) {
           </span>
         </div>
 
-        <div className="flex items-center justify-center gap-6 lg:gap-10 mx-auto max-w-lg">
-          <TeamCol team={header?.home ?? {}} />
+        <div className="flex items-start justify-center gap-6 lg:gap-10 mx-auto max-w-lg">
+          <TeamCol team={header?.home ?? {}} scorers={header?.home?.goalScorers} side="home" />
           {hasStarted ? (
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="font-display text-5xl font-bold tabular-nums tracking-tight px-4"
+              className="font-display text-5xl font-bold tabular-nums tracking-tight px-4 pt-2"
             >
               {homeScore ?? '-'}
               <span className="text-[var(--color-muted-dim)] mx-1">-</span>
@@ -52,7 +52,7 @@ export default function Scoreboard({ detail }) {
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="flex flex-col items-center px-4"
+              className="flex flex-col items-center px-4 pt-2"
             >
               <span className="text-[10px] uppercase tracking-wide text-[var(--color-muted)] mb-1.5">Kickoff</span>
               <span className="font-display text-lg lg:text-xl font-semibold tracking-tight text-center whitespace-nowrap">
@@ -60,7 +60,7 @@ export default function Scoreboard({ detail }) {
               </span>
             </motion.div>
           )}
-          <TeamCol team={header?.away ?? {}} />
+          <TeamCol team={header?.away ?? {}} scorers={header?.away?.goalScorers} side="away" />
         </div>
 
         <div className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 mt-7 text-[11px] font-mono text-[var(--color-muted)]">
@@ -77,9 +77,10 @@ export default function Scoreboard({ detail }) {
   )
 }
 
-function TeamCol({ team }) {
+function TeamCol({ team, scorers, side }) {
   const name = team?.name ?? '—'
   const fifaRank = team?.fifaRank
+  const goals = Array.isArray(scorers) ? scorers : []
   return (
     <div className="flex flex-col items-center gap-2.5 w-28">
       <TeamLogo name={name} src={team?.logo} size={48} />
@@ -89,6 +90,30 @@ function TeamCol({ team }) {
           <div className="text-[10px] font-mono text-[var(--color-muted)] mt-0.5">FIFA #{fifaRank}</div>
         )}
       </div>
+      {goals.length > 0 && (
+        <div className="mt-1 space-y-0.5 w-full text-center">
+          {goals.map((g, i) => (
+            <div
+              key={`${g.player ?? i}-${g.minute ?? i}`}
+              className="text-[10px] leading-tight text-[var(--color-muted)] truncate"
+              title={g?.player ? `${g.player} ${g.minute || ''}` : undefined}
+            >
+              <span className={g?.type === 'own-goal' ? 'text-[var(--color-red)]' : ''}>
+                {g?.player || 'Unknown'}
+              </span>
+              {g?.type === 'own-goal' && (
+                <span className="text-[var(--color-red)] ml-0.5">(OG)</span>
+              )}
+              {g?.type === 'penalty-goal' && (
+                <span className="text-[var(--color-cyan)] ml-0.5">(P)</span>
+              )}
+              {g?.minute && (
+                <span className="font-mono text-[var(--color-muted-dim)] ml-0.5">{g.minute}</span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

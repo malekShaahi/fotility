@@ -9,36 +9,35 @@ export default function FeaturedLeagues({ leagues }) {
   return (
     <section className="mb-8">
       <SectionHeader title="Featured leagues" to="/leagues" />
-      <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 lg:mx-0 lg:px-0 scrollbar-none">
+      <div className="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4 lg:mx-0 lg:px-0 scrollbar-none">
         {list.map((l) => {
           const Icon = getLeagueIcon(l?.name)
-          const color = l?.color || 'var(--color-emerald)'
           return (
             <GlassCard
               key={l?.id}
               tilt={false}
               onClick={() => navigate(`/leagues/${l?.id}`)}
               whileTap={{ scale: 0.96 }}
-              className="w-[132px] shrink-0 p-4 cursor-pointer flex flex-col items-center justify-center gap-2.5 text-center"
+              className="w-[152px] shrink-0 cursor-pointer group"
             >
-              <div
-                className="w-11 h-11 rounded-2xl flex items-center justify-center"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: `${color}22`,
-                  border: `1px solid ${color}44`,
-                }}
-              >
-                <Icon
-                  className="w-5 h-5"
-                  style={{ color, display: 'block', margin: '0 auto' }}
-                />
-              </div>
-              <div className="w-full">
-                <div className="text-sm font-semibold leading-tight">{l?.name}</div>
-                <div className="text-[11px] text-[var(--color-muted)] mt-0.5">{l?.country}</div>
+              <div className="flex flex-col items-center justify-center px-5 py-6 text-center gap-4">
+                <div
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-300 group-hover:scale-110"
+                  style={{
+                    background: 'linear-gradient(145deg, rgba(18,226,154,0.16), rgba(18,226,154,0.04))',
+                    border: '1px solid rgba(18,226,154,0.22)',
+                  }}
+                >
+                  <Icon className="w-7 h-7" style={{ color: 'var(--color-emerald)' }} />
+                </div>
+                <div className="w-full">
+                  <div className="text-sm font-semibold leading-snug transition-colors duration-200 group-hover:text-[var(--color-emerald)]">
+                    {l?.name}
+                  </div>
+                  <div className="text-[11px] text-[var(--color-muted-dim)] mt-1">
+                    {l?.country}
+                  </div>
+                </div>
               </div>
             </GlassCard>
           )

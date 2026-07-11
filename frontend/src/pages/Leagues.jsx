@@ -24,9 +24,7 @@ export default function Leagues() {
       .finally(() => {
         if (alive) setLoading(false)
       })
-    return () => {
-      alive = false
-    }
+    return () => { alive = false }
   }, [])
 
   const list = Array.isArray(leagues) ? leagues : []
@@ -36,13 +34,13 @@ export default function Leagues() {
       <h1 className="font-display text-2xl font-semibold tracking-tight mb-6">Leagues</h1>
 
       {loading ? (
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-32 rounded-3xl bg-[var(--color-surface-2)] animate-pulse" />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="h-48 rounded-3xl bg-[var(--color-surface-2)] animate-pulse" />
           ))}
         </div>
       ) : list.length ? (
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {list.map((l) => {
             const Icon = getLeagueIcon(l?.name)
             return (
@@ -50,20 +48,31 @@ export default function Leagues() {
                 key={l?.id}
                 onClick={() => navigate(`/leagues/${l?.id}`, { state: { league: l } })}
                 whileTap={{ scale: 0.97 }}
-                className="p-5 cursor-pointer flex flex-col items-center justify-center gap-3 text-center"
+                className="cursor-pointer group"
               >
-                <div
-                  className="w-12 h-12 rounded-2xl flex items-center justify-center"
-                  style={{
-                    background: 'rgba(18,226,154,0.13)',
-                    border: '1px solid rgba(18,226,154,0.3)',
-                  }}
-                >
-                  <Icon className="w-6 h-6" style={{ color: 'var(--color-emerald)' }} />
-                </div>
-                <div className="w-full">
-                  <div className="text-sm font-semibold">{l?.name}</div>
-                  <div className="text-[11px] text-[var(--color-muted)] mt-0.5">{l?.country}</div>
+                <div className="flex flex-col items-center justify-center px-5 py-8 text-center gap-5">
+                  {/* Icon container — centered, with glow */}
+                  <div
+                    className="w-16 h-16 rounded-2xl flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_24px_rgba(18,226,154,0.15)]"
+                    style={{
+                      background: 'linear-gradient(145deg, rgba(18,226,154,0.16), rgba(18,226,154,0.04))',
+                      border: '1px solid rgba(18,226,154,0.22)',
+                    }}
+                  >
+                    <Icon className="w-8 h-8" style={{ color: 'var(--color-emerald)' }} />
+                  </div>
+
+                  {/* Text — centered with proper hierarchy */}
+                  <div className="w-full">
+                    <div
+                      className="text-[15px] font-semibold leading-snug transition-colors duration-200 group-hover:text-[var(--color-emerald)]"
+                    >
+                      {l?.name}
+                    </div>
+                    <div className="text-[11px] text-[var(--color-muted-dim)] mt-1 tracking-wide">
+                      {l?.country}
+                    </div>
+                  </div>
                 </div>
               </GlassCard>
             )

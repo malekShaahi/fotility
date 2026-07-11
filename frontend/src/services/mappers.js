@@ -1,5 +1,5 @@
-// Converts raw backend payloads (see API_SETUP.md) into the flat shapes the
-// UI components already consume (see src/data/mockData.js for the target shape).
+// Converts raw backend payloads into the flat shapes the
+// UI components already consume.
 
 function teamLogoUrl(teamId) {
   if (teamId == null) return null
@@ -17,6 +17,25 @@ function parseScoreStr(scoreStr) {
   if (!scoreStr) return [null, null]
   const parts = String(scoreStr).split('-').map((n) => parseInt(n.trim(), 10))
   return [Number.isNaN(parts[0]) ? null : parts[0], Number.isNaN(parts[1]) ? null : parts[1]]
+}
+
+/**
+ * Build minute string with added time support.
+ * The liveTime.short from backend may already include "+2'" etc.
+ * Fallback: check matchTime + addedTime.
+ */
+function buildListMinute(raw, status) {
+  // Backend usually provides liveTime.short with added time, e.g. "45+2'"
+  const liveTimeShort = raw?.liveTime?.short
+  if (liveTimeShort && /\d/.test(liveTimeShort)) return liveTimeShort
+
+  const matchTime = raw?.matchTime
+  const addedTime = raw?.addedTime
+  if (status === 'LIVE' && matchTime != null) {
+    return addedTime ? `${matchTime}+${addedTime}'` : `${matchTime}'`
+  }
+
+  return raw?.statusShort ?? ''
 }
 
 /** GET /leagues → leagueData[] */
@@ -47,7 +66,7 @@ export function mapMatch(raw) {
     leagueName: raw.leagueName ?? null,
     round: raw.roundName ?? raw.round ?? null,
     status,
-    minute: raw.liveTime?.short || (status === 'LIVE' ? raw.statusShort : status === 'FT' ? 'FT' : raw.statusShort),
+    minute: buildListMinute(raw, status),
     home: {
       id: homeTeam.id,
       name: homeTeam.name,

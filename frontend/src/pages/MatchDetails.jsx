@@ -1,7 +1,7 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { FiChevronLeft } from 'react-icons/fi'
+import { FiChevronLeft, FiClock } from 'react-icons/fi'
 import { api } from '@/services/api'
 import { mapMatchDetail } from '@/services/matchDetailMapper'
 import Scoreboard from '@/components/match/Scoreboard'
@@ -12,39 +12,65 @@ import Timeline from '@/components/match/Timeline'
 import Lineups from '@/components/match/Lineups'
 import PlayerRatings from '@/components/match/PlayerRatings'
 import PredictionWidget from '@/components/match/PredictionWidget'
+import HeadToHead from '@/components/match/HeadToHead'
 import GlassCard from '@/components/ui/GlassCard'
+
+const POLL_INTERVAL = 15000
 
 export default function MatchDetails() {
   const { id } = useParams()
+  const matchId = Number(id)
   const [tab, setTab] = useState('Overview')
   const [detail, setDetail] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
+  const timerRef = useRef(null)
 
-  const fetchDetail = useCallback((matchId) => {
-    setLoading(true)
-    setError(false)
-    setDetail(null)
-
+  const fetchDetail = useCallback((mid) => {
     api
-      .getMatchDetail(matchId)
+      .getMatchDetail(mid)
       .then((res) => {
         const mapped = mapMatchDetail(res)
         if (!mapped) setError(true)
         else setDetail(mapped)
       })
-      .catch(() => {
-        setError(true)
-      })
-      .finally(() => {
-        setLoading(false)
-      })
+      .catch(() => setError(true))
+      .finally(() => setLoading(false))
   }, [])
 
+  // Initial load + id change
   useEffect(() => {
     setTab('Overview')
-    fetchDetail(id)
-  }, [id, fetchDetail])
+    setDetail(null)
+    setError(false)
+    setLoading(true)
+    fetchDetail(matchId)
+  }, [matchId, fetchDetail])
+
+  // Auto-refresh polling while match is live
+  useEffect(() => {
+    if (loading || error) return
+    const isLive = detail?.header?.status?.started && !detail?.header?.status?.finished
+    if (!isLive) return
+
+    const tick = () => {
+      api
+        .getMatchDetail(matchId)
+        .then((res) => {
+          const mapped = mapMatchDetail(res)
+          if (mapped) {
+            setDetail(mapped)
+            if (mapped.header?.status?.finished) {
+              clearInterval(timerRef.current)
+            }
+          }
+        })
+        .catch(() => { /* silent */ })
+    }
+
+    timerRef.current = setInterval(tick, POLL_INTERVAL)
+    return () => clearInterval(timerRef.current)
+  }, [matchId, loading, error, detail?.header?.status?.started, detail?.header?.status?.finished])
 
   if (loading) {
     return (
@@ -61,19 +87,15 @@ export default function MatchDetails() {
     return (
       <div className="py-20 text-center">
         <FiChevronLeft className="w-5 h-5 mx-auto mb-4 text-[var(--color-muted)]" />
-        <p className="text-sm text-[var(--color-muted)]">
-          Could not load this match's details.
-        </p>
-        <Link to="/" className="text-sm text-[var(--color-emerald)] hover:underline mt-2 inline-block">
-          Go home
-        </Link>
+        <p className="text-sm text-[var(--color-muted)]">Could not load this match's details.</p>
+        <Link to="/" className="text-sm text-[var(--color-emerald)] hover:underline mt-2 inline-block">Go home</Link>
       </div>
     )
   }
 
   if (!detail) return null
 
-  const header = detail?.header ?? { home: {}, away: {}, status: {}, general: {} }
+  const header = detail?.header ?? { home: {}, away: {}, status: {} }
   const general = detail?.general ?? {}
   const stats = detail?.stats ?? []
   const events = detail?.events ?? []
@@ -81,6 +103,7 @@ export default function MatchDetails() {
   const playerRatings = detail?.playerRatings ?? null
   const momentum = detail?.momentum ?? null
   const prediction = detail?.prediction ?? null
+  const h2h = detail?.h2h ?? null
 
   const homeShort = header?.home?.short ?? header?.home?.name ?? 'Home'
   const awayShort = header?.away?.short ?? header?.away?.name ?? 'Away'
@@ -174,6 +197,14 @@ export default function MatchDetails() {
               )}
             </GlassCard>
           )}
+
+          {tab === 'H2H' && (
+            <HeadToHead
+              data={h2h}
+              homeTeam={{ id: header?.home?.id, name: header?.home?.name }}
+              awayTeam={{ id: header?.away?.id, name: header?.away?.name }}
+            />
+          )}
         </motion.div>
       </AnimatePresence>
 
@@ -188,7 +219,7 @@ function EmptyState({ message }) {
   return (
     <div className="flex flex-col items-center justify-center py-10 text-[var(--color-muted)]">
       <div className="w-10 h-10 rounded-full flex items-center justify-center mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
-        <span className="text-lg">⚽</span>
+        <FiClock className="w-5 h-5" />
       </div>
       <p className="text-sm">{message}</p>
     </div>

@@ -1,0 +1,444 @@
+import { motion } from 'framer-motion'
+import TeamLogo from '@/components/ui/TeamLogo'
+import {
+  FiTrendingUp, FiCalendar, FiTarget, FiBarChart2,
+  FiZap, FiClock, FiChevronRight
+} from 'react-icons/fi'
+
+// ─── Helpers ──────────────────────────────────────────────────────
+
+function logoUrl(id) {
+  if (id == null) return null
+  return `https://images.fotmob.com/image_resources/logo/teamlogo/${id}_small.png`
+}
+
+function fmtDate(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return d.toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' })
+}
+
+function fmtDateShort(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return d.toLocaleDateString([], { month: 'short', year: 'numeric' })
+}
+
+// ─── Sub-components ───────────────────────────────────────────────
+
+/** Colored score pill — green for win, red for loss, gray for draw */
+function ScorePill({ score, result }) {
+  if (score == null) {
+    return (
+      <span className="text-[11px] font-mono text-[var(--color-muted-dim)]">--</span>
+    )
+  }
+  const bg =
+    result === 'home'
+      ? 'rgba(18,226,154,0.15)'
+      : result === 'away'
+        ? 'rgba(239,68,68,0.15)'
+        : 'rgba(255,255,255,0.05)'
+  const color =
+    result === 'home'
+      ? 'var(--color-emerald)'
+      : result === 'away'
+        ? 'var(--color-red)'
+        : 'var(--color-muted)'
+  const bold = result !== 'draw'
+
+  return (
+    <span
+      className="inline-flex items-center justify-center min-w-[52px] px-2.5 py-1 rounded-lg font-display font-semibold text-sm tabular-nums"
+      style={{ background: bg, color }}
+    >
+      {score}
+    </span>
+  )
+}
+
+/** W / D / L form badge */
+function FormBadge({ type }) {
+  const isW = type === 'home'
+  const isL = type === 'away'
+  const label = isW ? 'W' : isL ? 'L' : 'D'
+  const bg = isW ? 'rgba(18,226,154,0.18)' : isL ? 'rgba(239,68,68,0.18)' : 'rgba(255,255,255,0.06)'
+  const color = isW ? 'var(--color-emerald)' : isL ? 'var(--color-red)' : 'var(--color-muted)'
+
+  return (
+    <span
+      className="inline-flex items-center justify-center w-[26px] h-[26px] rounded-md font-display font-bold text-[11px]"
+      style={{ background: bg, color }}
+    >
+      {label}
+    </span>
+  )
+}
+
+/** Stat row */
+function StatRow({ icon: Icon, label, value }) {
+  return (
+    <div className="flex items-center justify-between py-2.5">
+      <div className="flex items-center gap-2 text-[var(--color-muted)]">
+        <Icon className="w-3.5 h-3.5" />
+        <span className="text-xs">{label}</span>
+      </div>
+      <span className="text-xs font-semibold tabular-nums">{value}</span>
+    </div>
+  )
+}
+
+/** Divider */
+function Divider() {
+  return <div className="h-px w-full my-1" style={{ background: 'rgba(255,255,255,0.06)' }} />
+}
+
+// ─── Main Component ───────────────────────────────────────────────
+
+export default function HeadToHead({ data, homeTeam, awayTeam }) {
+  const matches = data?.matches
+  const stats = data?.stats
+  const formStrip = data?.formStrip
+  const lastMatch = data?.lastMatch
+
+  // ── Empty state ──
+  if (!Array.isArray(matches) || !matches.length) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 text-[var(--color-muted)]">
+        <div
+          className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4"
+          style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
+        >
+          <FiTrendingUp className="w-6 h-6" />
+        </div>
+        <p className="text-sm font-medium mb-1">No previous meetings</p>
+        <p className="text-xs text-[var(--color-muted-dim)]">These two teams have never played each other.</p>
+      </div>
+    )
+  }
+
+  const homeName = homeTeam?.name || 'Home'
+  const awayName = awayTeam?.name || 'Away'
+  const homeId = homeTeam?.id
+  const awayId = awayTeam?.id
+  const hw = stats?.homeWins ?? 0
+  const aw = stats?.awayWins ?? 0
+  const dr = stats?.draws ?? 0
+  const total = stats?.totalMatches ?? matches.length
+  const homeLeading = hw > aw
+  const awayLeading = aw > hw
+
+  return (
+    <div className="space-y-3">
+      {/* ── 1. SUMMARY CARD ── */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+        className="rounded-2xl p-4"
+        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
+      >
+        <div className="flex items-center">
+          {/* Home team */}
+          <div className={`flex flex-col items-center flex-1 gap-1.5 ${homeLeading ? 'scale-105' : ''}`}>
+            <TeamLogo name={homeName} src={logoUrl(homeId)} size={40} />
+            <span className="text-[11px] font-semibold text-center truncate max-w-full leading-tight">
+              {homeName}
+            </span>
+            <span
+              className="font-display text-2xl font-bold tabular-nums leading-none"
+              style={{ color: homeLeading ? 'var(--color-emerald)' : 'var(--color-white)' }}
+            >
+              {hw}
+            </span>
+            <span className="text-[9px] text-[var(--color-muted-dim)] uppercase tracking-wider">Wins</span>
+          </div>
+
+          {/* Center: Draws + Total */}
+          <div className="flex flex-col items-center gap-1.5 px-3 shrink-0">
+            <div
+              className="w-11 h-11 rounded-full flex items-center justify-center"
+              style={{ background: 'rgba(255,255,255,0.04)' }}
+            >
+              <span className="font-display text-lg font-bold tabular-nums text-[var(--color-muted)]">{dr}</span>
+            </div>
+            <span className="text-[9px] text-[var(--color-muted-dim)]">Draws</span>
+          </div>
+
+          {/* Away team */}
+          <div className={`flex flex-col items-center flex-1 gap-1.5 ${awayLeading ? 'scale-105' : ''}`}>
+            <TeamLogo name={awayName} src={logoUrl(awayId)} size={40} />
+            <span className="text-[11px] font-semibold text-center truncate max-w-full leading-tight">
+              {awayName}
+            </span>
+            <span
+              className="font-display text-2xl font-bold tabular-nums leading-none"
+              style={{ color: awayLeading ? 'var(--color-red)' : 'var(--color-white)' }}
+            >
+              {aw}
+            </span>
+            <span className="text-[9px] text-[var(--color-muted-dim)] uppercase tracking-wider">Wins</span>
+          </div>
+        </div>
+
+        {/* Total matches */}
+        <div className="text-center mt-3 pt-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+          <span className="text-[10px] font-mono text-[var(--color-muted-dim)]">
+            {total} previous meeting{total !== 1 ? 's' : ''}
+          </span>
+        </div>
+      </motion.div>
+
+      {/* ── 2. FORM STRIP ── */}
+      {Array.isArray(formStrip) && formStrip.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, delay: 0.05 }}
+          className="rounded-2xl p-4"
+          style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
+        >
+          <div className="flex items-center gap-2 mb-3">
+            <FiZap className="w-3.5 h-3.5 text-[var(--color-muted)]" />
+            <span className="text-xs font-semibold">Recent Form</span>
+          </div>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {formStrip.map((r, i) => (
+              <FormBadge key={i} type={r} />
+            ))}
+          </div>
+          <div className="flex items-center gap-4 mt-2.5 pt-2.5" style={{ borderTop: '1px solid rgba(255,255,255,0.04)' }}>
+            <div className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm" style={{ background: 'var(--color-emerald)' }} />
+              <span className="text-[10px] text-[var(--color-muted-dim)]">{homeName}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm" style={{ background: 'var(--color-muted)' }} />
+              <span className="text-[10px] text-[var(--color-muted-dim)]">Draw</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm" style={{ background: 'var(--color-red)' }} />
+              <span className="text-[10px] text-[var(--color-muted-dim)]">{awayName}</span>
+            </div>
+          </div>
+        </motion.div>
+      )}
+
+      {/* ── 3. LAST MATCH ── */}
+      {lastMatch && lastMatch.finished && lastMatch.scoreStr && (
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, delay: 0.1 }}
+          className="rounded-2xl p-4 relative overflow-hidden"
+          style={{
+            background: 'rgba(255,255,255,0.03)',
+            border: '1px solid rgba(255,255,255,0.08)',
+          }}
+        >
+          {/* Accent line */}
+          <div
+            className="absolute top-0 left-0 right-0 h-[2px]"
+            style={{
+              background: lastMatch.result === 'home'
+                ? 'var(--color-emerald)'
+                : lastMatch.result === 'away'
+                  ? 'var(--color-red)'
+                  : 'var(--color-muted)',
+              opacity: 0.6,
+            }}
+          />
+
+          <div className="flex items-center gap-2 mb-3">
+            <FiClock className="w-3.5 h-3.5 text-[var(--color-muted)]" />
+            <span className="text-xs font-semibold">Last Meeting</span>
+          </div>
+
+          {/* Competition + Date */}
+          <div className="flex items-center justify-between mb-3">
+            {lastMatch.league && (
+              <span
+                className="text-[10px] font-medium px-2 py-0.5 rounded-md"
+                style={{ background: 'rgba(255,255,255,0.04)', color: 'var(--color-muted)' }}
+              >
+                {lastMatch.league}
+              </span>
+            )}
+            {lastMatch.date && (
+              <span className="text-[10px] font-mono text-[var(--color-muted-dim)]">
+                {fmtDate(lastMatch.date)}
+              </span>
+            )}
+          </div>
+
+          {/* Teams + Score */}
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <TeamLogo name={lastMatch.home.name} src={logoUrl(lastMatch.home.id)} size={24} />
+              <span className="text-xs font-medium truncate">{lastMatch.home.name}</span>
+            </div>
+
+            <ScorePill
+              score={lastMatch.scoreStr}
+              result={lastMatch.result}
+            />
+
+            <div className="flex items-center gap-2 flex-1 min-w-0 justify-end">
+              <span className="text-xs font-medium truncate text-right">{lastMatch.away.name}</span>
+              <TeamLogo name={lastMatch.away.name} src={logoUrl(lastMatch.away.id)} size={24} />
+            </div>
+          </div>
+
+          {/* Winner label */}
+          {lastMatch.result && lastMatch.result !== 'draw' && (
+            <div className="text-center mt-2.5">
+              <span
+                className="text-[10px] font-medium"
+                style={{
+                  color: lastMatch.result === 'home' ? 'var(--color-emerald)' : 'var(--color-red)',
+                }}
+              >
+                {lastMatch.result === 'home' ? homeName : awayName} won
+              </span>
+            </div>
+          )}
+          {lastMatch.result === 'draw' && (
+            <div className="text-center mt-2.5">
+              <span className="text-[10px] font-medium text-[var(--color-muted)]">Draw</span>
+            </div>
+          )}
+        </motion.div>
+      )}
+
+      {/* ── 4. STATISTICS ── */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25, delay: 0.15 }}
+        className="rounded-2xl p-4"
+        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
+      >
+        <div className="flex items-center gap-2 mb-2">
+          <FiBarChart2 className="w-3.5 h-3.5 text-[var(--color-muted)]" />
+          <span className="text-xs font-semibold">Statistics</span>
+        </div>
+        <div>
+          <StatRow icon={FiTarget} label="Total Matches" value={total} />
+          <Divider />
+          <StatRow icon={FiTrendingUp} label={`${homeName} Wins`} value={hw} />
+          <Divider />
+          <StatRow icon={FiTrendingUp} label={`${awayName} Wins`} value={aw} />
+          <Divider />
+          <StatRow icon={FiClock} label="Draws" value={dr} />
+          <Divider />
+          <StatRow icon={FiZap} label={`${homeName} Goals`} value={stats?.homeGoals ?? 0} />
+          <Divider />
+          <StatRow icon={FiZap} label={`${awayName} Goals`} value={stats?.awayGoals ?? 0} />
+          <Divider />
+          <StatRow icon={FiBarChart2} label="Avg Goals/Match" value={stats?.avgGoals ?? '0.0'} />
+          <Divider />
+          <StatRow
+            icon={FiTarget}
+            label="Biggest Win"
+            value={
+              stats?.biggestVictory
+                ? `${stats.biggestVictory.scoreStr}`
+                : '—'
+            }
+          />
+          <Divider />
+          <StatRow
+            icon={FiZap}
+            label={`${homeName} Longest Streak`}
+            value={`${stats?.longestHomeWinStreak ?? 0}`}
+          />
+          <Divider />
+          <StatRow
+            icon={FiZap}
+            label={`${awayName} Longest Streak`}
+            value={`${stats?.longestAwayWinStreak ?? 0}`}
+          />
+          <Divider />
+          <StatRow
+            icon={FiCalendar}
+            label="Last Meeting"
+            value={stats?.lastMeetingDate ? fmtDateShort(stats.lastMeetingDate) : '—'}
+          />
+        </div>
+      </motion.div>
+
+      {/* ── 5. RESULTS HISTORY ── */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25, delay: 0.2 }}
+      >
+        <div className="flex items-center gap-2 mb-3 px-1">
+          <FiCalendar className="w-3.5 h-3.5 text-[var(--color-muted)]" />
+          <span className="text-xs font-semibold">All Previous Meetings</span>
+          <span className="text-[10px] font-mono text-[var(--color-muted-dim)] ml-auto">
+            {matches.length}
+          </span>
+        </div>
+
+        <div className="space-y-2">
+          {matches.map((m, i) => {
+            // Skip first match if it was already shown as "Last Match"
+            if (i === 0 && lastMatch && lastMatch.finished) return null
+
+            return (
+              <motion.div
+                key={`h2h-${m.date}-${i}`}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, delay: 0.22 + i * 0.02 }}
+                className="rounded-xl px-3.5 py-3"
+                style={{
+                  background: 'rgba(255,255,255,0.02)',
+                  border: '1px solid rgba(255,255,255,0.04)',
+                }}
+              >
+                {/* Competition + Date */}
+                <div className="flex items-center justify-between mb-2">
+                  {m.league ? (
+                    <span
+                      className="text-[10px] font-medium px-1.5 py-px rounded"
+                      style={{ background: 'rgba(255,255,255,0.04)', color: 'var(--color-muted)' }}
+                    >
+                      {m.league}
+                    </span>
+                  ) : <span />}
+                  {m.date && (
+                    <span className="text-[10px] font-mono text-[var(--color-muted-dim)]">
+                      {fmtDate(m.date)}
+                    </span>
+                  )}
+                </div>
+
+                {/* Teams + Score */}
+                <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                    <TeamLogo name={m.home.name} src={logoUrl(m.home.id)} size={18} />
+                    <span className="text-[11px] font-medium truncate">{m.home.name}</span>
+                  </div>
+
+                  <ScorePill
+                    score={m.scoreStr}
+                    result={m.result}
+                  />
+
+                  <div className="flex items-center gap-1.5 flex-1 min-w-0 justify-end">
+                    <span className="text-[11px] font-medium truncate text-right">{m.away.name}</span>
+                    <TeamLogo name={m.away.name} src={logoUrl(m.away.id)} size={18} />
+                  </div>
+                </div>
+              </motion.div>
+            )
+          })}
+        </div>
+      </motion.div>
+    </div>
+  )
+}

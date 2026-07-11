@@ -26,7 +26,7 @@ export default function LiveMatches() {
           if (alive) setLoading(false)
         })
     load()
-    const t = setInterval(load, 20000)
+    const t = setInterval(load, 15000)
     return () => {
       alive = false
       clearInterval(t)
@@ -64,7 +64,7 @@ export default function LiveMatches() {
           <div>
             <p className="text-sm font-semibold text-[var(--color-white)]">No live matches right now.</p>
             <p className="text-xs text-[var(--color-muted)] mt-1">
-              Check back soon — we refresh every 20 seconds.
+              Check back soon — we refresh automatically.
             </p>
           </div>
         </GlassCard>
