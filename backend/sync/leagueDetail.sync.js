@@ -82,6 +82,7 @@ const updateAllLeaguesDetails = async () => {
         console.error(`Failed to update league ${league.id}:`, err.message);
       }
     }
+    console.log("Done.");
   } catch (error) {
     console.log(`error all league ditail update: ${error.message}`);
   } finally {
