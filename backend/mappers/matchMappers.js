@@ -17,6 +17,7 @@ export const extractMatchDetail = (apiData) => {
       content: {
         h2h: {
           matches: safeMatches,
+          summary: m.content.h2h.summary,
         },
         hasPlayoff: rawContent.hasPlayoff,
         lineup: rawContent.lineup || null,
