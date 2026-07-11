@@ -32,6 +32,7 @@ const statusRefSchema = new mongoose.Schema(
     awarded: Boolean,
     cancelled: Boolean,
     finished: Boolean,
+    scoreStr: String,
   },
   { _id: false },
 );
@@ -203,6 +204,7 @@ const matchDetailSchema = new mongoose.Schema({
         type: [olderMatchesSchema],
         default: [],
       },
+      summary: [Number],
     },
     hasPlayoff: Boolean,
     lineup: lineupRefSchema,
