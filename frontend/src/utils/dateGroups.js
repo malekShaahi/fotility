@@ -28,12 +28,13 @@ function dayKey(iso) {
   return toLocalISODate(iso)
 }
 
-function dayLabel(iso) {
+export function dayLabel(iso) {
   const target = startOfDay(iso)
   const today = startOfDay(new Date())
   const diff = Math.round((target - today) / 86400000)
   if (diff === 0) return 'Today'
   if (diff === 1) return 'Tomorrow'
+  if (diff === 2) return 'Day After Tomorrow'
   if (diff === -1) return 'Yesterday'
   return target.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
 }

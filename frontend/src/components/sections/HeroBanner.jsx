@@ -6,7 +6,8 @@ import TeamLogo from '@/components/ui/TeamLogo'
 import LiveBadge from '@/components/ui/LiveBadge'
 import GoalFlash from '@/components/animations/GoalFlash'
 import { useGoalFlash } from '@/hooks/useGoalFlash'
-import { isMatchLive, formatKickoffDate, formatKickoffTime } from '@/utils/formatters'
+import { isMatchLive, formatKickoffTime } from '@/utils/formatters'
+import { dayLabel } from '@/utils/dateGroups'
 
 /**
  * Hero section for the home page.
@@ -135,11 +136,14 @@ export default function HeroBanner({ matches, loading }) {
             )}
           </div>
 
-          {/* Upcoming: date + time ABOVE the teams */}
+          {/* Upcoming: day label + time + competition ABOVE the teams */}
           {isUpcoming && match.kickoff && (
             <div className="flex flex-col items-center mb-5">
-              <span className="text-xs text-[var(--color-muted)] mb-0.5">{formatKickoffDate(match.kickoff)}</span>
+              <span className="text-xs font-medium text-[var(--color-emerald)] mb-0.5">{dayLabel(match.kickoff)}</span>
               <span className="text-xl font-display font-semibold tracking-tight">{formatKickoffTime(match.kickoff)}</span>
+              {match?.leagueName && (
+                <span className="text-xs text-[var(--color-muted)] mt-1">{match.leagueName}</span>
+              )}
             </div>
           )}
 

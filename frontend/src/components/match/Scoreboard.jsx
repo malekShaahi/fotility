@@ -1,8 +1,8 @@
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import TeamLogo from '@/components/ui/TeamLogo'
 import LiveBadge from '@/components/ui/LiveBadge'
-import GoalFlash from '@/components/animations/GoalFlash'
-import { useGoalFlash } from '@/hooks/useGoalFlash'
+import GoalCelebration from '@/components/animations/GoalCelebration'
+import { useGoalCelebration } from '@/hooks/useGoalCelebration'
 import { formatKickoffFull, sanitizeNumber } from '@/utils/formatters'
 
 export default function Scoreboard({ detail }) {
@@ -13,10 +13,16 @@ export default function Scoreboard({ detail }) {
   const homeScore = sanitizeNumber(header?.home?.score, null)
   const awayScore = sanitizeNumber(header?.away?.score, null)
   const isLive = !!(header?.status?.started && !header?.status?.finished)
-  const scorer = useGoalFlash(homeScore, awayScore, isLive)
+
+  const { activeGoal, highlightSide, scorePulseSide, goalColor } =
+    useGoalCelebration(detail)
 
   return (
-    <div className="relative rounded-[28px] overflow-hidden mb-5" style={{ border: '1px solid rgba(255,255,255,0.07)' }}>
+    <div
+      className="relative rounded-[28px] overflow-hidden mb-5"
+      style={{ border: '1px solid rgba(255,255,255,0.07)' }}
+    >
+      {/* Background mesh */}
       <div className="absolute inset-0 bg-[var(--color-surface)]">
         <div
           className="absolute inset-0"
@@ -28,92 +34,179 @@ export default function Scoreboard({ detail }) {
         />
       </div>
 
+      {/* ── Goal celebration overlay ── */}
+      <AnimatePresence>
+        {activeGoal && <GoalCelebration goal={activeGoal} color={goalColor} />}
+      </AnimatePresence>
+
       <div className="relative z-10 p-6 lg:p-8">
+        {/* Status badge + league */}
         <div className="flex items-center justify-center gap-2 mb-6">
           <LiveBadge minute={header?.status?.short || ''} size="md" />
           <span className="text-xs text-[var(--color-muted)]">
-            {general?.leagueName ?? ''}{general?.leagueName && general?.round ? ' · ' : ''}{general?.round ?? ''}
+            {general?.leagueName ?? ''}
+            {general?.leagueName && general?.round ? ' · ' : ''}
+            {general?.round ?? ''}
           </span>
         </div>
 
+        {/* Teams + Score */}
         <div className="flex items-start justify-center gap-6 lg:gap-10 mx-auto max-w-lg">
-          <TeamCol team={header?.home ?? {}} scorers={header?.home?.goalScorers} side="home" />
+          <TeamCol
+            team={header?.home ?? {}}
+            scorers={header?.home?.goalScorers}
+            side="home"
+            highlight={highlightSide === 'home'}
+            newScorer={scorePulseSide === 'home'}
+            glowColor="var(--color-emerald)"
+          />
+
           {hasStarted ? (
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="font-display text-5xl font-bold tabular-nums tracking-tight px-4 pt-2"
-            >
-              {homeScore ?? '-'}
+            <div className="font-display text-5xl font-bold tabular-nums tracking-tight px-4 pt-2">
+              <ScoreDigit
+                value={homeScore}
+                pulse={scorePulseSide === 'home'}
+                accentColor="var(--color-emerald)"
+              />
               <span className="text-[var(--color-muted-dim)] mx-1">-</span>
-              {awayScore ?? '-'}
-            </motion.div>
+              <ScoreDigit
+                value={awayScore}
+                pulse={scorePulseSide === 'away'}
+                accentColor="var(--color-electric)"
+              />
+            </div>
           ) : (
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               className="flex flex-col items-center px-4 pt-2"
             >
-              <span className="text-[10px] uppercase tracking-wide text-[var(--color-muted)] mb-1.5">Kickoff</span>
+              <span className="text-[10px] uppercase tracking-wide text-[var(--color-muted)] mb-1.5">
+                Kickoff
+              </span>
               <span className="font-display text-lg lg:text-xl font-semibold tracking-tight text-center whitespace-nowrap">
                 {formatKickoffFull(general?.kickoff)}
               </span>
             </motion.div>
           )}
-          <TeamCol team={header?.away ?? {}} scorers={header?.away?.goalScorers} side="away" />
+
+          <TeamCol
+            team={header?.away ?? {}}
+            scorers={header?.away?.goalScorers}
+            side="away"
+            highlight={highlightSide === 'away'}
+            newScorer={scorePulseSide === 'away'}
+            glowColor="var(--color-electric)"
+          />
         </div>
 
+        {/* Venue info */}
         <div className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 mt-7 text-[11px] font-mono text-[var(--color-muted)]">
           {general?.venue && <span>{general.venue}</span>}
           {general?.referee && <span>Ref: {general.referee}</span>}
           {general?.attendance != null && (
-            <span>{sanitizeNumber(general.attendance).toLocaleString()} attendance</span>
+            <span>
+              {sanitizeNumber(general.attendance).toLocaleString()} attendance
+            </span>
           )}
         </div>
       </div>
-
-      <GoalFlash show={!!scorer} color={scorer === 'away' ? 'var(--color-electric)' : 'var(--color-emerald)'} />
     </div>
   )
 }
 
-function TeamCol({ team, scorers, side }) {
+/* ────────────────────────────────────────────
+   Score digit with goal-flash animation
+   ──────────────────────────────────────────── */
+function ScoreDigit({ value, pulse, accentColor }) {
+  return (
+    <motion.span
+      key={value}
+      initial={pulse ? { scale: 1.35, color: accentColor } : false}
+      animate={{ scale: 1, color: 'var(--color-white)' }}
+      transition={{
+        type: 'spring',
+        stiffness: 300,
+        damping: 15,
+      }}
+      className="inline-block"
+    >
+      {value ?? '-'}
+    </motion.span>
+  )
+}
+
+/* ────────────────────────────────────────────
+   Team column with goal-glow + scorer list
+   ──────────────────────────────────────────── */
+function TeamCol({ team, scorers, side, highlight, newScorer, glowColor }) {
   const name = team?.name ?? '—'
   const fifaRank = team?.fifaRank
   const goals = Array.isArray(scorers) ? scorers : []
+
   return (
-    <div className="flex flex-col items-center gap-2.5 w-28">
+    <motion.div
+      className="flex flex-col items-center gap-2.5 w-28 rounded-2xl -m-2 p-2"
+      animate={
+        highlight
+          ? { boxShadow: `0 0 28px ${glowColor}33, 0 0 56px ${glowColor}11` }
+          : { boxShadow: '0 0 0px rgba(0,0,0,0)' }
+      }
+      transition={{ duration: 0.5, ease: 'easeOut' }}
+    >
       <TeamLogo name={name} src={team?.logo} size={48} />
       <div className="text-center">
         <div className="text-sm font-semibold leading-tight">{name}</div>
         {fifaRank != null && (
-          <div className="text-[10px] font-mono text-[var(--color-muted)] mt-0.5">FIFA #{fifaRank}</div>
+          <div className="text-[10px] font-mono text-[var(--color-muted)] mt-0.5">
+            FIFA #{fifaRank}
+          </div>
         )}
       </div>
+
+      {/* Goal-scorer list */}
       {goals.length > 0 && (
         <div className="mt-1 space-y-0.5 w-full text-center">
-          {goals.map((g, i) => (
-            <div
-              key={`${g.player ?? i}-${g.minute ?? i}`}
-              className="text-[10px] leading-tight text-[var(--color-muted)] truncate"
-              title={g?.player ? `${g.player} ${g.minute || ''}` : undefined}
-            >
-              <span className={g?.type === 'own-goal' ? 'text-[var(--color-red)]' : ''}>
-                {g?.player || 'Unknown'}
-              </span>
-              {g?.type === 'own-goal' && (
-                <span className="text-[var(--color-red)] ml-0.5">(OG)</span>
-              )}
-              {g?.type === 'penalty-goal' && (
-                <span className="text-[var(--color-cyan)] ml-0.5">(P)</span>
-              )}
-              {g?.minute && (
-                <span className="font-mono text-[var(--color-muted-dim)] ml-0.5">{g.minute}</span>
-              )}
-            </div>
-          ))}
+          {goals.map((g, i) => {
+            const isLast = i === goals.length - 1
+            const shouldAnimate = isLast && newScorer
+            return (
+              <motion.div
+                key={`${g.player ?? i}-${g.minute ?? i}`}
+                className="text-[10px] leading-tight text-[var(--color-muted)] truncate"
+                title={
+                  g?.player ? `${g.player} ${g.minute || ''}` : undefined
+                }
+                animate={
+                  shouldAnimate
+                    ? { opacity: [0, 1], x: [-10, 0] }
+                    : {}
+                }
+                transition={{ duration: 0.4, ease: 'easeOut' }}
+              >
+                <span
+                  className={
+                    g?.type === 'own-goal' ? 'text-[var(--color-red)]' : ''
+                  }
+                >
+                  {g?.player || 'Unknown'}
+                </span>
+                {g?.type === 'own-goal' && (
+                  <span className="text-[var(--color-red)] ml-0.5">(OG)</span>
+                )}
+                {g?.type === 'penalty-goal' && (
+                  <span className="text-[var(--color-cyan)] ml-0.5">(P)</span>
+                )}
+                {g?.minute && (
+                  <span className="font-mono text-[var(--color-muted-dim)] ml-0.5">
+                    {g.minute}
+                  </span>
+                )}
+              </motion.div>
+            )
+          })}
         </div>
       )}
-    </div>
+    </motion.div>
   )
 }

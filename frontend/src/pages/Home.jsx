@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { api } from '@/services/api'
 import { mapMatch, mapLeague } from '@/services/mappers'
-import { toLocalISODate, sortMatchesByPriority } from '@/utils/dateGroups'
+import { toLocalISODate } from '@/utils/dateGroups'
 import HeroBanner from '@/components/sections/HeroBanner'
 import FeaturedLeagues from '@/components/sections/FeaturedLeagues'
 import TodaysMatches from '@/components/sections/TodaysMatches'
@@ -11,115 +11,167 @@ const LIVE_POLL_MS = 15000
 
 export default function Home() {
   const [heroMatches, setHeroMatches] = useState([])
-  const [otherMatches, setOtherMatches] = useState([])
   const [leagues, setLeagues] = useState([])
-  const [sectionLabel, setSectionLabel] = useState('Today')
+  const [sectionLabel, setSectionLabel] = useState('')
   const [loading, setLoading] = useState(true)
   const [hasLive, setHasLive] = useState(false)
   const timerRef = useRef(null)
   const aliveRef = useRef(true)
-  const loadedRef = useRef(false)
 
-  const loadMatches = useCallback(async () => {
+  /* ────────────────────────────────────────────
+     Data fetchers
+     ──────────────────────────────────────────── */
+
+  /** Fetch and map live matches from the /matches/live endpoint. */
+  const fetchLive = useCallback(async () => {
     try {
-      const [live, today] = await Promise.all([
-        api.getLiveMatches().catch(() => ({ liveMatches: [] })),
-        api.getMatchesToday().catch(() => ({ matchData: [] })),
-      ])
-
-      if (!aliveRef.current) return
-
-      const liveMatches = (live?.liveMatches || []).map(mapMatch).filter(Boolean)
-      const todayMatches = (today?.matchData || []).map(mapMatch).filter(Boolean)
-
-      // Dedupe: live endpoint may overlap with today endpoint
-      const liveIds = new Set(liveMatches.map((m) => m.id))
-      const todayOnly = todayMatches.filter((m) => !liveIds.has(m.id))
-
-      if (liveMatches.length > 0) {
-        setHeroMatches(liveMatches)
-        setOtherMatches([])
-        setSectionLabel('Live')
-        setHasLive(true)
-      } else if (todayMatches.length > 0) {
-        const sorted = sortMatchesByPriority(todayMatches)
-        setHeroMatches(sorted)
-        setOtherMatches([])
-        setSectionLabel('Today')
-        setHasLive(false)
-      } else {
-        // Only run upcoming logic on initial load
-        setHasLive(false)
-        return todayMatches
-      }
-      return todayMatches
+      const res = await api.getLiveMatches().catch(() => ({ liveMatches: [] }))
+      if (!aliveRef.current) return []
+      return (res?.liveMatches || []).map(mapMatch).filter(Boolean)
     } catch {
-      if (aliveRef.current) {
-        setHeroMatches([])
-        setOtherMatches([])
-      }
       return []
     }
   }, [])
 
-  // Initial load
+  /**
+   * Fetch upcoming (not-started) matches for today, tomorrow, and the day
+   * after tomorrow.  We deliberately start from offset 0 (today) so that
+   * today's upcoming matches are never skipped.  Finished and live matches
+   * are filtered out — only UPCOMING status passes through.
+   */
+  const fetchUpcoming = useCallback(async () => {
+    const upcoming = []
+    const now = Date.now()
+
+    for (let offset = 0; offset <= 2; offset++) {
+      const d = new Date()
+      d.setDate(d.getDate() + offset)
+      const iso = toLocalISODate(d)
+      if (!iso) continue
+
+      try {
+        const res = await api.getMatchesByDate(iso)
+        const mapped = (res?.matchData || []).map(mapMatch).filter(Boolean)
+        const notStarted = mapped.filter(
+          (m) => m.status === 'UPCOMING' && (!m.kickoff || new Date(m.kickoff).getTime() > now),
+        )
+        upcoming.push(...notStarted)
+      } catch {
+        /* skip unavailable dates */
+      }
+
+      // Once we've checked today (offset 0), stop early if we already have matches
+      if (offset >= 1 && upcoming.length > 0) break
+    }
+
+    return upcoming.sort((a, b) => new Date(a.kickoff || 0) - new Date(b.kickoff || 0))
+  }, [])
+
+  /**
+   * Core hero-resolution logic.
+   *
+   *  Priority 1 – LIVE matches (carousel if >1, single if exactly 1).
+   *  Priority 2 – Upcoming matches (today → tomorrow → day after tomorrow).
+   *  Finished matches are NEVER shown in the hero.
+   */
+  const resolveHero = useCallback(
+    async (isInitial = false) => {
+      // ── Step 1: always check live first ──
+      const liveMatches = await fetchLive()
+      if (!aliveRef.current) return
+
+      if (liveMatches.length > 0) {
+        setHeroMatches(liveMatches)
+        setSectionLabel('Live')
+        setHasLive(true)
+        return
+      }
+
+      // ── Step 2: no live → fetch upcoming ──
+      setHasLive(false)
+      const upcoming = await fetchUpcoming()
+      if (!aliveRef.current) return
+
+      if (upcoming.length > 0) {
+        setHeroMatches(upcoming)
+        setSectionLabel('Upcoming')
+      } else {
+        // No live, no upcoming — empty state
+        setHeroMatches([])
+        setSectionLabel('')
+      }
+    },
+    [fetchLive, fetchUpcoming],
+  )
+
+  /* ────────────────────────────────────────────
+     Initial load
+     ──────────────────────────────────────────── */
   useEffect(() => {
     aliveRef.current = true
     setLoading(true)
 
     async function init() {
-      const todayMatches = await loadMatches()
+      // Resolve hero FIRST (live check → upcoming fallback).
+      // Loading stays true until this completes, so the skeleton is shown.
+      await resolveHero(true)
 
-      if (!aliveRef.current) return
-
-      // If no live or today matches, look ahead
-      if (!todayMatches?.length && !loadedRef.current) {
-        const upcoming = []
-        for (let offset = 1; offset <= 7; offset++) {
-          const d = new Date()
-          d.setDate(d.getDate() + offset)
-          const iso = toLocalISODate(d)
-          try {
-            const res = await api.getMatchesByDate(iso)
-            const mapped = (res?.matchData || []).map(mapMatch).filter(Boolean)
-            upcoming.push(...mapped)
-          } catch { /* skip */ }
-          if (upcoming.length > 0 && offset >= 3) break
-        }
-        if (aliveRef.current) {
-          const sorted = upcoming.sort((a, b) => new Date(a.kickoff || 0) - new Date(b.kickoff || 0))
-          setHeroMatches(sorted)
-          setSectionLabel('Upcoming')
-        }
-      }
-
-      // Fetch leagues
+      // Fetch leagues in parallel with hero (non-blocking for hero display,
+      // but we keep loading=true until both are done to avoid layout shift).
       try {
         const lg = await api.getLeagues().catch(() => ({ leagueData: [] }))
         if (aliveRef.current) {
           setLeagues((lg?.leagueData || []).map(mapLeague).filter(Boolean))
         }
-      } catch { /* skip */ }
+      } catch {
+        /* skip */
+      }
 
       if (aliveRef.current) setLoading(false)
-      loadedRef.current = true
     }
 
     init()
-    return () => { aliveRef.current = false }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+    return () => {
+      aliveRef.current = false
+    }
+  }, [resolveHero])
 
-  // Poll live matches while any are live
+  /* ────────────────────────────────────────────
+     Live polling – same interval as MatchDetails
+     ──────────────────────────────────────────── */
   useEffect(() => {
     if (!hasLive || loading) return
 
-    timerRef.current = setInterval(async () => {
-      await loadMatches()
-    }, LIVE_POLL_MS)
+    const tick = async () => {
+      const liveMatches = await fetchLive()
+      if (!aliveRef.current) return
 
+      if (liveMatches.length > 0) {
+        // Still live — update scores / minutes / status in-place
+        setHeroMatches(liveMatches)
+      } else {
+        // Match finished during poll — seamlessly switch to upcoming
+        setHasLive(false)
+        const upcoming = await fetchUpcoming()
+        if (aliveRef.current) {
+          if (upcoming.length > 0) {
+            setHeroMatches(upcoming)
+            setSectionLabel('Upcoming')
+          } else {
+            setHeroMatches([])
+            setSectionLabel('')
+          }
+        }
+      }
+    }
+
+    timerRef.current = setInterval(tick, LIVE_POLL_MS)
     return () => clearInterval(timerRef.current)
-  }, [hasLive, loading, loadMatches])
+  }, [hasLive, loading, fetchLive, fetchUpcoming])
 
+  /* ────────────────────────────────────────────
+     Render
+     ──────────────────────────────────────────── */
   return (
     <div>
       <HeroBanner matches={heroMatches} loading={loading} />
