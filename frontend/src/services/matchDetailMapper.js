@@ -52,13 +52,75 @@ function mapStartXI(starters = []) {
   })
 }
 
+/** Unwrap a rating value that may arrive as a raw number/string, OR as an
+ *  object like { num: "7.4", bgcolor: "...", isTop: false } — the shape the
+ *  backend sends once a match has been fully rated (finished / historical).
+ *  Live snapshots often send a plain number instead. This is the actual
+ *  cause of the regression: finished-match ratings were silently dropped
+ *  because Number({num: "7.4"}) is NaN. Returns a finite number or null. */
+function unwrapRatingValue(raw) {
+  if (raw == null) return null
+  const value = typeof raw === 'object' ? (raw.num ?? raw.rating ?? raw.value ?? null) : raw
+  if (value == null) return null
+  const n = Number(value)
+  return !Number.isNaN(n) && n > 0 ? n : null
+}
+
+/** Extract a player's rating from multiple possible backend field paths.
+ *  Football APIs frequently rename/reshape this field between versions —
+ *  and, critically, between a match's live and finished states (plain
+ *  number while live, `{ num, bgcolor, isTop }` object once finished).
+ *  Checks lineup performance fields first, then falls back to any
+ *  top-level player-statistics fields the payload may carry.
+ *  Returns null when no valid numeric rating is found. */
+function extractRating(p) {
+  if (!p) return null
+  const perf = p?.performance
+  const stats = p?.stats ?? p?.playerStats
+  // Try multiple field paths in order of specificity, covering:
+  //  - ratings nested in lineup performance data
+  //  - ratings nested in a separate player-statistics blob
+  //  - ratings sitting directly on the player object
+  const candidates = [
+    perf?.rating,
+    perf?.seasonRating,
+    perf?.matchRating,
+    stats?.rating,
+    stats?.seasonRating,
+    stats?.matchRating,
+    p?.rating,
+    p?.seasonRating,
+    p?.matchRating,
+  ]
+  for (const v of candidates) {
+    const n = unwrapRatingValue(v)
+    if (n != null) return n
+  }
+  return null
+}
+
+/** Man of the Match: check multiple common backend field paths, including
+ *  the `isTop` flag that can live inside a wrapped rating object. */
+function isManOfMatch(p) {
+  const wrappedRating = p?.performance?.rating
+  return !!(p?.isManOfTheMatch || p?.manOfTheMatch || p?.potm
+    || p?.performance?.isManOfTheMatch || p?.performance?.manOfTheMatch
+    || p?.performance?.potm
+    || (wrappedRating && typeof wrappedRating === 'object' && wrappedRating.isTop))
+}
+
 function mapPlayerRatings(team) {
   const pool = [...(team?.starters || []), ...(team?.subs || [])]
+  // Include ALL players who have a valid rating (not just top 5)
+  // so the Lineups pitch view can show per-player ratings.
   const rated = pool
-    .filter((p) => p?.performance?.seasonRating != null)
-    .sort((a, b) => (b?.performance?.seasonRating ?? 0) - (a?.performance?.seasonRating ?? 0))
-    .slice(0, 5)
-  return rated.map((p) => ({ name: p?.name, rating: p?.performance?.seasonRating }))
+    .map((p) => {
+      const rating = extractRating(p)
+      return { name: p?.name, rating, isMotm: isManOfMatch(p) }
+    })
+    .filter((p) => p.rating != null)
+    .sort((a, b) => b.rating - a.rating)
+  return rated
 }
 
 // ─── Minute formatting ────────────────────────────────────────────
@@ -633,16 +695,16 @@ function buildFacts(d, ctx) {
   const conditionFacts = conditions.filter(Boolean)
   if (conditionFacts.length) groups.push({ name: 'Conditions', items: conditionFacts })
 
-  // ── Live Match ──
+  // ── Live Match data (returned separately for the Stats tab, NOT in Facts) ──
   // "Comment" entries are backend commentary, not real match events — excluded entirely.
   const rawEvents = d?.content?.matchFacts?.events?.events
   const eventsArr = Array.isArray(rawEvents)
     ? rawEvents.filter((e) => e && e.time != null && (e.type || '').toLowerCase() !== 'comment')
     : []
-  const liveMatch = []
+  const liveMatchFacts = []
   const lastAdded = [...eventsArr].reverse().find((e) => /added.?time/i.test(e?.type || ''))
   if (lastAdded) {
-    liveMatch.push(fact(
+    liveMatchFacts.push(fact(
       'addedTime',
       'Added Time',
       lastAdded.minutesAddedStr || (lastAdded.minutesAddedInput != null ? `+${lastAdded.minutesAddedInput} min` : null),
@@ -650,14 +712,20 @@ function buildFacts(d, ctx) {
   }
   const varEvent = [...eventsArr].reverse().find((e) => /var/i.test(e?.type || ''))
   if (varEvent) {
-    liveMatch.push(fact('var', 'VAR Review', varEvent.text || varEvent.reason || humanizeType(varEvent.type)))
+    liveMatchFacts.push(fact('var', 'VAR Review', varEvent.text || varEvent.reason || humanizeType(varEvent.type)))
   }
   const lastEvent = eventsArr[eventsArr.length - 1]
   if (lastEvent && status?.started && !status?.cancelled) {
-    liveMatch.push(fact('lastEvent', 'Last Event', describeFactEvent(lastEvent), buildFactMinute(lastEvent)))
+    liveMatchFacts.push(fact('lastEvent', 'Last Event', describeFactEvent(lastEvent), buildFactMinute(lastEvent)))
   }
-  const liveMatchFacts = liveMatch.filter(Boolean)
-  if (liveMatchFacts.length) groups.push({ name: 'Live Match', items: liveMatchFacts })
+  // Live stat fields from the stats block (possession phase, dangerous attack, etc.)
+  const liveStatKeys = ['BallPossesion', 'DangerousAttack', 'Pressure', 'Momentum', 'BallInPlay', 'PossessionPhase']
+  liveStatKeys.forEach((key) => {
+    const row = (flatStats || []).find((s) => s.key === key)
+    if (row) {
+      liveMatchFacts.push(fact(kindForStatKey(key), row.title, formatStatPair(row)))
+    }
+  })
 
   // ── Statistics ──
   const wantedStatKeys = [
@@ -701,7 +769,9 @@ function buildFacts(d, ctx) {
     .map((e, i) => buildFactFeedItem(e, i))
     .sort((a, b) => b.sortMinute - a.sortMinute)
 
-  return { matchInfo: matchInfoGroup, groups, eventFeed }
+  // Live Match facts are returned separately for the Stats tab, NOT in the Facts tab.
+  // eventFeed is also excluded from the Facts tab — moved to Stats Live Match card.
+  return { matchInfo: matchInfoGroup, groups, liveMatch: liveMatchFacts.filter(Boolean), eventFeed }
 }
 
 // ─── Main mapper ──────────────────────────────────────────────────
@@ -861,11 +931,20 @@ export function mapMatchDetail(raw) {
           away: { formation: lineupAway?.formation, startXI: mapStartXI(lineupAway?.starters) },
         }
       : null,
-    playerRatings: hasLineups
-      ? { home: mapPlayerRatings(lineupHome), away: mapPlayerRatings(lineupAway) }
-      : null,
+    // Player ratings are independent of hasLineups (which requires a full
+    // starting XI on both sides for the pitch graphic). Ratings must be
+    // available for live, finished, historical, ET, and penalty-shootout
+    // matches alike — gating on hasLineups caused ratings to disappear
+    // whenever that stricter pitch-layout condition wasn't met. Always
+    // compute from whichever lineup data is present; the UI renders an
+    // explicit empty state when nothing comes back.
+    playerRatings: {
+      home: mapPlayerRatings(lineupHome),
+      away: mapPlayerRatings(lineupAway),
+    },
     momentum: null,
     prediction: null,
+    isLive,
   }
 }
 

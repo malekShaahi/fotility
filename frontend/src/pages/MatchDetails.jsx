@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from 'react'
+import { useEffect, useState, useCallback, useRef, memo } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { FiChevronLeft, FiClock } from 'react-icons/fi'
@@ -15,6 +15,7 @@ import PredictionWidget from '@/components/match/PredictionWidget'
 import HeadToHead from '@/components/match/HeadToHead'
 import FactsSection from '@/components/match/FactsSection'
 import FactGroup from '@/components/match/FactGroup'
+import LiveMatchCard from '@/components/match/LiveMatchCard'
 import GlassCard from '@/components/ui/GlassCard'
 
 const POLL_INTERVAL = 15000
@@ -107,6 +108,7 @@ export default function MatchDetails() {
   const prediction = detail?.prediction ?? null
   const h2h = detail?.h2h ?? null
   const facts = detail?.facts ?? null
+  const isLive = !!detail?.isLive
 
   const homeShort = header?.home?.short ?? header?.home?.name ?? 'Home'
   const awayShort = header?.away?.short ?? header?.away?.name ?? 'Away'
@@ -159,27 +161,35 @@ export default function MatchDetails() {
                 )}
               </GlassCard>
 
-              {playerRatings && (
-                <GlassCard tilt={false} className="p-5">
-                  <h3 className="text-sm font-semibold mb-4">Player Ratings</h3>
-                  <PlayerRatings
-                    ratings={playerRatings}
-                    homeName={header?.home?.name ?? 'Home'}
-                    awayName={header?.away?.name ?? 'Away'}
-                  />
-                </GlassCard>
-              )}
+              <GlassCard tilt={false} className="p-5">
+                <h3 className="text-sm font-semibold mb-4">Player Ratings</h3>
+                <PlayerRatings
+                  ratings={playerRatings}
+                  homeName={header?.home?.name ?? 'Home'}
+                  awayName={header?.away?.name ?? 'Away'}
+                />
+              </GlassCard>
             </div>
           )}
 
           {tab === 'Stats' && (
-            <GlassCard tilt={false} className="p-5">
-              {stats.length ? (
-                stats.map((s, i) => <StatBar key={s?.key ?? i} stat={s} />)
-              ) : (
-                <EmptyState message="No stats available for this match." />
-              )}
-            </GlassCard>
+            <div className="space-y-4">
+              {/* Live Match card — appears first when the match is live */}
+              <LiveMatchCard
+                facts={facts?.liveMatch}
+                eventFeed={facts?.eventFeed}
+                statusShort={header?.status?.short}
+                isLive={isLive}
+              />
+
+              <GlassCard tilt={false} className="p-5">
+                {stats.length ? (
+                  stats.map((s, i) => <StatBar key={s?.key ?? i} stat={s} />)
+                ) : (
+                  <EmptyState message="No stats available for this match." />
+                )}
+              </GlassCard>
+            </div>
           )}
 
           {tab === 'Lineups' && (

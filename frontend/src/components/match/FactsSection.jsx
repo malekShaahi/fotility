@@ -1,19 +1,15 @@
 import { FiClock } from 'react-icons/fi'
 import GlassCard from '@/components/ui/GlassCard'
 import FactGroup from './FactGroup'
-import FactsFeedItem from './FactsFeedItem'
 
 /**
- * Facts tab content — renders grouped fact cards followed by a chronological
- * live event feed (newest first). Only backend-provided data is rendered;
- * groups/feed with no data simply don't appear. Uses only existing
- * components/styling (GlassCard, empty-state pattern) already used elsewhere
- * on the Match Details page.
+ * Facts tab content — renders ONLY static match information groups.
+ * All live-related data (Live Match, event feed, VAR, etc.) has been
+ * moved to the Stats tab. Uses existing components/styling.
  */
 export default function FactsSection({ facts }) {
   const groups = facts?.groups || []
-  const feed = facts?.eventFeed || []
-  const hasAnything = groups.length > 0 || feed.length > 0
+  const hasAnything = groups.length > 0
 
   if (!hasAnything) {
     return (
@@ -30,24 +26,11 @@ export default function FactsSection({ facts }) {
 
   return (
     <div className="space-y-4">
-      {groups.length > 0 && (
-        <GlassCard tilt={false} className="p-5">
-          {groups.map((g) => (
-            <FactGroup key={g.name} name={g.name} items={g.items} />
-          ))}
-        </GlassCard>
-      )}
-
-      {feed.length > 0 && (
-        <GlassCard tilt={false} className="p-5">
-          <h3 className="text-sm font-semibold mb-2">Match Events</h3>
-          <div>
-            {feed.map((item) => (
-              <FactsFeedItem key={item.id} item={item} />
-            ))}
-          </div>
-        </GlassCard>
-      )}
+      <GlassCard tilt={false} className="p-5">
+        {groups.map((g) => (
+          <FactGroup key={g.name} name={g.name} items={g.items} />
+        ))}
+      </GlassCard>
     </div>
   )
 }

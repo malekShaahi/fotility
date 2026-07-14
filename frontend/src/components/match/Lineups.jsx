@@ -19,22 +19,28 @@ function groupByLine(startXI = []) {
   return Object.values(lines).filter((l) => l && l.length)
 }
 
-function PlayerDot({ player, rating }) {
+function PlayerDot({ player, rating, isMotm }) {
   if (!player) return null
   const safeRating = sanitizeNumber(rating, null)
   return (
     <div className="flex flex-col items-center gap-1 w-12">
-      {safeRating != null && (
+      {safeRating != null ? (
         <span
           className="font-mono text-[10px] font-bold px-1.5 py-[1px] rounded-full mb-0.5"
           style={{ background: `${ratingColor(safeRating)}22`, color: ratingColor(safeRating) }}
         >
           {safeRating.toFixed(1)}
         </span>
+      ) : (
+        <span className="font-mono text-[10px] text-[var(--color-muted-dim)] mb-0.5">—</span>
       )}
       <div
         className="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-mono font-semibold shrink-0"
-        style={{ background: 'var(--color-surface-2)', border: '1px solid rgba(255,255,255,0.1)' }}
+        style={{
+          background: isMotm ? 'rgba(255,215,0,0.15)' : 'var(--color-surface-2)',
+          border: isMotm ? '1px solid rgba(255,215,0,0.4)' : '1px solid rgba(255,255,255,0.1)',
+        }}
+        title={isMotm ? 'Player of the Match' : undefined}
       >
         {player.num ?? ''}
       </div>
@@ -43,7 +49,7 @@ function PlayerDot({ player, rating }) {
   )
 }
 
-function Pitch({ team, ratingsMap, flip }) {
+function Pitch({ team, ratingsMap, motmSet, flip }) {
   const starters = team?.startXI ?? []
   if (!starters.length) {
     return (
@@ -54,14 +60,14 @@ function Pitch({ team, ratingsMap, flip }) {
       </div>
     )
   }
-  const allRated = ratingsMap && starters.every((p) => ratingsMap[p?.name] != null)
-  const hasCoords = starters.every((p) => p?.x != null && p?.y != null)
+  // Show ratings for any player who has one — no longer require ALL players to be rated
+  const hasAnyRatings = ratingsMap && Object.keys(ratingsMap).length > 0
 
   return (
     <div className="relative rounded-2xl overflow-hidden p-3" style={{ background: 'linear-gradient(180deg, rgba(18,226,154,0.06), transparent)' }}>
       <div className="text-center text-[11px] font-mono text-[var(--color-muted)] mb-2">{team?.formation || ''}</div>
 
-      {hasCoords ? (
+      {starters.every((p) => p?.x != null && p?.y != null) ? (
         <div className="relative w-full" style={{ aspectRatio: '3 / 4' }}>
           <div className="absolute inset-0 rounded-xl" style={{ border: '1px solid rgba(255,255,255,0.08)' }} />
           <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-px" style={{ background: 'rgba(255,255,255,0.08)' }} />
@@ -78,7 +84,11 @@ function Pitch({ team, ratingsMap, flip }) {
                 className="absolute -translate-x-1/2 -translate-y-1/2"
                 style={{ top: `${top}%`, left: `${left}%` }}
               >
-                <PlayerDot player={p} rating={allRated ? ratingsMap[p?.name] : null} />
+                <PlayerDot
+                  player={p}
+                  rating={hasAnyRatings ? ratingsMap[p?.name] : null}
+                  isMotm={motmSet?.has(p?.name)}
+                />
               </div>
             )
           })}
@@ -88,7 +98,12 @@ function Pitch({ team, ratingsMap, flip }) {
           {groupByLine(starters).map((line, i) => (
             <div key={i} className="flex justify-around">
               {line.map((p, j) => (
-                <PlayerDot key={p?.num ?? j} player={p} rating={allRated ? ratingsMap[p?.name] : null} />
+                <PlayerDot
+                  key={p?.num ?? j}
+                  player={p}
+                  rating={hasAnyRatings ? ratingsMap[p?.name] : null}
+                  isMotm={motmSet?.has(p?.name)}
+                />
               ))}
             </div>
           ))}
@@ -103,6 +118,8 @@ export default function Lineups({ lineups, ratings, homeName, awayName }) {
   const away = lineups?.away ?? { startXI: [] }
   const homeRatingsList = ratings?.home ?? []
   const awayRatingsList = ratings?.away ?? []
+
+  // Build a map of player name → rating for quick lookup
   const homeRatingsMap = homeRatingsList.length
     ? Object.fromEntries(homeRatingsList.map((p) => [p?.name, p?.rating]))
     : null
@@ -110,15 +127,19 @@ export default function Lineups({ lineups, ratings, homeName, awayName }) {
     ? Object.fromEntries(awayRatingsList.map((p) => [p?.name, p?.rating]))
     : null
 
+  // Build MOTM sets for highlighting
+  const homeMotm = new Set(homeRatingsList.filter((p) => p?.isMotm).map((p) => p?.name))
+  const awayMotm = new Set(awayRatingsList.filter((p) => p?.isMotm).map((p) => p?.name))
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
       <div>
         <h3 className="text-sm font-semibold mb-3">{homeName}</h3>
-        <Pitch team={home} ratingsMap={homeRatingsMap} />
+        <Pitch team={home} ratingsMap={homeRatingsMap} motmSet={homeMotm} />
       </div>
       <div>
         <h3 className="text-sm font-semibold mb-3">{awayName}</h3>
-        <Pitch team={away} ratingsMap={awayRatingsMap} flip />
+        <Pitch team={away} ratingsMap={awayRatingsMap} motmSet={awayMotm} flip />
       </div>
     </div>
   )
