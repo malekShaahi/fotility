@@ -21,6 +21,7 @@ export const extractMatchDetail = (apiData) => {
         },
         hasPlayoff: rawContent.hasPlayoff,
         lineup: rawContent.lineup || null,
+        matchFacts: m.content.matchFacts || null,
         stats: rawContent.stats || null,
       },
 
