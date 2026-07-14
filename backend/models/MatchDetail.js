@@ -242,6 +242,7 @@ const matchFactStructure = new mongoose.Schema(
   {
     events: {
       events: [matchFactEvent],
+      penaltyShootoutEvents: [matchFactEvent],
     },
   },
   { _id: false },
