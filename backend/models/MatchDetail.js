@@ -196,12 +196,10 @@ const teamGolsRef = new mongoose.Schema(
 );
 
 // Structure of match facts
-
-const matchFactStructure = new mongoose.Schema(
+const matchFactSwap = new mongoose.Schema(
   {
-    events: {
-      events: [matchFactEvent],
-    },
+    id: Number,
+    name: String,
   },
   { _id: false },
 );
@@ -240,10 +238,11 @@ const matchFactEvent = new mongoose.Schema(
   { _id: false },
 );
 
-const matchFactSwap = new mongoose(
+const matchFactStructure = new mongoose.Schema(
   {
-    id: Number,
-    name: String,
+    events: {
+      events: [matchFactEvent],
+    },
   },
   { _id: false },
 );
