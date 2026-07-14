@@ -195,6 +195,59 @@ const teamGolsRef = new mongoose.Schema(
   { _id: false },
 );
 
+// Structure of match facts
+
+const matchFactStructure = new mongoose.Schema(
+  {
+    events: {
+      events: [matchFactEvent],
+    },
+  },
+  { _id: false },
+);
+
+const matchFactEvent = new mongoose.Schema(
+  {
+    assistInput: String,
+    assistKey: String,
+    assistPlayerId: Number,
+    assistStr: String,
+    awayScore: Number,
+    eventId: Number,
+    fullName: String,
+    goalDescription: String,
+    homeScore: Number,
+    lastName: String,
+    newScore: [Number],
+    overloadTime: Number,
+    overloadTimeStr: String,
+    shortName: String,
+    time: Number,
+    type: String,
+    card: String,
+    eventId: Number,
+    minutesAddedInput: Number,
+    minutesAddedKey: String,
+    minutesAddedStr: String,
+    VAR: {
+      decision: {
+        key: [String],
+        value: [String],
+      },
+    },
+    swap: [matchFactSwap],
+  },
+  { _id: false },
+);
+
+const matchFactSwap = new mongoose(
+  {
+    id: Number,
+    name: String,
+  },
+  { _id: false },
+);
+
 // ساختار کامل
 const matchDetailSchema = new mongoose.Schema({
   matchId: String,
@@ -208,6 +261,7 @@ const matchDetailSchema = new mongoose.Schema({
     },
     hasPlayoff: Boolean,
     lineup: lineupRefSchema,
+    matchFacts: matchFactStructure,
     stats: statusGameSchema,
   },
   general: {
