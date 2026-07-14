@@ -19,6 +19,19 @@ function teamLogoUrl(teamId) {
   return `https://images.fotmob.com/image_resources/logo/teamlogo/${teamId}_small.png`
 }
 
+/**
+ * Extract the surname (last word) from a full name.
+ * Used only for scorer display in the Match Details header.
+ * "Lamine Yamal" → "Yamal", "Virgil van Dijk" → "Dijk"
+ * Falls back to the full name if it's a single word.
+ */
+function toSurname(name) {
+  if (!name) return null
+  const trimmed = name.trim()
+  const parts = trimmed.split(/\s+/)
+  return parts.length > 1 ? parts[parts.length - 1] : trimmed
+}
+
 function positionBucket(positionId) {
   if (positionId == null) return 'MF'
   if (positionId < 20) return 'GK'
@@ -473,25 +486,40 @@ export function mapMatchDetail(raw) {
   const allEvents = [...goalEvents, ...redCardEvents, ...coachEvents, ...filteredIncidents]
     .sort((a, b) => (a.sortMinute ?? 0) - (b.sortMinute ?? 0))
 
-  // ── Goal scorers for scoreboard header ──
+  // ── Goal scorers for scoreboard header (surname only) ──
   const homeGoalScorers = goalEvents
     .filter((e) => e.team === 'home')
-    .map((e) => ({ player: e.player, minute: e.minute, type: e.type }))
+    .map((e) => ({ player: toSurname(e.player), minute: e.minute, type: e.type }))
 
   const awayGoalScorers = goalEvents
     .filter((e) => e.team === 'away')
-    .map((e) => ({ player: e.player, minute: e.minute, type: e.type }))
+    .map((e) => ({ player: toSurname(e.player), minute: e.minute, type: e.type }))
+
+  // ── Red card counts per team ──
+  const homeRedCards = redCardEvents.filter((e) => e.team === 'home').length
+  const awayRedCards = redCardEvents.filter((e) => e.team === 'away').length
 
   // ── Lineups ──
   const hasLineups = !!(lineupHome?.starters?.length && lineupAway?.starters?.length)
 
   // ── Status string ──
+  // Same priority as the list mapper:
+  //   cancelled → "Cancelled"
+  //   finished  → backend reason.short, fallback "FT"
+  //   Non-minute reason.short (HT, ET, Break, Pen, Susp., Postp., AET …) → verbatim
+  //   Running minute (liveTime.short with digits, or matchTime number) → build
+  //   Fallback → "LIVE"
   let statusShort = ''
-  if (isLive) {
+  const isCancelled = !!status?.cancelled
+  if (isCancelled) {
+    statusShort = 'Cancelled'
+  } else if (status?.finished) {
+    statusShort = status?.reason?.short || 'FT'
+  } else if (isLive) {
     const reasonShort = status?.reason?.short ?? ''
     const liveTimeShort = status?.liveTime?.short ?? ''
     const matchTime = status?.matchTime ?? ''
-    if (/\d/.test(reasonShort)) {
+    if (reasonShort && !/\d/.test(reasonShort)) {
       statusShort = reasonShort
     } else if (/\d/.test(liveTimeShort)) {
       statusShort = liveTimeShort
@@ -502,8 +530,6 @@ export function mapMatchDetail(raw) {
     } else {
       statusShort = 'LIVE'
     }
-  } else if (status?.finished) {
-    statusShort = status?.reason?.short || 'FT'
   } else {
     statusShort = status?.reason?.short || ''
   }
@@ -531,6 +557,7 @@ export function mapMatchDetail(raw) {
         long: status?.reason?.long || null,
         finished: !!status?.finished,
         started: !!status?.started,
+        cancelled: isCancelled,
       },
       home: {
         id: homeTeam?.id ?? general?.homeTeam?.id,
@@ -540,6 +567,7 @@ export function mapMatchDetail(raw) {
         fifaRank: homeTeam?.fifaRank ?? null,
         logo: homeTeam?.imageUrl || teamLogoUrl(homeTeam?.id ?? general?.homeTeam?.id),
         goalScorers: homeGoalScorers,
+        redCards: homeRedCards,
       },
       away: {
         id: awayTeam?.id ?? general?.awayTeam?.id,
@@ -549,6 +577,7 @@ export function mapMatchDetail(raw) {
         fifaRank: awayTeam?.fifaRank ?? null,
         logo: awayTeam?.imageUrl || teamLogoUrl(awayTeam?.id ?? general?.awayTeam?.id),
         goalScorers: awayGoalScorers,
+        redCards: awayRedCards,
       },
     },
     events: allEvents,

@@ -8,8 +8,16 @@ function teamLogoUrl(teamId) {
 
 function deriveStatus(raw) {
   if (!raw) return 'UPCOMING'
+  if (raw.cancelled) return 'CANCELLED'
   if (raw.finished) return 'FT'
-  if (raw.started) return 'LIVE'
+  // Prefer the backend's explicit statusShort (HT, ET, Break, Susp., …)
+  // over the generic LIVE label. Only fall back to LIVE when the backend
+  // doesn't provide a useful statusShort.
+  const ss = raw.statusShort
+  if (raw.started) {
+    if (ss && ss !== 'LIVE') return ss
+    return 'LIVE'
+  }
   return 'UPCOMING'
 }
 
@@ -24,8 +32,27 @@ function parseScoreStr(scoreStr) {
  * The liveTime.short from backend may already include "+2'" etc.
  * Fallback: check matchTime + addedTime.
  */
+/**
+ * Build the status/minute string shown on match cards & list views.
+ *
+ * Priority (matches the user requirement exactly):
+ * 1. If cancelled  → "Cancelled"
+ * 2. If finished  → backend reason.short, fallback "FT"
+ * 3. If backend statusShort exists (HT, ET, Pen, Break, Susp., Postp., AET, …)
+ *    → use it verbatim — do NOT replace with a minute.
+ * 4. If liveTime.short contains a digit (e.g. "45+2'") → use it.
+ * 5. If matchTime is a number → build "X'" / "X+Y'".
+ * 6. Fallback → empty string.
+ */
 function buildListMinute(raw, status) {
-  // Backend usually provides liveTime.short with added time, e.g. "45+2'"
+  if (status === 'CANCELLED') return 'Cancelled'
+  if (status === 'FT') return raw?.statusShort || 'FT'
+
+  // Non-minute statusShort from backend (HT, ET, Break, Pen, Susp., Postp., AET …)
+  const ss = raw?.statusShort
+  if (ss && ss !== 'LIVE' && !/\d/.test(ss)) return ss
+
+  // Running minute
   const liveTimeShort = raw?.liveTime?.short
   if (liveTimeShort && /\d/.test(liveTimeShort)) return liveTimeShort
 
@@ -35,7 +62,17 @@ function buildListMinute(raw, status) {
     return addedTime ? `${matchTime}+${addedTime}'` : `${matchTime}'`
   }
 
-  return raw?.statusShort ?? ''
+  return ''
+}
+
+/** Count red cards for a side from list-match raw data. */
+function countRedCards(raw, side) {
+  const teams = Array.isArray(raw?.teams) ? raw.teams : []
+  const idx = side === 'home' ? 0 : 1
+  if (teams[idx]?.redCards != null) return Number(teams[idx].redCards) || 0
+  const key = side === 'home' ? 'homeTeam' : 'awayTeam'
+  if (raw?.[key]?.redCards != null) return Number(raw[key].redCards) || 0
+  return 0
 }
 
 /** GET /leagues → leagueData[] */
@@ -73,6 +110,7 @@ export function mapMatch(raw) {
       short: homeTeam.shortName ?? homeTeam.name,
       score: homeScore,
       logo: teams?.[0]?.imageUrl || teamLogoUrl(homeTeam.id),
+      redCards: countRedCards(raw, 'home'),
     },
     away: {
       id: awayTeam.id,
@@ -80,6 +118,7 @@ export function mapMatch(raw) {
       short: awayTeam.shortName ?? awayTeam.name,
       score: awayScore,
       logo: teams?.[1]?.imageUrl || teamLogoUrl(awayTeam.id),
+      redCards: countRedCards(raw, 'away'),
     },
     venue: raw.venue ?? null,
     kickoff: raw.utcTime,

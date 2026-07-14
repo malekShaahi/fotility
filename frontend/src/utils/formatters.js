@@ -92,12 +92,13 @@ export function ratingColor(r) {
 }
 
 /**
- * A match only counts as "live" if its status says so AND kickoff has actually
- * passed — guards against upstream data mistakenly tagging a fixture as LIVE
- * before it has started.
+ * A match is considered "live" if it has started but not finished and
+ * not cancelled — regardless of whether the clock is running (HT, Break, etc.)
+ * This is used for polling decisions, background themes, and layout logic.
  */
 export function isMatchLive(match) {
-  if (match.status !== 'LIVE') return false
-  if (match.kickoff && new Date(match.kickoff).getTime() > Date.now()) return false
-  return true
+  if (match.status === 'FT' || match.status === 'UPCOMING' || match.status === 'CANCELLED') return false
+  if (match.status === 'LIVE') return true
+  // For non-minute live statuses (HT, ET, Break, …) treat as live
+  return !!match.kickoff && new Date(match.kickoff).getTime() <= Date.now()
 }

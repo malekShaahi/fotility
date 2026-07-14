@@ -59,6 +59,7 @@ export default function Scoreboard({ detail }) {
             highlight={highlightSide === 'home'}
             newScorer={scorePulseSide === 'home'}
             glowColor="var(--color-emerald)"
+            redCards={header?.home?.redCards}
           />
 
           {hasStarted ? (
@@ -97,6 +98,7 @@ export default function Scoreboard({ detail }) {
             highlight={highlightSide === 'away'}
             newScorer={scorePulseSide === 'away'}
             glowColor="var(--color-electric)"
+            redCards={header?.away?.redCards}
           />
         </div>
 
@@ -139,7 +141,7 @@ function ScoreDigit({ value, pulse, accentColor }) {
 /* ────────────────────────────────────────────
    Team column with goal-glow + scorer list
    ──────────────────────────────────────────── */
-function TeamCol({ team, scorers, side, highlight, newScorer, glowColor }) {
+function TeamCol({ team, scorers, side, highlight, newScorer, glowColor, redCards }) {
   const name = team?.name ?? '—'
   const fifaRank = team?.fifaRank
   const goals = Array.isArray(scorers) ? scorers : []
@@ -156,7 +158,16 @@ function TeamCol({ team, scorers, side, highlight, newScorer, glowColor }) {
     >
       <TeamLogo name={name} src={team?.logo} size={48} />
       <div className="text-center">
-        <div className="text-sm font-semibold leading-tight">{name}</div>
+        <div className="flex items-center justify-center gap-1">
+          <div className="text-sm font-semibold leading-tight">{name}</div>
+          {(redCards ?? 0) > 0 && (
+            <span className="inline-flex items-center" aria-label={`${redCards} red card${redCards > 1 ? 's' : ''}`}>
+              {Array.from({ length: redCards }).map((_, i) => (
+                <span key={i} className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: 'var(--color-red)' }} />
+              ))}
+            </span>
+          )}
+        </div>
         {fifaRank != null && (
           <div className="text-[10px] font-mono text-[var(--color-muted)] mt-0.5">
             FIFA #{fifaRank}

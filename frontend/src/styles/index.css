@@ -208,6 +208,59 @@ body::after {
   }
 }
 
+/* ---- Goal celebration: "GOOOOOOOOL!" headline ---- */
+
+/* Bouncy entrance with a hint of motion blur while the letter settles in */
+@keyframes goal-letter-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) translateY(28px);
+    filter: blur(14px);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.4) translateY(-10px);
+    filter: blur(3px);
+  }
+  70% {
+    transform: scale(0.9) translateY(3px);
+    filter: blur(0px);
+  }
+  85% {
+    transform: scale(1.08) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+/* Gentle continuous wave once the letters have landed */
+@keyframes goal-letter-wave {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+/* Pulsing glow behind each letter */
+@keyframes goal-letter-glow {
+  0%, 100% {
+    text-shadow:
+      0 0 10px var(--goal-glow, currentColor),
+      0 0 24px var(--goal-glow, currentColor);
+  }
+  50% {
+    text-shadow:
+      0 0 22px var(--goal-glow, currentColor),
+      0 0 46px var(--goal-glow, currentColor),
+      0 0 68px var(--goal-glow, currentColor);
+  }
+}
+
 /* ---- Better typography defaults ---- */
 h1, h2, h3 {
   letter-spacing: -0.01em;

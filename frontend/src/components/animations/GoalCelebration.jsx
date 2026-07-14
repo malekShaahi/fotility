@@ -1,137 +1,220 @@
 import { motion } from 'framer-motion'
 
+const TEXT = 'GOOOOOOOOOOL!'
+const LETTERS = TEXT.split('')
+const STAGGER = 0.035 // seconds between each letter
+
+/** Particles that burst from center on impact */
+const PARTICLES = Array.from({ length: 16 }, (_, i) => {
+  const angle = (i / 16) * Math.PI * 2
+  const dist = 55 + Math.random() * 60
+  return {
+    x: Math.cos(angle) * dist,
+    y: Math.sin(angle) * dist - 30,
+    size: 2 + Math.random() * 5,
+    delay: 0.4 + Math.random() * 0.15,
+    rotation: Math.random() * 360,
+  }
+})
+
 /**
- * Full-width celebration banner that overlays the Scoreboard.
+ * Broadcast-style goal celebration — Premier League energy.
  *
- * Animation choreography (FotMob-inspired):
- *   0.0 – 0.3 s   Backdrop fades in
- *   0.15 – 0.7 s  Content scales + slides up (easeOutExpo)
- *   0.3 – 0.9 s   "⚽ GOAL!" springs in with bounce
- *   0.45 – 0.85 s Team name fades up
- *   0.6 – 1.0 s   Scorer + minute fades up
- *   0.0 – 2.5 s   Glow orbs pulse (repeating)
- *   3.0 – 3.5 s   Everything fades out
+ * Choreography (~3.5 s total):
+ *   0.00 s   Screen colour flash
+ *   0.00 s   Dark backdrop fades in
+ *   0.15 s   ⚽ drops from above with gravity bounce
+ *   0.50 s   Shockwave rings expand
+ *   0.45 s   Particles burst
+ *   0.50 s   "G O O O O O O O O L !" — each letter springs in sequentially
+ *   1.05 s   Team name (large) slides up
+ *   1.25 s   Scorer · Minute fades in
+ *   3.00 s   Everything fades out
  *
  * Props:
- *   goal  — { side, teamName, scorerName, minute } or null
- *   color — CSS color value (team accent or theme fallback)
+ *   goal  — { side, teamName, scorerName, minute }
+ *   color — CSS colour (team accent or theme fallback)
  */
 export default function GoalCelebration({ goal, color }) {
   return (
     <motion.div
-      className="absolute inset-0 z-40 flex items-center justify-center overflow-hidden rounded-[inherit]"
+      className="absolute inset-0 z-40 flex flex-col items-center justify-center overflow-hidden rounded-[inherit]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{
-        duration: 0.3,
-        ease: 'easeOut',
-      }}
+      transition={{ duration: 0.15 }}
     >
-      {/* ── Dark gradient backdrop ── */}
+      {/* ── Colour flash ── */}
+      <motion.div
+        className="absolute inset-0 rounded-[inherit]"
+        style={{ background: color }}
+        initial={{ opacity: 0.55 }}
+        animate={{ opacity: 0 }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
+      />
+
+      {/* ── Dark radial backdrop ── */}
       <motion.div
         className="absolute inset-0"
         style={{
-          background: `linear-gradient(160deg, ${color}30 0%, rgba(6,7,10,0.88) 50%, ${color}18 100%)`,
+          background: `radial-gradient(ellipse 80% 60% at 50% 40%, ${color}18, transparent 70%), rgba(6,7,10,0.93)`,
         }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.35 }}
+        transition={{ duration: 0.25 }}
       />
 
-      {/* ── Ambient glow orbs ── */}
-      <motion.div
-        className="absolute -top-10 -left-10 w-56 h-56 rounded-full blur-3xl"
-        style={{ background: color }}
-        animate={{
-          scale: [1, 1.4, 1],
-          opacity: [0.08, 0.2, 0.08],
-        }}
-        transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="absolute -bottom-8 -right-8 w-44 h-44 rounded-full blur-3xl"
-        style={{ background: color }}
-        animate={{
-          scale: [1, 1.3, 1],
-          opacity: [0.06, 0.16, 0.06],
-        }}
-        transition={{
-          duration: 2,
-          repeat: Infinity,
-          ease: 'easeInOut',
-          delay: 0.5,
-        }}
-      />
-
-      {/* ── Content ── */}
-      <motion.div
-        className="relative z-10 flex flex-col items-center text-center px-6"
-        initial={{ opacity: 0, scale: 0.9, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.96, y: -8 }}
-        transition={{
-          duration: 0.55,
-          ease: [0.16, 1, 0.3, 1], // easeOutExpo
-        }}
-      >
-        {/* ⚽ GOAL! */}
+      {/* ── Shockwave rings ── */}
+      {[0.5, 0.6, 0.72].map((delay, i) => (
         <motion.div
-          className="flex items-center gap-2.5 mb-3"
-          initial={{ opacity: 0, scale: 0.5, y: 10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{
-            duration: 0.6,
-            delay: 0.15,
-            type: 'spring',
-            stiffness: 200,
-            damping: 12,
+          key={i}
+          className="absolute rounded-full"
+          style={{
+            width: 60 - i * 10,
+            height: 60 - i * 10,
+            border: `2px solid ${color}`,
+            top: '50%',
+            left: '50%',
+            marginTop: -(30 - i * 5),
+            marginLeft: -(30 - i * 5),
           }}
-        >
-          <motion.span
-            className="text-3xl"
-            animate={{ rotate: [0, -12, 8, -4, 0] }}
-            transition={{ duration: 0.8, delay: 0.3, ease: 'easeOut' }}
-          >
-            ⚽
-          </motion.span>
-          <span
-            className="font-display text-3xl lg:text-4xl font-black tracking-tight"
-            style={{ color }}
-          >
-            GOAL!
-          </span>
-        </motion.div>
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: [0, 7], opacity: [0, 0.22, 0] }}
+          transition={{ duration: 1.1 - i * 0.1, delay, ease: 'easeOut' }}
+        />
+      ))}
 
-        {/* Team name */}
-        <motion.p
-          className="text-lg font-semibold text-white mb-1"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.4 }}
-        >
-          {goal?.teamName}
-        </motion.p>
+      {/* ── Burst particles ── */}
+      {PARTICLES.map((p, i) => (
+        <motion.div
+          key={i}
+          className="absolute rounded-full"
+          style={{
+            width: p.size,
+            height: p.size,
+            background: color,
+            top: '50%',
+            left: '50%',
+          }}
+          initial={{ x: 0, y: 0, opacity: 0.85, scale: 1, rotate: 0 }}
+          animate={{
+            x: p.x,
+            y: p.y,
+            opacity: 0,
+            scale: 0,
+            rotate: p.rotation + 90,
+          }}
+          transition={{ duration: 0.7, delay: p.delay, ease: 'easeOut' }}
+        />
+      ))}
 
-        {/* Scorer · Minute */}
-        {(goal?.scorerName || goal?.minute) && (
-          <motion.p
-            className="text-sm text-white/70 font-medium"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.45, duration: 0.4 }}
-          >
-            {goal?.scorerName && <span>{goal.scorerName}</span>}
-            {goal?.scorerName && goal?.minute && (
-              <span className="mx-1.5 opacity-40">·</span>
-            )}
-            {goal?.minute && (
-              <span className="font-mono tabular-nums">{goal.minute}</span>
-            )}
-          </motion.p>
-        )}
+      {/* ── Ball drop with gravity bounce ── */}
+      <motion.div
+        className="relative z-10 select-none"
+        initial={{ y: -120, scale: 0.35, opacity: 0 }}
+        animate={[
+          { y: 0, scale: 1, opacity: 1, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+          { y: -14, scale: 1.06, transition: { duration: 0.12, delay: 0.45, ease: 'easeOut' } },
+          { y: 0, scale: 1, transition: { type: 'spring', stiffness: 380, damping: 12, delay: 0.08 } },
+        ]}
+      >
+        {/* Glow behind ball */}
+        <motion.div
+          className="absolute inset-0 rounded-full blur-2xl"
+          style={{ background: color, transform: 'scale(1.6)' }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: [0, 0.3, 0.15] }}
+          transition={{ duration: 0.9, delay: 0.35 }}
+        />
+        {/* Shadow */}
+        <motion.div
+          className="absolute rounded-full"
+          style={{
+            width: 48, height: 8, background: 'rgba(0,0,0,0.35)',
+            filter: 'blur(5px)', bottom: -20, left: '50%', marginLeft: -24,
+          }}
+          initial={{ scaleX: 0.4, opacity: 0 }}
+          animate={[
+            { scaleX: 1.2, opacity: 0.5, transition: { duration: 0.45, ease: 'easeOut' } },
+            { scaleX: 0.85, opacity: 0.25, transition: { duration: 0.25, delay: 0.45 } },
+          ]}
+        />
+        {/* Ball */}
+        <motion.span
+          className="relative block text-7xl lg:text-8xl leading-none"
+          style={{ filter: 'drop-shadow(0 4px 16px rgba(0,0,0,0.5))' }}
+          animate={{ rotate: [0, 18, -10, 6, 0] }}
+          transition={{ duration: 0.7, delay: 0.45, ease: 'easeOut' }}
+        >
+          ⚽
+        </motion.span>
       </motion.div>
+
+      {/* ── "GOOOOOOOOOOL!" — staggered letters ── */}
+      <div className="relative z-10 flex items-end justify-center mt-2" style={{ height: 38 }}>
+        {LETTERS.map((ch, i) => {
+          const isO = ch === 'O'
+          return (
+            <motion.span
+              key={i}
+              className="font-display font-black tracking-tight leading-none"
+              style={{
+                fontSize: isO ? '1.6rem' : '1.5rem',
+                color: isO ? color : 'rgba(255,255,255,0.75)',
+                textShadow: isO ? `0 0 20px ${color}88, 0 0 40px ${color}44` : 'none',
+                // Wave offset: every O lifts slightly
+                y: isO ? -2 : 0,
+              }}
+              initial={{ opacity: 0, scale: 0.2, y: 28, rotate: -20, filter: 'blur(4px)' }}
+              animate={{
+                opacity: 1,
+                scale: [0.2, 1.2, 1],
+                y: isO ? -2 : 0,
+                rotate: [-20, 4, 0],
+                filter: 'blur(0px)',
+              }}
+              transition={{
+                duration: 0.5,
+                delay: 0.5 + i * STAGGER,
+                type: 'spring',
+                stiffness: 280,
+                damping: 13,
+              }}
+            >
+              {ch}
+            </motion.span>
+          )
+        })}
+      </div>
+
+      {/* ── Team name (large) ── */}
+      <motion.p
+        className="relative z-10 text-lg font-bold text-white mt-2 tracking-wide"
+        initial={{ opacity: 0, y: 14, scale: 0.9 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ delay: 1.05, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+      >
+        {goal?.teamName}
+      </motion.p>
+
+      {/* ── Scorer · Minute ── */}
+      {(goal?.scorerName || goal?.minute) && (
+        <motion.p
+          className="relative z-10 text-sm text-white/60 font-medium mt-0.5"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.25, duration: 0.4, ease: 'easeOut' }}
+        >
+          {goal?.scorerName && <span>{goal.scorerName}</span>}
+          {goal?.scorerName && goal?.minute && (
+            <span className="mx-2 opacity-30">|</span>
+          )}
+          {goal?.minute && (
+            <span className="font-mono tabular-nums">{goal.minute}</span>
+          )}
+        </motion.p>
+      )}
     </motion.div>
   )
 }

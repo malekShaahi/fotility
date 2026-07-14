@@ -32,6 +32,7 @@ export default function HeroBanner({ matches, loading }) {
   const currentMatch = list[idx] ?? null
   const isLive = currentMatch ? isMatchLive(currentMatch) : false
   const isUpcoming = currentMatch?.status === 'UPCOMING'
+  const isStarted = !isUpcoming
   const scorer = useGoalFlash(currentMatch?.home?.score, currentMatch?.away?.score, isLive)
 
   // Auto-advance carousel every 6s
@@ -119,15 +120,8 @@ export default function HeroBanner({ matches, loading }) {
         <div className="relative z-10 p-6 lg:p-9">
           {/* Status badge + league info */}
           <div className="flex items-center justify-center gap-2 mb-4">
-            {isLive ? (
-              <LiveBadge minute={match?.minute ?? ''} size="md" />
-            ) : match?.status === 'FT' ? (
-              <span
-                className="text-xs font-mono px-2.5 py-1 rounded-full"
-                style={{ color: 'var(--color-muted)', background: 'rgba(255,255,255,0.06)' }}
-              >
-                Full-time
-              </span>
+            {isStarted ? (
+              <LiveBadge minute={match?.minute || match?.status || ''} size="md" />
             ) : null}
             {match?.leagueName && (
               <span className="text-xs font-medium text-[var(--color-muted)]">
@@ -149,7 +143,7 @@ export default function HeroBanner({ matches, loading }) {
 
           {/* Teams + Score */}
           <div className="flex items-center justify-center gap-6 lg:gap-10 mx-auto max-w-xl">
-            <TeamBlock team={match?.home ?? {}} />
+            <TeamBlock team={match?.home ?? {}} redCards={match?.home?.redCards} />
             <div className="flex flex-col items-center gap-1 px-2">
               {isUpcoming ? (
                 <span className="font-display text-lg font-medium text-[var(--color-muted)] tracking-tight">vs</span>
@@ -162,7 +156,7 @@ export default function HeroBanner({ matches, loading }) {
                 <span className="text-[11px] font-mono text-[var(--color-muted)]">{match.venue}</span>
               )}
             </div>
-            <TeamBlock team={match?.away ?? {}} align="right" />
+            <TeamBlock team={match?.away ?? {}} redCards={match?.away?.redCards} />
           </div>
         </div>
 
@@ -206,12 +200,21 @@ export default function HeroBanner({ matches, loading }) {
   )
 }
 
-function TeamBlock({ team, align = 'left' }) {
+function TeamBlock({ team, redCards, align = 'left' }) {
   const t = team ?? {}
   return (
     <div className={`flex flex-col items-center gap-2 w-24 ${align === 'right' ? 'items-center' : ''}`}>
       <TeamLogo name={t.name} src={t.logo} size={44} />
-      <span className="text-sm font-semibold text-center leading-tight max-w-[100px]">{t.name ?? '—'}</span>
+      <div className="flex items-center gap-1 text-center leading-tight">
+        <span className="text-sm font-semibold max-w-[100px] truncate">{t.name ?? '—'}</span>
+        {redCards > 0 && (
+          <span className="inline-flex items-center" aria-label={`${redCards} red card${redCards > 1 ? 's' : ''}`}>
+            {Array.from({ length: redCards }).map((_, i) => (
+              <span key={i} className="inline-block w-3 h-3 rounded" style={{ background: 'var(--color-red)' }} />
+            ))}
+          </span>
+        )}
+      </div>
     </div>
   )
 }

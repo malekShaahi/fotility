@@ -50,7 +50,7 @@ export default function MatchDetails() {
   // Auto-refresh polling while match is live
   useEffect(() => {
     if (loading || error) return
-    const isLive = detail?.header?.status?.started && !detail?.header?.status?.finished
+    const isLive = detail?.header?.status?.started && !detail?.header?.status?.finished && !detail?.header?.status?.cancelled
     if (!isLive) return
 
     const tick = () => {
@@ -70,7 +70,7 @@ export default function MatchDetails() {
 
     timerRef.current = setInterval(tick, POLL_INTERVAL)
     return () => clearInterval(timerRef.current)
-  }, [matchId, loading, error, detail?.header?.status?.started, detail?.header?.status?.finished])
+  }, [matchId, loading, error, detail?.header?.status?.started, detail?.header?.status?.finished, detail?.header?.status?.cancelled])
 
   if (loading) {
     return (
