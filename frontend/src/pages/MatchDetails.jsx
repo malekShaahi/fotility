@@ -13,6 +13,8 @@ import Lineups from '@/components/match/Lineups'
 import PlayerRatings from '@/components/match/PlayerRatings'
 import PredictionWidget from '@/components/match/PredictionWidget'
 import HeadToHead from '@/components/match/HeadToHead'
+import FactsSection from '@/components/match/FactsSection'
+import FactGroup from '@/components/match/FactGroup'
 import GlassCard from '@/components/ui/GlassCard'
 
 const POLL_INTERVAL = 15000
@@ -104,6 +106,7 @@ export default function MatchDetails() {
   const momentum = detail?.momentum ?? null
   const prediction = detail?.prediction ?? null
   const h2h = detail?.h2h ?? null
+  const facts = detail?.facts ?? null
 
   const homeShort = header?.home?.short ?? header?.home?.name ?? 'Home'
   const awayShort = header?.away?.short ?? header?.away?.name ?? 'Away'
@@ -127,6 +130,12 @@ export default function MatchDetails() {
         >
           {tab === 'Overview' && (
             <div className="space-y-4">
+              {facts?.matchInfo && (
+                <GlassCard tilt={false} className="p-5">
+                  <FactGroup name={facts.matchInfo.name} items={facts.matchInfo.items} />
+                </GlassCard>
+              )}
+
               {momentum && momentum.length > 0 && (
                 <GlassCard tilt={false} className="p-5">
                   <h3 className="text-sm font-semibold mb-4">Momentum</h3>
@@ -197,6 +206,8 @@ export default function MatchDetails() {
               )}
             </GlassCard>
           )}
+
+          {tab === 'Facts' && <FactsSection facts={facts} />}
 
           {tab === 'H2H' && (
             <HeadToHead

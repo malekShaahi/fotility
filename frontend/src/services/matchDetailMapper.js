@@ -14,6 +14,8 @@
 //   raw.MatchDetailData.header.status — started, finished, reason, liveTime
 //   raw.MatchDetailData.header.teams[0,1] — name, score, id, imageUrl, fifaRank
 
+import { safeStat, formatKickoffFull } from '@/utils/formatters'
+
 function teamLogoUrl(teamId) {
   if (teamId == null) return null
   return `https://images.fotmob.com/image_resources/logo/teamlogo/${teamId}_small.png`
@@ -64,19 +66,26 @@ function mapPlayerRatings(team) {
 //   time             — number, e.g. 15, 90
 //   overloadTime     — number | null, e.g. 2, null
 //   overloadTimeStr  — string | false, e.g. "+2", false
+//   NOTE: the backend sometimes sends the *string* "false" instead of the
+//   boolean false — both must be treated as "no added-time suffix", or it
+//   renders as e.g. "67false".
 //
-// When overloadTimeStr is truthy (not false, not null, not ""):
+// When overloadTimeStr is truthy (not false, not "false", not null, not ""):
 //   e.g. time=90, overloadTimeStr="+2"  →  "90+2'"
 // When overloadTime is a positive number but no string:
 //   e.g. time=90, overloadTime=2        →  "90+2'"
 // Otherwise:
 //   e.g. time=15                         →  "15'"
 
+function hasOverloadStr(str) {
+  return !!str && str !== false && str !== 'false'
+}
+
 function buildMinute(g) {
   const base = g?.time
   if (base == null) return ''
   const str = g?.overloadTimeStr
-  if (str && str !== false) return `${base}${str}'`
+  if (hasOverloadStr(str)) return `${base}${str}'`
   const ot = g?.overloadTime
   if (ot != null && ot > 0) return `${base}+${ot}'`
   return `${base}'`
@@ -228,7 +237,7 @@ function collectIncidentsEvents(incidentsRoot) {
     const base = inc.time
     const str = inc.overloadTimeStr
     let minute = `${base}'`
-    if (str && str !== false) minute = `${base}${str}'`
+    if (hasOverloadStr(str)) minute = `${base}${str}'`
     else if (inc.overloadTime != null && inc.overloadTime > 0) minute = `${base}+${inc.overloadTime}'`
 
     return {
@@ -437,6 +446,264 @@ function flattenStats(statsRoot) {
   return rows
 }
 
+// ─── Facts ──────────────────────────────────────────────────────
+// Backend structure powering this (from prompt.txt / sample payload):
+//   general — matchId, leagueName, leagueRoundName/matchRound, matchTimeUTCDate,
+//             plus optionally venue, referee, attendance, weather (future-proof)
+//   content.matchFacts.events.events            — chronological live fact/event feed
+//   content.matchFacts.events.penaltyShootoutEvents — shootout kicks
+//   content.stats.Periods.All.stats             — already flattened via flattenStats()
+//   content.lineup.{homeTeam,awayTeam}.formation / .coach
+//
+// Every fact is optional. Only fields that exist in the payload are rendered —
+// nothing here assumes a fixed/exhaustive backend schema, and unknown event
+// types degrade gracefully to a generic icon + humanized label instead of
+// being dropped or crashing.
+
+/** Build a fact entry, or null if there's no value to show. */
+function fact(kind, title, value, description = null) {
+  if (value === null || value === undefined || value === '') return null
+  return { id: `${kind}-${title}`, kind, title, value: String(value), description: description || null }
+}
+
+/** "AddedTime" -> "Added Time", "PenaltyShootout" -> "Penalty Shootout" */
+function humanizeType(type) {
+  if (!type) return 'Event'
+  return type.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+}
+
+/** Map a stat row's backend key to an icon kind, via loose keyword matching
+ *  so newly added stat keys still get a sensible (if generic) icon. */
+function kindForStatKey(key) {
+  const k = (key || '').toLowerCase()
+  if (k.includes('posses')) return 'possession'
+  if (k.includes('expected_goals')) return 'xg'
+  if (k.includes('shotsontarget')) return 'shotsOnTarget'
+  if (k.includes('shot')) return 'shots'
+  if (k.includes('corner')) return 'corners'
+  if (k.includes('foul')) return 'fouls'
+  if (k.includes('long_ball')) return 'longBalls'
+  if (k.includes('cross')) return 'crosses'
+  if (k.includes('clearance')) return 'clearances'
+  if (k.includes('keeper_save') || k.includes('save')) return 'saves'
+  if (k.includes('pass')) return 'passAccuracy'
+  if (k.includes('offside')) return 'offsides'
+  return 'default'
+}
+
+function formatStatPair(row) {
+  const h = safeStat(row?.home, row?.format)
+  const a = safeStat(row?.away, row?.format)
+  return `${h} – ${a}`
+}
+
+/** Kind resolution for the live fact/event feed. Keyword-based (not an
+ *  enumerated switch) so unrecognized backend event types still resolve
+ *  to a reasonable icon instead of breaking. */
+function kindForFactEvent(e) {
+  const t = (e?.type || '').toLowerCase()
+  if (t.includes('card')) return (e?.card || '').toLowerCase() === 'red' ? 'redCard' : 'yellowCard'
+  if (t.includes('sub')) return 'substitution'
+  if (t.includes('shootout')) return 'shootout'
+  if (t.includes('missedpenalty') || (t.includes('penalty') && t.includes('miss'))) return 'penaltyMiss'
+  if (t.includes('goal')) {
+    if (e?.ownGoal) return 'ownGoal'
+    if (/penalty/i.test(e?.goalDescription || '')) return 'penaltyGoal'
+    return 'goal'
+  }
+  if (t.includes('var')) return 'var'
+  if (t.includes('injury')) return 'injury'
+  if (t.includes('added') && t.includes('time')) return 'addedTime'
+  if (t === 'half') return 'half'
+  return 'default'
+}
+
+/** Builds a human-readable description for a single fact/event, drawing on
+ *  whichever fields the backend happened to include for that event. */
+function describeFactEvent(e) {
+  const parts = []
+  if (e?.card) parts.push(`${e.card} Card`)
+  if (e?.fullName) parts.push(e.fullName)
+  if (Array.isArray(e?.swap) && e.swap.length === 2 && e.swap[0]?.name && e.swap[1]?.name) {
+    parts.push(`${e.swap[0].name} → ${e.swap[1].name}`)
+  }
+  if (e?.goalDescription) parts.push(e.goalDescription)
+  if (e?.minutesAddedStr) parts.push(e.minutesAddedStr)
+  if (!parts.length) parts.push(humanizeType(e?.type))
+  return parts.join(' · ')
+}
+
+function periodLabel(time) {
+  if (time === 45) return 'Half Time'
+  if (time === 90) return 'Full Time'
+  if (time === 105) return 'End of Extra Time (1st Half)'
+  if (time === 120) return 'End of Extra Time'
+  return 'Period End'
+}
+
+function buildFactMinute(e) {
+  if (e?.time == null) return ''
+  const str = e?.overloadTimeStr
+  if (hasOverloadStr(str)) return `${e.time}${str}'`
+  if (e?.overloadTime != null && e.overloadTime > 0) return `${e.time}+${e.overloadTime}'`
+  return `${e.time}'`
+}
+
+function buildFactFeedItem(e, i) {
+  const kind = kindForFactEvent(e)
+  let title = humanizeType(e?.type)
+  let value = describeFactEvent(e)
+
+  if (kind === 'half') {
+    title = 'Period'
+    value = periodLabel(e?.time)
+  } else if (e?.type === 'PenaltyShootout') {
+    title = 'Penalty Shootout'
+    value = `${e?.homeScore ?? '–'} - ${e?.awayScore ?? '–'}`
+  }
+
+  return {
+    id: `fact-evt-${e?.eventId ?? e?.type ?? 'evt'}-${e?.time ?? i}-${i}`,
+    kind,
+    title,
+    value,
+    minute: buildFactMinute(e),
+    sortMinute: (e?.time ?? 0) + (e?.overloadTime ? e.overloadTime / 100 : 0) + i / 1000,
+  }
+}
+
+function findCaptain(team) {
+  const pool = [...(team?.starters || []), ...(team?.subs || [])]
+  const c = pool.find((p) => p?.isCaptain || p?.captain)
+  return c?.name || null
+}
+
+function findPlayerOfMatch(d, lineupHome, lineupAway) {
+  const direct = d?.content?.matchFacts?.playerOfTheMatch || d?.content?.playerOfTheMatch
+  if (direct) return (typeof direct === 'string' ? direct : direct?.name) || null
+  const pool = [
+    ...(lineupHome?.starters || []), ...(lineupHome?.subs || []),
+    ...(lineupAway?.starters || []), ...(lineupAway?.subs || []),
+  ]
+  const p = pool.find((pl) => pl?.isManOfTheMatch || pl?.manOfTheMatch || pl?.potm)
+  return p?.name || null
+}
+
+/**
+ * Builds the data for the Facts tab: grouped fact cards + a chronological
+ * live event feed. Every group/item is included only when backend data for
+ * it actually exists — nothing is hardcoded or mocked.
+ */
+function buildFacts(d, ctx) {
+  const { flatStats, lineupHome, lineupAway } = ctx
+  const general = d?.general || {}
+  const header = d?.header || {}
+  const status = header?.status || {}
+  const groups = []
+
+  // ── Match Information ── (kept separate from `groups`: rendered in the
+  // Overview tab instead of the Facts tab — see MatchDetails.jsx)
+  const matchInfo = []
+  const venue = general?.venue
+  if (venue) matchInfo.push(fact('venue', 'Venue', typeof venue === 'string' ? venue : venue?.name, venue?.city || null))
+  const referee = general?.referee
+  if (referee) matchInfo.push(fact('referee', 'Referee', typeof referee === 'string' ? referee : referee?.name, referee?.countryName || null))
+  if (general?.attendance != null) {
+    matchInfo.push(fact('attendance', 'Attendance', Number(general.attendance).toLocaleString()))
+  }
+  if (general?.leagueName) matchInfo.push(fact('competition', 'Competition', general.leagueName))
+  const round = general?.leagueRoundName || general?.matchRound
+  if (round) matchInfo.push(fact('round', 'Round', round))
+  const kickoffIso = general?.matchTimeUTCDate?.$date || general?.matchTimeUTCDate
+  if (kickoffIso) matchInfo.push(fact('kickoff', 'Kick-off', formatKickoffFull(kickoffIso)))
+  const matchInfoFacts = matchInfo.filter(Boolean)
+  const matchInfoGroup = matchInfoFacts.length ? { name: 'Match Information', items: matchInfoFacts } : null
+
+  // ── Conditions ──
+  const weather = general?.weather || d?.content?.weather
+  const conditions = []
+  if (weather) {
+    const weatherLabel = typeof weather === 'string' ? weather : (weather?.description || weather?.main)
+    conditions.push(fact('weather', 'Weather', weatherLabel))
+    const temp = weather?.temperature ?? weather?.temp
+    if (temp != null) conditions.push(fact('temperature', 'Temperature', `${temp}°C`))
+    const wind = weather?.wind ?? weather?.windSpeed
+    if (wind != null) conditions.push(fact('wind', 'Wind', `${wind} km/h`))
+  }
+  const conditionFacts = conditions.filter(Boolean)
+  if (conditionFacts.length) groups.push({ name: 'Conditions', items: conditionFacts })
+
+  // ── Live Match ──
+  // "Comment" entries are backend commentary, not real match events — excluded entirely.
+  const rawEvents = d?.content?.matchFacts?.events?.events
+  const eventsArr = Array.isArray(rawEvents)
+    ? rawEvents.filter((e) => e && e.time != null && (e.type || '').toLowerCase() !== 'comment')
+    : []
+  const liveMatch = []
+  const lastAdded = [...eventsArr].reverse().find((e) => /added.?time/i.test(e?.type || ''))
+  if (lastAdded) {
+    liveMatch.push(fact(
+      'addedTime',
+      'Added Time',
+      lastAdded.minutesAddedStr || (lastAdded.minutesAddedInput != null ? `+${lastAdded.minutesAddedInput} min` : null),
+    ))
+  }
+  const varEvent = [...eventsArr].reverse().find((e) => /var/i.test(e?.type || ''))
+  if (varEvent) {
+    liveMatch.push(fact('var', 'VAR Review', varEvent.text || varEvent.reason || humanizeType(varEvent.type)))
+  }
+  const lastEvent = eventsArr[eventsArr.length - 1]
+  if (lastEvent && status?.started && !status?.cancelled) {
+    liveMatch.push(fact('lastEvent', 'Last Event', describeFactEvent(lastEvent), buildFactMinute(lastEvent)))
+  }
+  const liveMatchFacts = liveMatch.filter(Boolean)
+  if (liveMatchFacts.length) groups.push({ name: 'Live Match', items: liveMatchFacts })
+
+  // ── Statistics ──
+  const wantedStatKeys = [
+    'BallPossesion', 'expected_goals', 'total_shots', 'ShotsOnTarget', 'corners',
+    'fouls', 'accurate_passes', 'Offsides', 'long_balls_accurate', 'accurate_crosses',
+    'clearances', 'keeper_saves',
+  ]
+  const statFacts = wantedStatKeys
+    .map((key) => {
+      const row = (flatStats || []).find((s) => s.key === key)
+      if (!row) return null
+      return fact(kindForStatKey(key), row.title, formatStatPair(row))
+    })
+    .filter(Boolean)
+  if (statFacts.length) groups.push({ name: 'Statistics', items: statFacts })
+
+  // ── Team Information ──
+  const teamInfo = []
+  if (lineupHome?.formation || lineupAway?.formation) {
+    teamInfo.push(fact('formation', 'Formation', [lineupHome?.formation, lineupAway?.formation].filter(Boolean).join('  vs  ')))
+  }
+  if (lineupHome?.coach?.name || lineupAway?.coach?.name) {
+    teamInfo.push(fact('coach', 'Coach', [lineupHome?.coach?.name, lineupAway?.coach?.name].filter(Boolean).join(' · ')))
+  }
+  const captain = findCaptain(lineupHome) || findCaptain(lineupAway)
+  if (captain) teamInfo.push(fact('captain', 'Captain', captain))
+  const potm = findPlayerOfMatch(d, lineupHome, lineupAway)
+  if (potm) teamInfo.push(fact('potm', 'Player of the Match', potm))
+  const teamInfoFacts = teamInfo.filter(Boolean)
+  if (teamInfoFacts.length) groups.push({ name: 'Team Information', items: teamInfoFacts })
+
+  // ── Chronological event feed (newest first) ── "Comment" entries excluded (see above).
+  const shootoutEvents = d?.content?.matchFacts?.events?.penaltyShootoutEvents
+  const feedSource = [
+    ...eventsArr,
+    ...(Array.isArray(shootoutEvents)
+      ? shootoutEvents.filter((e) => e && e.time != null && (e.type || '').toLowerCase() !== 'comment')
+      : []),
+  ]
+  const eventFeed = feedSource
+    .map((e, i) => buildFactFeedItem(e, i))
+    .sort((a, b) => b.sortMinute - a.sortMinute)
+
+  return { matchInfo: matchInfoGroup, groups, eventFeed }
+}
+
 // ─── Main mapper ──────────────────────────────────────────────────
 
 export function mapMatchDetail(raw) {
@@ -541,6 +808,10 @@ export function mapMatchDetail(raw) {
   const awayId = awayTeam?.id ?? general?.awayTeam?.id
   const h2h = mapH2H(content?.h2h, homeId, awayId)
 
+  // ── Facts ──
+  const flatStats = flattenStats(content?.stats)
+  const facts = buildFacts(d, { flatStats, lineupHome, lineupAway })
+
   return {
     general: {
       matchId: general?.matchId,
@@ -582,7 +853,8 @@ export function mapMatchDetail(raw) {
     },
     events: allEvents,
     h2h,
-    stats: flattenStats(content?.stats),
+    stats: flatStats,
+    facts,
     lineups: hasLineups
       ? {
           home: { formation: lineupHome?.formation, startXI: mapStartXI(lineupHome?.starters) },

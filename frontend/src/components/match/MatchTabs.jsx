@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 
-const TABS = ['Overview', 'Stats', 'Lineups', 'Timeline', 'H2H']
+const TABS = ['Overview', 'Stats', 'Lineups', 'Timeline', 'Facts', 'H2H']
 
 export default function MatchTabs({ active, onChange }) {
   return (
