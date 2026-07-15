@@ -23,7 +23,9 @@ function teamLogoUrl(teamId) {
 
 /**
  * Extract the surname (last word) from a full name.
- * Used only for scorer display in the Match Details header.
+ * Used for scorer display in the Match Details header, and as a
+ * fallback for Lineups player names when the backend doesn't supply
+ * a separate lastName field.
  * "Lamine Yamal" → "Yamal", "Virgil van Dijk" → "Dijk"
  * Falls back to the full name if it's a single word.
  */
@@ -48,59 +50,25 @@ function mapStartXI(starters = []) {
     const hLayout = p?.horizontalLayout
     const x = vLayout?.x ?? hLayout?.y ?? null
     const y = vLayout?.y ?? hLayout?.x ?? null
-    return { num: p?.shirtNumber, name: p?.name, pos: positionBucket(p?.positionId), x, y }
+    return { id: p?.id ?? null, num: p?.shirtNumber, name: p?.lastName || toSurname(p?.name), pos: positionBucket(p?.positionId), x, y }
   })
 }
 
-/** Unwrap a rating value that may arrive as a raw number/string, OR as an
- *  object like { num: "7.4", bgcolor: "...", isTop: false } — the shape the
- *  backend sends once a match has been fully rated (finished / historical).
- *  Live snapshots often send a plain number instead. This is the actual
- *  cause of the regression: finished-match ratings were silently dropped
- *  because Number({num: "7.4"}) is NaN. Returns a finite number or null. */
-function unwrapRatingValue(raw) {
-  if (raw == null) return null
-  const value = typeof raw === 'object' ? (raw.num ?? raw.rating ?? raw.value ?? null) : raw
-  if (value == null) return null
-  const n = Number(value)
-  return !Number.isNaN(n) && n > 0 ? n : null
+/** Substitutes don't need pitch coordinates, just enough to render a row
+ *  and look their rating up in the playerStats-derived map by id. */
+function mapSubs(subs = []) {
+  return (subs || []).map((p) => ({
+    id: p?.id ?? null,
+    num: p?.shirtNumber,
+    name: p?.lastName || toSurname(p?.name),
+    pos: positionBucket(p?.positionId),
+  }))
 }
 
-/** Extract a player's rating from multiple possible backend field paths.
- *  Football APIs frequently rename/reshape this field between versions —
- *  and, critically, between a match's live and finished states (plain
- *  number while live, `{ num, bgcolor, isTop }` object once finished).
- *  Checks lineup performance fields first, then falls back to any
- *  top-level player-statistics fields the payload may carry.
- *  Returns null when no valid numeric rating is found. */
-function extractRating(p) {
-  if (!p) return null
-  const perf = p?.performance
-  const stats = p?.stats ?? p?.playerStats
-  // Try multiple field paths in order of specificity, covering:
-  //  - ratings nested in lineup performance data
-  //  - ratings nested in a separate player-statistics blob
-  //  - ratings sitting directly on the player object
-  const candidates = [
-    perf?.rating,
-    perf?.seasonRating,
-    perf?.matchRating,
-    stats?.rating,
-    stats?.seasonRating,
-    stats?.matchRating,
-    p?.rating,
-    p?.seasonRating,
-    p?.matchRating,
-  ]
-  for (const v of candidates) {
-    const n = unwrapRatingValue(v)
-    if (n != null) return n
-  }
-  return null
-}
-
-/** Man of the Match: check multiple common backend field paths, including
- *  the `isTop` flag that can live inside a wrapped rating object. */
+/** Man of the Match: check multiple common backend field paths on the
+ *  lineup player object. (Ratings themselves never come from here —
+ *  see mapPlayerRatings below, which reads exclusively from
+ *  content.playerStats.) */
 function isManOfMatch(p) {
   const wrappedRating = p?.performance?.rating
   return !!(p?.isManOfTheMatch || p?.manOfTheMatch || p?.potm
@@ -109,18 +77,37 @@ function isManOfMatch(p) {
     || (wrappedRating && typeof wrappedRating === 'object' && wrappedRating.isTop))
 }
 
-function mapPlayerRatings(team) {
-  const pool = [...(team?.starters || []), ...(team?.subs || [])]
-  // Include ALL players who have a valid rating (not just top 5)
-  // so the Lineups pitch view can show per-player ratings.
-  const rated = pool
-    .map((p) => {
-      const rating = extractRating(p)
-      return { name: p?.name, rating, isMotm: isManOfMatch(p) }
-    })
-    .filter((p) => p.rating != null)
-    .sort((a, b) => b.rating - a.rating)
-  return rated
+function buildMotmIds(lineupHome, lineupAway) {
+  const pool = [
+    ...(lineupHome?.starters || []), ...(lineupHome?.subs || []),
+    ...(lineupAway?.starters || []), ...(lineupAway?.subs || []),
+  ]
+  return pool.filter(isManOfMatch).map((p) => String(p?.id)).filter(Boolean)
+}
+
+/** The backend's single source of truth for match ratings is
+ *  content.playerStats — an object keyed by player id, each entry
+ *  carrying a "top_stats" block with a "FotMob rating" value. Ratings
+ *  are never computed client-side; a player simply has no rating if
+ *  this doesn't yield a finite positive number. */
+function extractPlayerStatRating(entry) {
+  const topStats = (entry?.stats || []).find((s) => s?.key === 'top_stats')
+  const raw = topStats?.stats?.['FotMob rating']?.stat?.value
+  const n = Number(raw)
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
+/** Flat { [playerId]: rating } map built from content.playerStats. */
+function mapPlayerRatings(playerStats) {
+  const out = {}
+  if (!playerStats || typeof playerStats !== 'object') return out
+  Object.keys(playerStats).forEach((key) => {
+    const entry = playerStats[key]
+    const id = entry?.id ?? key
+    const rating = extractPlayerStatRating(entry)
+    if (rating != null) out[String(id)] = rating
+  })
+  return out
 }
 
 // ─── Minute formatting ────────────────────────────────────────────
@@ -927,20 +914,27 @@ export function mapMatchDetail(raw) {
     facts,
     lineups: hasLineups
       ? {
-          home: { formation: lineupHome?.formation, startXI: mapStartXI(lineupHome?.starters) },
-          away: { formation: lineupAway?.formation, startXI: mapStartXI(lineupAway?.starters) },
+          home: {
+            formation: lineupHome?.formation,
+            startXI: mapStartXI(lineupHome?.starters),
+            subs: mapSubs(lineupHome?.subs),
+          },
+          away: {
+            formation: lineupAway?.formation,
+            startXI: mapStartXI(lineupAway?.starters),
+            subs: mapSubs(lineupAway?.subs),
+          },
         }
       : null,
     // Player ratings are independent of hasLineups (which requires a full
     // starting XI on both sides for the pitch graphic). Ratings must be
     // available for live, finished, historical, ET, and penalty-shootout
     // matches alike — gating on hasLineups caused ratings to disappear
-    // whenever that stricter pitch-layout condition wasn't met. Always
-    // compute from whichever lineup data is present; the UI renders an
-    // explicit empty state when nothing comes back.
+    // whenever that stricter pitch-layout condition wasn't met. Sourced
+    // exclusively from content.playerStats, keyed by player id.
     playerRatings: {
-      home: mapPlayerRatings(lineupHome),
-      away: mapPlayerRatings(lineupAway),
+      byId: mapPlayerRatings(content?.playerStats),
+      motmIds: buildMotmIds(lineupHome, lineupAway),
     },
     momentum: null,
     prediction: null,
