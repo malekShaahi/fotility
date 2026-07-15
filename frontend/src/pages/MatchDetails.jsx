@@ -10,7 +10,6 @@ import StatBar from '@/components/match/StatBar'
 import MomentumChart from '@/components/match/MomentumChart'
 import Timeline from '@/components/match/Timeline'
 import Lineups from '@/components/match/Lineups'
-import PlayerRatings from '@/components/match/PlayerRatings'
 import PredictionWidget from '@/components/match/PredictionWidget'
 import HeadToHead from '@/components/match/HeadToHead'
 import FactsSection from '@/components/match/FactsSection'
@@ -159,15 +158,6 @@ export default function MatchDetails() {
                 ) : (
                   <EmptyState message="No stats available for this match." />
                 )}
-              </GlassCard>
-
-              <GlassCard tilt={false} className="p-5">
-                <h3 className="text-sm font-semibold mb-4">Player Ratings</h3>
-                <PlayerRatings
-                  ratings={playerRatings}
-                  homeName={header?.home?.name ?? 'Home'}
-                  awayName={header?.away?.name ?? 'Away'}
-                />
               </GlassCard>
             </div>
           )}
