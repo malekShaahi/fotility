@@ -23,6 +23,7 @@ export const extractMatchDetail = (apiData) => {
         lineup: rawContent.lineup || null,
         matchFacts: m.content.matchFacts || null,
         stats: rawContent.stats || null,
+        playerStats: m.content.playerStats || null,
       },
 
       general: m.general || {},
