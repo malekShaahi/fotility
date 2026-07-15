@@ -1,4 +1,4 @@
-import mongoose, { Mongoose } from "mongoose";
+import mongoose, { Mongoose, Schema } from "mongoose";
 // اطلاعات تیم
 const teamRefSchema = new mongoose.Schema(
   { id: Number, name: String },
@@ -248,6 +248,37 @@ const matchFactStructure = new mongoose.Schema(
   { _id: false },
 );
 
+// player rating
+
+const playerRatingStats = new mongoose.Schema(
+  {
+    title: String,
+    key: String,
+    stats: {
+      "FotMob rating": {
+        key: String,
+        stat: {
+          value: Number,
+        },
+      },
+    },
+  },
+  { _id: false },
+);
+
+const playerRatingStructure = new mongoose.Schema(
+  {
+    id: Number,
+    name: String,
+    positionId: Number,
+    shirtNumber: String,
+    stats: [playerRatingStats],
+    teamName: String,
+    teamId: Number,
+  },
+  { _id: false },
+);
+
 // ساختار کامل
 const matchDetailSchema = new mongoose.Schema({
   matchId: String,
@@ -263,6 +294,10 @@ const matchDetailSchema = new mongoose.Schema({
     lineup: lineupRefSchema,
     matchFacts: matchFactStructure,
     stats: statusGameSchema,
+    playerStats: {
+      type: Map,
+      of: playerRatingStructure,
+    },
   },
   general: {
     awayTeam: teamRefSchema,
