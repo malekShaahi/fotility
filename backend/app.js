@@ -2,9 +2,10 @@ import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import http from "http";
-import { Server } from "socket.io";
 import dataBase from "./database/db.js";
 import startScheduler from "./scheduler/index.js";
+import { initSocket } from "./websocket/index.js";
+import { registerEvents } from "./websocket/events.js";
 // Routers
 import leaguesRoute from "./routers/leagues.route.js";
 import matchesRoute from "./routers/matches.route.js";
@@ -14,17 +15,16 @@ const app = express();
 // create http server
 const server = http.createServer(app);
 
+// crate Socket server
+
+const io = initSocket(server);
+
+// regiseter events for websocket
+registerEvents(io);
+
 // middelware setup
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
-// WS Server
-
-const io = new Server(server, {
-  cors: {
-    origin: "*",
-  },
-});
 
 // CORS configuration
 const corsOptions = {
