@@ -1,3 +1,5 @@
+import { hashData } from "../utils/chackUpdated.js";
+
 export const extractMatchDetail = (apiData) => {
   const matchDetails = Array.isArray(apiData) ? apiData : [];
 
@@ -12,7 +14,7 @@ export const extractMatchDetail = (apiData) => {
 
     const safeMatches = Array.isArray(rawH2h.matches) ? rawH2h.matches : [];
 
-    return {
+    const saveData = {
       matchId: m.general.matchId,
       content: {
         h2h: {
@@ -39,5 +41,6 @@ export const extractMatchDetail = (apiData) => {
         teams: m.header?.teams || [],
       },
     };
+    return saveData;
   });
 };
