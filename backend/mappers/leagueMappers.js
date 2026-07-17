@@ -1,3 +1,5 @@
+import { hashData } from "../utils/chackUpdated.js";
+
 const mapStanding = (t) => ({
   teamId: t.id,
   name: t.name,
@@ -98,6 +100,7 @@ export const extractMatches = (apiData, leagueId, season) => {
     statusShort: m.status?.reason?.short || null,
     statusLong: m.status?.reason?.long || null,
     pageUrl: m.pageUrl,
+    apiHash: hashData(m),
   }));
 };
 
