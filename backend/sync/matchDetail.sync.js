@@ -3,6 +3,7 @@ import dataBase from "../database/db.js";
 import Match from "../models/Match.js";
 import MatchDitail from "../models/MatchDetail.js";
 import getMatchDetail from "../services/matchDetail.service.js";
+import { getIO } from "../websocket/index.js";
 import { extractMatchDetail } from "../mappers/matchMappers.js";
 import { acquire, release } from "../utils/lockManager.js";
 import { hashData } from "../utils/chackUpdated.js";
@@ -23,12 +24,24 @@ const updateMatchDitail = async (mId) => {
       return;
     }
 
-    await MatchDitail.findOneAndUpdate(
-      { "general.matchId": mId },
-      { $set: { ...detail, apiHash: newHash } },
-      { upsert: true },
-    );
+    for (const d of detail) {
+      await MatchDitail.findOneAndUpdate(
+        { "general.matchId": mId },
+        { $set: d, apiHash: newHash },
+        { upsert: true },
+      );
+    }
 
+    // send on websocket
+    const data = await MatchDitail.findOne({ matchId: mId });
+
+    // console.log(`match id: ${mId}, data: ${data}`);
+    const io = getIO();
+    // log for check ws connection
+    // console.log("ROOMS:", io.sockets.adapter.rooms);
+    // console.log("EMIT TO:", `match:${mId}`);
+    io.to(`match:${mId}`).emit("match-update", data);
+    // log the updated match
     console.log(`Match ${mId} details updated`);
   } catch (error) {
     console.log(`Update match dital error: ${error.message}`);
