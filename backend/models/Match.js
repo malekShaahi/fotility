@@ -40,8 +40,12 @@ const matchSchema = new mongoose.Schema({
   statusLong: String,
   pageUrl: String,
   teams: [eventTeamDitails],
+  apiHash: String,
 });
 
-matchSchema.index({ leagueId: 1, matchId: 1, utcTime: 1 }, { unique: true });
+matchSchema.index(
+  { leagueId: 1, matchId: 1, utcTime: 1, apiHash: 1 },
+  { unique: true },
+);
 
 export default mongoose.model("Match", matchSchema);
