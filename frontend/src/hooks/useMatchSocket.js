@@ -15,7 +15,6 @@ export default function useMatchSocket(matchId, onUpdate) {
     }
 
     function onMatchUpdate(data) {
-      console.log("🔥 RECEIVED FROM WS:", data);
       onUpdate(data);
     }
 
