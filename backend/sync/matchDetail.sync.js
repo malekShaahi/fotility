@@ -5,6 +5,7 @@ import MatchDitail from "../models/MatchDetail.js";
 import getMatchDetail from "../services/matchDetail.service.js";
 import { extractMatchDetail } from "../mappers/matchMappers.js";
 import { acquire, release } from "../utils/lockManager.js";
+import { hashData } from "../utils/chackUpdated.js";
 
 // dotenv.config();
 
@@ -13,14 +14,21 @@ const updateMatchDitail = async (mId) => {
     // await dataBase();
     const getMatchs = await getMatchDetail(mId);
     const detail = extractMatchDetail(getMatchs);
+    // GET HASH DATA
+    const newHash = await hashData(detail);
+    const old = await MatchDitail.findOne({ matchId: mId }).select("apiHash");
 
-    for (const d of detail) {
-      await MatchDitail.findOneAndUpdate(
-        { "general.matchId": mId },
-        { $set: d },
-        { upsert: true },
-      );
+    if (old?.apiHash === newHash) {
+      console.log(`Match ${mId} unchanged`);
+      return;
     }
+
+    await MatchDitail.findOneAndUpdate(
+      { "general.matchId": mId },
+      { $set: { ...detail, apiHash: newHash } },
+      { upsert: true },
+    );
+
     console.log(`Match ${mId} details updated`);
   } catch (error) {
     console.log(`Update match dital error: ${error.message}`);
