@@ -282,6 +282,7 @@ const playerRatingStructure = new mongoose.Schema(
 // ساختار کامل
 const matchDetailSchema = new mongoose.Schema({
   matchId: String,
+  apiHash: String,
   content: {
     h2h: {
       matches: {
