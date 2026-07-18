@@ -7,7 +7,7 @@ export default function useHomeLiveSocket(onUpdate) {
       socket.emit("join-home-live");
     }
     function onLiveUpdate(data) {
-      console.log(data);
+      // console.log(data);
       onUpdate(data);
     }
     if (socket.connected) {
