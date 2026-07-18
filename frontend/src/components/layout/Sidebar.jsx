@@ -4,7 +4,7 @@ import { navItems } from '@/utils/navigation'
 
 export default function Sidebar() {
   return (
-    <aside className="hidden lg:flex fixed left-6 top-6 bottom-6 z-40 w-[76px] flex-col items-center justify-between rounded-3xl glass-strong py-6">
+    <aside className="hidden lg:flex sticky top-6 self-start w-[76px] flex-col items-center justify-between rounded-3xl glass-strong py-6 h-[calc(100dvh-3rem)]">
       <div className="flex flex-col items-center gap-8">
         <div
           className="w-10 h-10 rounded-2xl flex items-center justify-center font-display font-bold text-lg"

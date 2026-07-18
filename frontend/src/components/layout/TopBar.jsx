@@ -1,5 +1,6 @@
-import { FiSearch, FiBell } from 'react-icons/fi'
+import { FiSearch, FiBell, FiSun, FiMoon } from 'react-icons/fi'
 import { useNavigate } from 'react-router-dom'
+import { useTheme } from '@/context/ThemeContext'
 
 function getGreeting() {
   const hour = new Date().getHours()
@@ -11,6 +12,7 @@ function getGreeting() {
 
 export default function TopBar() {
   const navigate = useNavigate()
+  const { theme, toggleTheme } = useTheme()
   return (
     <header className="hidden lg:flex items-center justify-between mb-8">
       <div>
@@ -28,6 +30,18 @@ export default function TopBar() {
           <span className="ml-auto shrink-0 font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-white/5 text-[var(--color-muted-dim)]">
             ⌘K
           </span>
+        </button>
+
+        <button
+          onClick={toggleTheme}
+          aria-label="Toggle theme"
+          className="relative w-10 h-10 rounded-2xl glass flex items-center justify-center hover:border-white/20 transition-colors"
+        >
+          {theme === 'light' ? (
+            <FiMoon className="w-[17px] h-[17px] text-[var(--color-muted)]" />
+          ) : (
+            <FiSun className="w-[17px] h-[17px] text-[var(--color-muted)]" />
+          )}
         </button>
 
         <button className="relative w-10 h-10 rounded-2xl glass flex items-center justify-center hover:border-white/20 transition-colors">

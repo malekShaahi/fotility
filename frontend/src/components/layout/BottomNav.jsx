@@ -9,10 +9,10 @@ export default function BottomNav() {
       <div
         className="mx-4 mb-2 flex items-center justify-between rounded-[22px] px-1.5 py-1.5"
         style={{
-          background: 'rgba(18, 20, 26, 0.55)',
+          background: 'color-mix(in srgb, var(--color-void) 55%, transparent)',
           backdropFilter: 'blur(40px) saturate(180%)',
           WebkitBackdropFilter: 'blur(40px) saturate(180%)',
-          border: '0.5px solid rgba(255, 255, 255, 0.08)',
+          border: '0.5px solid color-mix(in srgb, var(--color-white) 8%, transparent)',
           boxShadow: '0 0 0 0.5px rgba(0,0,0,0.3), 0 2px 20px rgba(0,0,0,0.25)',
           paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom))',
         }}

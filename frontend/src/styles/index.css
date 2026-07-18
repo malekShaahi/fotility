@@ -39,6 +39,39 @@
   color-scheme: dark;
 }
 
+/* ---- Light mode: same materials, swapped colors ---- */
+:root.light {
+  color-scheme: light;
+
+  --color-void: #f3f5f8;
+  --color-surface: #ffffff;
+  --color-surface-2: #eef1f5;
+  --color-elevated: #ffffff;
+  --color-border: #dde2e8;
+
+  --color-emerald: #0a9e6e;
+  --color-emerald-dim: #078055;
+  --color-electric: #2f66e0;
+  --color-violet: #7c4fe0;
+  --color-cyan: #0aa8a0;
+  --color-white: #12151c;
+  --color-muted: #5b6472;
+  --color-muted-dim: #838d9c;
+  --color-red: #d93a54;
+  --color-amber: #c9791a;
+}
+
+:root.light body::before {
+  background:
+    radial-gradient(60% 45% at 12% -8%, rgba(10, 158, 110, 0.12), transparent 60%),
+    radial-gradient(55% 40% at 100% 0%, rgba(47, 102, 224, 0.1), transparent 60%),
+    radial-gradient(70% 50% at 50% 110%, rgba(124, 79, 224, 0.08), transparent 60%);
+}
+
+:root.light body::after {
+  opacity: 0.02;
+}
+
 * {
   -webkit-tap-highlight-color: transparent;
 }
@@ -113,17 +146,21 @@ body::after {
 /* ---- Reusable material classes ---- */
 
 .glass {
-  background: linear-gradient(180deg, rgba(23, 27, 36, 0.72), rgba(13, 16, 22, 0.68));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-elevated) 72%, transparent),
+    color-mix(in srgb, var(--color-surface) 68%, transparent)
+  );
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid color-mix(in srgb, var(--color-white) 6%, transparent);
 }
 
 .glass-strong {
-  background: rgba(10, 12, 16, 0.82);
+  background: color-mix(in srgb, var(--color-void) 82%, transparent);
   backdrop-filter: blur(28px) saturate(160%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid color-mix(in srgb, var(--color-white) 8%, transparent);
 }
 
 .gradient-border {
@@ -273,7 +310,7 @@ main > div > div {
 
 /* ---- Better card hover states ---- */
 .glass:hover {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: color-mix(in srgb, var(--color-white) 10%, transparent);
 }
 
 /* ---- Mobile responsiveness ---- */
