@@ -1,6 +1,6 @@
 export const registerEvents = (io) => {
   io.on("connection", (socket) => {
-    console.log("web socket connected", socket.id);
+    // console.log("web socket connected", socket.id);
 
     socket.on("join-match", (matchId) => {
       // console.log(`Joined: ${matchId}`);
