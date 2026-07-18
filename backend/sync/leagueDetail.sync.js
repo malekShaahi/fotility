@@ -13,6 +13,7 @@ import {
   extractMatches,
   extractPlayoff,
 } from "../mappers/leagueMappers.js";
+import { getIO } from "../websocket/index.js";
 
 // dotenv.config();
 
@@ -54,6 +55,13 @@ const updateLeagueDetail = async (leagueId) => {
         );
       }
     }
+    const io = getIO();
+    const liveMatches = await Match.find({
+      started: true,
+      finished: false,
+      cancelled: false,
+    });
+    io.to("home-live").emit("live-match-update", liveMatches);
 
     const playoff = extractPlayoff(apiData, leagueId, season);
     if (playoff) {
