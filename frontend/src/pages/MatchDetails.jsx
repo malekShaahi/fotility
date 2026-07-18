@@ -53,7 +53,7 @@ export default function MatchDetails() {
   useMatchSocket(matchId, (data) => {
     const mapped = mapMatchDetail(data);
 
-    console.log("MAPPED DATA:", mapped);
+    // console.log("MAPPED DATA:", mapped);
 
     if (mapped) {
       setDetail(mapped);

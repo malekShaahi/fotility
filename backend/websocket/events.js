@@ -13,12 +13,12 @@ export const registerEvents = (io) => {
 
     socket.on("join-home-live", () => {
       socket.join("home-live");
-      console.log(`${socket.id} joined home live`);
+      // console.log(`${socket.id} joined home live`);
     });
 
     socket.on("leave-home-live", () => {
       socket.leave("home-live");
-      console.log(`${socket.id} left home-live`);
+      // console.log(`${socket.id} left home-live`);
     });
   });
 };

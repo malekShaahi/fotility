@@ -11,7 +11,7 @@ export default function useHomeLiveSocket(onUpdate) {
       onUpdate(data);
     }
     if (socket.connected) {
-      console.log(socket.id);
+      // console.log(socket.id);
 
       socket.emit("join-home-live");
     }
