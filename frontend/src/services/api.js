@@ -37,7 +37,7 @@ export const api = {
   // GET /matches/today
   getMatchesToday: () => request("/matches/today"),
   // GET /matches?date=YYYY-MM-DD
-  getMatchesByDate: (date) => request("/matches", { params: { date } }),
+  getMatchesByDate: (date, signal) => request("/matches", { params: { date }, signal }),
   // GET /matches/live
   getLiveMatches: () => request("/matches/live"),
   // GET /matches/:id
