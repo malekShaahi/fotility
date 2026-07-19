@@ -12,7 +12,7 @@ function getGreeting() {
 
 export default function TopBar() {
   const navigate = useNavigate()
-  const { theme, toggleTheme } = useTheme()
+  const { theme, mode, toggleTheme } = useTheme()
   return (
     <header className="hidden lg:flex items-center justify-between mb-8">
       <div>
@@ -34,7 +34,8 @@ export default function TopBar() {
 
         <button
           onClick={toggleTheme}
-          aria-label="Toggle theme"
+          aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme${mode === 'system' ? ' (currently following system)' : ''}`}
+          title={mode === 'system' ? `System theme: ${theme}` : `Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
           className="relative w-10 h-10 rounded-2xl glass flex items-center justify-center hover:border-white/20 transition-colors"
         >
           {theme === 'light' ? (
@@ -44,7 +45,7 @@ export default function TopBar() {
           )}
         </button>
 
-        <button className="relative w-10 h-10 rounded-2xl glass flex items-center justify-center hover:border-white/20 transition-colors">
+        <button type="button" aria-label="Notifications" className="relative w-10 h-10 rounded-2xl glass flex items-center justify-center hover:border-white/20 transition-colors">
           <FiBell className="w-[17px] h-[17px] text-[var(--color-muted)]" />
           <span
             className="absolute top-2 right-2.5 w-1.5 h-1.5 rounded-full"
@@ -52,8 +53,8 @@ export default function TopBar() {
           />
         </button>
 
-        <div
-          className="w-10 h-10 rounded-2xl cursor-pointer"
+        <button type="button" aria-label="Open profile"
+          className="w-10 h-10 rounded-2xl cursor-pointer transition-transform hover:scale-105 active:scale-95"
           style={{ background: 'linear-gradient(135deg, var(--color-violet), var(--color-electric))' }}
           onClick={() => navigate('/profile')}
         />

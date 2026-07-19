@@ -337,3 +337,18 @@ main > div > div {
     transition-duration: 0.001ms !important;
   }
 }
+/* Native controls inherit the active palette rather than browser defaults. */
+button, input, select, textarea { font: inherit; }
+button:not(:disabled), [role="button"] { touch-action: manipulation; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+input { color: var(--color-white); caret-color: var(--color-emerald); }
+
+/* Hover-only polish never sticks after a tap on touch screens. */
+@media (hover: hover) and (pointer: fine) {
+  .glass:hover { border-color: color-mix(in srgb, var(--color-white) 12%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-pulse, .animate-pulse > * { animation: none !important; }
+}

@@ -94,7 +94,11 @@ export default function HeroBanner({ matches, loading }) {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        onClick={() => match.id != null && typeof match.id === 'number' && navigate(`/match/${match.id}`)}
+        onClick={() => match.id != null && navigate(`/match/${match.id}`)}
+        onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); match.id != null && navigate(`/match/${match.id}`) } }}
+        role="button"
+        tabIndex={match.id != null ? 0 : undefined}
+        aria-label={match.id != null ? `View ${match.home?.name ?? 'home'} versus ${match.away?.name ?? 'away'}` : undefined}
         className="relative rounded-[28px] overflow-hidden cursor-pointer"
         style={{ border: '1px solid rgba(255,255,255,0.07)' }}
       >
@@ -167,7 +171,8 @@ export default function HeroBanner({ matches, loading }) {
       {list.length > 1 && (
         <div className="flex items-center justify-center gap-3 mt-4">
           <button
-            onClick={(e) => { e.stopPropagation(); setIdx((i) => (i - 1 + list.length) % list.length) }}
+            onClick={(e) => { e.stopPropagation(); setIdx((i) => (i - 1 + list.length) % list.length); startTimer() }}
+            aria-label="Previous match"
             className="w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-white/5"
             style={{ border: '1px solid rgba(255,255,255,0.08)' }}
           >
@@ -177,7 +182,9 @@ export default function HeroBanner({ matches, loading }) {
             {list.map((m, i) => (
               <button
                 key={m?.id ?? i}
-                onClick={(e) => { e.stopPropagation(); setIdx(i) }}
+                onClick={(e) => { e.stopPropagation(); setIdx(i); startTimer() }}
+                aria-label={`Show match ${i + 1} of ${list.length}`}
+                aria-current={i === idx ? 'true' : undefined}
                 className="rounded-full transition-all duration-300"
                 style={{
                   width: i === idx ? 20 : 6,
@@ -188,7 +195,8 @@ export default function HeroBanner({ matches, loading }) {
             ))}
           </div>
           <button
-            onClick={(e) => { e.stopPropagation(); setIdx((i) => (i + 1) % list.length) }}
+            onClick={(e) => { e.stopPropagation(); setIdx((i) => (i + 1) % list.length); startTimer() }}
+            aria-label="Next match"
             className="w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-white/5"
             style={{ border: '1px solid rgba(255,255,255,0.08)' }}
           >

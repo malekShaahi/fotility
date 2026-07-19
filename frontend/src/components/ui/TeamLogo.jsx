@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { initials } from '@/utils/formatters'
 
 /**
@@ -8,6 +8,10 @@ import { initials } from '@/utils/formatters'
  */
 export default function TeamLogo({ name, src, size = 28 }) {
   const [errored, setErrored] = useState(!src)
+
+  useEffect(() => {
+    setErrored(!src)
+  }, [src])
 
   if (errored) {
     return (

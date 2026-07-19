@@ -1,4 +1,5 @@
 import { StrictMode } from "react";
+import { MotionConfig } from "framer-motion";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
@@ -11,7 +12,8 @@ import "./styles/index.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <ErrorBoundary>
+    <MotionConfig reducedMotion="user">
+      <ErrorBoundary>
       <ThemeProvider>
         <SocketProvider>
           <BrowserRouter>
@@ -19,6 +21,7 @@ createRoot(document.getElementById("root")).render(
           </BrowserRouter>
         </SocketProvider>
       </ThemeProvider>
-    </ErrorBoundary>
+      </ErrorBoundary>
+    </MotionConfig>
   </StrictMode>,
 );

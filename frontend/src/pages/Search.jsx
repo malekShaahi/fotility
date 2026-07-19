@@ -10,10 +10,13 @@ export default function Search() {
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
   const timerRef = useRef(null)
+  const requestRef = useRef(0)
 
   const search = useCallback((query) => {
+    const requestId = ++requestRef.current
     if (!query.trim()) {
       setResults([])
+      setLoading(false)
       return
     }
     setLoading(true)
@@ -21,10 +24,10 @@ export default function Search() {
       .searchLeagues(query.trim())
       .then((res) => {
         const data = res?.leagueData ?? res?.data ?? res ?? []
-        setResults(Array.isArray(data) ? data : [])
+        if (requestId === requestRef.current) setResults(Array.isArray(data) ? data : [])
       })
-      .catch(() => setResults([]))
-      .finally(() => setLoading(false))
+      .catch(() => { if (requestId === requestRef.current) setResults([]) })
+      .finally(() => { if (requestId === requestRef.current) setLoading(false) })
   }, [])
 
   useEffect(() => {
@@ -39,6 +42,8 @@ export default function Search() {
       <div className="flex items-center gap-2 rounded-2xl glass px-4 py-3 mb-6">
         <FiSearch className="w-4 h-4 text-[var(--color-muted)]" />
         <input
+          type="search"
+          aria-label="Search leagues"
           autoFocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
