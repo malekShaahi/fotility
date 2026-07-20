@@ -44,7 +44,7 @@ const updateMatchDitail = async (mId) => {
     // log the updated match
     console.log(`Match ${mId} details updated`);
   } catch (error) {
-    console.log(`Update match dital error: ${error.message}`);
+    console.log(`Update match detail error: ${error.message}`);
   }
 };
 
@@ -53,7 +53,21 @@ const updateAllMatchDitail = async () => {
 
   try {
     // await dataBase();
-    const matches = await Match.find({}, { matchId: 1, _id: 0 });
+    const matches = await Match.find(
+      {
+        cancelled: false,
+        $or: [
+          { finished: false },
+          {
+            finished: true,
+            utcTime: {
+              $gte: new Date(Date.now() - 24 * 60 * 60 * 1000),
+            },
+          },
+        ],
+      },
+      { matchId: 1, _id: 0 },
+    );
 
     for (const m of matches) {
       await updateMatchDitail(m.matchId);
