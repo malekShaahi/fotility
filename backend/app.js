@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import http from "http";
+import helmet from "helmet";
 import dataBase from "./database/db.js";
 import startScheduler from "./scheduler/index.js";
 import { initSocket } from "./websocket/index.js";
@@ -16,7 +17,6 @@ const app = express();
 const server = http.createServer(app);
 
 // crate Socket server
-
 const io = initSocket(server);
 
 // regiseter events for websocket
@@ -25,6 +25,7 @@ registerEvents(io);
 // middelware setup
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(helmet());
 
 // CORS configuration
 const corsOptions = {
