@@ -5,20 +5,19 @@ export const updateLiveMatch = async () => {
     const now = new Date();
     console.log(now);
 
-    const matches = await Match.find({
-      utcTime: { $lte: now },
-      started: false,
-    });
+    const result = await Match.updateMany(
+      {
+        utcTime: { $lte: now },
+        started: false,
+        finished: false,
+        cancelled: false,
+      },
+      { $set: { started: true } },
+    );
 
-    if (matches.length === 0) return;
+    if (result.modifiedCount === 0) return;
 
-    for (const match of matches) {
-      if (match.cancelled === true) continue;
-      match.started = true;
-      await match.save();
-
-      console.log(`started game:: ${match.matchId}`);
-    }
+    console.log(`Started ${result.modifiedCount} matches`);
   } catch (error) {
     console.error(" Error in updateLiveMatch:", error);
   }
