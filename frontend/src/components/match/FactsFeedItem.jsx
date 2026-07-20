@@ -20,7 +20,7 @@ function FactsFeedItem({ item }) {
       </span>
       <span
         className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-        style={{ background: `${color}1A` }}
+        style={{ background: `color-mix(in srgb, ${color} 10%, transparent)` }}
       >
         <Icon className="w-3.5 h-3.5" style={{ color }} />
       </span>

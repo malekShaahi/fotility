@@ -57,7 +57,7 @@ export default function GoalCelebration({ goal, color }) {
       <motion.div
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(ellipse 80% 60% at 50% 40%, ${color}18, transparent 70%), rgba(6,7,10,0.93)`,
+          background: `radial-gradient(ellipse 80% 60% at 50% 40%, color-mix(in srgb, ${color} 9%, transparent), transparent 70%), rgba(6,7,10,0.93)`,
         }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -111,7 +111,7 @@ export default function GoalCelebration({ goal, color }) {
 
       {/* ── Ball drop with gravity bounce ── */}
       <motion.div
-        className="relative z-10 select-none"
+        className="goal-celebration-ball relative z-10 select-none"
         initial={{ y: -120, scale: 0.35, opacity: 0 }}
         animate={[
           { y: 0, scale: 1, opacity: 1, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
@@ -142,7 +142,7 @@ export default function GoalCelebration({ goal, color }) {
         />
         {/* Ball */}
         <motion.span
-          className="relative block text-7xl lg:text-8xl leading-none"
+          className="goal-celebration-icon relative block text-7xl lg:text-8xl leading-none"
           style={{ filter: 'drop-shadow(0 4px 16px rgba(0,0,0,0.5))' }}
           animate={{ rotate: [0, 18, -10, 6, 0] }}
           transition={{ duration: 0.7, delay: 0.45, ease: 'easeOut' }}
@@ -152,7 +152,7 @@ export default function GoalCelebration({ goal, color }) {
       </motion.div>
 
       {/* ── "GOOOOOOOOOOL!" — staggered letters ── */}
-      <div className="relative z-10 flex items-end justify-center mt-2" style={{ height: 38 }}>
+      <div className="goal-celebration-title relative z-10 flex items-end justify-center mt-2" style={{ height: 38 }}>
         {LETTERS.map((ch, i) => {
           const isO = ch === 'O'
           return (
@@ -160,9 +160,9 @@ export default function GoalCelebration({ goal, color }) {
               key={i}
               className="font-display font-black tracking-tight leading-none"
               style={{
-                fontSize: isO ? '1.6rem' : '1.5rem',
+                fontSize: isO ? 'clamp(1.05rem, 5vw, 1.6rem)' : 'clamp(1rem, 4.7vw, 1.5rem)',
                 color: isO ? color : 'rgba(255,255,255,0.75)',
-                textShadow: isO ? `0 0 20px ${color}88, 0 0 40px ${color}44` : 'none',
+                textShadow: isO ? `0 0 20px color-mix(in srgb, ${color} 53%, transparent), 0 0 40px color-mix(in srgb, ${color} 27%, transparent)` : 'none',
                 // Wave offset: every O lifts slightly
                 y: isO ? -2 : 0,
               }}
@@ -180,6 +180,7 @@ export default function GoalCelebration({ goal, color }) {
                 type: 'spring',
                 stiffness: 280,
                 damping: 13,
+                filter: { type: 'tween', duration: 0.25, ease: 'easeOut' },
               }}
             >
               {ch}

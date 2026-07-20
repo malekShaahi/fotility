@@ -39,7 +39,7 @@ function RatingBadge({ rating, size = 'sm' }) {
   return (
     <span
       className={cls}
-      style={{ background: `${ratingColor(safeRating)}22`, color: ratingColor(safeRating) }}
+      style={{ background: `color-mix(in srgb, ${ratingColor(safeRating)} 13%, transparent)`, color: ratingColor(safeRating) }}
     >
       {safeRating.toFixed(1)}
     </span>

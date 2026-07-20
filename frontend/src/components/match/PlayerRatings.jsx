@@ -44,7 +44,7 @@ export default function PlayerRatings({ ratings, homeName, awayName }) {
                     {rating != null ? (
                       <span
                         className="font-mono text-xs font-bold w-9 h-6 rounded-md flex items-center justify-center shrink-0"
-                        style={{ background: `${ratingColor(rating)}22`, color: ratingColor(rating) }}
+                        style={{ background: `color-mix(in srgb, ${ratingColor(rating)} 13%, transparent)`, color: ratingColor(rating) }}
                       >
                         {rating.toFixed(1)}
                       </span>

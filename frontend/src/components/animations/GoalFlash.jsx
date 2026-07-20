@@ -21,7 +21,7 @@ export default function GoalFlash({ show, color = 'var(--color-emerald)' }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: [0, 0.4, 0] }}
             transition={{ duration: 1 }}
-            style={{ background: `radial-gradient(circle, ${color}55, transparent 70%)` }}
+            style={{ background: `radial-gradient(circle, color-mix(in srgb, ${color} 33%, transparent), transparent 70%)` }}
           />
           {[0, 1, 2].map((i) => (
             <motion.div

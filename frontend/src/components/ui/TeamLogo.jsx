@@ -6,7 +6,7 @@ import { initials } from '@/utils/formatters'
  * Image is always centered (object-fit: contain; object-position: center)
  * and rendered as block to avoid inline-whitespace offset.
  */
-export default function TeamLogo({ name, src, size = 28 }) {
+export default function TeamLogo({ name, src, size = 28, className = '' }) {
   const [errored, setErrored] = useState(!src)
 
   useEffect(() => {
@@ -16,7 +16,7 @@ export default function TeamLogo({ name, src, size = 28 }) {
   if (errored) {
     return (
       <div
-        className="flex items-center justify-center rounded-full font-display font-semibold shrink-0"
+        className={`team-logo flex items-center justify-center rounded-full font-display font-semibold shrink-0 ${className}`}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -36,7 +36,7 @@ export default function TeamLogo({ name, src, size = 28 }) {
 
   return (
     <div
-      className="shrink-0 rounded-full flex items-center justify-center"
+      className={`team-logo shrink-0 rounded-full flex items-center justify-center ${className}`}
       style={{
         display: 'flex',
         alignItems: 'center',

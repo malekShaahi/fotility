@@ -62,7 +62,7 @@ export default function Timeline({ events, homeName }) {
               {/* Timeline node */}
               <span
                 className="absolute -left-7 top-0.5 w-[20px] h-[20px] rounded-full flex items-center justify-center"
-                style={{ background: 'var(--color-surface-2)', border: `1.5px solid ${meta.color}55` }}
+                style={{ background: 'var(--color-surface-2)', border: `1.5px solid color-mix(in srgb, ${meta.color} 33%, transparent)` }}
               >
                 <Icon className="w-[10px] h-[10px]" style={{ color: meta.color }} />
               </span>
@@ -80,9 +80,9 @@ export default function Timeline({ events, homeName }) {
                     <span
                       className="text-[9px] font-bold px-1.5 py-px rounded"
                       style={{
-                        background: `${meta.color}22`,
+                        background: `color-mix(in srgb, ${meta.color} 13%, transparent)`,
                         color: meta.color,
-                        border: `1px solid ${meta.color}44`,
+                        border: `1px solid color-mix(in srgb, ${meta.color} 27%, transparent)`,
                       }}
                     >
                       {meta.badge}

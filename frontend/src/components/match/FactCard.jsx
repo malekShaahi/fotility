@@ -31,19 +31,26 @@ function FactCard({ fact }) {
         opacity: 1,
         y: 0,
         scale: pulse ? 1.03 : 1,
-        backgroundColor: pulse ? `${color}1A` : 'rgba(255,255,255,0.02)',
       }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
-      className="rounded-2xl p-3.5 flex items-start gap-3"
-      style={{ border: '1px solid rgba(255,255,255,0.06)' }}
+      className="relative overflow-hidden rounded-2xl p-3.5 flex items-start gap-3"
+      style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)' }}
     >
+      <motion.span
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{ background: `color-mix(in srgb, ${color} 10%, transparent)` }}
+        initial={false}
+        animate={{ opacity: pulse ? 1 : 0 }}
+        transition={{ duration: 0.4, ease: 'easeOut' }}
+      />
       <span
-        className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-        style={{ background: `${color}1A` }}
+        className="relative w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+        style={{ background: `color-mix(in srgb, ${color} 10%, transparent)` }}
       >
         <Icon className="w-4 h-4" style={{ color }} />
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="relative min-w-0 flex-1">
         <p className="text-[11px] text-[var(--color-muted)] leading-tight truncate">{fact.title}</p>
         <p
           className="text-sm font-semibold leading-snug truncate transition-colors duration-300"

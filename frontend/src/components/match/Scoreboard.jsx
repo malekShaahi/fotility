@@ -19,7 +19,7 @@ export default function Scoreboard({ detail }) {
 
   return (
     <div
-      className="relative rounded-[28px] overflow-hidden mb-5"
+      className="match-scoreboard relative rounded-[28px] overflow-hidden mb-5"
       style={{ border: '1px solid rgba(255,255,255,0.07)' }}
     >
       {/* Background mesh */}
@@ -39,9 +39,9 @@ export default function Scoreboard({ detail }) {
         {activeGoal && <GoalCelebration goal={activeGoal} color={goalColor} />}
       </AnimatePresence>
 
-      <div className="relative z-10 p-6 lg:p-8">
+      <div className="match-scoreboard-inner relative z-10 p-6 lg:p-8">
         {/* Status badge + league */}
-        <div className="flex items-center justify-center gap-2 mb-6">
+        <div className="match-scoreboard-meta flex items-center justify-center gap-2 mb-6">
           <LiveBadge minute={header?.status?.short || ''} size="md" />
           <span className="text-xs text-[var(--color-muted)]">
             {general?.leagueName ?? ''}
@@ -51,7 +51,7 @@ export default function Scoreboard({ detail }) {
         </div>
 
         {/* Teams + Score */}
-        <div className="flex items-start justify-center gap-6 lg:gap-10 mx-auto max-w-lg">
+        <div className="match-scoreboard-grid flex items-start justify-center gap-6 lg:gap-10 mx-auto max-w-lg">
           <TeamCol
             team={header?.home ?? {}}
             scorers={header?.home?.goalScorers}
@@ -63,13 +63,13 @@ export default function Scoreboard({ detail }) {
           />
 
           {hasStarted ? (
-            <div className="font-display text-5xl font-bold tabular-nums tracking-tight px-4 pt-2">
+            <div className="scoreboard-score font-display text-5xl font-bold tabular-nums tracking-tight px-4 pt-2">
               <ScoreDigit
                 value={homeScore}
                 pulse={scorePulseSide === 'home'}
                 accentColor="var(--color-emerald)"
               />
-              <span className="text-[var(--color-muted-dim)] mx-1">-</span>
+              <span className="scoreboard-score-separator text-[var(--color-muted-dim)] mx-1">-</span>
               <ScoreDigit
                 value={awayScore}
                 pulse={scorePulseSide === 'away'}
@@ -103,7 +103,7 @@ export default function Scoreboard({ detail }) {
         </div>
 
         {/* Venue info */}
-        <div className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 mt-7 text-[11px] font-mono text-[var(--color-muted)]">
+        <div className="match-scoreboard-venue flex flex-wrap justify-center gap-x-5 gap-y-1.5 mt-7 text-[11px] font-mono text-[var(--color-muted)]">
           {general?.venue && <span>{general.venue}</span>}
           {general?.referee && <span>Ref: {general.referee}</span>}
           {general?.attendance != null && (
@@ -148,14 +148,18 @@ function TeamCol({ team, scorers, side, highlight, newScorer, glowColor, redCard
 
   return (
     <motion.div
-      className="flex flex-col items-center gap-2.5 w-28 rounded-2xl -m-2 p-2"
-      animate={
-        highlight
-          ? { boxShadow: `0 0 28px ${glowColor}33, 0 0 56px ${glowColor}11` }
-          : { boxShadow: '0 0 0px rgba(0,0,0,0)' }
-      }
-      transition={{ duration: 0.5, ease: 'easeOut' }}
+      className="scoreboard-team relative flex flex-col items-center gap-2.5 w-28 rounded-2xl -m-2 p-2"
     >
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 rounded-2xl"
+        style={{
+          boxShadow: `0 0 28px color-mix(in srgb, ${glowColor} 20%, transparent), 0 0 56px color-mix(in srgb, ${glowColor} 7%, transparent)`,
+        }}
+        initial={false}
+        animate={{ opacity: highlight ? 1 : 0 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+      />
       <TeamLogo name={name} src={team?.logo} size={48} />
       <div className="text-center">
         <div className="flex items-center justify-center gap-1">

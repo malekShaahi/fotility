@@ -144,10 +144,10 @@ export default function MatchDetails() {
   const awayShort = header?.away?.short ?? header?.away?.name ?? "Away";
 
   return (
-    <div>
+    <div className="match-details-page">
       <Link
         to="/"
-        className="inline-flex items-center gap-1 text-sm text-[var(--color-muted)] hover:text-[var(--color-white)] mb-4 transition-colors"
+        className="match-details-back inline-flex items-center gap-1 text-sm text-[var(--color-muted)] hover:text-[var(--color-white)] mb-4 transition-colors"
       >
         <FiChevronLeft className="w-4 h-4" /> Back
       </Link>
@@ -157,6 +157,7 @@ export default function MatchDetails() {
 
       <AnimatePresence mode="wait">
         <motion.div
+          className="match-details-content"
           key={`${id}-${tab}`}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -164,7 +165,7 @@ export default function MatchDetails() {
           transition={{ duration: 0.2 }}
         >
           {tab === "Overview" && (
-            <div className="space-y-4">
+            <div className="match-details-sections space-y-4">
               {facts?.matchInfo && (
                 <GlassCard tilt={false} className="p-5">
                   <FactGroup
@@ -212,7 +213,7 @@ export default function MatchDetails() {
           )}
 
           {tab === "Stats" && (
-            <div className="space-y-4">
+            <div className="match-details-sections space-y-4">
               {/* Live Match card — appears first when the match is live */}
               <LiveMatchCard
                 facts={facts?.liveMatch}
@@ -271,7 +272,7 @@ export default function MatchDetails() {
         </motion.div>
       </AnimatePresence>
 
-      <div className="mt-5 text-center text-[11px] font-mono text-[var(--color-muted-dim)]">
+      <div className="match-details-footer mt-5 text-center text-[11px] font-mono text-[var(--color-muted-dim)]">
         {general?.round ?? ""}
         {general?.round && general?.matchId != null ? " · " : ""}Match #
         {general?.matchId ?? "—"}
