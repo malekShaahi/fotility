@@ -14,15 +14,16 @@ export const updateLiveMatches = async () => {
       finished: false,
       cancelled: false,
     });
-
     if (!liveMatches.length) return;
 
-    await Promise.all(
-      liveMatches.map(async (m) => {
-        await updateLeagueDetail(m.leagueId);
-        await updateMatchDitail(m.matchId);
-      }),
-    );
+    const leagueIds = [...new Set(liveMatches.map((match) => match.leagueId))];
+    // update leagues
+    await Promise.all([
+      ...leagueIds.map((id) => updateLeagueDetail(id)),
+      ...liveMatches.map((match) => updateMatchDitail(match.matchId)),
+    ]);
+    // update mathces
+    // await Promise.all();
   } catch (error) {
     console.error("Error in live update", error.message);
   } finally {
