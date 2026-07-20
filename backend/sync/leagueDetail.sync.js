@@ -92,7 +92,7 @@ const updateAllLeaguesDetails = async () => {
     }
     console.log("Done.");
   } catch (error) {
-    console.log(`error all league ditail update: ${error.message}`);
+    console.log(`error all league detail update: ${error.message}`);
   } finally {
     release("all-league-detail-sync");
   }
