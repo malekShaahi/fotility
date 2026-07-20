@@ -47,6 +47,6 @@ const playoffSchema = new mongoose.Schema({
   updatedAt: { type: Date, default: Date.now },
 });
 
-playoffSchema.index({ leagueId: 1, season: 1 }, { unique: true });
+playoffSchema.index({ leagueId: 1 }, { unique: true });
 
 export default mongoose.model("Playoff", playoffSchema);

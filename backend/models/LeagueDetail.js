@@ -26,6 +26,6 @@ const leagueDetailSchema = new mongoose.Schema({
   updatedAt: { type: Date, default: Date.now },
 });
 
-leagueDetailSchema.index({ leagueId: 1, season: 1 }, { unique: true });
+leagueDetailSchema.index({ leagueId: 1 }, { unique: true });
 
 export default mongoose.model("LeagueDetail", leagueDetailSchema);

@@ -45,6 +45,6 @@ const tableSchema = new mongoose.Schema({
   updatedAt: { type: Date, default: Date.now },
 });
 
-tableSchema.index({ leagueId: 1, season: 1 }, { unique: true });
+tableSchema.index({ leagueId: 1 }, { unique: true });
 
 export default mongoose.model("Table", tableSchema);
