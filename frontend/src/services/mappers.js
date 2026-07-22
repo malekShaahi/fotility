@@ -101,6 +101,7 @@ export function mapMatch(raw) {
     id: Number(raw.matchId),
     leagueId: raw.leagueId ?? raw.parentLeagueId ?? null,
     leagueName: raw.leagueName ?? null,
+    leagueLogo: raw.leagueLogo ?? raw.leagueLogoUrl ?? raw.leagueImageUrl ?? raw.tournament?.logo ?? raw.tournament?.imageUrl ?? null,
     round: raw.roundName ?? raw.round ?? null,
     status,
     minute: buildListMinute(raw, status),

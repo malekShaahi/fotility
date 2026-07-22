@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { FiCalendar, FiChevronLeft, FiChevronRight } from 'react-icons/fi'
 import { toLocalISODate } from '@/utils/dateGroups'
 
@@ -17,12 +17,10 @@ function dateLabel(iso) {
 }
 
 export default function DateNavigation({ selectedDate, onDateChange }) {
-  const today = toLocalISODate(new Date())
-  const isToday = selectedDate === today
   const controlClass = 'h-11 w-11 shrink-0 rounded-xl grid place-items-center transition-colors hover:bg-white/8 active:scale-95'
 
   return (
-    <div className="sticky top-0 z-20 -mx-1 mb-6 px-1 pt-2 pb-3 glass-strong rounded-b-2xl">
+    <div className="sticky top-0 z-20 -mx-1 mb-6 rounded-b-2xl px-1 pt-2 pb-3 glass-strong">
       <div className="flex items-center gap-2 sm:gap-3" aria-label="Match date navigation">
         <button
           type="button"
@@ -70,23 +68,6 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
           <FiChevronRight aria-hidden="true" className="text-xl" />
         </button>
       </div>
-
-      <AnimatePresence>
-        {!isToday && (
-          <motion.button
-            type="button"
-            initial={{ opacity: 0, scale: 0.9, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 8 }}
-            transition={{ duration: 0.18 }}
-            onClick={() => onDateChange(today)}
-            className="fixed bottom-24 right-5 z-30 rounded-full px-4 py-3 text-sm font-semibold shadow-lg lg:bottom-8 lg:right-8"
-            style={{ background: 'var(--color-emerald)', color: '#06070A', boxShadow: '0 10px 30px rgba(18,226,154,0.25)' }}
-          >
-            Today
-          </motion.button>
-        )}
-      </AnimatePresence>
     </div>
   )
 }
