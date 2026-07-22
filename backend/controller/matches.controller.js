@@ -51,13 +51,19 @@ export const getMatchWithDate = async (req, res) => {
     const tomorrow = new Date(startOfDay);
     tomorrow.setDate(tomorrow.getDate() + 1);
 
+    if (isNaN(startOfDay.getTime()))
+      return res.status(400).json({
+        status: "fail",
+        message: "invalid date format",
+      });
+
     const matchData = await Match.find({
       utcTime: { $gte: startOfDay, $lte: tomorrow },
     });
 
-    if (!matchData.length)
+    if (matchData.length === 0)
       return res
-        .status(200)
+        .status(404)
         .json({ status: "fail", message: "no match today" });
 
     return res.status(200).json({ status: "success", matchData });
