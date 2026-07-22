@@ -17,6 +17,7 @@ const userSchema = new mongoose.Schema(
       required: true,
       minLength: [6, "Your password is less than 6 characters long."],
       maxLength: [24, "Your password is longer than 24 characters."],
+      select: false,
     },
     email: {
       type: String,
@@ -61,5 +62,12 @@ userSchema.pre("save", async function () {
   if (this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 12);
 });
+
+userSchema.methods.correctPassword = async function (
+  candidatePasswoed,
+  userPasswird,
+) {
+  return await bcrypt.compare(userPasswird, candidatePasswoed);
+};
 
 export default mongoose.model("User", userSchema);
