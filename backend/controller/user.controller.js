@@ -44,3 +44,37 @@ export const register = async (req, res) => {
     res.status(500).json({ status: "error", message: error.message });
   }
 };
+
+// login logic
+
+export const login = async (req, res) => {
+  try {
+    const { identifier, password } = req.body;
+
+    if (!identifier || !password)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "please enter all required feildes" });
+
+    // find a user with username/password
+    const user = await User.findOne({
+      $or: [{ name: identifier }, { email: identifier }],
+    }).select("+password");
+
+    // cheack user exists and hashed password is correct
+    if (!user || !(await user.correctPassword(password, user.password)))
+      return res.status(401).json({
+        status: "fail",
+        message: "Invalid username/email or password",
+      });
+    // send jwt token
+    const token = signToken(user._id);
+
+    return res
+      .status(200)
+      .json({ status: "success", messgae: `welcome back ${user.name}`, token });
+  } catch (error) {
+    console.error(`login User Error: ${error.message}`);
+    res.status(500).json({ status: "error", message: error.message });
+  }
+};
