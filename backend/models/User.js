@@ -1,0 +1,37 @@
+import mongoose from "mongoose";
+import { isEmail } from "validator";
+
+const userSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      unique: true,
+      required: true,
+      minLength: [3, "Your username is less than 3 characters long."],
+      maxLength: [12, "Your username is longer than 12 characters."],
+    },
+    password: {
+      type: String,
+      required: true,
+      minLength: [6, "Your password is less than 6 characters long."],
+      maxLength: [24, "Your password is longer than 24 characters."],
+    },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      validate: [isEmail, "invalid Email"],
+    },
+    role: {
+      type: String,
+      required: true,
+      default: "user",
+      enum: ["admin", "premium", "user"],
+    },
+    userPic: {
+      type: String,
+      default: "defualt-logo.png",
+    },
+  },
+  { timestamps: true },
+);
