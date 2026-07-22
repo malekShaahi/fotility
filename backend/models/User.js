@@ -35,3 +35,24 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+userSchema
+  .virtual("passwordConfrim")
+  .set(function (value) {
+    this._passwordConfrim = value;
+  })
+  .get(function () {
+    return this._passwordConfrim;
+  });
+
+userSchema.pre("validate", function (next) {
+  if (this.password !== this._passwordConfrim)
+    this.invalidate(
+      "passwordConfrim",
+      "The password does not match the confirmation.",
+    );
+
+  next();
+});
+
+export default mongoose.model("User", userSchema);
