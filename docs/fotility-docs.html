@@ -24,10 +24,10 @@
   --ink4:   #3c445c;
 
   /* Theme Unified */
-  --a:      #06b6d4;
-  --a-l:    #120d0ee;
-  --a-bg:   #06b6d410;
-  --a-brd:  #06b6d430;
+  --a:      #ff6200;
+  --a-l:    #1ff7c1a;
+  --a-bg:   #ff620010;
+  --a-brd:  #ff620030;
 
   --get:    #00e6a4; --get-bg: rgba(0,230,164,0.04); --get-brd: rgba(0,230,164,0.15);
   --post:   #ff6200; --post-bg: rgba(255,98,0,0.04); --post-brd: rgba(255,98,0,0.15);
@@ -342,14 +342,14 @@ const zapiMockData = {
       },
       {
         "label": "token",
-        "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YTYxZjExMWI1MGY4OTQ4OTYyMTgyNTAiLCJpYXQiOjE3ODQ4MDgyNTUsImV4cCI6MTc5MDg1NjI1NX0.A1eomPHJJ-e4U5zd2cOuQeV4k3Uu1ehM76sno_NY310",
+        "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YTYyMmNjNWMyN2E2Y2NhZTcxMjA2NDciLCJpYXQiOjE3ODQ4MTg4ODUsImV4cCI6MTc5MDg2Njg4NX0.EsPk2WTdWbJ7hu_h0UOPY8KCrzAxiGo8l2OzKLQljI8",
         "desc": "Environment Variable"
       }
     ]
   },
   "envVars": {
     "URL": "127.0.0.1:3000",
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YTYxZjExMWI1MGY4OTQ4OTYyMTgyNTAiLCJpYXQiOjE3ODQ4MDgyNTUsImV4cCI6MTc5MDg1NjI1NX0.A1eomPHJJ-e4U5zd2cOuQeV4k3Uu1ehM76sno_NY310"
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YTYyMmNjNWMyN2E2Y2NhZTcxMjA2NDciLCJpYXQiOjE3ODQ4MTg4ODUsImV4cCI6MTc5MDg2Njg4NX0.EsPk2WTdWbJ7hu_h0UOPY8KCrzAxiGo8l2OzKLQljI8"
   },
   "sections": [
     {
@@ -6080,6 +6080,36 @@ const zapiMockData = {
               "role": "user",
               "userPic": "defualt-logo.png"
             }
+          }
+        },
+        {
+          "id": "ep-1-3",
+          "method": "GET",
+          "path": "{{URL}}/api/v1/logout",
+          "summary": "Logout",
+          "description": "Logout",
+          "parameters": [],
+          "requestExample": null,
+          "responseExample": {
+            "status": "success",
+            "message": "Logged out successfully"
+          }
+        },
+        {
+          "id": "ep-1-4",
+          "method": "POST",
+          "path": "{{URL}}/api/v1/change-password",
+          "summary": "Change Password",
+          "description": "Change Password",
+          "parameters": [],
+          "requestExample": {
+            "oldPassword": "pass1234",
+            "newPassword": "test1234",
+            "passwordConfrim": "test1234"
+          },
+          "responseExample": {
+            "status": "fail",
+            "message": "this user not found"
           }
         }
       ]
