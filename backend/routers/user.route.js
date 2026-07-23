@@ -13,5 +13,6 @@ route.get(
   userController.getMe,
 );
 route.get("/logout", isAuthicated, userController.logout);
+route.post("/change-password", isAuthicated, userController.changePassword);
 
 export default route;
