@@ -24,10 +24,10 @@
   --ink4:   #3c445c;
 
   /* Theme Unified */
-  --a:      #ff6200;
-  --a-l:    #1ff7c1a;
-  --a-bg:   #ff620010;
-  --a-brd:  #ff620030;
+  --a:      #3b82f6;
+  --a-l:    #1559cff;
+  --a-bg:   #3b82f610;
+  --a-brd:  #3b82f630;
 
   --get:    #00e6a4; --get-bg: rgba(0,230,164,0.04); --get-brd: rgba(0,230,164,0.15);
   --post:   #ff6200; --post-bg: rgba(255,98,0,0.04); --post-brd: rgba(255,98,0,0.15);
@@ -6004,6 +6004,57 @@ const zapiMockData = {
           "responseExample": {
             "status": "fail",
             "message": "no found any liveMatch"
+          }
+        }
+      ]
+    },
+    {
+      "groupName": "User",
+      "endpoints": [
+        {
+          "id": "ep-1-0",
+          "method": "POST",
+          "path": "{{URL}}/api/v1/register",
+          "summary": "Regester",
+          "description": "Regester",
+          "parameters": [],
+          "requestExample": {
+            "username": "Mamad",
+            "email": "mamad@gmail.com",
+            "password": "test1234",
+            "passwordConfrim": "test1234"
+          },
+          "responseExample": {
+            "status": "success",
+            "message": "Welcome",
+            "createUser": {
+              "name": "mamad",
+              "password": "test1234",
+              "email": "mamad@gmail.com",
+              "role": "user",
+              "userPic": "defualt-logo.png",
+              "_id": "6a61ecb79572bbecba4c4c1e",
+              "createdAt": "2026-07-23T10:28:08.001Z",
+              "updatedAt": "2026-07-23T10:28:08.001Z",
+              "__v": 0
+            },
+            "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YTYxZWNiNzk1NzJiYmVjYmE0YzRjMWUiLCJpYXQiOjE3ODQ4MDI0ODgsImV4cCI6MTc5MDg1MDQ4OH0.ovvYYvLLsknYL-XYn_PeLbrKv2fBLqrhkXbvZnXM0Qc"
+          }
+        },
+        {
+          "id": "ep-1-1",
+          "method": "POST",
+          "path": "{{URL}}/api/v1/login",
+          "summary": "Login",
+          "description": "Login",
+          "parameters": [],
+          "requestExample": {
+            "identifier": "Mamad",
+            "password": "test1234"
+          },
+          "responseExample": {
+            "status": "fail",
+            "message": "Invalid username/email or password"
           }
         }
       ]
