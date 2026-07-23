@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import User from "../models/User.js";
 
 const isAuthicated = async (req, res, next) => {
   try {
@@ -23,12 +24,15 @@ const isAuthicated = async (req, res, next) => {
         .status(401)
         .json({ status: "fail", message: "User not found" });
 
-    req.id = decode.userId;
+    // const userId = decode.userId;
+    const user = await User.findById(decode.userId);
+
+    req.user = user;
 
     next();
   } catch (error) {
     console.log(`Authicated Error: ${error.message}`);
-    res.status(500).json({ status: "error", message: error.message });
+    res.status(500).json({ status: "error", message: "invalid token" });
   }
 };
 
