@@ -1,0 +1,35 @@
+import jwt from "jsonwebtoken";
+
+const isAuthicated = async (req, res, next) => {
+  try {
+    let token;
+
+    if (
+      req.headers.authorization &&
+      req.headers.authorization.startsWith("Bearer")
+    ) {
+      token = req.headers.authorization.split(" ")[1];
+    } else if (req.cookies.token) {
+      token = req.cookies.token;
+    }
+
+    if (!token)
+      return res.status(401).json({ status: "fail", message: "Unauthorized" });
+
+    const decode = jwt.verify(token, process.env.SECRET_KEY);
+
+    if (!decode)
+      return res
+        .status(401)
+        .json({ status: "fail", message: "User not found" });
+
+    req.id = decode.userId;
+
+    next();
+  } catch (error) {
+    console.log(`Authicated Error: ${error.message}`);
+    res.status(500).json({ status: "error", message: error.message });
+  }
+};
+
+export default isAuthicated;
