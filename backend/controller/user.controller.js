@@ -96,13 +96,15 @@ export const login = async (req, res) => {
 // Get Me
 export const getMe = async (req, res) => {
   try {
-    const userId = req.id;
+    const userId = req.user;
 
     if (!userId)
       return res
         .status(401)
         .json({ status: "fail", message: "User not loged in" });
-    const user = await User.findById(req.id).select(
+
+    // find the user
+    const user = await User.findById(userId._id).select(
       "-__v -createdAt -updatedAt",
     );
 
