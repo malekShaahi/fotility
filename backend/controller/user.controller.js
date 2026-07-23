@@ -133,21 +133,22 @@ export const changePassword = async (req, res) => {
   try {
     const { oldPassword, newPassword, passwordConfrim } = req.body;
 
+    // chack all feilds used
     if (!oldPassword || !newPassword || !passwordConfrim)
       return res
         .status(400)
         .json({ status: "fail", message: "All fields are required" });
-
+    // chack newPassword === confrimPassword
     if (newPassword !== passwordConfrim)
       return res
         .status(400)
         .json({ status: "fail", message: "Passwords do not match" });
-
+    // oldPassword !== newPassword
     if (oldPassword === newPassword)
       return res
         .status(400)
         .json({ status: "fail", message: "New password must be different" });
-
+    // req include user Object
     if (!req.user)
       return res
         .status(400)
@@ -156,14 +157,16 @@ export const changePassword = async (req, res) => {
     const user = await User.findById(req.user._id).select("+password");
 
     const isMatch = await user.correctPassword(oldPassword, user.password);
-
+    // curent Password === hashed Password
     if (!isMatch)
       return res
         .status(401)
         .json({ status: "fail", message: "Current password is incorrect" });
-
+    // Set new Password
     user.password = newPassword;
     user.passwordConfrim = passwordConfrim;
+
+    // save user object
     await user.save();
 
     return res
