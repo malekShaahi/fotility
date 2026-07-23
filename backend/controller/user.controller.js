@@ -58,7 +58,10 @@ export const login = async (req, res) => {
 
     // find a user with username/password
     const user = await User.findOne({
-      $or: [{ name: identifier }, { email: identifier }],
+      $or: [
+        { name: identifier.toLowerCase() },
+        { email: identifier.toLowerCase() },
+      ],
     }).select("+password");
 
     // cheack user exists and hashed password is correct
