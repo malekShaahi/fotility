@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import cors from "cors";
 import http from "http";
 import helmet from "helmet";
+import cookieParser from "cookie-parser";
 import dataBase from "./database/db.js";
 import startScheduler from "./scheduler/index.js";
 import { initSocket } from "./websocket/index.js";
@@ -10,6 +11,7 @@ import { registerEvents } from "./websocket/events.js";
 // Routers
 import leaguesRoute from "./routers/leagues.route.js";
 import matchesRoute from "./routers/matches.route.js";
+import userRoute from "./routers/user.route.js";
 // call liberays
 dotenv.config({ path: ".env" });
 const app = express();
@@ -24,6 +26,7 @@ registerEvents(io);
 
 // middelware setup
 app.use(express.json());
+app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 app.use(helmet());
 
@@ -38,6 +41,7 @@ app.use(cors());
 
 app.use("/api/v1/", leaguesRoute);
 app.use("/api/v1/", matchesRoute);
+app.use("/api/v1/", userRoute);
 
 app.use((req, res) => {
   res.status(404).json({
