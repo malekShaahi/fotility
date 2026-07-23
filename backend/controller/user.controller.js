@@ -117,3 +117,12 @@ export const getMe = async (req, res) => {
     return res.status(500).json({ status: "error", message: error.message });
   }
 };
+
+export const logout = (req, res) => {
+  res.clearCookie("token");
+
+  res.status(200).json({
+    status: "success",
+    message: "Logged out successfully",
+  });
+};
