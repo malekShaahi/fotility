@@ -128,3 +128,50 @@ export const logout = (req, res) => {
     message: "Logged out successfully",
   });
 };
+
+export const changePassword = async (req, res) => {
+  try {
+    const { oldPassword, newPassword, passwordConfrim } = req.body;
+
+    if (!oldPassword || !newPassword || !passwordConfrim)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "All fields are required" });
+
+    if (newPassword !== passwordConfrim)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "Passwords do not match" });
+
+    if (oldPassword === newPassword)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "New password must be different" });
+
+    if (!req.user)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "this user not found" });
+
+    const user = await User.findById(req.user._id).select("+password");
+
+    const isMatch = await user.correctPassword(oldPassword, user.password);
+
+    if (!isMatch)
+      return res
+        .status(401)
+        .json({ status: "fail", message: "Current password is incorrect" });
+
+    user.password = newPassword;
+    user.passwordConfrim = passwordConfrim;
+    await user.save();
+
+    return res
+      .status(200)
+      .json({ status: "success", message: "Password changed sucessfuly" });
+  } catch (error) {
+    console.log(`Change password error: ${error.message}`);
+
+    return res.status(500).json({ status: "error", message: error.message });
+  }
+};
