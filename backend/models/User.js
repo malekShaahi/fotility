@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
-import { isEmail } from "validator";
+import validator from "validator";
 
 const userSchema = new mongoose.Schema(
   {
@@ -11,6 +11,7 @@ const userSchema = new mongoose.Schema(
       required: true,
       minLength: [3, "Your username is less than 3 characters long."],
       maxLength: [12, "Your username is longer than 12 characters."],
+      lowercase: true,
     },
     password: {
       type: String,
@@ -23,7 +24,8 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      validate: [isEmail, "invalid Email"],
+      lowercase: true,
+      validate: [validator.isEmail, "invalid Email"],
     },
     role: {
       type: String,
@@ -48,26 +50,24 @@ userSchema
     return this._passwordConfrim;
   });
 
-userSchema.pre("validate", function (next) {
+userSchema.pre("validate", function () {
   if (this.password !== this._passwordConfrim)
     this.invalidate(
       "passwordConfrim",
       "The password does not match the confirmation.",
     );
-
-  next();
 });
 
 userSchema.pre("save", async function () {
-  if (this.isModified("password")) return;
+  if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 12);
 });
 
 userSchema.methods.correctPassword = async function (
   candidatePasswoed,
-  userPasswird,
+  userPassword,
 ) {
-  return await bcrypt.compare(userPasswird, candidatePasswoed);
+  return await bcrypt.compare(candidatePasswoed, userPassword);
 };
 
 export default mongoose.model("User", userSchema);
