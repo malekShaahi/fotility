@@ -17,7 +17,6 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       minLength: [6, "Your password is less than 6 characters long."],
-      maxLength: [24, "Your password is longer than 24 characters."],
       select: false,
     },
     email: {
