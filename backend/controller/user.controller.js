@@ -35,8 +35,14 @@ export const register = async (req, res) => {
     });
 
     const token = signToken(createUser._id);
-
+    // send data to cookie
     return res
+      .cookie("token", token, {
+        httpOnly: true,
+        sameSite: "none",
+        secure: true,
+        maxAge: 80 * 24 * 60 * 60 * 1000,
+      })
       .status(201)
       .json({ status: "success", message: "Welcome", createUser, token });
   } catch (error) {
@@ -72,12 +78,42 @@ export const login = async (req, res) => {
       });
     // send jwt token
     const token = signToken(user._id);
-
+    // send token to cookie
     return res
-      .status(200)
-      .json({ status: "success", messgae: `welcome back ${user.name}`, token });
+      .cookie("token", token, {
+        httpOnly: true,
+        sameSite: "none",
+        secure: true,
+        maxAge: 80 * 24 * 60 * 60 * 1000,
+      })
+      .json({ status: "success", message: `Welcome Back ${user.name}`, token });
   } catch (error) {
     console.error(`login User Error: ${error.message}`);
     res.status(500).json({ status: "error", message: error.message });
+  }
+};
+
+// Get Me
+export const getMe = async (req, res) => {
+  try {
+    const userId = req.id;
+
+    if (!userId)
+      return res
+        .status(401)
+        .json({ status: "fail", message: "User not loged in" });
+    const user = await User.findById(req.id).select(
+      "-__v -createdAt -updatedAt",
+    );
+
+    if (!user)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "not found this user" });
+
+    return res.status(200).json({ status: "success", user });
+  } catch (error) {
+    console.log(`Get Me Error: ${error.message}`);
+    return res.status(500).json({ status: "error", message: error.message });
   }
 };
