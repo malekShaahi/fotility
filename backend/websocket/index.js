@@ -5,7 +5,7 @@ let io;
 export const initSocket = (server) => {
   io = new Server(server, {
     cors: {
-      origin: "*", // ["address"]
+      origin: ["http://localhost:5173", "http://localhost:5174"], // ["address"]
       credentials: true,
     },
   });
