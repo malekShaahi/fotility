@@ -24,10 +24,10 @@
   --ink4:   #3c445c;
 
   /* Theme Unified */
-  --a:      #3b82f6;
-  --a-l:    #1559cff;
-  --a-bg:   #3b82f610;
-  --a-brd:  #3b82f630;
+  --a:      #06b6d4;
+  --a-l:    #120d0ee;
+  --a-bg:   #06b6d410;
+  --a-brd:  #06b6d430;
 
   --get:    #00e6a4; --get-bg: rgba(0,230,164,0.04); --get-brd: rgba(0,230,164,0.15);
   --post:   #ff6200; --post-bg: rgba(255,98,0,0.04); --post-brd: rgba(255,98,0,0.15);
@@ -339,11 +339,17 @@ const zapiMockData = {
         "label": "URL",
         "value": "127.0.0.1:3000",
         "desc": "Environment Variable"
+      },
+      {
+        "label": "token",
+        "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YTYxZjExMWI1MGY4OTQ4OTYyMTgyNTAiLCJpYXQiOjE3ODQ4MDgyNTUsImV4cCI6MTc5MDg1NjI1NX0.A1eomPHJJ-e4U5zd2cOuQeV4k3Uu1ehM76sno_NY310",
+        "desc": "Environment Variable"
       }
     ]
   },
   "envVars": {
-    "URL": "127.0.0.1:3000"
+    "URL": "127.0.0.1:3000",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YTYxZjExMWI1MGY4OTQ4OTYyMTgyNTAiLCJpYXQiOjE3ODQ4MDgyNTUsImV4cCI6MTc5MDg1NjI1NX0.A1eomPHJJ-e4U5zd2cOuQeV4k3Uu1ehM76sno_NY310"
   },
   "sections": [
     {
@@ -6055,6 +6061,25 @@ const zapiMockData = {
           "responseExample": {
             "status": "fail",
             "message": "Invalid username/email or password"
+          }
+        },
+        {
+          "id": "ep-1-2",
+          "method": "GET",
+          "path": "{{URL}}/api/v1/me",
+          "summary": "Me",
+          "description": "Me",
+          "parameters": [],
+          "requestExample": null,
+          "responseExample": {
+            "status": "success",
+            "user": {
+              "_id": "6a61f111b50f894896218250",
+              "name": "mamad",
+              "email": "mamad@gmail.com",
+              "role": "user",
+              "userPic": "defualt-logo.png"
+            }
           }
         }
       ]
