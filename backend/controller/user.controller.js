@@ -190,29 +190,38 @@ export const forgotPassword = async (req, res) => {
       .json({ status: "fail", message: "email  is required" });
 
   try {
+    // Send This to email
+    const resetToken = await crypto.randomBytes(32).toString("hex");
+
+    const hahsedToken = await crypto
+      .createHash("sha256")
+      .update(resetToken)
+      .digest("hex");
+
     const user = await User.findOne({ email });
 
     if (!user)
       return res
         .status(400)
-        .json({ status: "fail", message: "not found this user" });
+        .json({ staus: "fail", message: "not found this user" });
 
-    const token = jwt.sign(
-      { password: user.password },
-      process.env.SECRET_KEY,
-      { expiresIn: "15m" },
-    );
+    // save hashedToken to db
+    user.passwordResetToken = hahsedToken;
+    user.passwordResetExpires = Date.now() + 15 * 60 * 1000;
 
-    const link = `${process.env.CLIENT_URL}reset-password/${user._id}/${token}`;
+    await user.save({ validateBeforeSave: false });
 
-    return res.status(200).json({
+    const link = `${process.env.CLIENT_URL}reset-password/${resetToken}`;
+
+    res.status(200).json({
       status: "success",
-      message: "Password reset details sent to your emai",
+      message: "Password reset details sent to your email",
       link,
     });
   } catch (error) {
-    console.log(`Forgot password Error: ${error.message}`);
-    return res.status(500).json({ status: "error", message: error.message });
+    console.log(`Send Link error: ${error.message}`);
+
+    return res.staus(500).json({ status: "error", message: error.message });
   }
 };
 
@@ -225,48 +234,41 @@ export const resetPassword = async (req, res) => {
       .status(400)
       .json({ status: "fail", message: "All fields are required" });
 
-  if (password !== passwordConfrim)
-    return res
-      .status(400)
-      .json({ status: "fail", message: "Passwords do not match" });
-
   try {
-    const { userId, token } = req.params;
+    const { token } = req.params;
 
-    if (!userId || !token)
+    if (!token)
       return res
         .status(400)
-        .json({ status: "fail", message: "This link is not valid." });
+        .json({ status: "fail", message: "please enter valid link" });
 
-    const user = await User.findById(userId);
+    // hash the token
+    const hahsedToken = await crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    const user = await User.findOne({
+      passwordResetToken: hahsedToken,
+      passwordResetExpires: { $gt: Date.now() },
+    });
+
     if (!user)
-      return res
-        .status(400)
-        .json({ status: "fail", message: "user not found" });
-
-    // difine decoded
-    let decoded;
-
-    try {
-      decoded = jwt.verify(token, process.env.SECRET_KEY);
-    } catch (error) {
-      return res
-        .status(401)
-        .json({ status: "fail", message: "This link has expired." });
-    }
-    if (decoded.password !== user.password)
-      return res.status(400).json({ status: "fail", message: "invalid token" });
+      return res.status(401).json({ status: "fail", message: "expired link" });
 
     user.password = password;
     user.passwordConfrim = passwordConfrim;
+    // remove password token feilds
+    user.passwordResetExpires = undefined;
+    user.passwordResetToken = undefined;
 
     await user.save();
 
     return res
       .status(200)
-      .json({ status: "success", message: "Password reset successful'" });
+      .json({ status: "success", message: "Password reset successful" });
   } catch (error) {
-    console.log(`Reset password Error: ${error.message}`);
+    console.log(`Reset password error ${error.message}`);
     return res.status(500).json({ status: "error", message: error.message });
   }
 };
