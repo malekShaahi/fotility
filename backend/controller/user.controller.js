@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 import User from "../models/User.js";
 
 // create jwt
@@ -243,14 +244,16 @@ export const resetPassword = async (req, res) => {
         .status(400)
         .json({ status: "fail", message: "user not found" });
 
+    // difine decoded
+    let decoded;
+
     try {
-      const decoded = jwt.verify(token, process.env.SECRET_KEY);
+      decoded = jwt.verify(token, process.env.SECRET_KEY);
     } catch (error) {
       return res
         .status(401)
         .json({ status: "fail", message: "This link has expired." });
     }
-
     if (decoded.password !== user.password)
       return res.status(400).json({ status: "fail", message: "invalid token" });
 
