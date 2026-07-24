@@ -178,3 +178,36 @@ export const changePassword = async (req, res) => {
     return res.status(500).json({ status: "error", message: error.message });
   }
 };
+
+// Forgot password logic
+export const forgotPassword = async (req, res) => {
+  const { email } = req.body;
+
+  if (!email)
+    return res
+      .status(400)
+      .json({ status: "fail", message: "email  is required" });
+
+  try {
+    const user = await User.findOne({ email });
+
+    if (!user)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "not found this user" });
+
+    const token = jwt.sign(
+      { password: user.password },
+      process.env.SECRET_KEY,
+      { expiresIn: "15m" },
+    );
+
+    const link = `${process.env.CLIENT_URL}/${user._id}/${token}`;
+
+    res.status(200).json({
+      status: "success",
+      message: "Password reset details sent to your emai",
+      link,
+    });
+  } catch (error) {}
+};
