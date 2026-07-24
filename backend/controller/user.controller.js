@@ -202,12 +202,68 @@ export const forgotPassword = async (req, res) => {
       { expiresIn: "15m" },
     );
 
-    const link = `${process.env.CLIENT_URL}/${user._id}/${token}`;
+    const link = `${process.env.CLIENT_URL}reset-password/${user._id}/${token}`;
 
-    res.status(200).json({
+    return res.status(200).json({
       status: "success",
       message: "Password reset details sent to your emai",
       link,
     });
-  } catch (error) {}
+  } catch (error) {
+    console.log(`Forgot password Error: ${error.message}`);
+    return res.status(500).json({ status: "error", message: error.message });
+  }
+};
+
+// Rest password logic
+export const resetPassword = async (req, res) => {
+  const { password, passwordConfrim } = req.body;
+
+  if (!password || !passwordConfrim)
+    return res
+      .status(400)
+      .json({ status: "fail", message: "All fields are required" });
+
+  if (password !== passwordConfrim)
+    return res
+      .status(400)
+      .json({ status: "fail", message: "Passwords do not match" });
+
+  try {
+    const { userId, token } = req.params;
+
+    if (!userId || !token)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "This link is not valid." });
+
+    const user = await User.findById(userId);
+    if (!user)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "user not found" });
+
+    try {
+      const decoded = jwt.verify(token, process.env.SECRET_KEY);
+    } catch (error) {
+      return res
+        .status(401)
+        .json({ status: "fail", message: "This link has expired." });
+    }
+
+    if (decoded.password !== user.password)
+      return res.status(400).json({ status: "fail", message: "invalid token" });
+
+    user.password = password;
+    user.passwordConfrim = passwordConfrim;
+
+    await user.save();
+
+    return res
+      .status(200)
+      .json({ status: "success", message: "Password reset successful'" });
+  } catch (error) {
+    console.log(`Reset password Error: ${error.message}`);
+    return res.status(500).json({ status: "error", message: error.message });
+  }
 };
