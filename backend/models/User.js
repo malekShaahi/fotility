@@ -36,6 +36,8 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: "defualt-logo.png",
     },
+    passwordResetToken: String,
+    passwordResetExpires: Date,
   },
   { timestamps: true },
 );
