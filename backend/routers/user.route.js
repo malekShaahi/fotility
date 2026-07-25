@@ -1,20 +1,22 @@
 import express from "express";
 import * as userController from "../controller/user.controller.js";
+import * as authController from "../controller/auth.controller.js";
 import isAuthicated from "../middlewares/isAuthicated.js";
 import authorize from "../middlewares/authorize.js";
 const route = express.Router();
 
-route.post("/register", userController.register);
-route.post("/login", userController.login);
+route.post("/register", authController.register);
+route.post("/login", authController.login);
+route.get("/logout", isAuthicated, authController.logout);
+route.post("/change-password", isAuthicated, authController.changePassword);
+route.post("/forgot-password", authController.forgotPassword);
+route.patch("/reset-password/:token", authController.resetPassword);
+
 route.get(
   "/me",
   isAuthicated,
-  authorize("admin", "user"),
-  userController.getMe,
+  authorize("admin", "user", "premium"),
+  authController.getMe,
 );
-route.get("/logout", isAuthicated, userController.logout);
-route.post("/change-password", isAuthicated, userController.changePassword);
-route.post("/forgot-password", userController.forgotPassword);
-route.patch("/reset-password/:token", userController.resetPassword);
 
 export default route;
