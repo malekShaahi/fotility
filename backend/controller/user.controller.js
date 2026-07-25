@@ -88,7 +88,44 @@ export const deleteMe = async (req, res) => {
 
     return res.status(204).json({ status: "success", message: "User deleted" });
   } catch (error) {
-    console.log(`Update user error: ${error.message}`);
+    console.log(`delete user error: ${error.message}`);
+    return res.status(500).json({ status: "error", message: error.message });
+  }
+};
+
+// Admin access logic
+
+// Get All Users
+export const getAllUser = async (req, res) => {
+  try {
+    const user = await User.find({ isDeleted: false }).select(
+      "-userPic -createdAt -updatedAt -__v -isDeleted",
+    );
+    if (user.length === 0)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "not found user " });
+
+    return res.status(200).json({ status: "success", user });
+  } catch (error) {
+    console.log(`get users error: ${error.message}`);
+    return res.status(500).json({ status: "error", message: error.message });
+  }
+};
+// Get Users With Id
+export const getUser = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const user = await User.findById(id).select("-__v");
+
+    if (!user)
+      return res
+        .status(400)
+        .json({ status: 400, message: "Not found any user with this id" });
+
+    return res.status(200).json({ status: "success", user });
+  } catch (error) {
+    console.log(`find by id user error: ${error.message}`);
     return res.status(500).json({ status: "error", message: error.message });
   }
 };

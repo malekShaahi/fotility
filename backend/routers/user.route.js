@@ -5,6 +5,7 @@ import isAuthicated from "../middlewares/isAuthicated.js";
 import authorize from "../middlewares/authorize.js";
 const route = express.Router();
 
+// auth routes
 route.post("/register", authController.register);
 route.post("/login", authController.login);
 route.get("/logout", isAuthicated, authController.logout);
@@ -12,6 +13,7 @@ route.post("/change-password", isAuthicated, authController.changePassword);
 route.post("/forgot-password", authController.forgotPassword);
 route.patch("/reset-password/:token", authController.resetPassword);
 
+// user routes
 route
   .route("/me")
   .get(
@@ -29,5 +31,18 @@ route
     authorize("admin", "user", "premium"),
     userController.deleteMe,
   );
+
+// admin routes
+
+route.get(
+  "/users",
+  isAuthicated,
+  authorize("admin"),
+  userController.getAllUser,
+);
+
+route
+  .route("/users/:id")
+  .get(isAuthicated, authorize("admin"), userController.getUser);
 
 export default route;
