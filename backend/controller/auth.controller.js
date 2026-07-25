@@ -77,6 +77,10 @@ export const login = async (req, res) => {
         status: "fail",
         message: "Invalid username/email or password",
       });
+    if (user.isBan)
+      return res
+        .status(403)
+        .json({ status: "fail", message: "Account banned" });
     // send jwt token
     const token = signToken(user._id);
     // send token to cookie
@@ -177,6 +181,11 @@ export const forgotPassword = async (req, res) => {
       return res
         .status(400)
         .json({ staus: "fail", message: "not found this user" });
+    // check user id banned
+    if (user.isBan)
+      return res
+        .status(403)
+        .json({ status: "fail", message: "Account banned" });
 
     // save hashedToken to db
     user.passwordResetToken = hahsedToken;
