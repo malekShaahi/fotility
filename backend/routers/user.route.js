@@ -32,6 +32,14 @@ route
     userController.deleteMe,
   );
 
+// get user Sessions
+route.get("/users/sessions", isAuthicated, userController.getAllSessions);
+route.patch(
+  "/users/session/:session",
+  isAuthicated,
+  userController.removeSession,
+);
+
 // admin routes
 
 route.get(

@@ -185,3 +185,54 @@ export const updateUserWithId = async (req, res) => {
     return res.status(500).json({ status: "error", message: error.message });
   }
 };
+
+// get all sessions
+export const getAllSessions = async (req, res) => {
+  const { id } = req.user;
+  if (!id)
+    return res.status(403).json({ status: "fail", message: "Unauthorized" });
+
+  try {
+    const user = await User.findById(id).select("-tokenHash");
+    if (!user)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "User not found" });
+
+    const userSessions = user.sessions;
+
+    return res.status(200).json({ status: "success", userSessions });
+  } catch (error) {
+    console.log(`Return user session error: ${error.message}`);
+    return res.status(500).json({ status: "error", message: error.message });
+  }
+};
+
+// Remove Session with id
+export const removeSession = async (req, res) => {
+  const { session } = req.params;
+  try {
+    const user = await User.findOneAndUpdate(
+      { "sessions._id": session },
+      {
+        $pull: {
+          sessions: {
+            _id: session,
+          },
+        },
+      },
+    );
+
+    if (!user)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "Remove session field" });
+
+    return res
+      .status(200)
+      .json({ status: "success", message: "session remove successful" });
+  } catch (error) {
+    console.log(`Remove session error: ${error.message}`);
+    return res.status(500).json({ status: "error", message: error.message });
+  }
+};
