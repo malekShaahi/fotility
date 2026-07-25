@@ -48,12 +48,9 @@ const userSchema = new mongoose.Schema(
     },
     sessions: [
       {
-        sessionId: {
-          type: String,
-          unique: true,
-        },
         tokenHash: {
           type: String,
+          select: false,
         },
         browser: {
           name: String,
@@ -71,7 +68,6 @@ const userSchema = new mongoose.Schema(
           default: Date.now(),
         },
       },
-      { _id: false },
     ],
   },
   { timestamps: true },
