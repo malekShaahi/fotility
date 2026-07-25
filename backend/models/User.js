@@ -46,6 +46,33 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    sessions: [
+      {
+        sessionId: {
+          type: String,
+          unique: true,
+        },
+        tokenHash: {
+          type: String,
+        },
+        browser: {
+          name: String,
+          version: String,
+        },
+        os: {
+          name: String,
+        },
+        device: {
+          model: String,
+        },
+        ip: String,
+        createdAt: {
+          type: Date,
+          default: Date.now(),
+        },
+      },
+      { _id: false },
+    ],
   },
   { timestamps: true },
 );
