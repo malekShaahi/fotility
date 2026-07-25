@@ -173,7 +173,7 @@ export const forgotPassword = async (req, res) => {
 
     const user = await User.findOne({ email });
 
-    if (!user)
+    if (!user || user.isDeleted === true)
       return res
         .status(400)
         .json({ staus: "fail", message: "not found this user" });
