@@ -142,7 +142,7 @@ export const banUser = async (req, res) => {
     if (!user)
       return res
         .status(400)
-        .json({ status: 400, message: "Not found any user with this id" });
+        .json({ status: 400, message: "Error in banned user" });
 
     return res.status(200).json({
       status: "success",
@@ -150,6 +150,38 @@ export const banUser = async (req, res) => {
     });
   } catch (error) {
     console.log(`Ban user error: ${error.message}`);
+    return res.status(500).json({ status: "error", message: error.message });
+  }
+};
+
+// update user
+export const updateUserWithId = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const { name, email, role, ban } = req.body;
+
+    const user = await User.findByIdAndUpdate(
+      id,
+      {
+        name,
+        email,
+        role,
+        isBan: ban,
+      },
+      { returnDocument: "after" },
+    );
+
+    if (!user)
+      return res
+        .status(400)
+        .json({ status: 400, message: "Error in update user" });
+
+    return res.status(200).json({
+      status: "success",
+      user,
+    });
+  } catch (error) {
+    console.log(`Udpate user error: ${error.message}`);
     return res.status(500).json({ status: "error", message: error.message });
   }
 };
