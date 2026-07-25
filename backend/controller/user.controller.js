@@ -129,3 +129,27 @@ export const getUser = async (req, res) => {
     return res.status(500).json({ status: "error", message: error.message });
   }
 };
+
+// Ban user
+export const banUser = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const user = await User.findByIdAndUpdate(id, {
+      userPic: "ban-logo.png",
+      isBan: true,
+    });
+
+    if (!user)
+      return res
+        .status(400)
+        .json({ status: 400, message: "Not found any user with this id" });
+
+    return res.status(200).json({
+      status: "success",
+      message: "User banned successfully",
+    });
+  } catch (error) {
+    console.log(`Ban user error: ${error.message}`);
+    return res.status(500).json({ status: "error", message: error.message });
+  }
+};

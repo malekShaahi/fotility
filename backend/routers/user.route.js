@@ -45,4 +45,12 @@ route
   .route("/users/:id")
   .get(isAuthicated, authorize("admin"), userController.getUser);
 
+// Ban User
+route.patch(
+  "/users/:id/ban",
+  isAuthicated,
+  authorize("admin"),
+  userController.banUser,
+);
+
 export default route;
