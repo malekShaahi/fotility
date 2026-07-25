@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 import User from "../models/User.js";
 
 const isAuthicated = async (req, res, next) => {
@@ -26,18 +27,26 @@ const isAuthicated = async (req, res, next) => {
 
     // const userId = decode.userId;
     const user = await User.findById(decode.userId);
-
+    // hash token
+    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+    // check user exists
     if (!user)
       return res.status(401).json({ status: "fail", message: "Unauthorized" });
+    // check user account is deleted
     if (user.isDeleted === true)
       return res
         .status(403)
         .json({ status: "fail", message: "Account deleted" });
+    // check token is valid
+    if (!user.sessions.find((t) => t.tokenHash === hashedToken))
+      return res.status(403).json({ status: "fail", message: "Token expired" });
+    // check user is ban
     if (user.isBan === true)
       return res
         .status(403)
         .json({ status: "fail", message: "Account banned" });
 
+    // send user object
     req.user = user;
 
     next();
