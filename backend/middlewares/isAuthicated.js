@@ -27,6 +27,9 @@ const isAuthicated = async (req, res, next) => {
     // const userId = decode.userId;
     const user = await User.findById(decode.userId);
 
+    if (!user || user.isDeleted === true)
+      return res.status(401).json({ status: "fail", message: "Unauthorized" });
+
     req.user = user;
 
     next();
