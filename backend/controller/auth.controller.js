@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import { UAParser } from "ua-parser-js";
 import crypto from "crypto";
 import User from "../models/User.js";
 
@@ -28,20 +29,46 @@ export const register = async (req, res) => {
         message: "this username or email already exists",
       });
 
+    // get user data
+    const userData = UAParser(req.headers["user-agent"]);
+
     const createUser = await User.create({
       name: username,
       email,
       password,
       passwordConfrim,
     });
-
+    // create token
     const token = signToken(createUser._id);
+    // Create session
+
+    // hash token
+    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+
+    // create sessions model
+    createUser.sessions.push({
+      sessionId: crypto.randomUUID(),
+      tokenHash: hashedToken,
+      browser: {
+        name: userData.browser.name,
+        version: userData.browser.version,
+      },
+      os: {
+        name: userData.os.name,
+      },
+      device: {
+        model: userData.device.model,
+      },
+      ip: req.ip,
+    });
+
+    await createUser.save({ validateBeforeSave: false });
     // send data to cookie
     return res
       .cookie("token", token, {
         httpOnly: true,
         sameSite: "none",
-        secure: true,
+        secure: false,
         maxAge: 80 * 24 * 60 * 60 * 1000,
       })
       .status(201)
@@ -81,14 +108,37 @@ export const login = async (req, res) => {
       return res
         .status(403)
         .json({ status: "fail", message: "Account banned" });
+    // get user data
+    const userData = UAParser(req.headers["user-agent"]);
     // send jwt token
     const token = signToken(user._id);
+    // hash token
+    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+    // create sesssion data
+    const sessionData = {
+      sessionId: crypto.randomUUID(),
+      tokenHash: hashedToken,
+      browser: {
+        name: userData.browser.name,
+        version: userData.browser.version,
+      },
+      os: {
+        name: userData.os.name,
+      },
+      device: {
+        model: userData.device.model,
+      },
+      ip: req.ip,
+    };
+    await User.findByIdAndUpdate(user._id, {
+      $push: { sessions: sessionData },
+    });
     // send token to cookie
     return res
       .cookie("token", token, {
         httpOnly: true,
         sameSite: "none",
-        secure: true,
+        secure: false,
         maxAge: 80 * 24 * 60 * 60 * 1000,
       })
       .json({ status: "success", message: `Welcome Back ${user.name}`, token });
@@ -98,13 +148,35 @@ export const login = async (req, res) => {
   }
 };
 
-export const logout = (req, res) => {
-  res.clearCookie("token");
+export const logout = async (req, res) => {
+  const token = req.cookies.token;
 
-  res.status(200).json({
-    status: "success",
-    message: "Logged out successfully",
-  });
+  try {
+    // hash token
+    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+
+    // find user
+    await User.findByIdAndUpdate(req.user._id, {
+      $pull: {
+        sessions: {
+          tokenHash: hashedToken,
+        },
+      },
+    });
+    res.clearCookie("token");
+
+    return res.status(200).json({
+      status: "success",
+      message: "Logged out successfully",
+    });
+  } catch (error) {
+    console.log(`Logout error: ${error.message}`);
+
+    return res.status(500).json({
+      status: "error",
+      message: error.message,
+    });
+  }
 };
 
 export const changePassword = async (req, res) => {
@@ -143,6 +215,7 @@ export const changePassword = async (req, res) => {
     // Set new Password
     user.password = newPassword;
     user.passwordConfrim = passwordConfrim;
+    user.sessions = [];
 
     // save user object
     await user.save();
@@ -243,6 +316,7 @@ export const resetPassword = async (req, res) => {
     // remove password token feilds
     user.passwordResetExpires = undefined;
     user.passwordResetToken = undefined;
+    user.sessions = [];
 
     await user.save();
 
