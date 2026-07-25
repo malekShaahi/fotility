@@ -26,7 +26,9 @@ const isAuthicated = async (req, res, next) => {
         .json({ status: "fail", message: "User not found" });
 
     // const userId = decode.userId;
-    const user = await User.findById(decode.userId);
+    const user = await User.findById(decode.userId).select(
+      "+sessions.tokenHash",
+    );
     // hash token
     const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
     // check user exists
