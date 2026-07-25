@@ -47,7 +47,6 @@ export const register = async (req, res) => {
 
     // create sessions model
     createUser.sessions.push({
-      sessionId: crypto.randomUUID(),
       tokenHash: hashedToken,
       browser: {
         name: userData.browser.name,
@@ -116,7 +115,6 @@ export const login = async (req, res) => {
     const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
     // create sesssion data
     const sessionData = {
-      sessionId: crypto.randomUUID(),
       tokenHash: hashedToken,
       browser: {
         name: userData.browser.name,
