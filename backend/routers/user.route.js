@@ -23,6 +23,11 @@ route
     isAuthicated,
     authorize("admin", "user", "premium"),
     userController.updateMe,
+  )
+  .delete(
+    isAuthicated,
+    authorize("admin", "user", "premium"),
+    userController.deleteMe,
   );
 
 export default route;

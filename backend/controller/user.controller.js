@@ -1,5 +1,6 @@
 import User from "../models/User.js";
-
+import crypto from "crypto";
+import bcrypt from "bcryptjs";
 // Get Me
 export const getMe = async (req, res) => {
   try {
@@ -51,6 +52,41 @@ export const updateMe = async (req, res) => {
       return res.status(400).json({ status: "fail", message: "update error" });
 
     return res.status(200).json({ status: "success", updateUser });
+  } catch (error) {
+    console.log(`Update user error: ${error.message}`);
+    return res.status(500).json({ status: "error", message: error.message });
+  }
+};
+
+// Delete Me
+
+export const deleteMe = async (req, res) => {
+  const userObject = req.user;
+  if (!userObject)
+    return res
+      .status(400)
+      .json({ status: "fail", message: "not found this user" });
+
+  try {
+    const findUser = await User.findByIdAndUpdate(userObject._id, {
+      name: `deleted_${Date.now()}`,
+      email: `deleted_${crypto.randomUUID()}@gmail.com`,
+      password: await bcrypt.hash(crypto.randomUUID(), 12),
+      userPic: "deleted-pic.png",
+      isDeleted: true,
+    });
+    if (!findUser)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "error in delete user" });
+
+    res.clearCookie("token", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+    });
+
+    return res.status(204).json({ status: "success", message: "User deleted" });
   } catch (error) {
     console.log(`Update user error: ${error.message}`);
     return res.status(500).json({ status: "error", message: error.message });
