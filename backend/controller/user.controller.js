@@ -26,3 +26,33 @@ export const getMe = async (req, res) => {
     return res.status(500).json({ status: "error", message: error.message });
   }
 };
+
+// Update Me
+export const updateMe = async (req, res) => {
+  try {
+    const userObject = req.user;
+    if (!userObject)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "not found this user" });
+
+    const { email, name } = req.body;
+
+    const updateUser = await User.findByIdAndUpdate(
+      userObject._id,
+      {
+        name,
+        email,
+      },
+      { returnDocument: "after" },
+    );
+
+    if (!updateUser)
+      return res.status(400).json({ status: "fail", message: "update error" });
+
+    return res.status(200).json({ status: "success", updateUser });
+  } catch (error) {
+    console.log(`Update user error: ${error.message}`);
+    return res.status(500).json({ status: "error", message: error.message });
+  }
+};

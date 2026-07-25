@@ -12,11 +12,17 @@ route.post("/change-password", isAuthicated, authController.changePassword);
 route.post("/forgot-password", authController.forgotPassword);
 route.patch("/reset-password/:token", authController.resetPassword);
 
-route.get(
-  "/me",
-  isAuthicated,
-  authorize("admin", "user", "premium"),
-  authController.getMe,
-);
+route
+  .route("/me")
+  .get(
+    isAuthicated,
+    authorize("admin", "user", "premium"),
+    userController.getMe,
+  )
+  .patch(
+    isAuthicated,
+    authorize("admin", "user", "premium"),
+    userController.updateMe,
+  );
 
 export default route;
