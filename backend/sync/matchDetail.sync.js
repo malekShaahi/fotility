@@ -80,4 +80,34 @@ const updateAllMatchDitail = async () => {
   }
 };
 
-export { updateAllMatchDitail, updateMatchDitail };
+const updateMatches20D = async () => {
+  if (!acquire("all-match-detail-sync")) return;
+
+  try {
+    const now = new Date();
+    const next20Days = new Date(Date.now() + 20 * 24 * 60 * 60 * 1000);
+    const last24Hours = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+    const matches = await Match.find(
+      {
+        matches: false,
+        utcTime: {
+          $gte: last24Hours,
+          $lte: next20Days,
+        },
+      },
+      { matchId: 1, _id: 0 },
+    );
+
+    for (const m of matches) {
+      await updateMatchDitail(m.matchId);
+    }
+    console.log("Done.");
+  } catch (error) {
+    console.error(`Failed to update match `, error.message);
+  } finally {
+    release("all-match-detail-sync");
+  }
+};
+
+export { updateAllMatchDitail, updateMatchDitail, updateMatches20D };
