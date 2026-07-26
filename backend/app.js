@@ -12,6 +12,7 @@ import { registerEvents } from "./websocket/events.js";
 import leaguesRoute from "./routers/leagues.route.js";
 import matchesRoute from "./routers/matches.route.js";
 import userRoute from "./routers/user.route.js";
+import syncRoute from "./routers/sync.route.js";
 // call liberays
 dotenv.config({ path: ".env" });
 const app = express();
@@ -42,6 +43,7 @@ app.use(cors());
 app.use("/api/v1/", leaguesRoute);
 app.use("/api/v1/", matchesRoute);
 app.use("/api/v1/", userRoute);
+app.use("/api/v1/", syncRoute);
 
 app.use((req, res) => {
   res.status(404).json({
