@@ -35,7 +35,7 @@ const isAuthicated = async (req, res, next) => {
     if (!user)
       return res.status(401).json({ status: "fail", message: "Unauthorized" });
     // check user account is deleted
-    if (user.isDeleted === true)
+    if (user.status === "deleted")
       return res
         .status(403)
         .json({ status: "fail", message: "Account deleted" });
@@ -43,7 +43,7 @@ const isAuthicated = async (req, res, next) => {
     if (!user.sessions.find((t) => t.tokenHash === hashedToken))
       return res.status(403).json({ status: "fail", message: "Token expired" });
     // check user is ban
-    if (user.isBan === true)
+    if (user.status === "banned")
       return res
         .status(403)
         .json({ status: "fail", message: "Account banned" });
