@@ -12,6 +12,8 @@ route.get("/logout", isAuthicated, authController.logout);
 route.post("/change-password", isAuthicated, authController.changePassword);
 route.post("/forgot-password", authController.forgotPassword);
 route.patch("/reset-password/:token", authController.resetPassword);
+route.get("/verify-email/:token", authController.verifyEmail);
+route.post("/resend-email", authController.resendEmail);
 
 // user routes
 route
