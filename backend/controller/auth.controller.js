@@ -2,6 +2,8 @@ import jwt from "jsonwebtoken";
 import { UAParser } from "ua-parser-js";
 import crypto from "crypto";
 import User from "../models/User.js";
+import { sendEmail } from "../services/mail.service.js";
+import { resetPasswordTemplate } from "../templates/resetPasswordTemplate.js";
 
 // create jwt
 const signToken = (userId) =>
@@ -251,7 +253,7 @@ export const forgotPassword = async (req, res) => {
     if (!user || user.isDeleted === true)
       return res
         .status(400)
-        .json({ staus: "fail", message: "not found this user" });
+        .json({ status: "fail", message: "not found this user" });
     // check user id banned
     if (user.isBan)
       return res
@@ -265,16 +267,25 @@ export const forgotPassword = async (req, res) => {
     await user.save({ validateBeforeSave: false });
 
     const link = `${process.env.CLIENT_URL}reset-password/${resetToken}`;
+    const sendLink = await sendEmail({
+      to: email,
+      subject: `Reset Password`,
+      html: resetPasswordTemplate(link),
+    });
 
     res.status(200).json({
       status: "success",
       message: "Password reset details sent to your email",
-      link,
     });
   } catch (error) {
     console.log(`Send Link error: ${error.message}`);
 
-    return res.staus(500).json({ status: "error", message: error.message });
+    return res
+      .status(502)
+      .json({
+        status: "error",
+        message: "Error in sending email please try again",
+      });
   }
 };
 
