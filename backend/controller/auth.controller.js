@@ -267,7 +267,7 @@ export const forgotPassword = async (req, res) => {
     await user.save({ validateBeforeSave: false });
 
     const link = `${process.env.CLIENT_URL}reset-password/${resetToken}`;
-    const sendLink = await sendEmail({
+    await sendEmail({
       to: email,
       subject: `Reset Password`,
       html: resetPasswordTemplate(link),
@@ -280,12 +280,10 @@ export const forgotPassword = async (req, res) => {
   } catch (error) {
     console.log(`Send Link error: ${error.message}`);
 
-    return res
-      .status(502)
-      .json({
-        status: "error",
-        message: "Error in sending email please try again",
-      });
+    return res.status(502).json({
+      status: "error",
+      message: "Error in sending email please try again",
+    });
   }
 };
 
