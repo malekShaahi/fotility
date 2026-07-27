@@ -5,7 +5,7 @@ import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } fro
 export default function GlassCard({
   children,
   className = '',
-  tilt = true,
+  tilt = false,
   strong = false,
   as: Component = motion.div,
   whileHover,
@@ -54,8 +54,8 @@ export default function GlassCard({
       onKeyDown={handleKeyDown}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}
-      style={{ ...style, rotateX, rotateY, transformPerspective: 800 }}
-      whileHover={whileHover ?? (reduceMotion ? undefined : { scale: enableTilt ? 1.012 : 1.01, transition: { duration: 0.18, ease: 'easeOut' } })}
+      style={enableTilt ? { ...style, rotateX, rotateY, transformPerspective: 800 } : style}
+      whileHover={whileHover}
       whileTap={whileTap ?? (reduceMotion ? undefined : { scale: 0.98 })}
       className={`relative group rounded-3xl ${strong ? 'glass-strong' : 'glass'} overflow-hidden ${interactive ? 'cursor-pointer' : ''} ${className}`}
       {...props}

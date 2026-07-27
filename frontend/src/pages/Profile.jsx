@@ -1,70 +1,51 @@
-import GlassCard from "@/components/ui/GlassCard";
-import { FiSun, FiMoon, FiMonitor } from "react-icons/fi";
-import { useTheme } from "@/context/ThemeContext";
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { FiActivity, FiArrowRight, FiEdit3, FiLogOut, FiMonitor, FiRefreshCw, FiShield, FiTrash2 } from 'react-icons/fi'
+import GlassCard from '@/components/ui/GlassCard'
+import { useAuth } from '@/context/AuthContext'
+import { api } from '@/services/api'
+import { Field, Notice, Submit } from '@/components/auth/AuthLayout'
+import ConfirmModal from '@/components/ui/ConfirmModal'
 
-const options = [
-  { value: "light", label: "Light", Icon: FiSun },
-  { value: "dark", label: "Dark", Icon: FiMoon },
-  { value: "system", label: "System", Icon: FiMonitor },
-];
+const userName = (user) => user?.name || user?.username || user?.email || 'Fan'
+const isAdmin = (user) => ['admin', 'administrator'].includes(String(user?.role || '').toLowerCase())
+const sessionsFrom = (response) => response?.userSessions || response?.sessions || response?.data?.userSessions || response?.data?.sessions || (Array.isArray(response?.data) ? response.data : Array.isArray(response) ? response : [])
+const sessionDetails = (session) => ({
+  browserName: session?.browser?.name || 'Unknown browser',
+  browserVersion: session?.browser?.version || 'Unknown version',
+  osName: session?.os?.name || 'Unknown OS',
+  deviceModel: session?.device?.model || 'Unknown device',
+})
+
+function InlineForm({ title, description, children, onSubmit, button = 'Save changes' }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const submit = async (event) => {
+    event.preventDefault(); setBusy(true); setError(''); setSuccess('')
+    try { setSuccess((await onSubmit(new FormData(event.currentTarget))) || 'Saved.') } catch (error) { setError(error.message) } finally { setBusy(false) }
+  }
+  return <GlassCard className="p-5 sm:p-6" tilt={false}><div className="mb-1 flex items-center gap-2"><FiEdit3 className="text-[var(--color-emerald)]"/><h2 className="font-display text-lg font-semibold">{title}</h2></div>{description && <p className="mb-4 text-sm text-[var(--color-muted)]">{description}</p>}<form onSubmit={submit}>{children}<Notice error={error} success={success}/><Submit disabled={busy}>{busy ? 'Saving…' : button}</Submit></form></GlassCard>
+}
 
 export default function Profile() {
-  const { theme, mode, setMode } = useTheme();
-  const CurrentIcon = theme === "light" ? FiSun : FiMoon;
+  const { user, setUser, refresh, logout } = useAuth(); const navigate = useNavigate()
+  const [sessions, setSessions] = useState([]), [sessionsError, setSessionsError] = useState(''), [sessionsLoading, setSessionsLoading] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false), [deleteBusy, setDeleteBusy] = useState(false), [deleteError, setDeleteError] = useState('')
+  const [logoutOpen, setLogoutOpen] = useState(false), [logoutBusy, setLogoutBusy] = useState(false)
+  const loadSessions = useCallback(async () => { setSessionsLoading(true); setSessionsError(''); try { setSessions(sessionsFrom(await api.getSessions())) } catch (error) { setSessionsError(error.message) } finally { setSessionsLoading(false) } }, [])
+  useEffect(() => { refresh().catch(() => {}); loadSessions() }, [refresh, loadSessions])
+  const removeSession = async (id) => { try { await api.removeSession(id); await loadSessions() } catch (error) { setSessionsError(error.message) } }
+  const deleteAccount = async () => { setDeleteBusy(true); setDeleteError(''); try { await api.deleteMe(); await logout(); navigate('/') } catch (error) { setDeleteError(error.message) } finally { setDeleteBusy(false) } }
+  const confirmLogout = async () => { setLogoutBusy(true); try { await logout(); navigate('/') } finally { setLogoutBusy(false) } }
+  const initials = userName(user).slice(0, 2).toUpperCase()
 
-  return (
-    <div>
-      <h1 className="font-display text-2xl font-semibold tracking-tight mb-6">Profile</h1>
-
-      <GlassCard className="p-6 mb-6 flex items-center gap-4" tilt={false}>
-        <div className="w-16 h-16 rounded-2xl flex items-center justify-center" style={{ background: "linear-gradient(135deg, var(--color-violet), var(--color-electric))" }}>
-          <span className="text-2xl">👤</span>
-        </div>
-        <div>
-          <div className="font-display text-lg font-semibold">Guest Fan</div>
-          <div className="text-sm text-[var(--color-muted)]">Sign in to follow leagues and teams</div>
-        </div>
-      </GlassCard>
-
-      <GlassCard className="p-4 mb-6" tilt={false}>
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-xl glass flex items-center justify-center">
-            <CurrentIcon className="w-[17px] h-[17px] text-[var(--color-emerald)]" />
-          </div>
-          <div>
-            <div className="text-sm font-medium">Appearance</div>
-            <div className="text-xs text-[var(--color-muted)]">
-              {mode === "system" ? `System (${theme})` : `${theme[0].toUpperCase()}${theme.slice(1)} mode`}
-            </div>
-          </div>
-        </div>
-        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Color theme">
-          {options.map(({ value, label, Icon }) => {
-            const selected = mode === value;
-            return (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setMode(value)}
-                aria-pressed={selected}
-                className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-medium transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.98]"
-                style={{
-                  background: selected ? "rgba(18,226,154,0.14)" : "color-mix(in srgb, var(--color-white) 4%, transparent)",
-                  border: `1px solid ${selected ? "rgba(18,226,154,0.38)" : "color-mix(in srgb, var(--color-white) 8%, transparent)"}`,
-                  color: selected ? "var(--color-emerald)" : "var(--color-muted)",
-                }}
-              >
-                <Icon className="w-3.5 h-3.5" aria-hidden /> {label}
-              </button>
-            );
-          })}
-        </div>
-      </GlassCard>
-
-      <div className="rounded-2xl p-6 text-center" style={{ background: "color-mix(in srgb, var(--color-white) 4%, transparent)", border: "1px solid color-mix(in srgb, var(--color-white) 8%, transparent)" }}>
-        <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: "color-mix(in srgb, var(--color-white) 5%, transparent)" }}><span className="text-lg">🔐</span></div>
-        <p className="text-sm text-[var(--color-muted)]">Soon.</p>
-      </div>
-    </div>
-  );
+  return <div className="mx-auto max-w-3xl space-y-4 sm:space-y-5">
+    <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-[.18em] text-[var(--color-emerald)]">Account centre</p><h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">Your profile</h1><p className="mt-1 text-sm text-[var(--color-muted)]">Manage your account, password and signed-in devices.</p></div>{isAdmin(user) && <Link to="/admin" className="inline-flex items-center gap-2 rounded-xl border border-[rgba(18,226,154,.32)] bg-[rgba(18,226,154,.1)] px-3.5 py-2.5 text-sm font-semibold text-[var(--color-emerald)] transition hover:bg-[rgba(18,226,154,.17)]"><FiShield className="h-4 w-4"/>Admin panel <FiArrowRight className="h-4 w-4"/></Link>}</div>
+    <GlassCard className="overflow-hidden p-0" tilt={false}><div className="h-1.5 bg-gradient-to-r from-[var(--color-emerald)] via-[var(--color-cyan)] to-[var(--color-electric)]"/><div className="flex flex-wrap items-center gap-4 p-5 sm:p-6"><div className="grid h-16 w-16 place-items-center rounded-2xl font-display text-xl font-bold text-[#06070A]" style={{ background: 'linear-gradient(135deg,var(--color-emerald),var(--color-cyan))' }}>{initials}</div><div className="min-w-0 flex-1"><h2 className="truncate font-display text-xl font-semibold">{userName(user)}</h2><p className="truncate text-sm text-[var(--color-muted)]">{user?.email || 'No email address available'}</p></div><div className="rounded-full border border-[rgba(18,226,154,.25)] bg-[rgba(18,226,154,.1)] px-3 py-1 text-xs font-semibold capitalize text-[var(--color-emerald)]">{user?.role || 'Member'}</div></div></GlassCard>
+    <div className="grid gap-4 lg:grid-cols-2"><InlineForm title="Account details" description="Keep your contact information up to date." onSubmit={async (form) => { const data = await api.updateMe({ name: form.get('name'), email: form.get('email') }); setUser(data?.user || data?.data?.user || data?.data || user); return 'Profile updated.' }}><Field label="Name" name="name" defaultValue={user?.name || user?.username || ''}/><Field label="Email" name="email" type="email" defaultValue={user?.email || ''}/></InlineForm><InlineForm title="Change password" description="Use a strong password you do not use elsewhere." button="Update password" onSubmit={async (form) => { if (form.get('newPassword') !== form.get('passwordConfrim')) throw Error('Passwords do not match.'); await api.changePassword({ oldPassword: form.get('oldPassword'), newPassword: form.get('newPassword'), passwordConfrim: form.get('passwordConfrim') }); return 'Password changed.' }}><Field label="Current password" name="oldPassword" type="password" required/><Field label="New password" name="newPassword" type="password" required/><Field label="Confirm new password" name="passwordConfrim" type="password" required/></InlineForm></div>
+    <GlassCard className="p-5 sm:p-6" tilt={false}><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[rgba(62,123,250,.13)] text-[var(--color-electric)]"><FiMonitor/></span><div><h2 className="font-display text-lg font-semibold">Active sessions</h2><p className="text-xs text-[var(--color-muted)]">Review devices that can access your account.</p></div></div><button onClick={loadSessions} disabled={sessionsLoading} className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-2 text-sm text-[var(--color-emerald)] transition hover:bg-white/10"><FiRefreshCw className={sessionsLoading ? 'animate-spin' : ''}/>Refresh</button></div>{sessionsError && <Notice error={sessionsError}/>}<div className="mt-4 space-y-2">{sessionsLoading ? <p className="py-4 text-center text-sm text-[var(--color-muted)]">Loading sessions…</p> : sessions.length ? sessions.map((session, index) => { const id = session?._id || session?.id || session?.sessionId; const details = sessionDetails(session); return <div key={id || index} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[.035] p-3.5"><div className="flex min-w-0 items-center gap-3"><FiActivity className="shrink-0 text-[var(--color-emerald)]"/><div className="min-w-0"><p className="truncate text-sm font-medium">{details.deviceModel}</p><p className="truncate text-xs text-[var(--color-muted)]">{details.browserName} {details.browserVersion} · {details.osName}</p><p className="truncate text-xs text-[var(--color-muted)]">{session?.ip || session?.createdAt || 'Active session'}</p></div></div>{id && <button onClick={() => removeSession(id)} className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-red-300 transition hover:bg-red-500/10">Remove</button>}</div> }) : <p className="rounded-xl border border-dashed border-white/10 py-6 text-center text-sm text-[var(--color-muted)]">No sessions returned.</p>}</div></GlassCard>
+    <GlassCard className="flex flex-wrap items-center justify-between gap-4 border border-red-500/15 p-5 sm:p-6" tilt={false}><div><h2 className="font-semibold">Account actions</h2><p className="mt-1 text-sm text-[var(--color-muted)]">Sign out here, or permanently remove your account.</p></div><div className="flex gap-2"><button onClick={() => setLogoutOpen(true)} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm font-semibold transition-colors hover:bg-white/10"><FiLogOut/>Log out</button><button onClick={() => { setDeleteError(''); setDeleteOpen(true) }} className="inline-flex items-center gap-2 rounded-xl bg-red-500/12 px-3.5 py-2.5 text-sm font-medium text-red-300 hover:bg-red-500/20"><FiTrash2/>Delete</button></div></GlassCard>
+    <ConfirmModal open={logoutOpen} title="Log out?" description="You will need to sign in again to access your profile." confirmLabel="Log out" busy={logoutBusy} onCancel={() => setLogoutOpen(false)} onConfirm={confirmLogout}/>
+    <ConfirmModal open={deleteOpen} title="Delete your account?" description="This permanently removes your account and cannot be undone." confirmLabel="Delete account" danger busy={deleteBusy} error={deleteError} onCancel={() => setDeleteOpen(false)} onConfirm={deleteAccount}/></div>
 }

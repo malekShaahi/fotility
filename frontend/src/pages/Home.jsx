@@ -51,7 +51,9 @@ export default function Home() {
       if (!iso) continue;
 
       try {
-        const res = await api.getMatchesByDate(iso);
+        const res = offset === 0
+          ? await api.getMatchesToday()
+          : await api.getMatchesByDate(iso);
         const mapped = (res?.matchData || []).map(mapMatch).filter(Boolean);
         const notStarted = mapped.filter(
           (m) =>

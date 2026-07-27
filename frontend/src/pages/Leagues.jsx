@@ -9,6 +9,7 @@ export default function Leagues() {
   const navigate = useNavigate()
   const [leagues, setLeagues] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     let alive = true
@@ -18,8 +19,8 @@ export default function Leagues() {
         if (!alive) return
         setLeagues((r?.leagueData || []).map(mapLeague).filter(Boolean))
       })
-      .catch(() => {
-        if (alive) setLeagues([])
+      .catch((err) => {
+        if (alive) { setLeagues([]); setError(err.message || 'Unable to load leagues.') }
       })
       .finally(() => {
         if (alive) setLoading(false)
@@ -80,6 +81,7 @@ export default function Leagues() {
         </div>
       ) : (
         <GlassCard className="p-10 text-center">
+          {error && <p className="mb-3 text-sm text-red-300">{error}</p>}
           <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
             <span className="text-2xl">🏟️</span>
           </div>
