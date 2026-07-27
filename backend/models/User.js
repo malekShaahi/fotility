@@ -38,14 +38,17 @@ const userSchema = new mongoose.Schema(
     },
     passwordResetToken: String,
     passwordResetExpires: Date,
-    isDeleted: {
+    status: {
+      type: String,
+      enum: ["active", "banned", "deleted"],
+      default: "active",
+    },
+    isEmailVerified: {
       type: Boolean,
       default: false,
     },
-    isBan: {
-      type: Boolean,
-      default: false,
-    },
+    isEmailVerifiedToken: String,
+    isEmailVerifiedExpires: Date,
     sessions: [
       {
         tokenHash: {
