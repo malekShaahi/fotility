@@ -56,7 +56,7 @@ export const register = async (req, res) => {
         name: userData.os.name,
       },
       device: {
-        model: userData.device.model,
+        model: userData.device.type || "PC",
       },
       ip: req.ip,
     });
@@ -124,7 +124,7 @@ export const login = async (req, res) => {
         name: userData.os.name,
       },
       device: {
-        model: userData.device.model,
+        model: userData.device.type || "PC",
       },
       ip: req.ip,
     };
