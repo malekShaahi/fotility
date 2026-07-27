@@ -39,8 +39,8 @@ const isAuthicated = async (req, res, next) => {
       return res
         .status(403)
         .json({ status: "fail", message: "Account deleted" });
-    // check token is valid
     if (!user.sessions.find((t) => t.tokenHash === hashedToken))
+      // check token is valid
       return res.status(403).json({ status: "fail", message: "Token expired" });
     // check user is ban
     if (user.status === "banned")
