@@ -73,7 +73,7 @@ export const deleteMe = async (req, res) => {
       email: `deleted_${crypto.randomUUID()}@gmail.com`,
       password: await bcrypt.hash(crypto.randomUUID(), 12),
       userPic: "deleted-pic.png",
-      isDeleted: true,
+      status: "deleted",
     });
     if (!findUser)
       return res
@@ -98,7 +98,7 @@ export const deleteMe = async (req, res) => {
 // Get All Users
 export const getAllUser = async (req, res) => {
   try {
-    const user = await User.find({ isDeleted: false }).select(
+    const user = await User.find({ status: "deleted" }).select(
       "-userPic -createdAt -updatedAt -__v -isDeleted",
     );
     if (user.length === 0)
@@ -134,11 +134,13 @@ export const getUser = async (req, res) => {
 export const banUser = async (req, res) => {
   const { id } = req.params;
   try {
-    const user = await User.findByIdAndUpdate(id, {
-      userPic: "ban-logo.png",
-    });
+    const user = await User.findById(id);
 
-    user.isBan = !user.isBan;
+    user.status === "banned"
+      ? (user.status = "active")
+      : (user.status = "banned");
+
+    const msg = user.status === "banned" ? "banned" : "unbanned";
 
     await user.save({ validateBeforeSave: false });
     if (!user)
@@ -148,7 +150,7 @@ export const banUser = async (req, res) => {
 
     return res.status(200).json({
       status: "success",
-      message: "User banned successfully",
+      message: `User ${msg} successfully`,
     });
   } catch (error) {
     console.log(`Ban user error: ${error.message}`);
