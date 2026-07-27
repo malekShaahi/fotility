@@ -4,6 +4,7 @@ import crypto from "crypto";
 import User from "../models/User.js";
 import { sendEmail } from "../services/mail.service.js";
 import { resetPasswordTemplate } from "../templates/resetPasswordTemplate.js";
+import createHash from "../utils/crateHash.js";
 
 // create jwt
 const signToken = (userId) =>
@@ -45,7 +46,7 @@ export const register = async (req, res) => {
     // Create session
 
     // hash token
-    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+    const hashedToken = await createHash(token);
 
     // create sessions model
     createUser.sessions.push({
@@ -105,7 +106,7 @@ export const login = async (req, res) => {
         status: "fail",
         message: "Invalid username/email or password",
       });
-    if (user.isBan)
+    if (user.status === "banned")
       return res
         .status(403)
         .json({ status: "fail", message: "Account banned" });
@@ -114,7 +115,7 @@ export const login = async (req, res) => {
     // send jwt token
     const token = signToken(user._id);
     // hash token
-    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+    const hashedToken = await createHash(token);
     // create sesssion data
     const sessionData = {
       tokenHash: hashedToken,
@@ -153,7 +154,7 @@ export const logout = async (req, res) => {
 
   try {
     // hash token
-    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+    const hashedToken = await createHash(token);
 
     // find user
     await User.findByIdAndUpdate(req.user._id, {
@@ -243,14 +244,11 @@ export const forgotPassword = async (req, res) => {
     // Send This to email
     const resetToken = await crypto.randomBytes(32).toString("hex");
 
-    const hahsedToken = await crypto
-      .createHash("sha256")
-      .update(resetToken)
-      .digest("hex");
+    const hahsedToken = await createHash(resetToken);
 
     const user = await User.findOne({ email });
 
-    if (!user || user.isDeleted === true)
+    if (!user || user.status === "deleted")
       return res
         .status(400)
         .json({ status: "fail", message: "not found this user" });
@@ -305,10 +303,7 @@ export const resetPassword = async (req, res) => {
         .json({ status: "fail", message: "please enter valid link" });
 
     // hash the token
-    const hahsedToken = await crypto
-      .createHash("sha256")
-      .update(token)
-      .digest("hex");
+    const hahsedToken = await createHash(token);
 
     const user = await User.findOne({
       passwordResetToken: hahsedToken,
