@@ -4,6 +4,7 @@ import crypto from "crypto";
 import User from "../models/User.js";
 import { sendEmail } from "../services/mail.service.js";
 import { resetPasswordTemplate } from "../templates/resetPasswordTemplate.js";
+import verifyEmailTemplate from "../templates/verifyEmailTemplate.js";
 import createHash from "../utils/crateHash.js";
 
 // create jwt
@@ -31,53 +32,41 @@ export const register = async (req, res) => {
         status: "fail",
         message: "this username or email already exists",
       });
-
-    // get user data
-    const userData = UAParser(req.headers["user-agent"]);
+    // create token for verfied a user
+    const emailToken = crypto.randomBytes(32).toString("hex");
+    // hash token for save in database
+    const hashedTokenEmail = await createHash(emailToken);
+    // time for use token
+    const tokenDate = Date.now() + 15 * 60 * 1000;
 
     const createUser = await User.create({
       name: username,
       email,
       password,
       passwordConfrim,
-    });
-    // create token
-    const token = signToken(createUser._id);
-    // Create session
-
-    // hash token
-    const hashedToken = await createHash(token);
-
-    // create sessions model
-    createUser.sessions.push({
-      tokenHash: hashedToken,
-      browser: {
-        name: userData.browser.name,
-        version: userData.browser.version,
-      },
-      os: {
-        name: userData.os.name,
-      },
-      device: {
-        model: userData.device.type || "PC",
-      },
-      ip: req.ip,
+      isEmailVerified: false,
+      isEmailVerifiedExpires: tokenDate,
+      isEmailVerifiedToken: hashedTokenEmail,
     });
 
-    await createUser.save({ validateBeforeSave: false });
-    // send data to cookie
+    // create link for verify token
+    const link = `${process.env.CLIENT_URL}verify-email/${emailToken}`;
+    // send link on email
+    await sendEmail({
+      to: email,
+      subject: `verify email`,
+      html: verifyEmailTemplate(link),
+    });
+
     return res
-      .cookie("token", token, {
-        httpOnly: true,
-        sameSite: "none",
-        secure: false,
-        maxAge: 80 * 24 * 60 * 60 * 1000,
-      })
       .status(201)
-      .json({ status: "success", message: "Welcome", createUser, token });
+      .json({ status: "success", message: "sened verify link on your email" });
   } catch (error) {
     console.error(`Create User Error: ${error.message}`);
-    res.status(500).json({ status: "error", message: error.message });
+    res.status(502).json({
+      status: "error",
+      message: "Error in sending email for verify please try again",
+    });
   }
 };
 
@@ -110,6 +99,12 @@ export const login = async (req, res) => {
       return res
         .status(403)
         .json({ status: "fail", message: "Account banned" });
+
+    // chcek user verfied email
+    if (!user.isEmailVerified)
+      return res
+        .status(403)
+        .json({ status: "fail", message: "Please verify your email" });
     // get user data
     const userData = UAParser(req.headers["user-agent"]);
     // send jwt token
@@ -328,5 +323,118 @@ export const resetPassword = async (req, res) => {
   } catch (error) {
     console.log(`Reset password error ${error.message}`);
     return res.status(500).json({ status: "error", message: error.message });
+  }
+};
+
+// verify-email
+export const verifyEmail = async (req, res) => {
+  const { token } = req.params;
+
+  try {
+    // get user data
+    const userData = UAParser(req.headers["user-agent"]);
+    // craete hash for find token in db
+    const hahsedTokenEmail = await createHash(token);
+    const user = await User.findOne({
+      isEmailVerifiedToken: hahsedTokenEmail,
+      isEmailVerifiedExpires: { $gt: Date.now() },
+    });
+
+    if (!user)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "invalid or expired token" });
+
+    // create token for login
+    const loginToken = signToken(user._id);
+
+    // Create session
+    // hash token for login
+    const hashedToken = await createHash(loginToken);
+
+    // create sessions model
+    user.sessions.push({
+      tokenHash: hashedToken,
+      browser: {
+        name: userData.browser.name,
+        version: userData.browser.version,
+      },
+      os: {
+        name: userData.os.name,
+      },
+      device: {
+        model: userData.device.type || "PC",
+      },
+      ip: req.ip,
+    });
+
+    user.isEmailVerified = true;
+    user.isEmailVerifiedExpires = undefined;
+    user.isEmailVerifiedToken = undefined;
+
+    await user.save({ validateBeforeSave: false });
+
+    // send data to cookie
+    return res
+      .cookie("token", loginToken, {
+        httpOnly: true,
+        sameSite: "none",
+        secure: false,
+        maxAge: 80 * 24 * 60 * 60 * 1000,
+      })
+      .status(200)
+      .json({ status: "success", message: "Welcome", user, loginToken });
+  } catch (error) {
+    console.log(`verify error ${error.message}`);
+    res
+      .status(500)
+      .json({ status: "error", message: "feild to verifay please try again " });
+  }
+};
+
+// resend verify-email
+export const resendEmail = async (req, res) => {
+  const { email } = req.body;
+  try {
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    if (user.isEmailVerified) {
+      return res.status(400).json({
+        message: "Email is already verified",
+      });
+    }
+    // create token
+    const token = crypto.randomBytes(32).toString("hex");
+    // hash token
+    const hashedToken = await createHash(token);
+    // save data to db
+    user.isEmailVerifiedToken = hashedToken;
+    user.isEmailVerifiedExpires = Date.now() + 15 * 60 * 1000;
+
+    // save data
+    await user.save({ validateBeforeSave: false });
+    // create link
+    const link = `${process.env.CLIENT_URL}verify-email/${token}`;
+
+    await sendEmail({
+      to: email,
+      subject: `verify email`,
+      html: verifyEmailTemplate(link),
+    });
+
+    return res
+      .status(200)
+      .json({ status: "success", message: "email send successful" });
+  } catch (error) {
+    console.log(`resend link error: ${error.message}`);
+    return res
+      .status(500)
+      .json({ status: "error", message: "error in resend email" });
   }
 };
