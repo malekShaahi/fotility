@@ -136,9 +136,11 @@ export const banUser = async (req, res) => {
   try {
     const user = await User.findByIdAndUpdate(id, {
       userPic: "ban-logo.png",
-      isBan: true,
     });
 
+    user.isBan = !user.isBan;
+
+    await user.save({ validateBeforeSave: false });
     if (!user)
       return res
         .status(400)
