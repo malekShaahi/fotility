@@ -378,7 +378,7 @@ export const verifyEmail = async (req, res) => {
     return res
       .cookie("token", loginToken, {
         httpOnly: true,
-        sameSite: "none",
+        sameSite: "lax",
         secure: false,
         maxAge: 80 * 24 * 60 * 60 * 1000,
       })
