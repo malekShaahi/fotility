@@ -1,18 +1,33 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { api, setToken, getToken, hasAuthSession, setAuthSession } from '@/services/api'
+import { api, clearAuthToken, getAuthToken } from '@/services/api'
 const AuthContext = createContext(null)
 const extractUser = (data) => data?.user || data?.data?.user || data?.data || data
-const extractToken = (data) => data?.token || data?.accessToken || data?.data?.token || data?.data?.accessToken
+const validUser = (value) => value && typeof value === 'object' && !Array.isArray(value)
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null), [loading, setLoading] = useState(true)
-  const refresh = useCallback(async () => { try { const data = await api.me(); const next = extractUser(data); if (next && typeof next === 'object') setUser(next); return next } catch (e) { if (e.status === 401 || e.status === 403) { setToken(null); setAuthSession(false); setUser(null) } throw e } }, [])
-  useEffect(() => {
-    if (!hasAuthSession()) { setLoading(false); return }
-    refresh().catch(() => {}).finally(() => setLoading(false))
-  }, [refresh])
-  const login = async (values) => { const data = await api.login(values); setToken(extractToken(data)); setAuthSession(true); const next = extractUser(data); if (next && typeof next === 'object' && !Array.isArray(next)) setUser(next); else await refresh().catch(() => {}); return data }
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const refresh = useCallback(async () => {
+    try {
+      const next = extractUser(await api.me())
+      if (validUser(next)) { setUser(next); return next }
+      setUser(null); return null
+    } catch (error) {
+      if (error.status === 401 || error.status === 403) { clearAuthToken(); setUser(null); return null }
+      throw error
+    }
+  }, [])
+  useEffect(() => { refresh().catch(() => {}).finally(() => setLoading(false)) }, [refresh])
+  const login = async (values) => {
+    const data = await api.login(values)
+    // A token is already a successful authentication result. Do not relabel a later
+    // /me transport failure as bad credentials; refresh will populate the user when available.
+    try { await refresh() } catch (error) { if (!getAuthToken()) throw error }
+    return data
+  }
   const register = (values) => api.register(values)
-  const logout = async () => { try { await api.logout() } finally { setToken(null); setAuthSession(false); setUser(null) } }
-  return <AuthContext.Provider value={{ user, loading, loggedIn: !!user || hasAuthSession(), login, register, logout, refresh, setUser }}>{children}</AuthContext.Provider>
+  const logout = async () => { try { await api.logout() } finally { clearAuthToken(); setUser(null) } }
+  const loggedIn = (!!user || !!getAuthToken()) && user?.status !== 'deleted'
+  return <AuthContext.Provider value={{ user, loading, loggedIn, login, register, logout, refresh, setUser }}>{children}</AuthContext.Provider>
 }
 export const useAuth = () => useContext(AuthContext)
