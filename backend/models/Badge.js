@@ -17,4 +17,4 @@ const badgeSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-export default badgeSchema;
+export default mongoose.model("Badge", badgeSchema);
