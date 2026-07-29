@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import cors from "cors";
 import http from "http";
 import helmet from "helmet";
+import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import dataBase from "./database/db.js";
 import startScheduler from "./scheduler/index.js";
@@ -26,6 +27,7 @@ const io = initSocket(server);
 registerEvents(io);
 
 // middelware setup
+app.use(morgan("dev"));
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
