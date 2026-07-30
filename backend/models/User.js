@@ -19,6 +19,12 @@ const userSchema = new mongoose.Schema(
       minLength: [6, "Your password is less than 6 characters long."],
       select: false,
     },
+    players: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Players",
+      },
+    ],
     email: {
       type: String,
       required: true,
