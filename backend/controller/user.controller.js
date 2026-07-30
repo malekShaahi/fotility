@@ -98,7 +98,7 @@ export const deleteMe = async (req, res) => {
 // Get All Users
 export const getAllUser = async (req, res) => {
   try {
-    const user = await User.find({ status: "deleted" }).select(
+    const user = await User.find({ status: "active" }).select(
       "-userPic -createdAt -updatedAt -__v -isDeleted",
     );
     if (user.length === 0)
