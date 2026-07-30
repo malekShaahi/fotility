@@ -19,7 +19,12 @@ const sessionDetails = (session) => ({
 function EditUserModal({ user, busy, onCancel, onSave }) {
   const [name, setName] = useState(user?.name || '')
   const [email, setEmail] = useState(user?.email || '')
-  useEffect(() => { setName(user?.name || ''); setEmail(user?.email || '') }, [user])
+  const [role, setRole] = useState(['admin', 'premium', 'user'].includes(String(user?.role || '').toLowerCase()) ? String(user.role).toLowerCase() : 'user')
+  useEffect(() => {
+    setName(user?.name || '')
+    setEmail(user?.email || '')
+    setRole(['admin', 'premium', 'user'].includes(String(user?.role || '').toLowerCase()) ? String(user.role).toLowerCase() : 'user')
+  }, [user])
   useEffect(() => {
     const closeOnEscape = (event) => { if (event.key === 'Escape' && !busy) onCancel() }
     window.addEventListener('keydown', closeOnEscape)
@@ -28,7 +33,7 @@ function EditUserModal({ user, busy, onCancel, onSave }) {
   return createPortal(<div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/60 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onCancel() }}>
     <div role="dialog" aria-modal="true" aria-labelledby="edit-user-title" className="w-full max-w-md rounded-2xl border border-white/10 bg-[var(--color-surface,#11131a)] p-5 shadow-2xl sm:p-6">
       <div className="flex items-start justify-between gap-3"><div><h2 id="edit-user-title" className="font-display text-xl font-semibold">Edit user</h2><p className="mt-1 text-sm text-[var(--color-muted)]">Update this account's details.</p></div><button type="button" aria-label="Close edit user dialog" onClick={onCancel} disabled={busy} className="rounded-lg p-1.5 text-[var(--color-muted)] hover:bg-white/10"><FiX/></button></div>
-      <form className="mt-5 space-y-3" onSubmit={(event) => { event.preventDefault(); onSave({ name, email }) }}><div><label htmlFor="edit-user-name" className="mb-1 block text-sm font-medium">Name</label><input id="edit-user-name" value={name} onChange={(event) => setName(event.target.value)} className="admin-input w-full" required/></div><div><label htmlFor="edit-user-email" className="mb-1 block text-sm font-medium">Email</label><input id="edit-user-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="admin-input w-full" required/></div><div className="flex justify-end gap-2 pt-2"><button type="button" onClick={onCancel} disabled={busy} className="rounded-xl bg-white/7 px-3.5 py-2.5 text-sm font-medium hover:bg-white/10">Cancel</button><button type="submit" disabled={busy} className="rounded-xl bg-[rgba(18,226,154,.12)] px-3.5 py-2.5 text-sm font-medium text-[var(--color-emerald)] hover:bg-[rgba(18,226,154,.18)]">{busy ? 'Saving…' : 'Save changes'}</button></div></form>
+      <form className="mt-5 space-y-3" onSubmit={(event) => { event.preventDefault(); onSave({ name: name.trim(), email: email.trim(), role }) }}><div><label htmlFor="edit-user-name" className="mb-1 block text-sm font-medium">Name</label><input id="edit-user-name" value={name} onChange={(event) => setName(event.target.value)} className="admin-input w-full" required/></div><div><label htmlFor="edit-user-email" className="mb-1 block text-sm font-medium">Email</label><input id="edit-user-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="admin-input w-full" required/></div><div><label htmlFor="edit-user-role" className="mb-1 block text-sm font-medium">Role</label><select id="edit-user-role" value={role} onChange={(event) => setRole(event.target.value)} className="admin-input w-full"><option value="admin">Admin</option><option value="premium">Premium</option><option value="user">User</option></select><p className="mt-1 text-xs text-[var(--color-muted)]">Choose the account access level.</p></div><div className="flex justify-end gap-2 pt-2"><button type="button" onClick={onCancel} disabled={busy} className="rounded-xl bg-white/7 px-3.5 py-2.5 text-sm font-medium hover:bg-white/10">Cancel</button><button type="submit" disabled={busy} className="rounded-xl bg-[rgba(18,226,154,.12)] px-3.5 py-2.5 text-sm font-medium text-[var(--color-emerald)] hover:bg-[rgba(18,226,154,.18)]">{busy ? 'Saving…' : 'Save changes'}</button></div></form>
     </div>
   </div>, document.body)
 }
