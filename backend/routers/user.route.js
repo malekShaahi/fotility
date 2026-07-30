@@ -7,8 +7,8 @@ import authorize from "../middlewares/authorize.js";
 const route = express.Router();
 
 const loginRateLimit = rateLimit({
-  windowMs: 10 * 60 * 1000,
-  limit: 3,
+  windowMs: 3 * 60 * 1000,
+  limit: 5,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
