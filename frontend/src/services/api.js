@@ -19,12 +19,13 @@ export const extractToken = (data) => {
     .find((value) => typeof value === 'string' && value.trim()) || ''
 }
 
-const messagesFrom = (value) => {
-  if (!value) return []
+const messagesFrom = (value, seen = new Set()) => {
+  if (value === null || value === undefined) return []
   if (typeof value === 'string' || typeof value === 'number') return [String(value)]
-  if (Array.isArray(value)) return value.flatMap(messagesFrom)
-  if (typeof value === 'object') return Object.values(value).flatMap(messagesFrom)
-  return []
+  if (typeof value !== 'object' || seen.has(value)) return []
+  seen.add(value)
+  if (Array.isArray(value)) return value.flatMap((item) => messagesFrom(item, seen))
+  return Object.values(value).flatMap((item) => messagesFrom(item, seen))
 }
 
 export const errorMessage = (data, fallback = 'Something went wrong.') => {
@@ -34,9 +35,9 @@ export const errorMessage = (data, fallback = 'Something went wrong.') => {
   const direct = [data.message, data.messgae, data.error?.message, data.error?.error, data.data?.message, data.data?.error?.message]
     .find((value) => typeof value === 'string' && value.trim())
   if (direct) return direct
-  const details = messagesFrom(data.errors || data.error?.errors || data.data?.errors)
-    .map((item) => typeof item === 'object' ? item.message || item.msg : item).filter(Boolean)
-  return details.join(', ') || fallback
+  const details = messagesFrom(data.errors || data.error?.errors || data.data?.errors || data.error || data.data)
+    .filter((item) => item && !/^(?:fail|failed|error|success)$/i.test(item))
+  return [...new Set(details)].join(', ') || fallback
 }
 export const responseMessage = (data, fallback = 'Done.') => errorMessage(data, fallback)
 
