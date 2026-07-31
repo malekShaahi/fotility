@@ -23,7 +23,7 @@ export const followPlayer = async (req, res) => {
       playerDoc = await Player.create(getPlayerFromFotmob);
     }
 
-    const follow = await Promise.all([
+    await Promise.all([
       playerDoc.updateOne({ $addToSet: { followUser: userId._id } }),
       User.findByIdAndUpdate(
         userId._id,
@@ -43,5 +43,38 @@ export const followPlayer = async (req, res) => {
     return res
       .status(500)
       .json({ status: "error", message: "error in follow player" });
+  }
+};
+
+// unfollow player
+export const unfollowPlayer = async (req, res) => {
+  const { player } = req.params;
+
+  try {
+    const userId = req.user;
+
+    const playerDoc = await Player.findOne({ id: player }).select("_id name");
+
+    if (!playerDoc)
+      return res
+        .status(404)
+        .json({ status: "fail", message: "not found this palyer" });
+
+    await Promise.all([
+      playerDoc.updateOne({ $pull: { followUser: userId._id } }),
+      User.findByIdAndUpdate(userId._id, {
+        $pull: { players: playerDoc._id },
+      }),
+    ]);
+
+    return res.status(200).json({
+      status: "success",
+      message: `${playerDoc.name} unfollowed`,
+    });
+  } catch (error) {
+    console.log(`Unfollow error ${error.message}`);
+    return res
+      .status(500)
+      .json({ status: "error", message: "error in unfollow player" });
   }
 };
