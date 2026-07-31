@@ -4,10 +4,9 @@ import isAuthicated from "../middlewares/isAuthicated.js";
 
 const route = express.Router();
 
-route.post(
-  "/player/:player/follow",
-  isAuthicated,
-  playerController.followPlayer,
-);
+route
+  .route("/player/:player/follow")
+  .post(isAuthicated, playerController.followPlayer)
+  .delete(isAuthicated, playerController.unfollowPlayer);
 
 export default route;
