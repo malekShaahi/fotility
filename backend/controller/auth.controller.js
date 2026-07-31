@@ -374,6 +374,12 @@ export const verifyEmail = async (req, res) => {
 
     await user.save({ validateBeforeSave: false });
 
+    // remove sessionToken field
+
+    const userObj = user.toObject();
+
+    userObj.sessions.forEach((session) => delete session.tokenHash);
+
     // send data to cookie
     return res
       .cookie("token", loginToken, {
@@ -383,7 +389,7 @@ export const verifyEmail = async (req, res) => {
         maxAge: 80 * 24 * 60 * 60 * 1000,
       })
       .status(200)
-      .json({ status: "success", message: "Welcome", user, loginToken });
+      .json({ status: "success", message: "Welcome", userObj, loginToken });
   } catch (error) {
     console.log(`verify error ${error.message}`);
     res
