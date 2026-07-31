@@ -61,11 +61,6 @@ export const getMatchWithDate = async (req, res) => {
       utcTime: { $gte: startOfDay, $lte: tomorrow },
     });
 
-    if (matchData.length === 0)
-      return res
-        .status(404)
-        .json({ status: "fail", message: "no match today" });
-
     return res.status(200).json({ status: "success", matchData });
   } catch (error) {
     console.log(`get match by date error ${error}`);
