@@ -185,7 +185,7 @@ export const updateUserWithId = async (req, res) => {
       user,
     });
   } catch (error) {
-    console.log(`Udpate user error: ${error.message}`);
+    console.log(`Upate user error: ${error.message}`);
     return res.status(500).json({ status: "error", message: error.message });
   }
 };

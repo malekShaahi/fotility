@@ -148,6 +148,12 @@ const statSeasonsStructure = new mongoose.Schema({
 const playerSchema = new mongoose.Schema(
   {
     id: Number,
+    followUser: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
     playerIcon: String,
     gender: String,
     isCaptain: Boolean,
