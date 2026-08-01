@@ -49,7 +49,7 @@ const importPlayers = async () => {
         { id: playerId }, // یا playerId اگر اسم فیلدت اینه
         {
           ...player,
-          playerIcon: `https://www.fotmob.com/api/data/playerData?id=${playerId}`,
+          playerIcon: `https://images.fotmob.com/image_resources/playerimages/${playerId}.png`,
         },
         {
           upsert: true,
@@ -67,4 +67,34 @@ const importPlayers = async () => {
   console.log("Done");
 };
 
-importPlayers();
+export const syncPlayerImages = async () => {
+  await dataBase();
+
+  try {
+    const players = await Player.find({}, { id: 1, _id: 1 });
+
+    if (!players.length) {
+      console.log("No players found.");
+      return;
+    }
+
+    const operations = players.map((player) => ({
+      updateOne: {
+        filter: { _id: player._id },
+        update: {
+          $set: {
+            playerIcon: `https://images.fotmob.com/image_resources/playerimages/${player.id}.png`,
+          },
+        },
+      },
+    }));
+
+    await Player.bulkWrite(operations);
+
+    console.log(`✅ Synced ${players.length} player images.`);
+  } catch (error) {
+    console.error("Sync player images error:", error.message);
+  }
+};
+
+syncPlayerImages();
