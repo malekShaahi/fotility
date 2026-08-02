@@ -1,8 +1,16 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { api, clearAuthToken, getAuthToken } from '@/services/api'
 const AuthContext = createContext(null)
 const extractUser = (data) => data?.user || data?.data?.user || data?.data || data
 const validUser = (value) => value && typeof value === 'object' && !Array.isArray(value)
+
+/** Build a Set of followed-player IDs from the user object.
+ *  The /me endpoint returns them under `players[].id`. */
+const followedIdsFrom = (user) => {
+  const list = user?.players ?? []
+  if (!Array.isArray(list)) return new Set()
+  return new Set(list.map((p) => p?.id ?? p?.playerId ?? p?._id).filter(Boolean))
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -28,6 +36,8 @@ export function AuthProvider({ children }) {
   const register = (values) => api.register(values)
   const logout = async () => { try { await api.logout() } finally { clearAuthToken(); setUser(null) } }
   const loggedIn = (!!user || !!getAuthToken()) && user?.status !== 'deleted'
-  return <AuthContext.Provider value={{ user, loading, loggedIn, login, register, logout, refresh, setUser }}>{children}</AuthContext.Provider>
+  const followedPlayerIds = useMemo(() => followedIdsFrom(user), [user])
+  const isPlayerFollowed = useCallback((playerId) => followedPlayerIds.has(Number(playerId) ?? playerId), [followedPlayerIds])
+  return <AuthContext.Provider value={{ user, loading, loggedIn, login, register, logout, refresh, setUser, followedPlayerIds, isPlayerFollowed }}>{children}</AuthContext.Provider>
 }
 export const useAuth = () => useContext(AuthContext)

@@ -1,100 +1,365 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { FiSearch } from 'react-icons/fi'
-import { useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import {
+  FiAlertCircle, FiCalendar, FiSearch, FiUser, FiGrid, FiX,
+  FiTrendingUp, FiChevronRight,
+} from 'react-icons/fi'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '@/services/api'
-import { getLeagueIcon } from '@/utils/leagueIcons'
+import GlassCard from '@/components/ui/GlassCard'
+
+const idOf = (p) => p?.playerId ?? p?.id ?? p?._id
+// Player images are served from the playerIcon field. Some payloads omit the
+// ".png" suffix, others include it — handle both transparently.
+const imageOf = (p) => {
+  const raw = p?.playerIcon || p?.imageUrl || p?.image || p?.photo || p?.playerImage || p?.imagePath
+  if (!raw) return ''
+  if (typeof raw !== 'string') return ''
+  // If the URL already ends with an extension, leave it alone.
+  if (/\.(png|jpe?g|webp|gif|svg)$/i.test(raw)) return raw
+  // Otherwise append .png (fotmob convention).
+  return `${raw}.png`
+}
+
+const MIN_QUERY_LENGTH = 3
+const SEARCH_LIMIT = 10
+
+const FILTERS = [
+  { key: 'players', label: 'Players', icon: FiUser },
+  { key: 'matches', label: 'Matches', icon: FiCalendar },
+  { key: 'leagues', label: 'Leagues', icon: FiGrid },
+]
+
+function PlayerRow({ p, onOpen }) {
+  const id = idOf(p)
+  const name = p?.name || p?.playerName || 'Unknown player'
+  const sub = p?.teamName || p?.team?.name || p?.position || p?.positionName || ''
+  const img = imageOf(p)
+  return (
+    <button
+      disabled={!id}
+      onClick={() => id && onOpen(id)}
+      className="group flex w-full items-center gap-3 rounded-2xl glass px-3 py-3 text-left transition hover:border-white/15 hover:bg-white/[.03] disabled:opacity-60"
+    >
+      <span className="relative shrink-0">
+        {img ? (
+          <img
+            src={img}
+            alt=""
+            loading="lazy"
+            className="h-11 w-11 rounded-full object-cover bg-white/5 ring-1 ring-white/5"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none'
+              e.currentTarget.nextSibling?.style?.removeProperty?.('display')
+            }}
+          />
+        ) : null}
+        <span
+          className={`grid h-11 w-11 place-items-center rounded-full bg-white/5 text-[var(--color-muted)] ${img ? 'hidden' : ''}`}
+        >
+          <FiUser />
+        </span>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">{name}</span>
+        {sub && <span className="block truncate text-xs text-[var(--color-muted)]">{sub}</span>}
+      </span>
+      <FiChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)]" />
+    </button>
+  )
+}
+
+function MatchRow({ m, onOpen }) {
+  const id = m?.matchId ?? m?.id
+  const home = m?.homeTeam || m?.home || {}
+  const away = m?.awayTeam || m?.away || {}
+  const leagueName = m?.leagueName || m?.league?.name || ''
+  const score = m?.scoreStr || (m?.homeScore != null && m?.awayScore != null ? `${m.homeScore}-${m.awayScore}` : '')
+  const kickoff = m?.utcTime || m?.kickoff || m?.time?.utcTime
+  return (
+    <button
+      disabled={!id}
+      onClick={() => id && onOpen(id)}
+      className="group flex w-full items-center gap-3 rounded-2xl glass px-3 py-3 text-left transition hover:border-white/15 hover:bg-white/[.03] disabled:opacity-60"
+    >
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-500/[.08] text-[var(--color-emerald)]">
+        <FiCalendar />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">
+          {home.name || 'Home'} <span className="text-[var(--color-muted)]">vs</span> {away.name || 'Away'}
+        </span>
+        <span className="block truncate text-xs text-[var(--color-muted)]">
+          {leagueName}{leagueName && kickoff ? ' · ' : ''}{kickoff ? new Date(kickoff).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : ''}
+        </span>
+      </span>
+      {score && (
+        <span className="shrink-0 rounded-lg bg-white/5 px-2 py-1 font-mono text-xs font-semibold">
+          {score}
+        </span>
+      )}
+      <FiChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)]" />
+    </button>
+  )
+}
+
+function LeagueRow({ l, onOpen }) {
+  const id = l?.id ?? l?.leagueId
+  const name = l?.name || l?.leagueName || 'Unknown'
+  const meta = [l?.ccode, l?.groupName, l?.shortName].filter(Boolean).join(' · ')
+  // Use fotmob team/league logo when id is present (same convention as mappers.js)
+  const logo = id ? `https://images.fotmob.com/image_resources/logo/teamlogo/${id}_small.png` : ''
+  const isTeam = l?.type === 'team'
+  return (
+    <button
+      disabled={!id}
+      onClick={() => id && onOpen(id, l)}
+      className="group flex w-full items-center gap-3 rounded-2xl glass px-3 py-3 text-left transition hover:border-white/15 hover:bg-white/[.03] disabled:opacity-60"
+    >
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/[.04] ring-1 ring-white/5">
+        {logo ? (
+          <img
+            src={logo}
+            alt=""
+            loading="lazy"
+            className="h-7 w-7 object-contain"
+            onError={(e) => { e.currentTarget.style.display = 'none' }}
+          />
+        ) : (
+          <FiGrid className="text-[var(--color-muted)]" />
+        )}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">{name}</span>
+        <span className="block truncate text-xs text-[var(--color-muted)]">
+          {meta || (isTeam ? 'Team' : 'League')}
+        </span>
+      </span>
+      <FiChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)]" />
+    </button>
+  )
+}
+
+function FilterPill({ active, onClick, icon: Icon, label, count }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+        active
+          ? 'border-[var(--color-emerald)]/40 bg-[rgba(18,226,154,.12)] text-[var(--color-emerald)]'
+          : 'border-white/10 bg-white/[.035] text-[var(--color-muted)] hover:border-white/20 hover:text-white'
+      }`}
+    >
+      <Icon className="h-3.5 w-3.5" />
+      <span>{label}</span>
+      {count > 0 && (
+        <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${active ? 'bg-[var(--color-emerald)]/20' : 'bg-white/5'}`}>
+          {count}
+        </span>
+      )}
+    </button>
+  )
+}
+
+function SectionHeader({ icon: Icon, title, count }) {
+  return (
+    <div className="mb-3 flex items-center gap-2">
+      <Icon className="h-4 w-4 text-[var(--color-emerald)]" />
+      <h2 className="text-xs font-semibold uppercase tracking-[.15em] text-[var(--color-muted)]">{title}</h2>
+      <span className="text-xs text-[var(--color-muted-dim)]">· {count}</span>
+    </div>
+  )
+}
 
 export default function Search() {
-  const [q, setQ] = useState('')
-  const [results, setResults] = useState([])
+  const [params, setParams] = useSearchParams()
+  const [q, setQ] = useState(params.get('name') || '')
+  const [results, setResults] = useState({ players: [], matches: [], leagues: [] })
   const [loading, setLoading] = useState(false)
-  const navigate = useNavigate()
-  const timerRef = useRef(null)
-  const requestRef = useRef(0)
+  const [error, setError] = useState('')
+  const [active, setActive] = useState({ players: true, matches: true, leagues: true })
+  const nav = useNavigate()
+  const request = useRef(0)
 
   const search = useCallback((query) => {
-    const requestId = ++requestRef.current
-    if (!query.trim()) {
-      setResults([])
-      setLoading(false)
-      return
+    const id = ++request.current
+    const trimmed = query.trim()
+    if (!trimmed || trimmed.length < MIN_QUERY_LENGTH) {
+      setResults({ players: [], matches: [], leagues: [] }); setError(''); setLoading(false); return
     }
-    setLoading(true)
-    api
-      .searchLeagues(query.trim())
-      .then((res) => {
-        const data = res?.leagueData ?? res?.data ?? res ?? []
-        if (requestId === requestRef.current) setResults(Array.isArray(data) ? data : [])
-      })
-      .catch(() => { if (requestId === requestRef.current) setResults([]) })
-      .finally(() => { if (requestId === requestRef.current) setLoading(false) })
+    setLoading(true); setError('')
+    api.searchAll(trimmed, SEARCH_LIMIT)
+      .then((r) => { if (id === request.current) setResults(r || { players: [], matches: [], leagues: [] }) })
+      .catch((e) => { if (id === request.current) { setResults({ players: [], matches: [], leagues: [] }); setError(e.message || 'Search failed.') } })
+      .finally(() => id === request.current && setLoading(false))
   }, [])
 
   useEffect(() => {
-    clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => search(q), 300)
-    return () => clearTimeout(timerRef.current)
+    if (q.trim().length > 0 && q.trim().length < MIN_QUERY_LENGTH) {
+      setResults({ players: [], matches: [], leagues: [] }); setError(''); setLoading(false)
+      return
+    }
+    const t = setTimeout(() => search(q), 400)
+    return () => clearTimeout(t)
   }, [q, search])
 
+  const counts = useMemo(() => ({
+    players: results.players.length,
+    matches: results.matches.length,
+    leagues: results.leagues.length,
+  }), [results])
+
+  const totalShown = (active.players ? counts.players : 0) + (active.matches ? counts.matches : 0) + (active.leagues ? counts.leagues : 0)
+
+  const openPlayer = (id) => nav(`/player/${id}`)
+  const openMatch = (id) => nav(`/match/${id}`)
+  const openLeague = (id) => nav(`/leagues/${id}`)
+
+  const toggle = (key) => setActive((a) => ({ ...a, [key]: !a[key] }))
+  const allOff = !active.players && !active.matches && !active.leagues
+  const enableAll = () => setActive({ players: true, matches: true, leagues: true })
+
   return (
-    <div>
-      <h1 className="font-display text-2xl font-semibold tracking-tight mb-4">Search</h1>
-      <div className="flex items-center gap-2 rounded-2xl glass px-4 py-3 mb-6">
-        <FiSearch className="w-4 h-4 text-[var(--color-muted)]" />
+    <div className="mx-auto max-w-3xl">
+      <div className="mb-4">
+        <h1 className="font-display text-2xl font-semibold tracking-tight">Search</h1>
+        <p className="mt-1 text-sm text-[var(--color-muted)]">Find players, matches and leagues across the football universe.</p>
+      </div>
+
+      <form
+        onSubmit={(e) => { e.preventDefault(); setParams(q.trim() ? { name: q.trim() } : {}); search(q) }}
+        className="mb-4 flex items-center gap-2 rounded-2xl glass px-4 py-3"
+      >
+        <FiSearch className="text-[var(--color-muted)]" />
         <input
           type="search"
-          aria-label="Search leagues"
+          aria-label="Search players, matches and leagues"
           autoFocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search leagues…"
-          className="bg-transparent outline-none text-sm flex-1 placeholder:text-[var(--color-muted-dim)]"
+          placeholder="Search players, matches, leagues…"
+          className="flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--color-muted-dim)]"
         />
-      </div>
+        {q && (
+          <button type="button" aria-label="Clear search" onClick={() => setQ('')} className="rounded-full p-1 text-[var(--color-muted)] hover:bg-white/10 hover:text-white">
+            <FiX />
+          </button>
+        )}
+      </form>
 
-      {q && !loading && results.length === 0 && (
-        <div className="text-center py-12">
-          <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
-            <FiSearch className="w-5 h-5 text-[var(--color-muted)]" />
-          </div>
-          <p className="text-sm text-[var(--color-muted)]">No results for "{q}"</p>
+      {/* Filter pills */}
+      {(loading || counts.players || counts.matches || counts.leagues) ? (
+        <div className="mb-5 flex flex-wrap items-center gap-2">
+          {FILTERS.map((f) => (
+            <FilterPill
+              key={f.key}
+              active={active[f.key]}
+              onClick={() => toggle(f.key)}
+              icon={f.icon}
+              label={f.label}
+              count={counts[f.key]}
+            />
+          ))}
+          {allOff && (
+            <button onClick={enableAll} className="text-xs font-semibold text-[var(--color-emerald)] hover:underline">
+              Show all
+            </button>
+          )}
         </div>
-      )}
+      ) : null}
 
+      {/* Loading skeletons */}
       {loading && (
-        <div className="space-y-2">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-12 rounded-xl bg-[var(--color-surface-2)] animate-pulse" />
+        <div className="space-y-3">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="flex items-center gap-3 rounded-2xl glass p-3">
+              <div className="skeleton h-11 w-11 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <div className="skeleton h-3.5 w-1/3" />
+                <div className="skeleton h-3 w-1/2" />
+              </div>
+            </div>
           ))}
         </div>
       )}
 
-      {results.length > 0 && !loading && (
-        <div>
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)] mb-3">Leagues</h2>
-          <div className="space-y-2">
-            {results.map((l) => {
-              const Icon = getLeagueIcon(l?.name)
-              return (
-                <button
-                  key={l?.id}
-                  onClick={() => navigate(`/leagues/${l?.id}`)}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl glass hover:border-white/10 transition-colors text-left"
-                >
-                  <div
-                    className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                    style={{ background: 'rgba(18,226,154,0.1)', border: '1px solid rgba(18,226,154,0.2)' }}
-                  >
-                    <Icon className="w-4 h-4" style={{ color: 'var(--color-emerald)', display: 'block' }} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-sm font-medium truncate">{l?.name}</div>
-                    <div className="text-[11px] text-[var(--color-muted)]">{l?.ccode ?? ''}</div>
-                  </div>
-                </button>
-              )
-            })}
+      {/* Error state */}
+      {!loading && error && (
+        <GlassCard className="p-8 text-center" tilt={false}>
+          <FiAlertCircle className="mx-auto mb-2 text-xl text-[var(--color-red)]" />
+          <p className="text-sm text-[var(--color-muted)]">{error}</p>
+          <button onClick={() => search(q)} className="mt-3 text-sm font-semibold text-[var(--color-emerald)] hover:underline">
+            Try again
+          </button>
+        </GlassCard>
+      )}
+
+      {/* Empty state */}
+      {!loading && !error && q && totalShown === 0 && (
+        <GlassCard className="p-10 text-center" tilt={false}>
+          <FiSearch className="mx-auto mb-3 text-2xl text-[var(--color-muted)]" />
+          <p className="text-sm text-[var(--color-muted)]">
+            {allOff ? 'Enable a filter to see results.' : `No results found for “${q}”.`}
+          </p>
+          {allOff && (
+            <button onClick={enableAll} className="mt-3 text-sm font-semibold text-[var(--color-emerald)] hover:underline">
+              Show all categories
+            </button>
+          )}
+        </GlassCard>
+      )}
+
+      {/* Initial state — no query yet or too short */}
+      {!loading && !error && (!q || q.trim().length < MIN_QUERY_LENGTH) && !totalShown && (
+        <GlassCard className="p-10 text-center" tilt={false}>
+          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-emerald-500/[.08] text-[var(--color-emerald)]">
+            <FiSearch className="text-2xl" />
           </div>
+          <p className="text-sm font-medium">{q.trim().length > 0 ? `Type at least ${MIN_QUERY_LENGTH} characters` : 'Start typing to search'}</p>
+          <p className="mt-1 text-xs text-[var(--color-muted)]">Players, matches and leagues will appear here.</p>
+        </GlassCard>
+      )}
+
+      {/* Results */}
+      {!loading && !error && (
+        <div className="space-y-6">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`${q}-${active.players}-${active.matches}-${active.leagues}`}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2 }}
+              className="space-y-6"
+            >
+              {active.players && counts.players > 0 && (
+                <section>
+                  <SectionHeader icon={FiUser} title="Players" count={counts.players} />
+                  <div className="space-y-2">
+                    {results.players.map((p, i) => <PlayerRow key={idOf(p) || i} p={p} onOpen={openPlayer} />)}
+                  </div>
+                </section>
+              )}
+
+              {active.matches && counts.matches > 0 && (
+                <section>
+                  <SectionHeader icon={FiCalendar} title="Matches" count={counts.matches} />
+                  <div className="space-y-2">
+                    {results.matches.map((m, i) => <MatchRow key={m?.matchId || m?.id || i} m={m} onOpen={openMatch} />)}
+                  </div>
+                </section>
+              )}
+
+              {active.leagues && counts.leagues > 0 && (
+                <section>
+                  <SectionHeader icon={FiGrid} title="Leagues & Teams" count={counts.leagues} />
+                  <div className="space-y-2">
+                    {results.leagues.map((l, i) => <LeagueRow key={(l?.id || l?.leagueId) || i} l={l} onOpen={openLeague} />)}
+                  </div>
+                </section>
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       )}
     </div>

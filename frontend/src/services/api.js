@@ -73,6 +73,72 @@ export const api = {
   getLeagues: () => request('/leagues'), searchLeagues: (q) => request('/leagues/search', { params: { q } }),
   getLeagueDetail: (id) => request(`/leagues/${id}`), getMatchesToday: () => request('/matches/today'),
   getMatchesByDate: (date, signal) => request('/matches', { params: { date }, signal }), getLiveMatches: () => request('/matches/live'), getMatchDetail: (id) => request(`/matches/${id}`),
+  searchPlayers: (name, signal) => request('/search', { params: { name }, signal }),
+  // Unified search that returns normalized players/matches/leagues buckets.
+  // /search returns players (and the backend may also include matches & leagues),
+  // /leagues/search returns league standings. We merge both so the UI can filter
+  // by type without needing any new backend endpoint.
+  searchAll: async (q, limit = 10, signal) => {
+    if (!q || !q.trim()) return { players: [], matches: [], leagues: [] }
+    const [playerRes, leagueRes] = await Promise.allSettled([
+      request('/search', { params: { name: q, limit }, signal }),
+      request('/leagues/search', { params: { q, limit }, signal }),
+    ])
+    const playerData = playerRes.status === 'fulfilled' ? playerRes.value : null
+    const leagueData = leagueRes.status === 'fulfilled' ? leagueRes.value : null
+
+    // Player data may already be split into buckets, or be a flat list.
+    const playerRoot = playerData?.data || playerData?.result || playerData?.resualt || playerData || {}
+    const playersRaw = Array.isArray(playerRoot) ? playerRoot
+      : (playerRoot.players || playerRoot.playerData || playerRoot.player || playerRoot.results || playerRoot.data || [])
+    const matchesRaw = Array.isArray(playerRoot) ? [] : (playerRoot.matches || playerRoot.matchData || playerRoot.match || [])
+    const leaguesFromPlayer = Array.isArray(playerRoot) ? [] : (playerRoot.leagues || playerRoot.league || [])
+
+    // Leagues from /leagues/search -> leagueData[] at top level OR inside resualt.tableData.groups[].standings[]
+    const leaguesFromSearch = []
+    if (leagueData) {
+      const ld = leagueData?.leagueData
+      if (Array.isArray(ld)) {
+        ld.forEach((league) => {
+          leaguesFromSearch.push({
+            id: league?.id,
+            name: league?.name,
+            ccode: league?.ccode,
+            type: 'league',
+          })
+        })
+      }
+      // Also surface matching teams from standings, since /leagues/search returns a standings table
+      // (some "leagues" hits are actually team names — surface them as league entries for the user).
+      const tableData = leagueData?.resualt?.tableData || leagueData?.result?.tableData || leagueData?.data?.tableData
+      if (tableData?.groups) {
+        tableData.groups.forEach((g) => {
+          ;(g?.standings || []).forEach((s) => {
+            if (!s) return
+            leaguesFromSearch.push({
+              id: s?.teamId ?? s?.id,
+              name: s?.name || s?.shortName,
+              shortName: s?.shortName,
+              groupName: g?.groupName,
+              leagueId: tableData?.leagueId,
+              leagueName: tableData?.leagueName || s?.leagueName,
+              type: 'team',
+            })
+          })
+        })
+      }
+    }
+
+    return {
+      players: (playersRaw || []).filter(Boolean).slice(0, limit).map((p) => ({ ...p, type: 'player' })),
+      matches: (matchesRaw || []).filter(Boolean).slice(0, limit).map((m) => ({ ...m, type: 'match' })),
+      leagues: [...leaguesFromPlayer, ...leaguesFromSearch].filter(Boolean).slice(0, limit),
+    }
+  },
+  getPlayer: (id, signal) => request(`/player/${encodeURIComponent(id)}`, { signal }),
+  getPlayerProfile: (id, signal) => request(`/player/profile/${encodeURIComponent(id)}`, { signal }),
+  followPlayer: (id) => protectedRequest(`/player/${encodeURIComponent(id)}/follow`, { method: 'POST' }),
+  unfollowPlayer: (id) => protectedRequest(`/player/${encodeURIComponent(id)}/follow`, { method: 'DELETE' }),
   register: (payload) => request('/register', { method: 'POST', body: payload }),
   login: async (payload) => { clearAuthToken(); const data = await request('/login', { method: 'POST', body: payload }); setAuthToken(extractToken(data)); return data },
   logout: () => protectedRequest('/logout'), me: () => protectedRequest('/me'),

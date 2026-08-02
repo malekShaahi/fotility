@@ -649,3 +649,20 @@ input {
 .admin-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid rgba(18,226,154,.28);border-radius:.75rem;padding:.6rem .8rem;font-size:.825rem;font-weight:600;color:var(--color-emerald);background:rgba(18,226,154,.08);transition:background .2s,border-color .2s}.admin-btn:hover:not(:disabled){background:rgba(18,226,154,.15);border-color:rgba(18,226,154,.45)}.admin-input{border:1px solid rgba(255,255,255,.12);border-radius:.75rem;background:rgba(255,255,255,.05);padding:.6rem .75rem;font-size:.875rem;min-width:0;color:var(--color-white)}.admin-action{display:inline-flex;align-items:center;gap:.3rem;border-radius:.5rem;padding:.35rem .45rem;font-size:.75rem;font-weight:600;transition:background .2s}.admin-action:hover{background:rgba(255,255,255,.08)}
 /* Keep native select controls aligned with the account-admin form. */
 .admin-input option { background: var(--color-surface, #11131a); color: var(--color-white); }
+
+/* ---- Player Stats Chart animations (FotMob-style) ---- */
+@keyframes statsFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes statsSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

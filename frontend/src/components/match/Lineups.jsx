@@ -1,215 +1,305 @@
-import { memo, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { AnimatePresence, motion } from 'framer-motion'
+import {
+  FiUser, FiX, FiArrowRight, FiChevronRight,
+} from 'react-icons/fi'
+import { useNavigate } from 'react-router-dom'
+import { api } from '@/services/api'
 import { sanitizeNumber, ratingColor } from '@/utils/formatters'
 
-// Fallback grouping (used only when per-player x/y coordinates aren't
-// available, e.g. the local mock data). Covers both specific position
-// codes and the coarse GK/DF/MF/FW buckets the mapper produces.
-const ORDER = {
-  GK: 0,
-  DF: 1, RB: 1, CB: 1, LB: 1,
-  MF: 2, CM: 2, AM: 2, DM: 2,
-  FW: 3, RW: 3, LW: 3, ST: 3,
+const ORDER = { GK: 0, DF: 1, RB: 1, CB: 1, LB: 1, MF: 2, CM: 2, AM: 2, DM: 2, FW: 3, RW: 3, LW: 3, ST: 3 }
+const key = (p) => p?.playerId ?? p?.id
+const group = (a) => {
+  const x = [[], [], [], []]
+  ;(a || []).forEach((p) => x[ORDER[p?.pos] ?? 2].push(p))
+  return x.filter(Boolean).filter((arr) => arr.length)
 }
 
-function groupByLine(startXI = []) {
-  const lines = { 0: [], 1: [], 2: [], 3: [] }
-  ;(startXI || []).forEach((p) => {
-    const k = ORDER[p?.pos] ?? 2
-    lines[k].push(p)
-  })
-  return Object.values(lines).filter((l) => l && l.length)
+// Player image: prefer the `playerIcon` field from the Player endpoints,
+// fall back to any other image-ish field, and finally to a placeholder avatar.
+const playerImageFrom = (data) => {
+  if (!data) return ''
+  const raw = data?.playerIcon || data?.imageUrl || data?.image || data?.photo || data?.playerImage || data?.imagePath
+  if (!raw || typeof raw !== 'string') return ''
+  if (/\.(png|jpe?g|webp|gif|svg)$/i.test(raw)) return raw
+  return `${raw}.png`
 }
 
-// Prefer `playerId`, fall back to `id`. Never match by array index.
-function playerKey(p) {
-  const id = p?.playerId ?? p?.id
-  return id != null ? String(id) : null
-}
+function ProfileImage({ id, name, small = false, size }) {
+  const [profile, setProfile] = useState(null)
+  useEffect(() => {
+    if (!id) return
+    const c = new AbortController()
+    // Use the lightweight /player/profile/:id endpoint — we only need
+    // the player icon for display in the lineup grid.
+    api.getPlayerProfile(id, c.signal)
+      .then((r) => {
+        const unwrapped = r?.player || r?.data?.player || r?.data || r?.result || r?.resualt || r
+        setProfile(unwrapped)
+      })
+      .catch(() => {})
+    return () => c.abort()
+  }, [id])
 
-// Small badge reused everywhere a rating needs to render — keeps the
-// existing colors/gradients/sizing and the '—' fallback for unrated players.
-function RatingBadge({ rating, size = 'sm' }) {
-  const safeRating = sanitizeNumber(rating, null)
-  const cls = size === 'sm'
-    ? 'font-mono text-[10px] font-bold px-1.5 py-[1px] rounded-full'
-    : 'font-mono text-xs font-bold w-9 h-6 rounded-md flex items-center justify-center'
-  if (safeRating == null) {
-    return <span className={`${cls} text-[var(--color-muted-dim)]`}>—</span>
-  }
+  const src = playerImageFrom(profile)
+  const dim = size ?? (small ? 32 : 56)
+
   return (
     <span
-      className={cls}
-      style={{ background: `color-mix(in srgb, ${ratingColor(safeRating)} 13%, transparent)`, color: ratingColor(safeRating) }}
+      className={`relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-white/5 ring-1 ring-white/10 ${small ? '' : 'shadow-lg'}`}
+      style={{ width: dim, height: dim }}
     >
-      {safeRating.toFixed(1)}
+      {src ? (
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          className="h-full w-full object-cover"
+          onError={(e) => { e.currentTarget.style.display = 'none' }}
+        />
+      ) : null}
+      <FiUser
+        className={`text-[var(--color-muted)] ${src ? 'hidden' : ''}`}
+        style={{ width: dim * 0.45, height: dim * 0.45 }}
+      />
     </span>
   )
 }
 
-const PlayerDot = memo(function PlayerDot({ player, rating, isMotm }) {
-  if (!player) return null
+function StatChip({ label, value, accent }) {
   return (
-    <div className="flex flex-col items-center gap-1 w-12">
-      <RatingBadge rating={rating} size="sm" />
-      <div
-        className="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-mono font-semibold shrink-0"
-        style={{
-          background: isMotm ? 'rgba(255,215,0,0.15)' : 'var(--color-surface-2)',
-          border: isMotm ? '1px solid rgba(255,215,0,0.4)' : '1px solid rgba(255,255,255,0.1)',
-        }}
-        title={isMotm ? 'Player of the Match' : undefined}
-      >
-        {player.num ?? ''}
-      </div>
-      <span className="text-[10px] text-center leading-tight text-[var(--color-muted)] truncate w-full">{player.name ?? ''}</span>
-    </div>
-  )
-}, (prev, next) => (
-  prev.player === next.player && prev.rating === next.rating && prev.isMotm === next.isMotm
-))
-
-// Substitute row: name on the left, rating badge on the right — only
-// re-renders when this specific player's rating (or MOTM flag) changes.
-const SubRow = memo(function SubRow({ player, rating, isMotm }) {
-  if (!player) return null
-  return (
-    <div className="flex items-center justify-between py-2 px-2 rounded-lg hover:bg-white/[0.02] transition-colors">
-      <div className="flex items-center gap-2 min-w-0">
-        {isMotm && (
-          <span className="text-[10px] px-1.5 py-[1px] rounded-full font-bold shrink-0"
-            style={{ background: 'rgba(255,215,0,0.2)', color: '#ffd700' }}
-          >
-            MOTM
-          </span>
-        )}
-        {player.num != null && (
-          <span className="font-mono text-[11px] text-[var(--color-muted-dim)] w-5 shrink-0">{player.num}</span>
-        )}
-        <span className="text-sm truncate">{player.name ?? '—'}</span>
-      </div>
-      <RatingBadge rating={rating} size="lg" />
-    </div>
-  )
-}, (prev, next) => (
-  prev.player === next.player && prev.rating === next.rating && prev.isMotm === next.isMotm
-))
-
-function Pitch({ team, ratingsMap, motmSet, flip }) {
-  const starters = team?.startXI ?? []
-  if (!starters.length) {
-    return (
-      <div className="rounded-2xl p-8 text-center text-xs text-[var(--color-muted)]"
-        style={{ background: 'linear-gradient(180deg, rgba(18,226,154,0.06), transparent)', minHeight: 200 }}
-      >
-        No lineup data
-      </div>
-    )
-  }
-
-  return (
-    <div className="relative rounded-2xl overflow-hidden p-3" style={{ background: 'linear-gradient(180deg, rgba(18,226,154,0.06), transparent)' }}>
-      <div className="text-center text-[11px] font-mono text-[var(--color-muted)] mb-2">{team?.formation || ''}</div>
-
-      {starters.every((p) => p?.x != null && p?.y != null) ? (
-        <div className="relative w-full" style={{ aspectRatio: '3 / 4' }}>
-          <div className="absolute inset-0 rounded-xl" style={{ border: '1px solid rgba(255,255,255,0.08)' }} />
-          <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-px" style={{ background: 'rgba(255,255,255,0.08)' }} />
-          <div
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full"
-            style={{ border: '1px solid rgba(255,255,255,0.08)' }}
-          />
-          {starters.map((p, i) => {
-            const top = (flip ? 1 - p.y : p.y) * 100
-            const left = p.x * 100
-            const key = playerKey(p)
-            return (
-              <div
-                key={p?.num ?? i}
-                className="absolute -translate-x-1/2 -translate-y-1/2"
-                style={{ top: `${top}%`, left: `${left}%` }}
-              >
-                <PlayerDot
-                  player={p}
-                  rating={key ? ratingsMap.get(key) ?? null : null}
-                  isMotm={key ? motmSet.has(key) : false}
-                />
-              </div>
-            )
-          })}
-        </div>
-      ) : (
-        <div className={`flex flex-col gap-5 py-4 ${flip ? 'flex-col-reverse' : ''}`}>
-          {groupByLine(starters).map((line, i) => (
-            <div key={i} className="flex justify-around">
-              {line.map((p, j) => {
-                const key = playerKey(p)
-                return (
-                  <PlayerDot
-                    key={p?.num ?? j}
-                    player={p}
-                    rating={key ? ratingsMap.get(key) ?? null : null}
-                    isMotm={key ? motmSet.has(key) : false}
-                  />
-                )
-              })}
-            </div>
-          ))}
-        </div>
-      )}
+    <div className="rounded-xl bg-white/[.04] px-3 py-2 text-center">
+      <p className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">{label}</p>
+      <p className="mt-0.5 text-sm font-semibold" style={accent ? { color: accent } : undefined}>{value ?? '—'}</p>
     </div>
   )
 }
 
-function Substitutes({ subs, ratingsMap, motmSet }) {
-  if (!subs?.length) return null
+function PlayerModal({ player, onClose }) {
+  const id = key(player)
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const nav = useNavigate()
+
+  useEffect(() => {
+    if (!id) return
+    setLoading(true)
+    const c = new AbortController()
+    // Use the lightweight profile endpoint for the modal preview —
+    // the full details are loaded when the user navigates to /player/:id.
+    api.getPlayerProfile(id, c.signal)
+      .then((r) => {
+        const unwrapped = r?.player || r?.data?.player || r?.data || r?.result || r?.resualt || r
+        setData(unwrapped)
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false))
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+      c.abort()
+    }
+  }, [id, onClose])
+
+  if (!player) return null
+
+  const name = data?.name || data?.playerName || player?.name || 'Player'
+  const teamName = data?.team || data?.teamName || player?.primaryTeamName || ''
+  const position = data?.position?.label || player?.pos || ''
+  const image = playerImageFrom(data)
+  const teamColor = '#12e29a'
+
+  const goToPlayer = () => {
+    onClose()
+    nav(`/player/${id}`)
+  }
+
+  return createPortal(
+    <AnimatePresence>
+      <motion.div
+        className="fixed inset-0 z-[100] flex items-end justify-center bg-black/65 sm:items-center sm:p-4"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+      >
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${name} profile`}
+          initial={{ y: 60, opacity: 0, scale: 0.98 }}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          exit={{ y: 60, opacity: 0, scale: 0.98 }}
+          transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+          className="relative w-full max-w-md overflow-hidden rounded-t-3xl border border-white/10 bg-[var(--color-surface)] shadow-2xl sm:rounded-3xl"
+        >
+          {/* Header with team color accent */}
+          <div
+            className="relative px-5 pb-5 pt-5"
+            style={{
+              background: `linear-gradient(135deg, ${teamColor}26, transparent 70%)`,
+            }}
+          >
+            <button
+              aria-label="Close player profile"
+              onClick={onClose}
+              className="absolute right-4 top-4 z-10 rounded-full bg-black/30 p-1.5 text-white/80 backdrop-blur hover:bg-black/50 hover:text-white"
+            >
+              <FiX className="h-4 w-4" />
+            </button>
+
+            <div className="flex items-center gap-4">
+              <button onClick={goToPlayer} className="transition hover:scale-105" aria-label="View full player profile">
+                <span
+                  className="inline-grid place-items-center overflow-hidden rounded-2xl ring-2"
+                  style={{ width: 72, height: 72, '--tw-ring-color': teamColor }}
+                >
+                  {image ? (
+                    <img src={image} alt={name} className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                  ) : null}
+                  <FiUser className={`text-[var(--color-muted)] ${image ? 'hidden' : ''}`} style={{ width: 32, height: 32 }} />
+                </span>
+              </button>
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate font-display text-lg font-semibold">{name}</h3>
+                <p className="truncate text-xs text-[var(--color-muted)]">
+                  {teamName}{teamName && position ? ' · ' : ''}{position}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Body: profile summary */}
+          <div className="max-h-[55vh] overflow-y-auto px-5 pb-5">
+            {loading ? (
+              <div className="space-y-2">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="skeleton h-12 w-full rounded-xl" />
+                ))}
+              </div>
+            ) : (
+              <>
+                {/* Quick info */}
+                <div className="mb-4 grid grid-cols-3 gap-2">
+                  <StatChip label="Age" value={data?.age ?? '—'} />
+                  <StatChip label="Country" value={data?.country ?? '—'} />
+                  <StatChip label="Status" value={data?.status ?? '—'} />
+                </div>
+
+                {/* CTA to full profile */}
+                <div className="rounded-xl bg-white/[.03] px-3 py-4 text-center">
+                  <p className="text-xs text-[var(--color-muted)]">
+                    View full profile for detailed statistics, career history, and more.
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Footer action */}
+          <div className="border-t border-white/5 bg-[var(--color-surface-2)]/40 px-5 py-3">
+            <button
+              onClick={goToPlayer}
+              className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition"
+              style={{ background: teamColor, color: '#06070A' }}
+            >
+              View Player
+              <FiArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>,
+    document.body,
+  )
+}
+
+function Dot({ player, rating, onOpen }) {
+  const id = key(player)
+  const r = sanitizeNumber(rating, null)
   return (
-    <div className="mt-4">
-      <h4 className="text-xs font-semibold text-[var(--color-muted)] mb-2 px-2">Substitutes</h4>
-      <div className="space-y-0.5">
-        {subs.map((p, i) => {
-          const key = playerKey(p)
-          return (
-            <SubRow
-              key={key ?? p?.num ?? i}
-              player={p}
-              rating={key ? ratingsMap.get(key) ?? null : null}
-              isMotm={key ? motmSet.has(key) : false}
-            />
-          )
-        })}
+    <button
+      type="button"
+      onClick={() => id && onOpen(player)}
+      disabled={!id}
+      className="group flex w-14 flex-col items-center gap-1 transition disabled:cursor-default"
+    >
+      <span className="text-[10px] font-bold" style={{ color: r == null ? 'var(--color-muted)' : ratingColor(r) }}>
+        {r == null ? '—' : r.toFixed(1)}
+      </span>
+      <span className="transition group-hover:scale-110 group-active:scale-95">
+        <ProfileImage id={id} name={player?.name} small />
+      </span>
+      <span className="w-full truncate text-center text-[10px] text-[var(--color-muted)]">{player?.name || ''}</span>
+    </button>
+  )
+}
+
+function SubRow({ player, onOpen }) {
+  const id = key(player)
+  return (
+    <button
+      onClick={() => onOpen(player)}
+      className="flex w-full items-center gap-2 rounded-lg p-2 text-left transition hover:bg-white/5"
+    >
+      <ProfileImage id={id} small size={28} />
+      <span className="flex-1 text-sm">{player?.name || 'Substitute'}</span>
+      <FiChevronRight className="h-3 w-3 text-[var(--color-muted-dim)]" />
+    </button>
+  )
+}
+
+function Team({ team, ratings, onOpen, flip }) {
+  const starters = team?.startXI || []
+  const subs = team?.subs || []
+  return (
+    <div>
+      <p className="mb-2 text-center text-xs text-[var(--color-muted)]">{team?.formation || ''}</p>
+      <div className={`rounded-2xl p-3 ${flip ? 'bg-emerald-500/[.03]' : 'bg-emerald-500/[.06]'}`}>
+        {starters.length ? (
+          <div className={`flex flex-col gap-5 py-3 ${flip ? 'flex-col-reverse' : ''}`}>
+            {group(starters).map((row, i) => (
+              <div key={i} className="flex justify-around">
+                {row.map((p, j) => (
+                  <Dot key={key(p) || j} player={p} rating={ratings.get(String(key(p)))} onOpen={onOpen} />
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="p-8 text-center text-xs text-[var(--color-muted)]">No lineup data</p>
+        )}
       </div>
+      {subs?.length ? (
+        <div className="mt-3 space-y-1">
+          <p className="mb-1 text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--color-muted-dim)]">Substitutes</p>
+          {subs.map((p, i) => <SubRow key={key(p) || i} player={p} onOpen={onOpen} />)}
+        </div>
+      ) : null}
     </div>
   )
 }
 
 export default function Lineups({ lineups, ratings, homeName, awayName }) {
-  const home = lineups?.home ?? { startXI: [], subs: [] }
-  const away = lineups?.away ?? { startXI: [], subs: [] }
-
-  // Build the id → rating lookup once per ratings payload (from
-  // content.playerStats via the mapper) instead of re-scanning arrays
-  // for every player on every render.
-  const ratingsMap = useMemo(
-    () => new Map(Object.entries(ratings?.byId ?? {})),
-    [ratings?.byId]
-  )
-  const motmSet = useMemo(
-    () => new Set(ratings?.motmIds ?? []),
-    [ratings?.motmIds]
-  )
-
+  const [selected, setSelected] = useState(null)
+  const map = useMemo(() => new Map(Object.entries(ratings?.byId || {})), [ratings])
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <div>
-        <h3 className="text-sm font-semibold mb-3">{homeName}</h3>
-        <Pitch team={home} ratingsMap={ratingsMap} motmSet={motmSet} />
-        <Substitutes subs={home.subs} ratingsMap={ratingsMap} motmSet={motmSet} />
+    <>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <section>
+          <h3 className="mb-3 text-sm font-semibold">{homeName}</h3>
+          <Team team={lineups?.home} ratings={map} onOpen={setSelected} />
+        </section>
+        <section>
+          <h3 className="mb-3 text-sm font-semibold">{awayName}</h3>
+          <Team team={lineups?.away} ratings={map} onOpen={setSelected} flip />
+        </section>
       </div>
-      <div>
-        <h3 className="text-sm font-semibold mb-3">{awayName}</h3>
-        <Pitch team={away} ratingsMap={ratingsMap} motmSet={motmSet} flip />
-        <Substitutes subs={away.subs} ratingsMap={ratingsMap} motmSet={motmSet} />
-      </div>
-    </div>
+      {selected && <PlayerModal player={selected} onClose={() => setSelected(null)} />}
+    </>
   )
 }
