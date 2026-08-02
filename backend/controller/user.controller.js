@@ -12,9 +12,9 @@ export const getMe = async (req, res) => {
         .json({ status: "fail", message: "User not loged in" });
 
     // find the user
-    const user = await User.findById(userId._id).select(
-      "-__v -createdAt -updatedAt",
-    );
+    const user = await User.findById(userId._id)
+      .select("-__v -createdAt -updatedAt")
+      .populate("players");
 
     if (!user)
       return res
