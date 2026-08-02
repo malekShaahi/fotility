@@ -78,3 +78,61 @@ export const unfollowPlayer = async (req, res) => {
       .json({ status: "error", message: "error in unfollow player" });
   }
 };
+
+// get player data woth id
+export const getPlayerWithId = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const player = await Player.findOne({ id });
+
+    if (!player)
+      return res
+        .status(404)
+        .json({ status: "fail", message: "not found this player" });
+
+    return res.status(200).json({ status: "success", player });
+  } catch (error) {
+    console.log(`Get player data error: ${error.message}`);
+    return res
+      .status(500)
+      .json({ status: "error", message: "error in get player data" });
+  }
+};
+
+// get player profile
+
+export const getPlayerProfile = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const [player] = await Player.aggregate([
+      {
+        $match: {
+          id: Number(id),
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          id: 1,
+          name: 1,
+          playerIcon: 1,
+          isCoach: 1,
+          status: 1,
+          recentMatch: {
+            $arrayElemAt: ["$recentMatches", 0],
+          },
+        },
+      },
+    ]);
+
+    return res.status(200).json({ status: "success", player });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      status: "error",
+      message: "Internal server error",
+    });
+  }
+};
