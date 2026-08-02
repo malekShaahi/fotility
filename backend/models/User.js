@@ -22,7 +22,7 @@ const userSchema = new mongoose.Schema(
     players: [
       {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "Players",
+        ref: "PlayerInfo",
       },
     ],
     email: {
