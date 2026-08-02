@@ -9,4 +9,7 @@ route
   .post(isAuthicated, playerController.followPlayer)
   .delete(isAuthicated, playerController.unfollowPlayer);
 
+route.get("/player/:id", playerController.getPlayerWithId);
+route.get("/player/profile/:id", playerController.getPlayerProfile);
+
 export default route;
