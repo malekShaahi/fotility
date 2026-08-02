@@ -494,7 +494,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{URL}}/api/v1/matches?date=2026-07-30",
+              "raw": "{{URL}}/api/v1/matches?date=2026-08-30",
               "host": [
                 "{{URL}}"
               ],
@@ -506,7 +506,7 @@
               "query": [
                 {
                   "key": "date",
-                  "value": "2026-07-30",
+                  "value": "2026-08-30",
                   "description": "enter a valid date to get matches on this date"
                 }
               ]
@@ -702,14 +702,7 @@
               "name": "Get Users",
               "request": {
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 },
                 "method": "GET",
                 "header": [],
@@ -920,7 +913,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\"username\":\"Mamad\",\"email\":\"amommlx@gmail.com\",\"password\":\"test1234\",\"passwordConfrim\":\"test1234\"}",
+              "raw": "{\"username\":\"theartnos\",\"email\":\"amee3090@gmail.com\",\"password\":\"test1234\",\"passwordConfrim\":\"test1234\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1832,7 +1825,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{URL}}/api/v1/verify-email/5d82d5ba6f18c2ad8a2a02c76e6eaba250de5a6b470bed5533235a8858e1527d",
+              "raw": "{{URL}}/api/v1/verify-email/10a92658e91036bd81165920704fa3e7532540b99b44668c4fbbbbebb7516cfd",
               "host": [
                 "{{URL}}"
               ],
@@ -1840,7 +1833,7 @@
                 "api",
                 "v1",
                 "verify-email",
-                "5d82d5ba6f18c2ad8a2a02c76e6eaba250de5a6b470bed5533235a8858e1527d"
+                "10a92658e91036bd81165920704fa3e7532540b99b44668c4fbbbbebb7516cfd"
               ]
             }
           },
@@ -1853,7 +1846,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"email\" : \"amommlx@gmail.com\"\n}",
+              "raw": "{\n    \"email\" : \"amee3090@gmail.com\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1869,6 +1862,124 @@
                 "api",
                 "v1",
                 "resend-email"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "player",
+      "item": [
+        {
+          "name": "follow player",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{URL}}/api/v1/player/1398532/follow",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "player",
+                "1398532",
+                "follow"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "unfollow",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{URL}}/api/v1/player/1339423/follow",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "player",
+                "1339423",
+                "follow"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get player with id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL}}/api/v1/player/1339423",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "player",
+                "1339423"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Player profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL}}/api/v1/player/profile/1339423",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "player",
+                "profile",
+                "1339423"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "search",
+      "item": [
+        {
+          "name": "search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL}}/api/v1/search?name=pedri",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "pedri"
+                }
               ]
             }
           },
