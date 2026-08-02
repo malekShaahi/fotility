@@ -1,6 +1,8 @@
 import Player from "../models/Player.js";
+import PlayerInfo from "../models/PlayerInfo.js";
 import User from "../models/User.js";
 import getPlayer from "../services/player.service.js";
+import { playerInfoMapper } from "../mappers/playerInfoMappers.js";
 
 // follow player
 export const followPlayer = async (req, res) => {
@@ -9,7 +11,9 @@ export const followPlayer = async (req, res) => {
   try {
     const userId = req.user;
 
-    let playerDoc = await Player.findOne({ id: player }).select("_id name");
+    let playerDoc = await PlayerInfo.findOne({ id: player }).select(
+      "_id name id",
+    );
 
     // if player not exists send request to fotmob for search player
     if (!playerDoc) {
@@ -20,11 +24,20 @@ export const followPlayer = async (req, res) => {
           .status(200)
           .json({ status: "success", message: "not found this palyer" });
       // exists player create player on data base
-      playerDoc = await Player.create(getPlayerFromFotmob);
+      await Player.create(getPlayerFromFotmob);
+
+      playerDoc = await PlayerInfo.create(
+        playerInfoMapper(getPlayerFromFotmob),
+      );
     }
 
     await Promise.all([
-      playerDoc.updateOne({ $addToSet: { followUser: userId._id } }),
+      Player.findOneAndUpdate(
+        { id: playerDoc.id },
+        {
+          $addToSet: { followUser: userId._id },
+        },
+      ),
       User.findByIdAndUpdate(
         userId._id,
         {
@@ -53,7 +66,9 @@ export const unfollowPlayer = async (req, res) => {
   try {
     const userId = req.user;
 
-    const playerDoc = await Player.findOne({ id: player }).select("_id name");
+    const playerDoc = await PlayerInfo.findOne({ id: player }).select(
+      "_id name id",
+    );
 
     if (!playerDoc)
       return res
@@ -61,7 +76,10 @@ export const unfollowPlayer = async (req, res) => {
         .json({ status: "fail", message: "not found this palyer" });
 
     await Promise.all([
-      playerDoc.updateOne({ $pull: { followUser: userId._id } }),
+      Player.findOneAndUpdate(
+        { id: playerDoc.id },
+        { $pull: { followUser: userId._id } },
+      ),
       User.findByIdAndUpdate(userId._id, {
         $pull: { players: playerDoc._id },
       }),
@@ -79,17 +97,24 @@ export const unfollowPlayer = async (req, res) => {
   }
 };
 
-// get player data woth id
+// get player data with id
 export const getPlayerWithId = async (req, res) => {
   const { id } = req.params;
 
   try {
-    const player = await Player.findOne({ id });
+    let player = await Player.findOne({ id });
 
-    if (!player)
-      return res
-        .status(404)
-        .json({ status: "fail", message: "not found this player" });
+    if (!player) {
+      const getPlayerFromFotmob = await getPlayer(id);
+
+      if (!getPlayerFromFotmob)
+        return res
+          .status(404)
+          .json({ status: "fail", message: "not found this player" });
+
+      await PlayerInfo.create(playerInfoMapper(getPlayerFromFotmob));
+      player = await Player.create(getPlayerFromFotmob);
+    }
 
     return res.status(200).json({ status: "success", player });
   } catch (error) {
@@ -106,26 +131,7 @@ export const getPlayerProfile = async (req, res) => {
   const { id } = req.params;
 
   try {
-    const [player] = await Player.aggregate([
-      {
-        $match: {
-          id: Number(id),
-        },
-      },
-      {
-        $project: {
-          _id: 0,
-          id: 1,
-          name: 1,
-          playerIcon: 1,
-          isCoach: 1,
-          status: 1,
-          recentMatch: {
-            $arrayElemAt: ["$recentMatches", 0],
-          },
-        },
-      },
-    ]);
+    const player = await PlayerInfo.findOne({ id });
 
     return res.status(200).json({ status: "success", player });
   } catch (error) {
