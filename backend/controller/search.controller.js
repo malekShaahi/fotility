@@ -1,5 +1,5 @@
 import fuse from "fuse.js";
-import Player from "../models/Player.js";
+import PlayerInfo from "../models/PlayerInfo.js";
 import Match from "../models/Match.js";
 import League from "../models/League.js";
 import seatchAll from "../services/search.service.js";
@@ -10,7 +10,7 @@ export const search = async (req, res) => {
 
   try {
     const [players, matches, leagues] = await Promise.all([
-      Player.find(
+      PlayerInfo.find(
         {},
         { name: 1, playerIcon: 1, id: 1, _id: 0, "primaryTeam.teamName": 1 },
       ),
@@ -47,9 +47,9 @@ export const search = async (req, res) => {
     });
 
     // search on database
-    playerFuseData = playerFuse.search(name).map((r) => r.item);
-    matchFuseData = matchFuse.search(name).map((r) => r.item);
-    leagueFuseData = leagueFuse.search(name).map((r) => r.item);
+    playerFuseData = playerFuse.search(name, { limit: 10 }).map((r) => r.item);
+    matchFuseData = matchFuse.search(name, { limit: 10 }).map((r) => r.item);
+    leagueFuseData = leagueFuse.search(name, { limit: 10 }).map((r) => r.item);
 
     // if not return anything from db check fotmob and return fotmob data
     const needFotmob = !playerFuseData.length || !matchFuseData.length;
@@ -60,6 +60,7 @@ export const search = async (req, res) => {
       if (!matchFuseData.length) {
         matchFuseData = fotmobData[0].suggestions
           .filter((d) => d.type === "match")
+          .slice(0, 10)
           .map(
             (d) =>
               ({
@@ -91,6 +92,7 @@ export const search = async (req, res) => {
       if (!playerFuseData.length) {
         playerFuseData = fotmobData[0].suggestions
           .filter((d) => d.type === "player")
+          .slice(0, 10)
           .map((d) => ({
             primaryTeam: {
               teamName: d.teamName,
@@ -101,8 +103,16 @@ export const search = async (req, res) => {
           }));
       }
     }
-
+    if (!name || name.trim().length < 2) {
+      return res.json({
+        status: "success",
+        players: [],
+        match: [],
+        league: [],
+      });
+    }
     // return searched data
+
     return res.status(200).json({
       status: "suceess",
       players: playerFuseData,
