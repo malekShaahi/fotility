@@ -162,9 +162,7 @@ body::after {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-cyan);
-  outline-offset: 2px;
-  border-radius: 6px;
+  outline: none;
 }
 
 /* ---- Reusable material classes ---- */
@@ -375,7 +373,6 @@ main > div > div {
 .animate-pulse > * {
   animation: skeleton-pulse 2s ease-in-out infinite;
 }
-
 
 /* ---- Match Details: compact phone layout (desktop/tablet stay unchanged) ---- */
 @media (max-width: 767px) {
@@ -643,17 +640,83 @@ input {
     animation: none !important;
   }
 }
-.admin-btn{border:1px solid rgba(18,226,154,.28);border-radius:.75rem;padding:.55rem .75rem;font-size:.875rem;color:var(--color-emerald);background:rgba(18,226,154,.08)}.admin-btn:disabled{opacity:.5}.admin-input{border:1px solid rgba(255,255,255,.12);border-radius:.75rem;background:rgba(255,255,255,.05);padding:.55rem .75rem;font-size:.875rem;max-width:10rem}
+.admin-btn {
+  border: 1px solid rgba(18, 226, 154, 0.28);
+  border-radius: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--color-emerald);
+  background: rgba(18, 226, 154, 0.08);
+}
+.admin-btn:disabled {
+  opacity: 0.5;
+}
+.admin-input {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.875rem;
+  max-width: 10rem;
+}
 
 /* Account administration controls */
-.admin-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid rgba(18,226,154,.28);border-radius:.75rem;padding:.6rem .8rem;font-size:.825rem;font-weight:600;color:var(--color-emerald);background:rgba(18,226,154,.08);transition:background .2s,border-color .2s}.admin-btn:hover:not(:disabled){background:rgba(18,226,154,.15);border-color:rgba(18,226,154,.45)}.admin-input{border:1px solid rgba(255,255,255,.12);border-radius:.75rem;background:rgba(255,255,255,.05);padding:.6rem .75rem;font-size:.875rem;min-width:0;color:var(--color-white)}.admin-action{display:inline-flex;align-items:center;gap:.3rem;border-radius:.5rem;padding:.35rem .45rem;font-size:.75rem;font-weight:600;transition:background .2s}.admin-action:hover{background:rgba(255,255,255,.08)}
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid rgba(18, 226, 154, 0.28);
+  border-radius: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: var(--color-emerald);
+  background: rgba(18, 226, 154, 0.08);
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.admin-btn:hover:not(:disabled) {
+  background: rgba(18, 226, 154, 0.15);
+  border-color: rgba(18, 226, 154, 0.45);
+}
+.admin-input {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.6rem 0.75rem;
+  font-size: 0.875rem;
+  min-width: 0;
+  color: var(--color-white);
+}
+.admin-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+.admin-action:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
 /* Keep native select controls aligned with the account-admin form. */
-.admin-input option { background: var(--color-surface, #11131a); color: var(--color-white); }
+.admin-input option {
+  background: var(--color-surface, #11131a);
+  color: var(--color-white);
+}
 
 /* ---- Player Stats Chart animations (FotMob-style) ---- */
 @keyframes statsFadeIn {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 @keyframes statsSlideIn {
