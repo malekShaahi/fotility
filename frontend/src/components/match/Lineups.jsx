@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -16,23 +16,21 @@ const group = (a) => {
   return x.filter(Boolean).filter((arr) => arr.length)
 }
 
-// Player image: prefer the `playerIcon` field from the Player endpoints,
-// fall back to any other image-ish field, and finally to a placeholder avatar.
 const playerImageFrom = (data) => {
   if (!data) return ''
   const raw = data?.playerIcon || data?.imageUrl || data?.image || data?.photo || data?.playerImage || data?.imagePath
   if (!raw || typeof raw !== 'string') return ''
-  if (/\.(png|jpe?g|webp|gif|svg)$/i.test(raw)) return raw
+  if (/(\.(?:png|jpe?g|webp|gif|svg))$/i.test(raw)) return raw
   return `${raw}.png`
 }
+
+const ensureHex = (c) => (c && c.startsWith('#') ? c : c ? `#${c}` : '#12e29a')
 
 function ProfileImage({ id, name, small = false, size }) {
   const [profile, setProfile] = useState(null)
   useEffect(() => {
     if (!id) return
     const c = new AbortController()
-    // Use the lightweight /player/profile/:id endpoint — we only need
-    // the player icon for display in the lineup grid.
     api.getPlayerProfile(id, c.signal)
       .then((r) => {
         const unwrapped = r?.player || r?.data?.player || r?.data || r?.result || r?.resualt || r
@@ -69,13 +67,17 @@ function ProfileImage({ id, name, small = false, size }) {
 
 function StatChip({ label, value, accent }) {
   return (
-    <div className="rounded-xl bg-white/[.04] px-3 py-2 text-center">
-      <p className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">{label}</p>
-      <p className="mt-0.5 text-sm font-semibold" style={accent ? { color: accent } : undefined}>{value ?? '—'}</p>
+    <div className="flex flex-col items-center justify-center rounded-xl bg-white/[.04] px-3 py-2.5">
+      <p className="text-[9px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">{label}</p>
+      <p className="mt-0.5 text-sm font-bold" style={accent ? { color: accent } : undefined}>{value ?? '\u2014'}</p>
     </div>
   )
 }
 
+/* ========================================================================
+   PlayerModal - Redesigned for perfect alignment, smooth animations,
+   edge-clipping prevention, and visual consistency.
+   ======================================================================== */
 function PlayerModal({ player, onClose }) {
   const id = key(player)
   const [data, setData] = useState(null)
@@ -85,9 +87,8 @@ function PlayerModal({ player, onClose }) {
   useEffect(() => {
     if (!id) return
     setLoading(true)
+    setData(null)
     const c = new AbortController()
-    // Use the lightweight profile endpoint for the modal preview —
-    // the full details are loaded when the user navigates to /player/:id.
     api.getPlayerProfile(id, c.signal)
       .then((r) => {
         const unwrapped = r?.player || r?.data?.player || r?.data || r?.result || r?.resualt || r
@@ -111,7 +112,8 @@ function PlayerModal({ player, onClose }) {
   const teamName = data?.team || data?.teamName || player?.primaryTeamName || ''
   const position = data?.position?.label || player?.pos || ''
   const image = playerImageFrom(data)
-  const teamColor = '#12e29a'
+  const teamColors = data?.primaryTeam?.teamColors || {}
+  const teamColor = ensureHex(teamColors.color || '#12e29a')
 
   const goToPlayer = () => {
     onClose()
@@ -121,93 +123,161 @@ function PlayerModal({ player, onClose }) {
   return createPortal(
     <AnimatePresence>
       <motion.div
-        className="fixed inset-0 z-[100] flex items-end justify-center bg-black/65 sm:items-center sm:p-4"
+        className="fixed inset-0 z-[100] flex items-center justify-center p-4"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
+        transition={{ duration: 0.2 }}
         onMouseDown={(e) => e.target === e.currentTarget && onClose()}
       >
+        {/* Backdrop */}
+        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+
+        {/* Modal container - centered with safe margins */}
         <motion.div
           role="dialog"
           aria-modal="true"
           aria-label={`${name} profile`}
-          initial={{ y: 60, opacity: 0, scale: 0.98 }}
-          animate={{ y: 0, opacity: 1, scale: 1 }}
-          exit={{ y: 60, opacity: 0, scale: 0.98 }}
-          transition={{ type: 'spring', stiffness: 280, damping: 28 }}
-          className="relative w-full max-w-md overflow-hidden rounded-t-3xl border border-white/10 bg-[var(--color-surface)] shadow-2xl sm:rounded-3xl"
+          initial={{ opacity: 0, y: 24, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 24, scale: 0.96 }}
+          transition={{ type: 'spring', stiffness: 320, damping: 30, mass: 0.8 }}
+          className="relative z-10 w-full max-w-sm overflow-hidden rounded-2xl border border-white/[.08] bg-[var(--color-surface)] shadow-2xl"
+          style={{ maxHeight: 'min(85vh, 520px)', margin: 'auto' }}
         >
-          {/* Header with team color accent */}
+          {/* Team color accent bar at top */}
           <div
-            className="relative px-5 pb-5 pt-5"
-            style={{
-              background: `linear-gradient(135deg, ${teamColor}26, transparent 70%)`,
-            }}
-          >
+            className="h-1 w-full"
+            style={{ background: `linear-gradient(90deg, ${teamColor}, ${teamColor}88, transparent)` }}
+          />
+
+          {/* Header */}
+          <div className="relative px-5 pt-5 pb-4">
+            {/* Close button */}
             <button
               aria-label="Close player profile"
               onClick={onClose}
-              className="absolute right-4 top-4 z-10 rounded-full bg-black/30 p-1.5 text-white/80 backdrop-blur hover:bg-black/50 hover:text-white"
+              className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-white/[.06] text-[var(--color-muted)] transition hover:bg-white/10 hover:text-white"
             >
               <FiX className="h-4 w-4" />
             </button>
 
+            {/* Player info row */}
             <div className="flex items-center gap-4">
-              <button onClick={goToPlayer} className="transition hover:scale-105" aria-label="View full player profile">
+              <button
+                onClick={goToPlayer}
+                className="shrink-0 transition-transform duration-200 hover:scale-[1.04] active:scale-[0.97]"
+                aria-label="View full player profile"
+              >
                 <span
-                  className="inline-grid place-items-center overflow-hidden rounded-2xl ring-2"
-                  style={{ width: 72, height: 72, '--tw-ring-color': teamColor }}
+                  className="inline-grid place-items-center overflow-hidden rounded-2xl"
+                  style={{
+                    width: 68,
+                    height: 68,
+                    boxShadow: `0 0 0 2px ${teamColor}40, 0 8px 24px -4px ${teamColor}30`,
+                  }}
                 >
                   {image ? (
-                    <img src={image} alt={name} className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                    <img
+                      src={image}
+                      alt={name}
+                      className="h-full w-full object-cover"
+                      onError={(e) => { e.currentTarget.style.display = 'none' }}
+                    />
                   ) : null}
-                  <FiUser className={`text-[var(--color-muted)] ${image ? 'hidden' : ''}`} style={{ width: 32, height: 32 }} />
+                  <FiUser
+                    className={`text-[var(--color-muted)] ${image ? 'hidden' : ''}`}
+                    style={{ width: 28, height: 28 }}
+                  />
                 </span>
               </button>
+
               <div className="min-w-0 flex-1">
-                <h3 className="truncate font-display text-lg font-semibold">{name}</h3>
-                <p className="truncate text-xs text-[var(--color-muted)]">
-                  {teamName}{teamName && position ? ' · ' : ''}{position}
-                </p>
+                <h3 className="truncate font-display text-lg font-bold leading-tight">{name}</h3>
+                <div className="mt-1 flex items-center gap-1.5">
+                  {teamName && (
+                    <span className="inline-flex items-center gap-1 truncate text-xs text-[var(--color-muted)]">
+                      <span
+                        className="h-1.5 w-1.5 shrink-0 rounded-full"
+                        style={{ background: teamColor }}
+                      />
+                      {teamName}
+                    </span>
+                  )}
+                  {teamName && position && (
+                    <span className="text-[var(--color-muted-dim)]">\u00b7</span>
+                  )}
+                  {position && (
+                    <span
+                      className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
+                      style={{ background: `${teamColor}18`, color: teamColor }}
+                    >
+                      {position}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Body: profile summary */}
-          <div className="max-h-[55vh] overflow-y-auto px-5 pb-5">
+          {/* Divider */}
+          <div className="mx-5 h-px bg-white/[.06]" />
+
+          {/* Body */}
+          <div className="overflow-y-auto px-5 py-4" style={{ maxHeight: 'calc(min(85vh, 520px) - 210px)' }}>
             {loading ? (
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="skeleton h-12 w-full rounded-xl" />
+                  <div key={i} className="skeleton h-14 w-full rounded-xl" />
                 ))}
               </div>
             ) : (
               <>
-                {/* Quick info */}
-                <div className="mb-4 grid grid-cols-3 gap-2">
-                  <StatChip label="Age" value={data?.age ?? '—'} />
-                  <StatChip label="Country" value={data?.country ?? '—'} />
-                  <StatChip label="Status" value={data?.status ?? '—'} />
+                {/* Quick stats grid - perfectly aligned */}
+                <div className="grid grid-cols-3 gap-2.5">
+                  <StatChip label="Age" value={data?.age ?? '\u2014'} accent={teamColor} />
+                  <StatChip label="Country" value={data?.country ?? '\u2014'} accent={teamColor} />
+                  <StatChip label="Height" value={data?.height ?? '\u2014'} accent={teamColor} />
                 </div>
 
-                {/* CTA to full profile */}
-                <div className="rounded-xl bg-white/[.03] px-3 py-4 text-center">
-                  <p className="text-xs text-[var(--color-muted)]">
-                    View full profile for detailed statistics, career history, and more.
+                {/* Additional info rows */}
+                <div className="mt-3 space-y-2">
+                  {data?.shirt != null && (
+                    <div className="flex items-center justify-between rounded-xl bg-white/[.03] px-3.5 py-2.5">
+                      <span className="text-xs text-[var(--color-muted)]">Shirt number</span>
+                      <span className="font-mono text-sm font-bold" style={{ color: teamColor }}>#{data.shirt}</span>
+                    </div>
+                  )}
+                  {data?.status && (
+                    <div className="flex items-center justify-between rounded-xl bg-white/[.03] px-3.5 py-2.5">
+                      <span className="text-xs text-[var(--color-muted)]">Status</span>
+                      <span className="text-xs font-semibold">{data.status}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* CTA hint */}
+                <div className="mt-3 rounded-xl px-3 py-3 text-center">
+                  <p className="text-[11px] leading-relaxed text-[var(--color-muted-dim)]">
+                    Tap "View Player" for detailed statistics, career history, and market value.
                   </p>
                 </div>
               </>
             )}
           </div>
 
-          {/* Footer action */}
-          <div className="border-t border-white/5 bg-[var(--color-surface-2)]/40 px-5 py-3">
+          {/* Footer - fixed at bottom */}
+          <div className="border-t border-white/[.05] px-5 py-3.5">
             <button
               onClick={goToPlayer}
-              className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition"
-              style={{ background: teamColor, color: '#06070A' }}
+              className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
+              style={{
+                background: `linear-gradient(135deg, ${teamColor}, ${teamColor}cc)`,
+                color: '#06070A',
+                boxShadow: `0 4px 16px -2px ${teamColor}40`,
+              }}
             >
-              View Player
+              View Full Profile
               <FiArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -218,6 +288,10 @@ function PlayerModal({ player, onClose }) {
   )
 }
 
+/* ========================================================================
+   Dot - Lineup player dot with rating and name.
+   Fixed alignment: consistent width, centered content, uniform sizing.
+   ======================================================================== */
 function Dot({ player, rating, onOpen }) {
   const id = key(player)
   const r = sanitizeNumber(rating, null)
@@ -226,44 +300,57 @@ function Dot({ player, rating, onOpen }) {
       type="button"
       onClick={() => id && onOpen(player)}
       disabled={!id}
-      className="group flex w-14 flex-col items-center gap-1 transition disabled:cursor-default"
+      className="group flex w-[60px] flex-col items-center gap-1 transition disabled:cursor-default"
     >
-      <span className="text-[10px] font-bold" style={{ color: r == null ? 'var(--color-muted)' : ratingColor(r) }}>
-        {r == null ? '—' : r.toFixed(1)}
+      <span
+        className="text-[10px] font-bold tabular-nums"
+        style={{ color: r == null ? 'var(--color-muted-dim)' : ratingColor(r) }}
+      >
+        {r == null ? '\u2014' : r.toFixed(1)}
       </span>
-      <span className="transition group-hover:scale-110 group-active:scale-95">
+      <span className="transition-transform duration-150 group-hover:scale-110 group-active:scale-95">
         <ProfileImage id={id} name={player?.name} small />
       </span>
-      <span className="w-full truncate text-center text-[10px] text-[var(--color-muted)]">{player?.name || ''}</span>
+      <span className="w-full truncate text-center text-[9px] leading-tight text-[var(--color-muted)]">
+        {player?.name || ''}
+      </span>
     </button>
   )
 }
 
+/* ========================================================================
+   SubRow - Substitute bench row.
+   ======================================================================== */
 function SubRow({ player, onOpen }) {
   const id = key(player)
   return (
     <button
       onClick={() => onOpen(player)}
-      className="flex w-full items-center gap-2 rounded-lg p-2 text-left transition hover:bg-white/5"
+      className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors duration-150 hover:bg-white/[.04] active:bg-white/[.06]"
     >
       <ProfileImage id={id} small size={28} />
-      <span className="flex-1 text-sm">{player?.name || 'Substitute'}</span>
-      <FiChevronRight className="h-3 w-3 text-[var(--color-muted-dim)]" />
+      <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{player?.name || 'Substitute'}</span>
+      <FiChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--color-muted-dim)]" />
     </button>
   )
 }
 
+/* ========================================================================
+   Team - Formation grid layout.
+   ======================================================================== */
 function Team({ team, ratings, onOpen, flip }) {
   const starters = team?.startXI || []
   const subs = team?.subs || []
   return (
     <div>
-      <p className="mb-2 text-center text-xs text-[var(--color-muted)]">{team?.formation || ''}</p>
-      <div className={`rounded-2xl p-3 ${flip ? 'bg-emerald-500/[.03]' : 'bg-emerald-500/[.06]'}`}>
+      <p className="mb-2.5 text-center text-xs font-medium text-[var(--color-muted)]">
+        {team?.formation || ''}
+      </p>
+      <div className="rounded-2xl bg-white/[.03] p-3">
         {starters.length ? (
-          <div className={`flex flex-col gap-5 py-3 ${flip ? 'flex-col-reverse' : ''}`}>
+          <div className={`flex flex-col gap-6 py-2 ${flip ? 'flex-col-reverse' : ''}`}>
             {group(starters).map((row, i) => (
-              <div key={i} className="flex justify-around">
+              <div key={i} className="flex justify-around px-1">
                 {row.map((p, j) => (
                   <Dot key={key(p) || j} player={p} rating={ratings.get(String(key(p)))} onOpen={onOpen} />
                 ))}
@@ -271,12 +358,14 @@ function Team({ team, ratings, onOpen, flip }) {
             ))}
           </div>
         ) : (
-          <p className="p-8 text-center text-xs text-[var(--color-muted)]">No lineup data</p>
+          <p className="py-8 text-center text-xs text-[var(--color-muted)]">No lineup data</p>
         )}
       </div>
       {subs?.length ? (
         <div className="mt-3 space-y-1">
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--color-muted-dim)]">Substitutes</p>
+          <p className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--color-muted-dim)]">
+            Substitutes
+          </p>
           {subs.map((p, i) => <SubRow key={key(p) || i} player={p} onOpen={onOpen} />)}
         </div>
       ) : null}
@@ -284,6 +373,9 @@ function Team({ team, ratings, onOpen, flip }) {
   )
 }
 
+/* ========================================================================
+   Lineups - Main export
+   ======================================================================== */
 export default function Lineups({ lineups, ratings, homeName, awayName }) {
   const [selected, setSelected] = useState(null)
   const map = useMemo(() => new Map(Object.entries(ratings?.byId || {})), [ratings])
@@ -299,7 +391,9 @@ export default function Lineups({ lineups, ratings, homeName, awayName }) {
           <Team team={lineups?.away} ratings={map} onOpen={setSelected} flip />
         </section>
       </div>
-      {selected && <PlayerModal player={selected} onClose={() => setSelected(null)} />}
+      <AnimatePresence>
+        {selected && <PlayerModal player={selected} onClose={() => setSelected(null)} />}
+      </AnimatePresence>
     </>
   )
 }

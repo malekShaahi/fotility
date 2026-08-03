@@ -8,6 +8,7 @@ import {
   FiLoader,
 } from 'react-icons/fi'
 import GlassCard from '@/components/ui/GlassCard'
+import MarketValueChart from '@/components/player/MarketValueChart'
 import { api } from '@/services/api'
 import { useAuth } from '@/context/AuthContext'
 import { sanitizeNumber, ratingColor, formatKickoffFull } from '@/utils/formatters'
@@ -905,32 +906,11 @@ export default function PlayerDetails() {
         <SectionCard icon={FiTrendingUp} title="Market Value History" accent={primary}
           action={<span className="text-xs text-[var(--color-muted)]">{marketValues.length} entries</span>}
         >
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-white/5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">
-                  <th className="py-2 pr-3 font-semibold">Date</th>
-                  <th className="px-3 py-2 font-semibold">Team</th>
-                  <th className="px-3 py-2 text-right font-semibold">Value</th>
-                  <th className="px-3 py-2 text-right font-semibold">Range</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[...marketValues].reverse().slice(0, 10).map((m, i) => (
-                  <tr key={i} className="border-b border-white/[.03] last:border-0">
-                    <td className="py-2 pr-3 text-[var(--color-muted)]">{formatDate(readDate(m.date)) || '—'}</td>
-                    <td className="px-3 py-2">{m?.teamName || '—'}</td>
-                    <td className="px-3 py-2 text-right font-mono font-semibold" style={{ color: primary }}>{formatMoney(m.value, m.currency)}</td>
-                    <td className="px-3 py-2 text-right font-mono text-xs text-[var(--color-muted)]">
-                      {m.lowerBound != null && m.upperBound != null
-                        ? `${formatMoney(m.lowerBound, m.currency)} – ${formatMoney(m.upperBound, m.currency)}`
-                        : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <MarketValueChart
+            values={marketValues}
+            careerEntries={seniorTeamEntries}
+            accent={primary}
+          />
         </SectionCard>
       )}
 
