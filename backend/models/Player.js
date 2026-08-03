@@ -154,7 +154,12 @@ const playerSchema = new mongoose.Schema(
         ref: "User",
       },
     ],
-    playerIcon: String,
+    playerIcon: {
+      type: String,
+      default: function () {
+        return `https://images.fotmob.com/image_resources/playerimages/${this.id}.png`;
+      },
+    },
     gender: String,
     isCaptain: Boolean,
     isCoach: Boolean,
