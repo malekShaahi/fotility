@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 import TeamLogo from '@/components/ui/TeamLogo'
 import {
   FiTrendingUp, FiCalendar, FiTarget, FiBarChart2,
@@ -142,9 +143,9 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
       >
         <div className="flex items-center">
           {/* Home team */}
-          <div className={`flex flex-col items-center flex-1 gap-1.5 ${homeLeading ? 'scale-105' : ''}`}>
+          <Link to={`/team/${homeId}`} className={`flex flex-col items-center flex-1 gap-1.5 ${homeLeading ? 'scale-105' : ''}`}>
             <TeamLogo name={homeName} src={logoUrl(homeId)} size={40} />
-            <span className="text-[11px] font-semibold text-center truncate max-w-full leading-tight">
+            <span className="text-[11px] font-semibold text-center truncate max-w-full leading-tight hover:text-[var(--color-emerald)] transition-colors">
               {homeName}
             </span>
             <span
@@ -154,7 +155,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
               {hw}
             </span>
             <span className="text-[9px] text-[var(--color-muted-dim)] uppercase tracking-wider">Wins</span>
-          </div>
+          </Link>
 
           {/* Center: Draws + Total */}
           <div className="flex flex-col items-center gap-1.5 px-3 shrink-0">
@@ -168,9 +169,9 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
           </div>
 
           {/* Away team */}
-          <div className={`flex flex-col items-center flex-1 gap-1.5 ${awayLeading ? 'scale-105' : ''}`}>
+          <Link to={`/team/${awayId}`} className={`flex flex-col items-center flex-1 gap-1.5 ${awayLeading ? 'scale-105' : ''}`}>
             <TeamLogo name={awayName} src={logoUrl(awayId)} size={40} />
-            <span className="text-[11px] font-semibold text-center truncate max-w-full leading-tight">
+            <span className="text-[11px] font-semibold text-center truncate max-w-full leading-tight hover:text-[var(--color-emerald)] transition-colors">
               {awayName}
             </span>
             <span
@@ -180,7 +181,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
               {aw}
             </span>
             <span className="text-[9px] text-[var(--color-muted-dim)] uppercase tracking-wider">Wins</span>
-          </div>
+          </Link>
         </div>
 
         {/* Total matches */}

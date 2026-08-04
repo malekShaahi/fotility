@@ -1,4 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion'
+import { Link } from 'react-router-dom'
 import TeamLogo from '@/components/ui/TeamLogo'
 import LiveBadge from '@/components/ui/LiveBadge'
 import GoalCelebration from '@/components/animations/GoalCelebration'
@@ -34,7 +35,7 @@ export default function Scoreboard({ detail }) {
         />
       </div>
 
-      {/* ── Goal celebration overlay ── */}
+      {/* Goal celebration overlay */}
       <AnimatePresence>
         {activeGoal && <GoalCelebration goal={activeGoal} color={goalColor} />}
       </AnimatePresence>
@@ -117,20 +118,14 @@ export default function Scoreboard({ detail }) {
   )
 }
 
-/* ────────────────────────────────────────────
-   Score digit with goal-flash animation
-   ──────────────────────────────────────────── */
+/* Score digit with goal-flash animation */
 function ScoreDigit({ value, pulse, accentColor }) {
   return (
     <motion.span
       key={value}
       initial={pulse ? { scale: 1.35, color: accentColor } : false}
       animate={{ scale: 1, color: 'var(--color-white)' }}
-      transition={{
-        type: 'spring',
-        stiffness: 300,
-        damping: 15,
-      }}
+      transition={{ type: 'spring', stiffness: 300, damping: 15 }}
       className="inline-block"
     >
       {value ?? '-'}
@@ -138,13 +133,42 @@ function ScoreDigit({ value, pulse, accentColor }) {
   )
 }
 
-/* ────────────────────────────────────────────
-   Team column with goal-glow + scorer list
-   ──────────────────────────────────────────── */
+/* Team name block */
+function TeamName({ name, redCards, fifaRank }) {
+  return (
+    <div className="text-center">
+      <div className="flex items-center justify-center gap-1">
+        <div className="text-sm font-semibold leading-tight hover:text-[var(--color-emerald)] transition-colors">{name}</div>
+        {(redCards ?? 0) > 0 && (
+          <span className="inline-flex items-center" aria-label={`${redCards} red card${redCards > 1 ? 's' : ''}`}>
+            {Array.from({ length: redCards }).map((_, i) => (
+              <span key={i} className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: 'var(--color-red)' }} />
+            ))}
+          </span>
+        )}
+      </div>
+      {fifaRank != null && (
+        <div className="text-[10px] font-mono text-[var(--color-muted)] mt-0.5">
+          FIFA #{fifaRank}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* Team column with goal-glow, clickable team name + scorer list */
 function TeamCol({ team, scorers, side, highlight, newScorer, glowColor, redCards }) {
   const name = team?.name ?? '—'
+  const teamId = team?.id
   const fifaRank = team?.fifaRank
   const goals = Array.isArray(scorers) ? scorers : []
+
+  const teamContent = (
+    <>
+      <TeamLogo name={name} src={team?.logo} size={48} />
+      <TeamName name={name} redCards={redCards} fifaRank={fifaRank} />
+    </>
+  )
 
   return (
     <motion.div
@@ -160,24 +184,15 @@ function TeamCol({ team, scorers, side, highlight, newScorer, glowColor, redCard
         animate={{ opacity: highlight ? 1 : 0 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
       />
-      <TeamLogo name={name} src={team?.logo} size={48} />
-      <div className="text-center">
-        <div className="flex items-center justify-center gap-1">
-          <div className="text-sm font-semibold leading-tight">{name}</div>
-          {(redCards ?? 0) > 0 && (
-            <span className="inline-flex items-center" aria-label={`${redCards} red card${redCards > 1 ? 's' : ''}`}>
-              {Array.from({ length: redCards }).map((_, i) => (
-                <span key={i} className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: 'var(--color-red)' }} />
-              ))}
-            </span>
-          )}
-        </div>
-        {fifaRank != null && (
-          <div className="text-[10px] font-mono text-[var(--color-muted)] mt-0.5">
-            FIFA #{fifaRank}
-          </div>
-        )}
-      </div>
+
+      {/* Clickable team logo + name linking to team details */}
+      {teamId ? (
+        <Link to={`/team/${teamId}`} className="flex flex-col items-center gap-2.5" onClick={(e) => e.stopPropagation()}>
+          {teamContent}
+        </Link>
+      ) : (
+        teamContent
+      )}
 
       {/* Goal-scorer list */}
       {goals.length > 0 && (
@@ -189,21 +204,11 @@ function TeamCol({ team, scorers, side, highlight, newScorer, glowColor, redCard
               <motion.div
                 key={`${g.player ?? i}-${g.minute ?? i}`}
                 className="text-[10px] leading-tight text-[var(--color-muted)] truncate"
-                title={
-                  g?.player ? `${g.player} ${g.minute || ''}` : undefined
-                }
-                animate={
-                  shouldAnimate
-                    ? { opacity: [0, 1], x: [-10, 0] }
-                    : {}
-                }
+                title={g?.player ? `${g.player} ${g.minute || ''}` : undefined}
+                animate={shouldAnimate ? { opacity: [0, 1], x: [-10, 0] } : {}}
                 transition={{ duration: 0.4, ease: 'easeOut' }}
               >
-                <span
-                  className={
-                    g?.type === 'own-goal' ? 'text-[var(--color-red)]' : ''
-                  }
-                >
+                <span className={g?.type === 'own-goal' ? 'text-[var(--color-red)]' : ''}>
                   {g?.player || 'Unknown'}
                 </span>
                 {g?.type === 'own-goal' && (

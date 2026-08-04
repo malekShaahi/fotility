@@ -12,6 +12,14 @@ const followedIdsFrom = (user) => {
   return new Set(list.map((p) => p?.id ?? p?.playerId ?? p?._id).filter(Boolean))
 }
 
+/** Build a Set of followed-team IDs from the user object.
+ *  The /me endpoint returns them under `teams[].id`. */
+const followedTeamIdsFrom = (user) => {
+  const list = user?.teams ?? []
+  if (!Array.isArray(list)) return new Set()
+  return new Set(list.map((t) => t?.id ?? t?.teamId ?? t?._id).filter(Boolean))
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -38,6 +46,8 @@ export function AuthProvider({ children }) {
   const loggedIn = (!!user || !!getAuthToken()) && user?.status !== 'deleted'
   const followedPlayerIds = useMemo(() => followedIdsFrom(user), [user])
   const isPlayerFollowed = useCallback((playerId) => followedPlayerIds.has(Number(playerId) ?? playerId), [followedPlayerIds])
-  return <AuthContext.Provider value={{ user, loading, loggedIn, login, register, logout, refresh, setUser, followedPlayerIds, isPlayerFollowed }}>{children}</AuthContext.Provider>
+  const followedTeamIds = useMemo(() => followedTeamIdsFrom(user), [user])
+  const isTeamFollowed = useCallback((teamId) => followedTeamIds.has(Number(teamId) ?? teamId), [followedTeamIds])
+  return <AuthContext.Provider value={{ user, loading, loggedIn, login, register, logout, refresh, setUser, followedPlayerIds, isPlayerFollowed, followedTeamIds, isTeamFollowed }}>{children}</AuthContext.Provider>
 }
 export const useAuth = () => useContext(AuthContext)

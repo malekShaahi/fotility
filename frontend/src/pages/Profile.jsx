@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   FiActivity, FiArrowRight, FiEdit3, FiLogOut, FiMonitor, FiRefreshCw,
   FiShield, FiTrash2, FiUser, FiMail, FiLock, FiSun, FiMoon, FiSliders,
-  FiInfo, FiKey, FiCheck, FiChevronRight, FiSettings, FiUsers,
+  FiInfo, FiKey, FiCheck, FiChevronRight, FiSettings, FiUsers, FiHome,
 } from 'react-icons/fi'
 import GlassCard from '@/components/ui/GlassCard'
 import { useAuth } from '@/context/AuthContext'
@@ -251,6 +251,63 @@ export default function Profile() {
             <p className="text-sm text-[var(--color-muted)]">
               You are not following any players yet.{' '}
               <Link className="text-[var(--color-emerald)] hover:underline" to="/search">Find players</Link>
+            </p>
+          </div>
+        )}
+      </GlassCard>
+
+      {/* ===== FOLLOWED TEAMS ===== */}
+      <GlassCard className="p-5 sm:p-6" tilt={false}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[rgba(62,123,250,.13)] text-[var(--color-electric)]">
+              <FiHome className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="font-display text-lg font-semibold">Followed teams</h2>
+              <p className="text-xs text-[var(--color-muted)]">Teams you follow for updates.</p>
+            </div>
+          </div>
+        </div>
+        {Array.isArray(user?.teams) && user.teams.length > 0 ? (
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {user.teams.map((team) => {
+              const id = team?.id ?? team?.teamId ?? team?._id
+              const tName = team?.name || team?.teamName || `Team ${id}`
+              const logo = team?.teamLogo || team?.logo || (id ? `https://images.fotmob.com/image_resources/logo/teamlogo/${id}.png` : '')
+              const leagueName = team?.primaryLeagueName || team?.leagueName || ''
+              return id ? (
+                <Link
+                  key={id}
+                  to={`/team/${id}`}
+                  className="group flex items-center gap-3 rounded-xl border border-white/5 bg-white/[.03] p-3 transition hover:border-[var(--color-electric)]/30 hover:bg-white/[.06]"
+                >
+                  <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-white/5">
+                    {logo ? (
+                      <img
+                        src={logo}
+                        alt={tName}
+                        className="h-full w-full object-contain p-1"
+                        onError={(e) => { e.target.style.display = 'none'; e.target.nextElementSibling.style.display = 'flex' }}
+                      />
+                    ) : null}
+                    <FiHome className={logo ? 'hidden h-5 w-5 text-[var(--color-muted)]' : 'h-5 w-5 text-[var(--color-muted)]'} style={logo ? { display: 'none' } : undefined} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium group-hover:text-[var(--color-electric)] transition-colors">{tName}</p>
+                    {leagueName && <p className="truncate text-xs text-[var(--color-muted)]">{leagueName}</p>}
+                  </div>
+                  <FiChevronRight className="h-4 w-4 shrink-0 text-[var(--color-muted-dim)] transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              ) : null
+            })}
+          </div>
+        ) : (
+          <div className="mt-4 flex flex-col items-center rounded-xl border border-dashed border-white/10 py-8 text-center">
+            <FiHome className="mb-2 h-8 w-8 text-[var(--color-muted-dim)]" />
+            <p className="text-sm text-[var(--color-muted)]">
+              You are not following any teams yet.{' '}
+              <Link className="text-[var(--color-electric)] hover:underline" to="/search">Find teams</Link>
             </p>
           </div>
         )}
