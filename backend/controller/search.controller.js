@@ -2,6 +2,7 @@ import fuse from "fuse.js";
 import PlayerInfo from "../models/PlayerInfo.js";
 import Match from "../models/Match.js";
 import League from "../models/League.js";
+import TeamInfo from "../models/TeamInfo.js";
 import seatchAll from "../services/search.service.js";
 
 // search
@@ -9,7 +10,7 @@ export const search = async (req, res) => {
   const { name } = req.query;
 
   try {
-    const [players, matches, leagues] = await Promise.all([
+    const [players, matches, leagues, teams] = await Promise.all([
       PlayerInfo.find(
         {},
         { name: 1, playerIcon: 1, id: 1, _id: 0, "primaryTeam.teamName": 1 },
@@ -29,9 +30,10 @@ export const search = async (req, res) => {
         },
       ),
       League.find({}, { name: 1, id: 1, _id: 0 }),
+      TeamInfo.find({}, { name: 1, id: 1, _id: 0, teamLogo: 1 }),
     ]);
 
-    let playerFuseData, matchFuseData, leagueFuseData;
+    let playerFuseData, matchFuseData, leagueFuseData, teamFuseData;
 
     const playerFuse = new fuse(players, {
       keys: ["name"],
@@ -46,16 +48,33 @@ export const search = async (req, res) => {
       threshold: 0.3,
     });
 
+    const TeamFuse = new fuse(teams, {
+      keys: ["name"],
+      threshold: 0.3,
+    });
+
     // search on database
     playerFuseData = playerFuse.search(name, { limit: 10 }).map((r) => r.item);
     matchFuseData = matchFuse.search(name, { limit: 10 }).map((r) => r.item);
     leagueFuseData = leagueFuse.search(name, { limit: 10 }).map((r) => r.item);
+    teamFuseData = TeamFuse.search(name, { limit: 10 }).map((r) => r.item);
 
     // if not return anything from db check fotmob and return fotmob data
     const needFotmob = !playerFuseData.length || !matchFuseData.length;
 
     if (needFotmob) {
       const fotmobData = await seatchAll(name);
+
+      if (!teamFuseData.length) {
+        teamFuseData = fotmobData[0].suggestions
+          .filter((d) => d.type === "team")
+          .slice(0, 10)
+          .map((d) => ({
+            id: d.id,
+            name: d.name,
+            teamLogo: `https://images.fotmob.com/image_resources/logo/teamlogo/${d.id}.png`,
+          }));
+      }
 
       if (!matchFuseData.length) {
         matchFuseData = fotmobData[0].suggestions
@@ -116,6 +135,7 @@ export const search = async (req, res) => {
     return res.status(200).json({
       status: "suceess",
       players: playerFuseData,
+      teams: teamFuseData,
       match: matchFuseData,
       league: leagueFuseData,
     });
