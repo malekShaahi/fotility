@@ -25,6 +25,12 @@ const userSchema = new mongoose.Schema(
         ref: "PlayerInfo",
       },
     ],
+    teams: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "TeamInfo",
+      },
+    ],
     email: {
       type: String,
       required: true,
