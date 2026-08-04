@@ -28,7 +28,7 @@ const syncTeamsInfo = async () => {
       const getTeamFromFotmob = await getTeamData(teamId);
       const mapedData = teamInfoMapper(getTeamFromFotmob);
 
-      await Team.findOneAndUpdate(
+      await TeamInfo.findOneAndUpdate(
         { id: teamId },
         { ...mapedData },
         { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
