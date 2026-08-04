@@ -1,10 +1,11 @@
 import axios from "axios";
 
-const getTeamData = (teamId) => {
-  const { data } = axios.get(`https://www.fotmob.com/api/data/teams?id=${teamId}`)
-
+const getTeamData = async (teamId) => {
+  const { data } = await axios.get(
+    `https://www.fotmob.com/api/data/teams?id=${teamId}`,
+  );
 
   return data;
-}
+};
 
-export default getTeamData
+export default getTeamData;
