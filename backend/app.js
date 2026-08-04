@@ -16,6 +16,7 @@ import userRoute from "./routers/user.route.js";
 import syncRoute from "./routers/sync.route.js";
 import playerRoute from "./routers/player.route.js";
 import seatchRoute from "./routers/search.router.js";
+import teamRoute from "./routers/team.route.js";
 // call liberays
 dotenv.config({ path: ".env" });
 const app = express();
@@ -51,6 +52,7 @@ app.use("/api/v1/", userRoute);
 app.use("/api/v1/", syncRoute);
 app.use("/api/v1/", playerRoute);
 app.use("/api/v1/", seatchRoute);
+app.use("/api/v1/", teamRoute);
 
 app.use((req, res) => {
   res.status(404).json({
