@@ -14,7 +14,7 @@ export const getMe = async (req, res) => {
     // find the user
     const user = await User.findById(userId._id)
       .select("-__v -createdAt -updatedAt")
-      .populate("players");
+      .populate("players teams");
 
     if (!user)
       return res
