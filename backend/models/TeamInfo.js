@@ -1,7 +1,6 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
-
-const playerInfoSchema = new mongoose.Schema({
+const TeamInfo = new mongoose.Schema({
   country: String,
   gender: String,
   id: Number,
@@ -12,10 +11,9 @@ const playerInfoSchema = new mongoose.Schema({
   teamLogo: {
     type: String,
     default: function () {
-      return `https://images.fotmob.com/image_resources/logo/teamlogo/${this.id}.png`
-    }
-  }
+      return `https://images.fotmob.com/image_resources/logo/teamlogo/${this.id}.png`;
+    },
+  },
 });
 
-
-export default mongoose.model("PlayerInfo", playerInfoSchema);
+export default mongoose.model("TeamInfo", TeamInfo);
