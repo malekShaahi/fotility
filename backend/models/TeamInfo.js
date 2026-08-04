@@ -8,12 +8,7 @@ const TeamInfo = new mongoose.Schema({
   seopath: String,
   primaryLeagueId: Number,
   primaryLeagueName: String,
-  teamLogo: {
-    type: String,
-    default: function () {
-      return `https://images.fotmob.com/image_resources/logo/teamlogo/${this.id}.png`;
-    },
-  },
+  teamLogo: String,
 });
 
 export default mongoose.model("TeamInfo", TeamInfo);
