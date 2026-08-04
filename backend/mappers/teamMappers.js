@@ -6,5 +6,6 @@ export const teamInfoMapper = (teamData) => {
     name: teamData.details.name,
     primaryLeagueId: teamData.details.primaryLeagueId,
     primaryLeagueName: teamData.details.primaryLeagueName,
+    teamLogo: `https://images.fotmob.com/image_resources/logo/teamlogo/${teamData.details.id}.png`,
   };
 };
