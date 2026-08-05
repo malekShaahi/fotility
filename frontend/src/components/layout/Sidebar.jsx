@@ -1,8 +1,11 @@
 import { NavLink } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { navItems } from '@/utils/navigation'
+import { useAuth } from '@/context/AuthContext'
+import ProfileAvatar from '@/components/profile/ProfileAvatar'
 
 export default function Sidebar() {
+  const { user } = useAuth()
   return (
     <aside className="hidden lg:flex sticky top-6 self-start w-[76px] flex-col items-center justify-between rounded-3xl glass-strong py-6 h-[calc(100dvh-3rem)]">
       <div className="flex flex-col items-center gap-8">
@@ -37,8 +40,8 @@ export default function Sidebar() {
         </nav>
       </div>
 
-      <NavLink to="/profile">
-        <div className="w-9 h-9 rounded-full" style={{ background: 'linear-gradient(135deg, var(--color-violet), var(--color-electric))' }} />
+      <NavLink to="/profile" aria-label="Your profile">
+        <ProfileAvatar user={user} size="sm" editable={false} />
       </NavLink>
     </aside>
   )

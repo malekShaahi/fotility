@@ -12,6 +12,7 @@ import { useTheme } from '@/context/ThemeContext'
 import { api } from '@/services/api'
 import { Field, Notice, Submit } from '@/components/auth/AuthLayout'
 import ConfirmModal from '@/components/ui/ConfirmModal'
+import ProfileAvatar from '@/components/profile/ProfileAvatar'
 
 const userName = (user) => user?.name || user?.username || user?.email || 'Fan'
 const userUsername = (user) => user?.username || user?.name || ''
@@ -154,7 +155,6 @@ export default function Profile() {
     finally { setLogoutBusy(false) }
   }
 
-  const initials = userName(user).slice(0, 2).toUpperCase()
   const status = accountStatus(user)
 
   return (
@@ -177,9 +177,7 @@ export default function Profile() {
       <GlassCard className="overflow-hidden p-0" tilt={false}>
         <div className="h-1.5 bg-gradient-to-r from-[var(--color-emerald)] via-[var(--color-cyan)] to-[var(--color-electric)]" />
         <div className="flex flex-wrap items-center gap-4 p-5 sm:p-6">
-          <div className="grid h-16 w-16 place-items-center rounded-2xl font-display text-xl font-bold text-[#06070A]" style={{ background: 'linear-gradient(135deg,var(--color-emerald),var(--color-cyan))' }}>
-            {initials}
-          </div>
+          <ProfileAvatar user={user} size="lg" />
           <div className="min-w-0 flex-1">
             <h2 className="truncate font-display text-xl font-semibold">{userName(user)}</h2>
             <p className="truncate text-sm text-[var(--color-muted)]">{user?.email || 'No email address available'}</p>

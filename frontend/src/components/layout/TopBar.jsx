@@ -3,6 +3,7 @@ import { FiSearch, FiBell, FiSun, FiMoon, FiUser } from 'react-icons/fi'
 import { useNavigate } from 'react-router-dom'
 import { useTheme } from '@/context/ThemeContext'
 import { useAuth } from '@/context/AuthContext'
+import { userAvatarUrl } from '@/services/user.service'
 
 function getGreeting() {
   const hour = new Date().getHours()
@@ -18,6 +19,7 @@ export default function TopBar() {
   const { theme, mode, toggleTheme } = useTheme()
   const { user, loggedIn } = useAuth()
   const name = displayName(user)
+  const avatar = userAvatarUrl(user)
 
   // ⌘K / Ctrl+K shortcut to open search from anywhere.
   useEffect(() => {
@@ -61,10 +63,10 @@ export default function TopBar() {
             type="button"
             aria-label={loggedIn ? `Open ${name}'s profile` : 'Open profile'}
             onClick={() => navigate(loggedIn ? '/profile' : '/login')}
-            className="grid h-9 w-9 place-items-center rounded-xl text-xs font-bold text-[#06070A]"
+            className="grid h-9 w-9 place-items-center overflow-hidden rounded-xl text-xs font-bold text-[#06070A]"
             style={{ background: 'linear-gradient(135deg,var(--color-emerald),var(--color-cyan))' }}
           >
-            {loggedIn ? name.slice(0, 2).toUpperCase() : <FiUser />}
+            {loggedIn && avatar ? <img src={avatar} alt={name} className="h-full w-full object-cover" /> : (loggedIn ? name.slice(0, 2).toUpperCase() : <FiUser />)}
           </button>
         </div>
       </header>
@@ -77,7 +79,7 @@ export default function TopBar() {
           <button onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme${mode === 'system' ? ' (currently following system)' : ''}`} className="relative w-10 h-10 rounded-2xl glass flex items-center justify-center hover:border-white/20 transition-colors">{theme === 'light' ? <FiMoon className="w-[17px] h-[17px] text-[var(--color-muted)]"/> : <FiSun className="w-[17px] h-[17px] text-[var(--color-muted)]"/>}</button>
           <button type="button" aria-label="Notifications" className="relative w-10 h-10 rounded-2xl glass flex items-center justify-center hover:border-white/20 transition-colors"><FiBell className="w-[17px] h-[17px] text-[var(--color-muted)]"/><span className="absolute top-2 right-2.5 w-1.5 h-1.5 rounded-full bg-[var(--color-emerald)]"/></button>
           <button type="button" aria-label={loggedIn ? `Open ${name}'s profile` : 'Open profile'} onClick={() => navigate(loggedIn ? '/profile' : '/login')} className="flex h-10 max-w-48 items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-2.5 text-sm font-semibold transition-colors hover:border-[rgba(18,226,154,.3)] hover:bg-white/10">
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-xl text-xs font-bold text-[#06070A]" style={{ background: 'linear-gradient(135deg,var(--color-emerald),var(--color-cyan))' }}>{loggedIn ? name.slice(0, 2).toUpperCase() : <FiUser/>}</span><span className="truncate">{name}</span>
+            <span className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-xl text-xs font-bold text-[#06070A]" style={{ background: 'linear-gradient(135deg,var(--color-emerald),var(--color-cyan))' }}>{loggedIn && avatar ? <img src={avatar} alt={name} className="h-full w-full object-cover" /> : (loggedIn ? name.slice(0, 2).toUpperCase() : <FiUser/>)}</span><span className="truncate">{name}</span>
           </button>
         </div>
       </header>

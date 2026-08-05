@@ -21,7 +21,10 @@ export default defineConfig(({ mode }) => {
         '@': path.resolve(__dirname, './src'),
       },
     },
-    server: { proxy: { '/api': apiProxy } },
+    server: {
+      proxy: { '/api': apiProxy },
+      allowedHosts: ['.monkeycode-ai.live'],
+    },
     preview: { proxy: { '/api': apiProxy } },
   }
 })
