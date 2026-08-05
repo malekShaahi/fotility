@@ -152,16 +152,6 @@ export default function MarketValueChart({ values = [], careerEntries = [], acce
       .sort((a, b) => a - b)
   }, [careerEntries])
 
-  if (parsedData.length < 2) {
-    return (
-      <div ref={containerRef} className="flex h-48 items-center justify-center rounded-2xl bg-white/[.02]">
-        <p className="text-sm text-[var(--color-muted)]">
-          {parsedData.length === 1 ? 'Not enough data points to display chart.' : 'No market value history available.'}
-        </p>
-      </div>
-    )
-  }
-
   const chartW = width - PADDING.left - PADDING.right
   const chartH = CHART_HEIGHT - PADDING.top - PADDING.bottom
 
@@ -173,8 +163,8 @@ export default function MarketValueChart({ values = [], careerEntries = [], acce
   const yMax = maxVal + yPad
   const yRange = yMax - yMin
 
-  const minDate = parsedData[0].date.getTime()
-  const maxDate = parsedData[parsedData.length - 1].date.getTime()
+  const minDate = parsedData.length ? parsedData[0].date.getTime() : 0
+  const maxDate = parsedData.length ? parsedData[parsedData.length - 1].date.getTime() : 0
   const dateRange = maxDate - minDate || 1
 
   const xScale = (d) => PADDING.left + ((d.getTime() - minDate) / dateRange) * chartW
@@ -191,9 +181,11 @@ export default function MarketValueChart({ values = [], careerEntries = [], acce
     .join(' ')
 
   const areaPath =
-    linePath +
-    ` L ${points[points.length - 1].x.toFixed(2)},${(PADDING.top + chartH).toFixed(2)}` +
-    ` L ${points[0].x.toFixed(2)},${(PADDING.top + chartH).toFixed(2)} Z`
+    (points.length
+      ? linePath +
+        ` L ${points[points.length - 1].x.toFixed(2)},${(PADDING.top + chartH).toFixed(2)}` +
+        ` L ${points[0].x.toFixed(2)},${(PADDING.top + chartH).toFixed(2)} Z`
+      : '')
 
   const yTicks = useMemo(() => {
     const count = 5
@@ -279,6 +271,16 @@ export default function MarketValueChart({ values = [], careerEntries = [], acce
     const y = Math.max(PADDING.top, Math.min(ty - 10, PADDING.top + chartH - tooltipH))
     return { x, y, align }
   }, [hoveredIndex, tooltipX, tooltipY, width])
+
+  if (parsedData.length < 2) {
+    return (
+      <div ref={containerRef} className="flex h-48 items-center justify-center rounded-2xl bg-white/[.02]">
+        <p className="text-sm text-[var(--color-muted)]">
+          {parsedData.length === 1 ? 'Not enough data points to display chart.' : 'No market value history available.'}
+        </p>
+      </div>
+    )
+  }
 
   return (
     <div ref={containerRef} className="relative w-full">

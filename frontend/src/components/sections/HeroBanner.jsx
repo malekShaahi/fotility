@@ -33,7 +33,7 @@ export default function HeroBanner({ matches, loading }) {
   const isLive = currentMatch ? isMatchLive(currentMatch) : false
   const isUpcoming = currentMatch?.status === 'UPCOMING'
   const isStarted = !isUpcoming
-  const scorer = useGoalFlash(currentMatch?.home?.score, currentMatch?.away?.score, isLive)
+  const scorer = useGoalFlash(currentMatch?.home?.score, currentMatch?.away?.score, isLive, currentMatch?.id)
 
   // Auto-advance carousel every 6s
   const startTimer = useCallback(() => {

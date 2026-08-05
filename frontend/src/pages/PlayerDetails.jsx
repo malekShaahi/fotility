@@ -545,7 +545,7 @@ export default function PlayerDetails() {
     >
       <button
         type="button"
-        onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/search'))}
+        onClick={() => (window.history.length > 1 ? nav(-1) : nav('/search'))}
         className="inline-flex items-center gap-1 text-sm text-[var(--color-muted)] hover:text-white"
       >
         <FiArrowLeft /> Back

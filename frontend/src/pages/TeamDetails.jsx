@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState, useCallback, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   FiArrowLeft, FiUserPlus, FiUserX, FiCalendar, FiFlag,
   FiTrendingUp, FiActivity, FiAward, FiBarChart2, FiClock,
   FiInfo, FiGrid, FiChevronRight, FiHome, FiShield,
-  FiLoader, FiUsers, FiTarget, FiZap, FiStar, FiMapPin,
+  FiLoader, FiUsers, FiTarget, FiZap, FiStar, FiMapPin, FiRepeat,
 } from 'react-icons/fi'
 import GlassCard from '@/components/ui/GlassCard'
 import { api } from '@/services/api'
@@ -43,6 +43,15 @@ const formatDateTime = (iso) => {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return ''
   return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}
+
+const formatMoney = (value, currency = 'EUR') => {
+  if (value == null || Number.isNaN(Number(value))) return '—'
+  const n = Number(value)
+  const symbol = currency === 'EUR' ? '€' : currency === 'USD' ? '$' : currency === 'GBP' ? '£' : ''
+  if (n >= 1_000_000) return `${symbol}${(n / 1_000_000).toFixed(1)}M`
+  if (n >= 1_000) return `${symbol}${(n / 1_000).toFixed(0)}k`
+  return `${symbol}${n}`
 }
 
 // Color utilities (same pattern as PlayerDetails)
@@ -106,6 +115,8 @@ function PositionHistoryChart({ ranks, accent, teamName }) {
   const [width, setWidth] = useState(600)
   const [hoveredIndex, setHoveredIndex] = useState(null)
 
+  const sorted = [...(ranks || [])].sort((a, b) => (a.seasonName || '').localeCompare(b.seasonName || ''))
+
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
@@ -115,27 +126,18 @@ function PositionHistoryChart({ ranks, accent, teamName }) {
     return () => ro.disconnect()
   }, [])
 
-  if (!ranks || ranks.length < 2) {
-    return <p className="text-sm text-[var(--color-muted)]">Not enough seasons for position chart.</p>
-  }
-
   const PAD = { top: 28, right: 16, bottom: 48, left: 40 }
   const CHART_H = 240
   const chartW = width - PAD.left - PAD.right
   const chartH = CHART_H - PAD.top - PAD.bottom
 
-  // Sort by season name
-  const sorted = [...ranks].sort((a, b) => (a.seasonName || '').localeCompare(b.seasonName || ''))
-  const maxPos = Math.max(...sorted.map((r) => r.numberOfTeams || 20), 4)
+  const maxPos = sorted.length ? Math.max(...sorted.map((r) => r.numberOfTeams || 20), 4) : 4
 
   const xStep = chartW / Math.max(sorted.length - 1, 1)
   const xOf = (i) => PAD.left + i * xStep
   const yOf = (pos) => PAD.top + ((pos - 1) / (maxPos - 1 || 1)) * chartH
 
-  const linePath = sorted.map((r, i) => `${i === 0 ? 'M' : 'L'}${xOf(i).toFixed(2)},${yOf(r.position).toFixed(2)}`).join(' ')
-  const areaPath = linePath + ` L ${xOf(sorted.length - 1).toFixed(2)},${(PAD.top + chartH).toFixed(2)} L ${PAD.left.toFixed(2)},${(PAD.top + chartH).toFixed(2)} Z`
-
-  const handleMouseMove = useCallback((e) => {
+  const handleMouseMove = (e) => {
     const svg = containerRef.current?.querySelector('svg')
     if (!svg) return
     const rect = svg.getBoundingClientRect()
@@ -147,7 +149,14 @@ function PositionHistoryChart({ ranks, accent, teamName }) {
       if (dist < minDist) { minDist = dist; closest = i }
     })
     setHoveredIndex(minDist < 30 ? closest : null)
-  }, [sorted.length])
+  }
+
+  if (sorted.length < 2) {
+    return <p className="text-sm text-[var(--color-muted)]">Not enough seasons for position chart.</p>
+  }
+
+  const linePath = sorted.map((r, i) => `${i === 0 ? 'M' : 'L'}${xOf(i).toFixed(2)},${yOf(r.position).toFixed(2)}`).join(' ')
+  const areaPath = linePath + ` L ${xOf(sorted.length - 1).toFixed(2)},${(PAD.top + chartH).toFixed(2)} L ${PAD.left.toFixed(2)},${(PAD.top + chartH).toFixed(2)} Z`
 
   const hovered = hoveredIndex != null ? sorted[hoveredIndex] : null
 
@@ -450,6 +459,58 @@ function CoachHistoryTable({ coaches, accent }) {
   )
 }
 
+// ========== Transfer Row ==========
+function ClubChip({ name, icon, strong, accent }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1.5 rounded-lg px-2 py-1">
+      {icon ? (
+        <img src={icon} alt="" className="h-4 w-4 shrink-0 object-contain" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+      ) : null}
+      <span className={`truncate text-xs ${strong ? 'font-semibold' : 'text-[var(--color-muted)]'}`} style={strong ? { color: accent } : undefined}>{name}</span>
+    </span>
+  )
+}
+
+function TransferRow({ transfer, teamId, accent }) {
+  const name = transfer?.name || '—'
+  const pos = transfer?.position?.label || ''
+  const value = transfer?.marketValue
+  const onLoan = !!transfer?.onLoan
+  const type = transfer?.transferType?.text || ''
+  const date = formatDate(readDate(transfer?.transferDate))
+  const fromId = transfer?.fromClubId
+  const toId = transfer?.toClubId
+  const fromIcon = transfer?.fromClubIcon || (fromId ? `https://images.fotmob.com/image_resources/logo/teamlogo/${fromId}.png` : '')
+  const toIcon = transfer?.toClubIcon || (toId ? `https://images.fotmob.com/image_resources/logo/teamlogo/${toId}.png` : '')
+  const isThisTeam = (clubId) => clubId != null && Number(clubId) === Number(teamId)
+
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-xl bg-white/[.03] px-3 py-3">
+      <div className="min-w-0 basis-40 flex-1">
+        <p className="truncate text-sm font-semibold">{name}</p>
+        <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--color-muted)]">
+          {pos && <span>{pos}</span>}
+          {onLoan && (
+            <span className="rounded bg-[var(--color-amber)]/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[var(--color-amber)]">Loan</span>
+          )}
+          {type && <span className="capitalize">{type}</span>}
+        </p>
+      </div>
+
+      <div className="flex min-w-0 items-center gap-1">
+        <ClubChip name={transfer?.fromClub || '—'} icon={fromIcon} strong={isThisTeam(fromId)} accent={accent} />
+        <FiRepeat className="h-3.5 w-3.5 shrink-0 text-[var(--color-muted-dim)]" />
+        <ClubChip name={transfer?.toClub || '—'} icon={toIcon} strong={isThisTeam(toId)} accent={accent} />
+      </div>
+
+      <div className="ml-auto flex shrink-0 flex-col items-end gap-0.5">
+        {value != null && <span className="font-mono text-xs font-bold" style={{ color: accent }}>{formatMoney(value)}</span>}
+        {date && <span className="text-[10px] text-[var(--color-muted-dim)]">{date}</span>}
+      </div>
+    </div>
+  )
+}
+
 // ========== Skeleton ==========
 function Skeleton() {
   return (
@@ -529,6 +590,35 @@ export default function TeamDetails() {
   const ranks = history.historicalTableData?.ranks || []
   const trophies = history.trophyList || []
   const coaches = history.coachHistory || []
+
+  // Transfers — prefer the grouped `data` payload (Players in / Players out),
+  // fall back to partitioning `allTransfers` by this team's id.
+  const transfersRaw = team?.transfers || {}
+  const incoming = []
+  const outgoing = []
+  const groupedTransfers = transfersRaw.data
+  if (groupedTransfers && typeof groupedTransfers === 'object') {
+    Object.entries(groupedTransfers).forEach(([label, list]) => {
+      if (!Array.isArray(list)) return
+      if (/in/i.test(label)) incoming.push(...list)
+      else if (/out/i.test(label)) outgoing.push(...list)
+      else {
+        list.forEach((t) => {
+          if (Number(t?.toClubId) === Number(id)) incoming.push(t)
+          else outgoing.push(t)
+        })
+      }
+    })
+  } else if (Array.isArray(transfersRaw.allTransfers)) {
+    transfersRaw.allTransfers.forEach((t) => {
+      if (Number(t?.toClubId) === Number(id) && Number(t?.fromClubId) !== Number(id)) incoming.push(t)
+      else outgoing.push(t)
+    })
+  }
+  const byDate = (a, b) => new Date(readDate(b?.transferDate) || 0) - new Date(readDate(a?.transferDate) || 0)
+  incoming.sort(byDate)
+  outgoing.sort(byDate)
+  const totalTransfers = incoming.length + outgoing.length
 
   // Aggregate latest season W/D/L
   const sortedRanks = [...ranks].sort((a, b) => (b.seasonName || '').localeCompare(a.seasonName || ''))
@@ -749,6 +839,37 @@ export default function TeamDetails() {
               <MatchCard key={m?.id || i} m={m} onClick={(mid) => nav(`/match/${mid}`)} teamId={id} accent={primary} />
             ))}
           </div>
+        </SectionCard>
+      )}
+
+      {/* ============= TRANSFERS ============= */}
+      {totalTransfers > 0 && (
+        <SectionCard
+          icon={FiRepeat}
+          title="Transfers"
+          accent={primary}
+          action={<span className="text-xs text-[var(--color-muted)]">{totalTransfers} transfer{totalTransfers === 1 ? '' : 's'}</span>}
+        >
+          {outgoing.length > 0 && (
+            <div className="mb-4">
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--color-muted)]">
+                Players out · {outgoing.length}
+              </p>
+              <div className="space-y-1.5">
+                {outgoing.map((t, i) => <TransferRow key={t?.playerId || i} transfer={t} teamId={id} accent={primary} />)}
+              </div>
+            </div>
+          )}
+          {incoming.length > 0 && (
+            <div>
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--color-muted)]">
+                Players in · {incoming.length}
+              </p>
+              <div className="space-y-1.5">
+                {incoming.map((t, i) => <TransferRow key={t?.playerId || i} transfer={t} teamId={id} accent={primary} />)}
+              </div>
+            </div>
+          )}
         </SectionCard>
       )}
 

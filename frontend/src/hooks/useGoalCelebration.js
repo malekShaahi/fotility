@@ -23,6 +23,7 @@ export function useGoalCelebration(detail) {
   const isAnimatingRef = useRef(false)
   const timerRef = useRef(null)
   const liveRef = useRef(false)
+  const matchIdRef = useRef(null)
 
   const [activeGoal, setActiveGoal] = useState(null)
   const [highlightSide, setHighlightSide] = useState(null)
@@ -73,6 +74,20 @@ export function useGoalCelebration(detail) {
     const prev = prevRef.current
     const header = detail?.header
     if (!header) return
+
+    // ── Navigating to a different match: reset baseline, never trigger ──
+    const matchId = detail?.general?.matchId ?? detail?.id ?? null
+    if (matchIdRef.current !== matchId) {
+      matchIdRef.current = matchId
+      prevRef.current = { homeScore: header.home?.score ?? null, awayScore: header.away?.score ?? null, ready: true }
+      queueRef.current.length = 0
+      isAnimatingRef.current = false
+      if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
+      setActiveGoal(null)
+      setHighlightSide(null)
+      setScorePulseSide(null)
+      return
+    }
 
     const started = !!header.status?.started
     const finished = !!header.status?.finished

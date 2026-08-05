@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import MatchCard from '@/components/ui/MatchCard'
 import SectionHeader from '@/components/ui/SectionHeader'
 import { groupMatchesByDay, sortMatchesByPriority } from '@/utils/dateGroups'
@@ -7,6 +7,12 @@ export default function TodaysMatches({ matches, title = 'Matches' }) {
   const list = Array.isArray(matches) ? matches : []
   const days = useMemo(() => groupMatchesByDay(list), [list])
   const [activeKey, setActiveKey] = useState(days[0]?.key)
+
+  // Keep the selected tab valid when the data (and therefore the day groups) change
+  useEffect(() => {
+    setActiveKey((current) => (days.some((d) => d.key === current) ? current : days[0]?.key))
+  }, [days])
+
   const activeDay = days.find((d) => d.key === activeKey) || days[0]
 
   // Within the active day, live matches should always surface first
