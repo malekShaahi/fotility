@@ -4,6 +4,7 @@ import cors from "cors";
 import http from "http";
 import helmet from "helmet";
 import morgan from "morgan";
+import path from "path";
 import cookieParser from "cookie-parser";
 import dataBase from "./database/db.js";
 import startScheduler from "./scheduler/index.js";
@@ -34,7 +35,13 @@ app.use(morgan("dev"));
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: {
+      policy: "cross-origin",
+    },
+  }),
+);
 
 // CORS configuration
 const corsOptions = {
@@ -43,6 +50,10 @@ const corsOptions = {
   credentials: true,
 };
 app.use(cors(corsOptions));
+
+// upload images
+
+app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
 // Difine simple route
 
