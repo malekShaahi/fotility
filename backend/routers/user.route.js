@@ -4,6 +4,7 @@ import * as userController from "../controller/user.controller.js";
 import * as authController from "../controller/auth.controller.js";
 import isAuthicated from "../middlewares/isAuthicated.js";
 import authorize from "../middlewares/authorize.js";
+import upload from "../middlewares/multer.middleware.js";
 const route = express.Router();
 
 const loginRateLimit = rateLimit({
@@ -74,6 +75,15 @@ route.patch(
   isAuthicated,
   authorize("admin"),
   userController.banUser,
+);
+
+// upload profile
+
+route.patch(
+  "/users/upload/profile",
+  isAuthicated,
+  upload.single("avatar"),
+  userController.uploadImageProfile,
 );
 
 export default route;
