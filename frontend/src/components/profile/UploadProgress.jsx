@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { FiUploadCloud } from 'react-icons/fi'
+import { CloudUpload } from 'lucide-react'
 
 export default function UploadProgress({ progress }) {
   return (
@@ -11,7 +11,7 @@ export default function UploadProgress({ progress }) {
     >
       <div className="mb-3 flex items-center justify-between text-sm">
         <span className="flex items-center gap-2 text-[var(--color-muted)]">
-          <FiUploadCloud className="h-4 w-4 animate-pulse text-[var(--color-emerald)]" />
+          <CloudUpload className="h-4 w-4 animate-pulse text-[var(--color-emerald)]" />
           Uploading your photo…
         </span>
         <span className="font-mono text-sm font-semibold text-[var(--color-emerald)]">{progress}%</span>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { initials } from '@/utils/formatters'
 
 /**
@@ -6,7 +6,7 @@ import { initials } from '@/utils/formatters'
  * Image is always centered (object-fit: contain; object-position: center)
  * and rendered as block to avoid inline-whitespace offset.
  */
-export default function TeamLogo({ name, src, size = 28, className = '' }) {
+function TeamLogo({ name, src, size = 28, className = '' }) {
   const [errored, setErrored] = useState(!src)
 
   useEffect(() => {
@@ -63,3 +63,5 @@ export default function TeamLogo({ name, src, size = 28, className = '' }) {
     </div>
   )
 }
+
+export default memo(TeamLogo)

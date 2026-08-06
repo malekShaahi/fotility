@@ -9,7 +9,6 @@ function FactsFeedItem({ item }) {
 
   return (
     <motion.div
-      layout
       initial={{ opacity: 0, x: -8 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}

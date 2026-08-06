@@ -1,4 +1,5 @@
-import { FaTrophy, FaStar, FaFutbol, FaGlobeAmericas } from 'react-icons/fa'
+import { Trophy, Star, Globe2 } from 'lucide-react'
+import { SoccerBall } from '@/components/ui/icons'
 
 /**
  * Resolves a league (or the synthetic "All" pill) to an icon component.
@@ -7,8 +8,10 @@ import { FaTrophy, FaStar, FaFutbol, FaGlobeAmericas } from 'react-icons/fa'
  */
 export function getLeagueIcon(name = '') {
   const n = name.toLowerCase()
-  if (n === 'all') return FaGlobeAmericas
-  if (n.includes('world cup')) return FaTrophy
-  if (n.includes('champions') || n.includes('elite')) return FaStar
-  return FaFutbol
+  if (n === 'all') return Globe2
+  if (n.includes('world cup')) return Trophy
+  if (n.includes('champions') || n.includes('elite')) return Star
+  return SoccerBall
 }
+
+export default getLeagueIcon

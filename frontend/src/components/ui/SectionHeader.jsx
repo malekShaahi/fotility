@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { FiChevronRight } from 'react-icons/fi'
+import { ChevronRight } from 'lucide-react'
 
 export default function SectionHeader({ title, to, count, pulse = false }) {
   return (
@@ -15,7 +15,7 @@ export default function SectionHeader({ title, to, count, pulse = false }) {
       </div>
       {to && (
         <Link to={to} className="flex items-center gap-0.5 text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-emerald)] transition-colors">
-          See all <FiChevronRight className="w-3.5 h-3.5" />
+          See all <ChevronRight className="w-3.5 h-3.5" />
         </Link>
       )}
     </div>

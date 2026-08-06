@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { FiCalendar, FiChevronLeft, FiChevronRight } from 'react-icons/fi'
+import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react'
 import { toLocalISODate } from '@/utils/dateGroups'
 
 function shiftDate(iso, offset) {
@@ -28,7 +28,7 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
           onClick={() => onDateChange(shiftDate(selectedDate, -1))}
           aria-label="Previous day"
         >
-          <FiChevronLeft aria-hidden="true" className="text-xl" />
+          <ChevronLeft aria-hidden="true" className="text-xl" />
         </button>
 
         <motion.div
@@ -49,7 +49,7 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
         </motion.div>
 
         <label className={`${controlClass} relative cursor-pointer`} aria-label="Choose a date">
-          <FiCalendar aria-hidden="true" className="text-lg" />
+          <Calendar aria-hidden="true" className="text-lg" />
           <input
             type="date"
             value={selectedDate}
@@ -65,7 +65,7 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
           onClick={() => onDateChange(shiftDate(selectedDate, 1))}
           aria-label="Next day"
         >
-          <FiChevronRight aria-hidden="true" className="text-xl" />
+          <ChevronRight aria-hidden="true" className="text-xl" />
         </button>
       </div>
     </div>

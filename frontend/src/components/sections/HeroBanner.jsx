@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import { FiChevronLeft, FiChevronRight } from 'react-icons/fi'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { SoccerBall } from '@/components/ui/icons'
 import TeamLogo from '@/components/ui/TeamLogo'
 import LiveBadge from '@/components/ui/LiveBadge'
 import GoalFlash from '@/components/animations/GoalFlash'
@@ -77,7 +78,7 @@ export default function HeroBanner({ matches, loading }) {
         style={{ border: '1px solid rgba(255,255,255,0.07)', background: 'var(--color-surface)' }}
       >
         <div className="w-12 h-12 rounded-full flex items-center justify-center mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
-          <span className="text-2xl">⚽</span>
+          <SoccerBall className="w-6 h-6 text-[var(--color-muted)]" />
         </div>
         <p className="text-sm text-[var(--color-muted)]">No matches scheduled right now</p>
         <p className="text-xs text-[var(--color-muted-dim)] mt-1">Check back later for upcoming fixtures</p>
@@ -176,7 +177,7 @@ export default function HeroBanner({ matches, loading }) {
             className="w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-white/5"
             style={{ border: '1px solid rgba(255,255,255,0.08)' }}
           >
-            <FiChevronLeft className="w-4 h-4 text-[var(--color-muted)]" />
+            <ChevronLeft className="w-4 h-4 text-[var(--color-muted)]" />
           </button>
           <div className="flex gap-1.5">
             {list.map((m, i) => (
@@ -200,7 +201,7 @@ export default function HeroBanner({ matches, loading }) {
             className="w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-white/5"
             style={{ border: '1px solid rgba(255,255,255,0.08)' }}
           >
-            <FiChevronRight className="w-4 h-4 text-[var(--color-muted)]" />
+            <ChevronRight className="w-4 h-4 text-[var(--color-muted)]" />
           </button>
         </div>
       )}

@@ -1,68 +1,63 @@
-// Icon + color lookup for the Match Details "Facts" tab.
-// Keyed by a semantic `kind` string assigned in matchDetailMapper.js.
-// Unknown kinds fall back to a generic icon so new backend facts never
-// break rendering — no exhaustive/hardcoded list is required to add a card.
 import {
-  FiMapPin, FiFlag, FiUsers, FiCloud, FiThermometer, FiWind, FiClock,
-  FiAward, FiTag, FiMonitor, FiTarget, FiRepeat, FiActivity, FiTrendingUp,
-  FiShield, FiGrid, FiUser, FiStar, FiPieChart, FiCrosshair, FiAlertTriangle,
-  FiZap, FiPause, FiArrowUpRight, FiLifeBuoy,
-} from 'react-icons/fi'
-import { GiSoccerBall } from 'react-icons/gi'
-import { BsSquareFill } from 'react-icons/bs'
+  MapPin, Flag, Users, Cloud, Thermometer, Wind, Clock,
+  Award, Tag, Monitor, Target, Repeat, Activity, TrendingUp,
+  Shield, Grid3x3, User, Star, PieChart, Crosshair, TriangleAlert,
+  Zap, Pause, ArrowUpRight, LifeBuoy,
+} from 'lucide-react'
+import { SoccerBall, RefereeCard } from '@/components/ui/icons'
 
 const FACT_ICONS = {
   // Match Information
-  venue: { icon: FiMapPin, color: 'var(--color-cyan)' },
-  referee: { icon: FiFlag, color: 'var(--color-amber)' },
-  attendance: { icon: FiUsers, color: 'var(--color-electric)' },
-  competition: { icon: FiAward, color: 'var(--color-violet)' },
-  round: { icon: FiTag, color: 'var(--color-violet)' },
-  kickoff: { icon: FiClock, color: 'var(--color-emerald)' },
+  venue: { icon: MapPin, color: 'var(--color-cyan)' },
+  referee: { icon: Flag, color: 'var(--color-amber)' },
+  attendance: { icon: Users, color: 'var(--color-electric)' },
+  competition: { icon: Award, color: 'var(--color-violet)' },
+  round: { icon: Tag, color: 'var(--color-violet)' },
+  kickoff: { icon: Clock, color: 'var(--color-emerald)' },
 
   // Conditions
-  weather: { icon: FiCloud, color: 'var(--color-muted)' },
-  temperature: { icon: FiThermometer, color: 'var(--color-red)' },
-  wind: { icon: FiWind, color: 'var(--color-cyan)' },
+  weather: { icon: Cloud, color: 'var(--color-muted)' },
+  temperature: { icon: Thermometer, color: 'var(--color-red)' },
+  wind: { icon: Wind, color: 'var(--color-cyan)' },
 
   // Live match
-  var: { icon: FiMonitor, color: 'var(--color-violet)' },
-  addedTime: { icon: FiClock, color: 'var(--color-amber)' },
-  lastEvent: { icon: FiZap, color: 'var(--color-emerald)' },
+  var: { icon: Monitor, color: 'var(--color-violet)' },
+  addedTime: { icon: Clock, color: 'var(--color-amber)' },
+  lastEvent: { icon: Zap, color: 'var(--color-emerald)' },
 
   // Statistics
-  possession: { icon: FiPieChart, color: 'var(--color-emerald)' },
-  shots: { icon: FiTarget, color: 'var(--color-electric)' },
-  shotsOnTarget: { icon: FiCrosshair, color: 'var(--color-emerald)' },
-  corners: { icon: FiFlag, color: 'var(--color-cyan)' },
-  offsides: { icon: FiAlertTriangle, color: 'var(--color-amber)' },
-  fouls: { icon: FiShield, color: 'var(--color-red)' },
-  xg: { icon: FiTrendingUp, color: 'var(--color-emerald)' },
-  passAccuracy: { icon: FiActivity, color: 'var(--color-electric)' },
-  longBalls: { icon: FiArrowUpRight, color: 'var(--color-electric)' },
-  crosses: { icon: FiCrosshair, color: 'var(--color-cyan)' },
-  clearances: { icon: FiShield, color: 'var(--color-electric)' },
-  saves: { icon: FiLifeBuoy, color: 'var(--color-emerald)' },
+  possession: { icon: PieChart, color: 'var(--color-emerald)' },
+  shots: { icon: Target, color: 'var(--color-electric)' },
+  shotsOnTarget: { icon: Crosshair, color: 'var(--color-emerald)' },
+  corners: { icon: Flag, color: 'var(--color-cyan)' },
+  offsides: { icon: TriangleAlert, color: 'var(--color-amber)' },
+  fouls: { icon: Shield, color: 'var(--color-red)' },
+  xg: { icon: TrendingUp, color: 'var(--color-emerald)' },
+  passAccuracy: { icon: Activity, color: 'var(--color-electric)' },
+  longBalls: { icon: ArrowUpRight, color: 'var(--color-electric)' },
+  crosses: { icon: Crosshair, color: 'var(--color-cyan)' },
+  clearances: { icon: Shield, color: 'var(--color-electric)' },
+  saves: { icon: LifeBuoy, color: 'var(--color-emerald)' },
 
   // Team information
-  formation: { icon: FiGrid, color: 'var(--color-electric)' },
-  coach: { icon: FiUser, color: 'var(--color-muted)' },
-  captain: { icon: FiStar, color: 'var(--color-amber)' },
-  potm: { icon: FiAward, color: 'var(--color-emerald)' },
+  formation: { icon: Grid3x3, color: 'var(--color-electric)' },
+  coach: { icon: User, color: 'var(--color-muted)' },
+  captain: { icon: Star, color: 'var(--color-amber)' },
+  potm: { icon: Award, color: 'var(--color-emerald)' },
 
   // Event feed
-  goal: { icon: GiSoccerBall, color: 'var(--color-emerald)' },
-  penaltyGoal: { icon: GiSoccerBall, color: 'var(--color-emerald)' },
-  ownGoal: { icon: GiSoccerBall, color: 'var(--color-red)' },
-  redCard: { icon: BsSquareFill, color: 'var(--color-red)' },
-  yellowCard: { icon: BsSquareFill, color: 'var(--color-amber)' },
-  substitution: { icon: FiRepeat, color: 'var(--color-cyan)' },
-  injury: { icon: FiActivity, color: 'var(--color-amber)' },
-  penaltyMiss: { icon: FiTarget, color: 'var(--color-red)' },
-  shootout: { icon: FiTarget, color: 'var(--color-amber)' },
-  half: { icon: FiPause, color: 'var(--color-muted)' },
+  goal: { icon: SoccerBall, color: 'var(--color-emerald)' },
+  penaltyGoal: { icon: SoccerBall, color: 'var(--color-emerald)' },
+  ownGoal: { icon: SoccerBall, color: 'var(--color-red)' },
+  redCard: { icon: RefereeCard, color: 'var(--color-red)' },
+  yellowCard: { icon: RefereeCard, color: 'var(--color-amber)' },
+  substitution: { icon: Repeat, color: 'var(--color-cyan)' },
+  injury: { icon: Activity, color: 'var(--color-amber)' },
+  penaltyMiss: { icon: Target, color: 'var(--color-red)' },
+  shootout: { icon: Target, color: 'var(--color-amber)' },
+  half: { icon: Pause, color: 'var(--color-muted)' },
 
-  default: { icon: FiZap, color: 'var(--color-muted)' },
+  default: { icon: Zap, color: 'var(--color-muted)' },
 }
 
 export function getFactIcon(kind) {

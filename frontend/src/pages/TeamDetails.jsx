@@ -2,11 +2,11 @@ import { useEffect, useState, useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  FiArrowLeft, FiUserPlus, FiUserX, FiCalendar, FiFlag,
-  FiTrendingUp, FiActivity, FiAward, FiBarChart2, FiClock,
-  FiInfo, FiGrid, FiChevronRight, FiHome, FiShield,
-  FiLoader, FiUsers, FiTarget, FiZap, FiStar, FiMapPin, FiRepeat,
-} from 'react-icons/fi'
+  ArrowLeft, UserPlus, UserX, Calendar, Flag,
+  TrendingUp, Activity, Award, BarChart2, Clock,
+  Info, Grid3x3, ChevronRight, Home, Shield,
+  Loader, Users, Target, Zap, Star, MapPin, Repeat,
+} from 'lucide-react'
 import GlassCard from '@/components/ui/GlassCard'
 import { api } from '@/services/api'
 import { useAuth } from '@/context/AuthContext'
@@ -262,9 +262,11 @@ function SeasonStatsBars({ ranks, accent }) {
               <span className="font-mono text-xs font-bold" style={{ color: accent }}>{pts} pts</span>
             </div>
             <div className="flex h-3 w-full overflow-hidden rounded-full bg-white/[.06]">
-              <div className="transition-all duration-700" style={{ width: `${(w / (w + d + l || 1)) * pct}%`, background: accent, minWidth: w > 0 ? 3 : 0 }} title={`W: ${w}`} />
-              <div className="transition-all duration-700" style={{ width: `${(d / (w + d + l || 1)) * pct}%`, background: `${accent}66`, minWidth: d > 0 ? 2 : 0 }} title={`D: ${d}`} />
-              <div className="transition-all duration-700" style={{ width: `${(l / (w + d + l || 1)) * pct}%`, background: `var(--color-red)`, opacity: 0.6, minWidth: l > 0 ? 2 : 0 }} title={`L: ${l}`} />
+              <div className="transition-[width] duration-300" style={{ width: `${(w / (w + d + l || 1)) * pct}%`, background: accent, minWidth: w > 0 ? 3 : 0 }} title={`W: ${w}`} />
+
+              <div className="transition-[width] duration-300" style={{ width: `${(d / (w + d + l || 1)) * pct}%`, background: `${accent}66`, minWidth: d > 0 ? 2 : 0 }} title={`D: ${d}`} />
+
+              <div className="transition-[width] duration-300" style={{ width: `${(l / (w + d + l || 1)) * pct}%`, background: `var(--color-red)`, opacity: 0.6, minWidth: l > 0 ? 2 : 0 }} title={`L: ${l}`} />
             </div>
             <div className="mt-0.5 flex gap-3 text-[9px] text-[var(--color-muted-dim)]">
               <span>{w}W</span><span>{d}D</span><span>{l}L</span><span>Pos: {r.position}/{r.numberOfTeams}</span>
@@ -347,7 +349,7 @@ function RecentForm({ ranks, accent }) {
         </div>
       </div>
       <div className="flex h-2 w-full overflow-hidden rounded-full bg-white/[.06]">
-        <div className="rounded-l-full transition-all duration-700" style={{ width: `${maxPts > 0 ? (pts / maxPts) * 100 : 0}%`, background: `linear-gradient(90deg, ${accent}, ${accent}88)` }} />
+        <div className="rounded-l-full transition-[width] duration-300" style={{ width: `${maxPts > 0 ? (pts / maxPts) * 100 : 0}%`, background: `linear-gradient(90deg, ${accent}, ${accent}88)` }} />
       </div>
       <p className="text-[10px] text-[var(--color-muted-dim)]">{pts}/{maxPts} possible points ({maxPts > 0 ? ((pts / maxPts) * 100).toFixed(0) : 0}% efficiency)</p>
     </div>
@@ -367,7 +369,7 @@ function TrophyList({ trophies, accent }) {
         return (
           <div key={i} className="flex items-center gap-3 rounded-xl bg-white/[.03] p-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-lg" style={{ background: `${accent}18`, color: accent }}>
-              <FiStar />
+              <Star />
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{name || '—'}</p>
@@ -410,7 +412,7 @@ function MatchCard({ m, onClick, teamId, accent }) {
       {finished && result && (
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-xs font-bold" style={{ background: `${resultColor}18`, color: resultColor }}>{result}</span>
       )}
-      {!finished && <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/5 text-[var(--color-muted)]"><FiCalendar className="h-3.5 w-3.5" /></span>}
+      {!finished && <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/5 text-[var(--color-muted)]"><Calendar className="h-3.5 w-3.5" /></span>}
       <div className="grid h-8 w-8 shrink-0 place-items-center">
         {opponentLogo ? <img src={opponentLogo} alt="" className="h-6 w-6 object-contain" onError={(e) => { e.currentTarget.style.display = 'none' }} /> : null}
       </div>
@@ -421,7 +423,7 @@ function MatchCard({ m, onClick, teamId, accent }) {
       {finished && scoreStr && (
         <span className="shrink-0 rounded-md bg-white/5 px-2 py-1 font-mono text-xs font-semibold">{scoreStr}</span>
       )}
-      <FiChevronRight className="h-3 w-3 shrink-0 text-[var(--color-muted-dim)]" style={{ color: accent }} />
+      <ChevronRight className="h-3 w-3 shrink-0 text-[var(--color-muted-dim)]" style={{ color: accent }} />
     </button>
   )
 }
@@ -499,7 +501,7 @@ function TransferRow({ transfer, teamId, accent }) {
 
       <div className="flex min-w-0 items-center gap-1">
         <ClubChip name={transfer?.fromClub || '—'} icon={fromIcon} strong={isThisTeam(fromId)} accent={accent} />
-        <FiRepeat className="h-3.5 w-3.5 shrink-0 text-[var(--color-muted-dim)]" />
+        <Repeat className="h-3.5 w-3.5 shrink-0 text-[var(--color-muted-dim)]" />
         <ClubChip name={transfer?.toClub || '—'} icon={toIcon} strong={isThisTeam(toId)} accent={accent} />
       </div>
 
@@ -628,7 +630,7 @@ export default function TeamDetails() {
   if (error || !team) {
     return (
       <GlassCard className="p-10 text-center" tilt={false}>
-        <FiHome className="mx-auto mb-3 text-3xl text-[var(--color-muted)]" />
+        <Home className="mx-auto mb-3 text-3xl text-[var(--color-muted)]" />
         <p className="text-sm text-[var(--color-muted)]">{error || 'Team not found.'}</p>
         <Link to="/search" className="mt-4 inline-block text-sm font-semibold text-[var(--color-emerald)] hover:underline">
           Search teams
@@ -651,7 +653,7 @@ export default function TeamDetails() {
         onClick={() => (window.history.length > 1 ? nav(-1) : nav('/search'))}
         className="inline-flex items-center gap-1 text-sm text-[var(--color-muted)] hover:text-white"
       >
-        <FiArrowLeft /> Back
+        <ArrowLeft /> Back
       </button>
 
       {/* ============= HEADER ============= */}
@@ -684,7 +686,7 @@ export default function TeamDetails() {
                 ) : null}
                 {!logo && (
                   <span className="grid h-24 w-24 place-items-center text-3xl text-white/80 sm:h-28 sm:w-28">
-                    <FiHome />
+                    <Home />
                   </span>
                 )}
               </div>
@@ -709,12 +711,12 @@ export default function TeamDetails() {
                 >
                   {leagueName && (
                     <span className="inline-flex items-center gap-1">
-                      <FiGrid className="h-3.5 w-3.5" />{leagueName}
+                      <Grid3x3 className="h-3.5 w-3.5" />{leagueName}
                     </span>
                   )}
                   {country && (
                     <span className="inline-flex items-center gap-1">
-                      <FiFlag className="h-3.5 w-3.5" />{country}
+                      <Flag className="h-3.5 w-3.5" />{country}
                     </span>
                   )}
                 </p>
@@ -729,7 +731,7 @@ export default function TeamDetails() {
                     color: primary,
                   }}
                 >
-                  {busy ? <FiLoader className="h-4 w-4 animate-spin" /> : following ? <FiUserX /> : <FiUserPlus />}
+                  {busy ? <Loader className="h-4 w-4 animate-spin" /> : following ? <UserX /> : <UserPlus />}
                   {busy ? 'Saving...' : following ? 'Following' : 'Follow'}
                 </button>
               )}
@@ -740,14 +742,14 @@ export default function TeamDetails() {
 
       {/* ============= QUICK STAT TILES ============= */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile icon={FiGrid} label="League" value={leagueName || '—'} accent={primary} />
-        <StatTile icon={FiCalendar} label="Season" value={latestSeason || '—'} accent={primary} />
-        <StatTile icon={FiFlag} label="Country" value={country || '—'} accent={primary} />
-        <StatTile icon={FiUsers} label="Seasons" value={ranks.length || '—'} accent={primary} />
+        <StatTile icon={Grid3x3} label="League" value={leagueName || '—'} accent={primary} />
+        <StatTile icon={Calendar} label="Season" value={latestSeason || '—'} accent={primary} />
+        <StatTile icon={Flag} label="Country" value={country || '—'} accent={primary} />
+        <StatTile icon={Users} label="Seasons" value={ranks.length || '—'} accent={primary} />
       </div>
 
       {/* ============= TEAM INFORMATION ============= */}
-      <SectionCard icon={FiInfo} title="Team Information" accent={primary}>
+      <SectionCard icon={Info} title="Team Information" accent={primary}>
         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
             ['Team Name', name],
@@ -770,12 +772,12 @@ export default function TeamDetails() {
       {/* ============= NEXT & LAST MATCH ============= */}
       <div className="grid gap-5 lg:grid-cols-2">
         {nextMatch && (
-          <SectionCard icon={FiCalendar} title="Next Match" accent={primary}>
+          <SectionCard icon={Calendar} title="Next Match" accent={primary}>
             <MatchCard m={nextMatch} onClick={(mid) => nav(`/match/${mid}`)} teamId={id} accent={primary} />
           </SectionCard>
         )}
         {lastMatch && (
-          <SectionCard icon={FiActivity} title="Last Match" accent={primary}>
+          <SectionCard icon={Activity} title="Last Match" accent={primary}>
             <MatchCard m={lastMatch} onClick={(mid) => nav(`/match/${mid}`)} teamId={id} accent={primary} />
           </SectionCard>
         )}
@@ -784,7 +786,7 @@ export default function TeamDetails() {
       {/* ============= SEASON PERFORMANCE ============= */}
       {sortedRanks.length > 0 && (
         <SectionCard
-          icon={FiBarChart2}
+          icon={BarChart2}
           title="Season Performance"
           accent={primary}
           action={latestSeason ? (
@@ -797,7 +799,7 @@ export default function TeamDetails() {
 
       {/* ============= WIN/DRAW/LOSS ============= */}
       {sortedRanks.length > 0 && latestStats && (
-        <SectionCard icon={FiTarget} title="Latest Season Results" accent={primary}>
+        <SectionCard icon={Target} title="Latest Season Results" accent={primary}>
           <WDLDonut
             wins={latestStats.wins || 0}
             draws={latestStats.draws || 0}
@@ -810,7 +812,7 @@ export default function TeamDetails() {
       {/* ============= POSITION HISTORY CHART ============= */}
       {ranks.length >= 2 && (
         <SectionCard
-          icon={FiTrendingUp}
+          icon={TrendingUp}
           title="League Position History"
           accent={primary}
           action={<span className="text-xs text-[var(--color-muted)]">{ranks.length} seasons</span>}
@@ -821,7 +823,7 @@ export default function TeamDetails() {
 
       {/* ============= SEASON STATS BARS ============= */}
       {ranks.length > 0 && (
-        <SectionCard icon={FiBarChart2} title="Season Statistics" accent={primary}>
+        <SectionCard icon={BarChart2} title="Season Statistics" accent={primary}>
           <SeasonStatsBars ranks={ranks} accent={primary} />
         </SectionCard>
       )}
@@ -829,7 +831,7 @@ export default function TeamDetails() {
       {/* ============= RECENT MATCHES ============= */}
       {allLastMatches.length > 0 && (
         <SectionCard
-          icon={FiActivity}
+          icon={Activity}
           title="Recent Matches"
           accent={primary}
           action={<span className="text-xs text-[var(--color-muted)]">{allLastMatches.length} matches</span>}
@@ -845,7 +847,7 @@ export default function TeamDetails() {
       {/* ============= TRANSFERS ============= */}
       {totalTransfers > 0 && (
         <SectionCard
-          icon={FiRepeat}
+          icon={Repeat}
           title="Transfers"
           accent={primary}
           action={<span className="text-xs text-[var(--color-muted)]">{totalTransfers} transfer{totalTransfers === 1 ? '' : 's'}</span>}
@@ -874,20 +876,20 @@ export default function TeamDetails() {
       )}
 
       {/* ============= TROPHIES ============= */}
-      <SectionCard icon={FiAward} title="Trophies" accent={primary}>
+      <SectionCard icon={Award} title="Trophies" accent={primary}>
         <TrophyList trophies={trophies} accent={primary} />
       </SectionCard>
 
       {/* ============= COACH HISTORY ============= */}
       {coaches.length > 0 && (
-        <SectionCard icon={FiUsers} title="Coach History" accent={primary}>
+        <SectionCard icon={Users} title="Coach History" accent={primary}>
           <CoachHistoryTable coaches={coaches} accent={primary} />
         </SectionCard>
       )}
 
       {/* ============= POSITION DETAILS TABLE ============= */}
       {ranks.length > 0 && (
-        <SectionCard icon={FiShield} title="League Position Details" accent={primary}>
+        <SectionCard icon={Shield} title="League Position Details" accent={primary}>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>

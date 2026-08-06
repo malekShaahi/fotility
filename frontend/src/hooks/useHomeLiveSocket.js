@@ -1,18 +1,23 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { socket } from "../services/socket";
 
 export default function useHomeLiveSocket(onUpdate) {
+  const onUpdateRef = useRef(onUpdate);
+
+  useEffect(() => {
+    onUpdateRef.current = onUpdate;
+  }, [onUpdate]);
+
   useEffect(() => {
     function onConnect() {
       socket.emit("join-home-live");
     }
-    function onLiveUpdate(data) {
-      // console.log(data);
-      onUpdate(data);
-    }
-    if (socket.connected) {
-      // console.log(socket.id);
 
+    function onLiveUpdate(data) {
+      onUpdateRef.current?.(data);
+    }
+
+    if (socket.connected) {
       socket.emit("join-home-live");
     }
 
@@ -24,5 +29,5 @@ export default function useHomeLiveSocket(onUpdate) {
       socket.off("connect", onConnect);
       socket.off("live-match-update", onLiveUpdate);
     };
-  }, [onUpdate]);
+  }, []);
 }

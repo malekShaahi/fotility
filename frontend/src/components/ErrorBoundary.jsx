@@ -1,4 +1,5 @@
 import { Component } from 'react'
+import { TriangleAlert } from 'lucide-react'
 
 /**
  * Global Error Boundary.
@@ -77,7 +78,7 @@ export default class ErrorBoundary extends Component {
               }}
               aria-hidden
             >
-              ⚠
+              <TriangleAlert className="w-8 h-8" />
             </div>
             <h1
               style={{

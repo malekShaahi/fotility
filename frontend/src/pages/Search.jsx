@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  FiAlertCircle, FiCalendar, FiSearch, FiUser, FiGrid, FiX,
-  FiTrendingUp, FiChevronRight, FiHome,
-} from 'react-icons/fi'
+  CircleAlert, Calendar, Search as SearchIcon, User, Grid3x3, X,
+  ChevronRight, Home,
+} from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '@/services/api'
 import GlassCard from '@/components/ui/GlassCard'
@@ -33,10 +33,10 @@ const MIN_QUERY_LENGTH = 3
 const SEARCH_LIMIT = 10
 
 const FILTERS = [
-  { key: 'players', label: 'Players', icon: FiUser },
-  { key: 'matches', label: 'Matches', icon: FiCalendar },
-  { key: 'leagues', label: 'Leagues', icon: FiGrid },
-  { key: 'teams', label: 'Teams', icon: FiHome },
+  { key: 'players', label: 'Players', icon: User },
+  { key: 'matches', label: 'Matches', icon: Calendar },
+  { key: 'leagues', label: 'Leagues', icon: Grid3x3 },
+  { key: 'teams', label: 'Teams', icon: Home },
 ]
 
 function PlayerRow({ p, onOpen }) {
@@ -66,14 +66,14 @@ function PlayerRow({ p, onOpen }) {
         <span
           className={`grid h-11 w-11 place-items-center rounded-full bg-white/5 text-[var(--color-muted)] ${img ? 'hidden' : ''}`}
         >
-          <FiUser />
+          <User />
         </span>
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{name}</span>
         {sub && <span className="block truncate text-xs text-[var(--color-muted)]">{sub}</span>}
       </span>
-      <FiChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)]" />
+      <ChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)]" />
     </button>
   )
 }
@@ -92,7 +92,7 @@ function MatchRow({ m, onOpen }) {
       className="group flex w-full items-center gap-3 rounded-2xl glass px-3 py-3 text-left transition hover:border-white/15 hover:bg-white/[.03] disabled:opacity-60"
     >
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-500/[.08] text-[var(--color-emerald)]">
-        <FiCalendar />
+        <Calendar />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">
@@ -107,7 +107,7 @@ function MatchRow({ m, onOpen }) {
           {score}
         </span>
       )}
-      <FiChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)]" />
+      <ChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)]" />
     </button>
   )
 }
@@ -133,14 +133,14 @@ function LeagueRow({ l, onOpen }) {
             onError={(e) => { e.currentTarget.style.display = 'none' }}
           />
         ) : (
-          <FiGrid className="text-[var(--color-muted)]" />
+          <Grid3x3 className="text-[var(--color-muted)]" />
         )}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{name}</span>
         {meta && <span className="block truncate text-xs text-[var(--color-muted)]">{meta}</span>}
       </span>
-      <FiChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)]" />
+      <ChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)]" />
     </button>
   )
 }
@@ -169,7 +169,7 @@ function TeamRow({ t, onOpen }) {
             }}
           />
         ) : null}
-        <FiHome
+        <Home
           className={`absolute text-[var(--color-muted)] ${logo ? 'hidden' : ''}`}
           style={logo ? { display: 'none' } : undefined}
         />
@@ -178,7 +178,7 @@ function TeamRow({ t, onOpen }) {
         <span className="block truncate text-sm font-medium">{name}</span>
         {sub && <span className="block truncate text-xs text-[var(--color-muted)]">{sub}</span>}
       </span>
-      <FiChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)]" />
+      <ChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)]" />
     </button>
   )
 }
@@ -275,7 +275,7 @@ export default function Search() {
         onSubmit={(e) => { e.preventDefault(); setParams(q.trim() ? { name: q.trim() } : {}); search(q) }}
         className="mb-4 flex items-center gap-2 rounded-2xl glass px-4 py-3"
       >
-        <FiSearch className="text-[var(--color-muted)]" />
+        <SearchIcon className="text-[var(--color-muted)]" />
         <input
           type="search"
           aria-label="Search players, teams, matches and leagues"
@@ -287,7 +287,7 @@ export default function Search() {
         />
         {q && (
           <button type="button" aria-label="Clear search" onClick={() => setQ('')} className="rounded-full p-1 text-[var(--color-muted)] hover:bg-white/10 hover:text-white">
-            <FiX />
+            <X />
           </button>
         )}
       </form>
@@ -331,7 +331,7 @@ export default function Search() {
       {/* Error state */}
       {!loading && error && (
         <GlassCard className="p-8 text-center" tilt={false}>
-          <FiAlertCircle className="mx-auto mb-2 text-xl text-[var(--color-red)]" />
+          <CircleAlert className="mx-auto mb-2 text-xl text-[var(--color-red)]" />
           <p className="text-sm text-[var(--color-muted)]">{error}</p>
           <button onClick={() => search(q)} className="mt-3 text-sm font-semibold text-[var(--color-emerald)] hover:underline">
             Try again
@@ -342,7 +342,7 @@ export default function Search() {
       {/* Empty state */}
       {!loading && !error && q && totalShown === 0 && (
         <GlassCard className="p-10 text-center" tilt={false}>
-          <FiSearch className="mx-auto mb-3 text-2xl text-[var(--color-muted)]" />
+          <SearchIcon className="mx-auto mb-3 text-2xl text-[var(--color-muted)]" />
           <p className="text-sm text-[var(--color-muted)]">
             {allOff ? 'Enable a filter to see results.' : `No results found for "${q}".`}
           </p>
@@ -358,7 +358,7 @@ export default function Search() {
       {!loading && !error && (!q || q.trim().length < MIN_QUERY_LENGTH) && !totalShown && (
         <GlassCard className="p-10 text-center" tilt={false}>
           <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-emerald-500/[.08] text-[var(--color-emerald)]">
-            <FiSearch className="text-2xl" />
+            <SearchIcon className="text-2xl" />
           </div>
           <p className="text-sm font-medium">{q.trim().length > 0 ? `Type at least ${MIN_QUERY_LENGTH} characters` : 'Start typing to search'}</p>
           <p className="mt-1 text-xs text-[var(--color-muted)]">Players, teams, matches and leagues will appear here.</p>
@@ -379,7 +379,7 @@ export default function Search() {
             >
               {active.players && counts.players > 0 && (
                 <section>
-                  <SectionHeader icon={FiUser} title="Players" count={counts.players} />
+                  <SectionHeader icon={User} title="Players" count={counts.players} />
                   <div className="space-y-2">
                     {results.players.map((p, i) => <PlayerRow key={idOf(p) || i} p={p} onOpen={openPlayer} />)}
                   </div>
@@ -388,7 +388,7 @@ export default function Search() {
 
               {active.teams && counts.teams > 0 && (
                 <section>
-                  <SectionHeader icon={FiHome} title="Teams" count={counts.teams} />
+                  <SectionHeader icon={Home} title="Teams" count={counts.teams} />
                   <div className="space-y-2">
                     {results.teams.map((t, i) => <TeamRow key={(t?.id || t?.teamId) || i} t={t} onOpen={openTeam} />)}
                   </div>
@@ -397,7 +397,7 @@ export default function Search() {
 
               {active.matches && counts.matches > 0 && (
                 <section>
-                  <SectionHeader icon={FiCalendar} title="Matches" count={counts.matches} />
+                  <SectionHeader icon={Calendar} title="Matches" count={counts.matches} />
                   <div className="space-y-2">
                     {results.matches.map((m, i) => <MatchRow key={m?.matchId || m?.id || i} m={m} onOpen={openMatch} />)}
                   </div>
@@ -406,7 +406,7 @@ export default function Search() {
 
               {active.leagues && counts.leagues > 0 && (
                 <section>
-                  <SectionHeader icon={FiGrid} title="Leagues" count={counts.leagues} />
+                  <SectionHeader icon={Grid3x3} title="Leagues" count={counts.leagues} />
                   <div className="space-y-2">
                     {results.leagues.map((l, i) => <LeagueRow key={(l?.id || l?.leagueId) || i} l={l} onOpen={openLeague} />)}
                   </div>

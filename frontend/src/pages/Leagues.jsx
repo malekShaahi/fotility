@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Trophy } from 'lucide-react'
 import { api } from '@/services/api'
 import { mapLeague } from '@/services/mappers'
 import GlassCard from '@/components/ui/GlassCard'
@@ -83,7 +84,7 @@ export default function Leagues() {
         <GlassCard className="p-10 text-center">
           {error && <p className="mb-3 text-sm text-red-300">{error}</p>}
           <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
-            <span className="text-2xl">🏟️</span>
+            <Trophy className="w-6 h-6 text-[var(--color-muted)]" />
           </div>
           <p className="text-sm text-[var(--color-muted)]">No leagues available.</p>
         </GlassCard>

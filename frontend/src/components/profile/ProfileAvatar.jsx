@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { FiEdit3 } from 'react-icons/fi'
+import { Pencil } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { userAvatarUrl } from '@/services/user.service'
 import AvatarUploadModal from '@/components/profile/AvatarUploadModal'
@@ -50,7 +50,7 @@ export default function ProfileAvatar({ user, size = 'md', editable = true, clas
             className={`absolute ${s.penBox} grid place-items-center rounded-full border border-white/20 text-[#06070A] shadow-lg shadow-black/40`}
             style={{ background: 'linear-gradient(135deg,var(--color-emerald),var(--color-cyan))' }}
           >
-            <FiEdit3 className={s.pen} strokeWidth={2.5} />
+            <Pencil className={s.pen} strokeWidth={2.5} />
           </motion.button>
         )}
       </div>

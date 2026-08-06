@@ -8,9 +8,9 @@ export default function PredictionWidget({ prediction, homeShort, awayShort }) {
   return (
     <div>
       <div className="flex h-2.5 rounded-full overflow-hidden bg-white/5 mb-2">
-        <motion.div initial={{ width: 0 }} animate={{ width: `${home}%` }} transition={{ duration: 0.8 }} style={{ background: 'var(--color-emerald)' }} />
-        <motion.div initial={{ width: 0 }} animate={{ width: `${draw}%` }} transition={{ duration: 0.8, delay: 0.1 }} style={{ background: 'var(--color-muted-dim)' }} />
-        <motion.div initial={{ width: 0 }} animate={{ width: `${away}%` }} transition={{ duration: 0.8, delay: 0.2 }} style={{ background: 'var(--color-electric)' }} />
+        <motion.div initial={{ width: 0 }} animate={{ width: `${home}%` }} transition={{ duration: 0.3 }} style={{ background: 'var(--color-emerald)' }} />
+        <motion.div initial={{ width: 0 }} animate={{ width: `${draw}%` }} transition={{ duration: 0.3, delay: 0.05 }} style={{ background: 'var(--color-muted-dim)' }} />
+        <motion.div initial={{ width: 0 }} animate={{ width: `${away}%` }} transition={{ duration: 0.3, delay: 0.1 }} style={{ background: 'var(--color-electric)' }} />
       </div>
       <div className="flex justify-between text-xs font-mono">
         <span style={{ color: 'var(--color-emerald)' }}>{homeShort} {home}%</span>

@@ -1,27 +1,26 @@
 import { motion } from 'framer-motion'
 import {
-  FiRepeat, FiPause, FiMonitor, FiActivity, FiFlag,
-  FiTarget, FiZap, FiClock, FiArrowDownLeft, FiArrowUpRight
-} from 'react-icons/fi'
-import { GiSoccerBall } from 'react-icons/gi'
-import { BsSquareFill } from 'react-icons/bs'
+  Repeat, Pause, Monitor, Activity, Flag,
+  Target, Zap, Clock, ArrowDownLeft, ArrowUpRight
+} from 'lucide-react'
+import { SoccerBall, RefereeCard } from '@/components/ui/icons'
 
 const ICONS = {
-  goal:          { icon: GiSoccerBall,  color: 'var(--color-emerald)' },
-  'own-goal':    { icon: GiSoccerBall,  color: 'var(--color-red)',    badge: 'OG' },
-  'penalty-goal':{ icon: GiSoccerBall,  color: 'var(--color-emerald)', badge: 'P' },
-  yellow:        { icon: BsSquareFill,  color: 'var(--color-amber)' },
-  red:           { icon: BsSquareFill,  color: 'var(--color-red)' },
-  sub:           { icon: FiRepeat,      color: 'var(--color-cyan)' },
-  half:          { icon: FiPause,       color: 'var(--color-muted)' },
-  'full-time':   { icon: FiFlag,        color: 'var(--color-white)' },
-  'extra-time':  { icon: FiClock,       color: 'var(--color-violet)' },
-  shootout:      { icon: FiTarget,      color: 'var(--color-amber)' },
-  'penalty-miss':{ icon: FiTarget,      color: 'var(--color-red)',    badge: 'PM' },
-  var:           { icon: FiMonitor,     color: 'var(--color-violet)' },
-  injury:        { icon: FiActivity,    color: 'var(--color-amber)' },
-  period:        { icon: FiClock,       color: 'var(--color-muted)' },
-  other:         { icon: FiZap,         color: 'var(--color-muted)' },
+  goal:          { icon: SoccerBall,  color: 'var(--color-emerald)' },
+  'own-goal':    { icon: SoccerBall,  color: 'var(--color-red)',    badge: 'OG' },
+  'penalty-goal':{ icon: SoccerBall,  color: 'var(--color-emerald)', badge: 'P' },
+  yellow:        { icon: RefereeCard, color: 'var(--color-amber)' },
+  red:           { icon: RefereeCard, color: 'var(--color-red)' },
+  sub:           { icon: Repeat,      color: 'var(--color-cyan)' },
+  half:          { icon: Pause,       color: 'var(--color-muted)' },
+  'full-time':   { icon: Flag,        color: 'var(--color-white)' },
+  'extra-time':  { icon: Clock,       color: 'var(--color-violet)' },
+  shootout:      { icon: Target,      color: 'var(--color-amber)' },
+  'penalty-miss':{ icon: Target,      color: 'var(--color-red)',    badge: 'PM' },
+  var:           { icon: Monitor,     color: 'var(--color-violet)' },
+  injury:        { icon: Activity,    color: 'var(--color-amber)' },
+  period:        { icon: Clock,       color: 'var(--color-muted)' },
+  other:         { icon: Zap,         color: 'var(--color-muted)' },
 }
 
 export default function Timeline({ events, homeName }) {
@@ -30,7 +29,7 @@ export default function Timeline({ events, homeName }) {
     return (
       <div className="flex flex-col items-center justify-center py-10 text-[var(--color-muted)]">
         <div className="w-10 h-10 rounded-full flex items-center justify-center mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
-          <FiClock className="w-5 h-5" />
+          <Clock className="w-5 h-5" />
         </div>
         <p className="text-sm">No events yet.</p>
       </div>
@@ -104,14 +103,14 @@ export default function Timeline({ events, homeName }) {
                         {/* Player out */}
                         {e?.player && (
                           <p className="text-sm leading-snug flex items-center gap-1.5">
-                            <FiArrowDownLeft className="w-3 h-3 text-[var(--color-red)] shrink-0" />
+                            <ArrowDownLeft className="w-3 h-3 text-[var(--color-red)] shrink-0" />
                             <span className="text-[var(--color-muted)]">{e.player}</span>
                           </p>
                         )}
                         {/* Player in */}
                         {e?.playerIn && (
                           <p className="text-sm leading-snug flex items-center gap-1.5">
-                            <FiArrowUpRight className="w-3 h-3 text-[var(--color-emerald)] shrink-0" />
+                            <ArrowUpRight className="w-3 h-3 text-[var(--color-emerald)] shrink-0" />
                             <span className="font-medium">{e.playerIn}</span>
                           </p>
                         )}

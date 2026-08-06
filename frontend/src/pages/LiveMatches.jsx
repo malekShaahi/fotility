@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FiRadio } from "react-icons/fi";
+import { Radio } from "lucide-react";
 import { api } from "@/services/api";
 import { mapMatch } from "@/services/mappers";
 import MatchCard from "@/components/ui/MatchCard";
@@ -65,7 +65,7 @@ export default function LiveMatches() {
             }}
             aria-hidden
           >
-            <FiRadio className="w-6 h-6" />
+            <Radio className="w-6 h-6" />
           </div>
           <div>
             <p className="text-sm font-semibold text-[var(--color-white)]">

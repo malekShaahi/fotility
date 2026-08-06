@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  FiActivity, FiArrowRight, FiEdit3, FiLogOut, FiMonitor, FiRefreshCw,
-  FiShield, FiTrash2, FiUser, FiMail, FiLock, FiSun, FiMoon, FiSliders,
-  FiInfo, FiKey, FiCheck, FiChevronRight, FiSettings, FiUsers, FiHome,
-} from 'react-icons/fi'
+  Activity, Pencil, LogOut, Monitor, RefreshCw,
+  Shield, Trash2, User, Mail, Lock, Sun, Moon, SlidersHorizontal,
+  Info, KeyRound, Check, ChevronRight, Settings, Users, Home,
+} from 'lucide-react'
 import GlassCard from '@/components/ui/GlassCard'
 import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
@@ -26,7 +26,7 @@ const sessionDetails = (session) => ({
   deviceModel: session?.device?.model || 'Unknown device',
 })
 
-function InlineForm({ title, description, children, onSubmit, button = 'Save changes', icon: Icon = FiEdit3 }) {
+function InlineForm({ title, description, children, onSubmit, button = 'Save changes', icon: Icon = Pencil }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -66,7 +66,7 @@ function SettingsItem({ icon: Icon, label, description, onClick, right, danger }
         <p className={`text-sm font-medium ${danger ? 'text-red-300' : ''}`}>{label}</p>
         {description && <p className="truncate text-xs text-[var(--color-muted)]">{description}</p>}
       </div>
-      {right || <FiChevronRight className="h-4 w-4 shrink-0 text-[var(--color-muted-dim)]" />}
+      {right || <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-muted-dim)]" />}
     </button>
   )
 }
@@ -74,9 +74,9 @@ function SettingsItem({ icon: Icon, label, description, onClick, right, danger }
 function ThemeSelector() {
   const { mode, setMode } = useTheme()
   const options = [
-    { key: 'light', label: 'Light', icon: FiSun },
-    { key: 'dark', label: 'Dark', icon: FiMoon },
-    { key: 'system', label: 'System', icon: FiMonitor },
+    { key: 'light', label: 'Light', icon: Sun },
+    { key: 'dark', label: 'Dark', icon: Moon },
+    { key: 'system', label: 'System', icon: Monitor },
   ]
   return (
     <div className="grid grid-cols-3 gap-2">
@@ -95,7 +95,7 @@ function ThemeSelector() {
           >
             <Icon className="h-4 w-4" />
             <span className="text-xs font-medium">{opt.label}</span>
-            {active && <FiCheck className="h-3 w-3" />}
+            {active && <Check className="h-3 w-3" />}
           </button>
         )
       })}
@@ -108,6 +108,16 @@ function InfoRow({ label, value }) {
     <div className="flex items-center justify-between gap-3 border-b border-white/[.04] py-2.5 last:border-0">
       <span className="text-xs text-[var(--color-muted)]">{label}</span>
       <span className="truncate text-sm font-medium">{value || '—'}</span>
+    </div>
+  )
+}
+
+/** Compact stat tile used in the hero (mobile & desktop). */
+function StatBlock({ label, value }) {
+  return (
+    <div className="rounded-2xl border border-white/5 bg-white/[.03] px-2 py-3 text-center">
+      <p className="font-display text-lg font-bold leading-tight sm:text-xl">{value}</p>
+      <p className="mt-0.5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">{label}</p>
     </div>
   )
 }
@@ -156,6 +166,12 @@ export default function Profile() {
   }
 
   const status = accountStatus(user)
+  const isVerified = !!(user?.isVerified || user?.emailVerified)
+  const playersCount = Array.isArray(user?.players) ? user.players.length : 0
+  const teamsCount = Array.isArray(user?.teams) ? user.teams.length : 0
+  const memberSince = user?.createdAt
+    ? new Date(user.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })
+    : '—'
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -166,27 +182,102 @@ export default function Profile() {
           <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">Your profile</h1>
           <p className="mt-1 text-sm text-[var(--color-muted)]">Manage your account, settings and signed-in devices.</p>
         </div>
-        {isAdmin(user) && (
-          <Link to="/admin" className="inline-flex items-center gap-2 rounded-xl border border-[rgba(18,226,154,.32)] bg-[rgba(18,226,154,.1)] px-3.5 py-2.5 text-sm font-semibold text-[var(--color-emerald)] transition hover:bg-[rgba(18,226,154,.17)]">
-            <FiShield className="h-4 w-4" /> Admin panel <FiArrowRight className="h-4 w-4" />
-          </Link>
-        )}
       </div>
 
-      {/* ===== PROFILE CARD ===== */}
+      {/* ===== PROFILE HERO =====
+          Desktop: cover gradient + overlapping avatar + stats + actions.
+          Mobile: Telegram-style single rounded vertical card (avatar in-flow,
+          no floating avatar), centered content, stacked actions. */}
       <GlassCard className="overflow-hidden p-0" tilt={false}>
-        <div className="h-1.5 bg-gradient-to-r from-[var(--color-emerald)] via-[var(--color-cyan)] to-[var(--color-electric)]" />
-        <div className="flex flex-wrap items-center gap-4 p-5 sm:p-6">
-          <ProfileAvatar user={user} size="lg" />
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate font-display text-xl font-semibold">{userName(user)}</h2>
-            <p className="truncate text-sm text-[var(--color-muted)]">{user?.email || 'No email address available'}</p>
+        {/* Cover gradient */}
+        <div
+          className="relative h-24 sm:h-28 md:h-36"
+          style={{
+            background:
+              'linear-gradient(120deg, rgba(18,226,154,.4), rgba(62,123,250,.28) 45%, rgba(139,92,246,.34))',
+          }}
+        >
+          <div
+            aria-hidden
+            className="absolute inset-0 opacity-25"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 18% 35%, rgba(255,255,255,.28) 0, transparent 42%), radial-gradient(circle at 82% 65%, rgba(255,255,255,.14) 0, transparent 46%)',
+            }}
+          />
+          {isAdmin(user) && (
+            <Link
+              to="/admin"
+              className="absolute right-4 top-4 hidden items-center gap-1.5 rounded-full border border-white/25 bg-black/25 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-black/40 md:inline-flex"
+            >
+              <Shield className="h-3.5 w-3.5" /> Admin panel
+            </Link>
+          )}
+        </div>
+
+        {/* Body */}
+        <div className="px-5 pb-5 pt-4 sm:px-6 sm:pb-6 md:pt-5">
+          <div className="flex flex-col items-center text-center md:flex-row md:items-start md:gap-6 md:text-left">
+            {/* Avatar: in-flow on mobile, overlaps cover on desktop */}
+            <div className="shrink-0 md:-mt-16">
+              <ProfileAvatar user={user} size="lg" />
+            </div>
+
+            <div className="mt-3 min-w-0 flex-1 md:mt-1">
+              <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
+                <h2 className="truncate font-display text-xl font-semibold sm:text-2xl">{userName(user)}</h2>
+                {isVerified && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(18,226,154,.14)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-emerald)]">
+                    <Check className="h-3 w-3" /> Verified
+                  </span>
+                )}
+              </div>
+              <p className="truncate text-sm text-[var(--color-muted)]">{user?.email || 'No email address available'}</p>
+              {user?.bio && (
+                <p className="mx-auto mt-1.5 max-w-xl text-sm leading-relaxed text-[var(--color-muted)] md:mx-0">
+                  {user.bio}
+                </p>
+              )}
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold capitalize md:justify-start">
+                <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">{user?.role || 'Member'}</span>
+                <span className={`rounded-full border px-3 py-1 ${status === 'active' ? 'border-[rgba(18,226,154,.25)] bg-[rgba(18,226,154,.1)] text-[var(--color-emerald)]' : status === 'banned' ? 'border-amber-500/25 bg-amber-500/10 text-amber-300' : 'border-red-500/25 bg-red-500/10 text-red-300'}`}>
+                  Status: {status}
+                </span>
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="mt-4 flex w-full flex-row flex-wrap items-center justify-center gap-2 md:mt-0 md:w-auto md:flex-col md:items-stretch">
+              {isAdmin(user) && (
+                <Link
+                  to="/admin"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(18,226,154,.32)] bg-[rgba(18,226,154,.1)] px-4 py-2.5 text-sm font-semibold text-[var(--color-emerald)] transition hover:bg-[rgba(18,226,154,.17)] md:hidden"
+                >
+                  <Shield className="h-4 w-4" /> Admin panel
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={() => setActiveSection(activeSection === 'profile' ? null : 'profile')}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold transition hover:bg-white/10"
+              >
+                <Pencil className="h-4 w-4" /> Edit profile
+              </button>
+              <button
+                type="button"
+                onClick={() => setLogoutOpen(true)}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-red-300 transition hover:bg-red-500/10"
+              >
+                <LogOut className="h-4 w-4" /> Log out
+              </button>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2 text-xs font-semibold capitalize">
-            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">{user?.role || 'Member'}</span>
-            <span className={`rounded-full border px-3 py-1 ${status === 'active' ? 'border-[rgba(18,226,154,.25)] bg-[rgba(18,226,154,.1)] text-[var(--color-emerald)]' : status === 'banned' ? 'border-amber-500/25 bg-amber-500/10 text-amber-300' : 'border-red-500/25 bg-red-500/10 text-red-300'}`}>
-              Status: {status}
-            </span>
+
+          {/* Stats row */}
+          <div className="mt-5 grid grid-cols-3 gap-2.5 border-t border-white/5 pt-5 sm:gap-3 md:mt-6">
+            <StatBlock label="Players" value={playersCount} />
+            <StatBlock label="Teams" value={teamsCount} />
+            <StatBlock label="Member since" value={memberSince} />
           </div>
         </div>
       </GlassCard>
@@ -196,7 +287,7 @@ export default function Profile() {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-[rgba(18,226,154,.1)] text-[var(--color-emerald)]">
-              <FiUsers className="h-4 w-4" />
+              <Users className="h-4 w-4" />
             </span>
             <div>
               <h2 className="font-display text-lg font-semibold">Followed players</h2>
@@ -207,7 +298,7 @@ export default function Profile() {
             onClick={() => refresh().catch(() => {})}
             className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-2 text-sm text-[var(--color-emerald)] transition hover:bg-white/10"
           >
-            <FiRefreshCw className="h-3.5 w-3.5" /> Refresh
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh
           </button>
         </div>
         {Array.isArray(user?.players) && user.players.length > 0 ? (
@@ -232,20 +323,20 @@ export default function Profile() {
                         onError={(e) => { e.target.style.display = 'none'; e.target.nextElementSibling.style.display = 'flex' }}
                       />
                     ) : null}
-                    <FiUser className={icon ? 'hidden h-5 w-5 text-[var(--color-muted)]' : 'h-5 w-5 text-[var(--color-muted)]'} style={icon ? { display: 'none' } : undefined} />
+                    <User className={icon ? 'hidden h-5 w-5 text-[var(--color-muted)]' : 'h-5 w-5 text-[var(--color-muted)]'} style={icon ? { display: 'none' } : undefined} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium group-hover:text-[var(--color-emerald)] transition-colors">{pName}</p>
                     {teamName && <p className="truncate text-xs text-[var(--color-muted)]">{teamName}</p>}
                   </div>
-                  <FiChevronRight className="h-4 w-4 shrink-0 text-[var(--color-muted-dim)] transition-transform group-hover:translate-x-0.5" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-muted-dim)] transition-transform group-hover:translate-x-0.5" />
                 </Link>
               ) : null
             })}
           </div>
         ) : (
           <div className="mt-4 flex flex-col items-center rounded-xl border border-dashed border-white/10 py-8 text-center">
-            <FiUsers className="mb-2 h-8 w-8 text-[var(--color-muted-dim)]" />
+            <Users className="mb-2 h-8 w-8 text-[var(--color-muted-dim)]" />
             <p className="text-sm text-[var(--color-muted)]">
               You are not following any players yet.{' '}
               <Link className="text-[var(--color-emerald)] hover:underline" to="/search">Find players</Link>
@@ -259,7 +350,7 @@ export default function Profile() {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-[rgba(62,123,250,.13)] text-[var(--color-electric)]">
-              <FiHome className="h-4 w-4" />
+              <Home className="h-4 w-4" />
             </span>
             <div>
               <h2 className="font-display text-lg font-semibold">Followed teams</h2>
@@ -289,20 +380,20 @@ export default function Profile() {
                         onError={(e) => { e.target.style.display = 'none'; e.target.nextElementSibling.style.display = 'flex' }}
                       />
                     ) : null}
-                    <FiHome className={logo ? 'hidden h-5 w-5 text-[var(--color-muted)]' : 'h-5 w-5 text-[var(--color-muted)]'} style={logo ? { display: 'none' } : undefined} />
+                    <Home className={logo ? 'hidden h-5 w-5 text-[var(--color-muted)]' : 'h-5 w-5 text-[var(--color-muted)]'} style={logo ? { display: 'none' } : undefined} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium group-hover:text-[var(--color-electric)] transition-colors">{tName}</p>
                     {leagueName && <p className="truncate text-xs text-[var(--color-muted)]">{leagueName}</p>}
                   </div>
-                  <FiChevronRight className="h-4 w-4 shrink-0 text-[var(--color-muted-dim)] transition-transform group-hover:translate-x-0.5" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-muted-dim)] transition-transform group-hover:translate-x-0.5" />
                 </Link>
               ) : null
             })}
           </div>
         ) : (
           <div className="mt-4 flex flex-col items-center rounded-xl border border-dashed border-white/10 py-8 text-center">
-            <FiHome className="mb-2 h-8 w-8 text-[var(--color-muted-dim)]" />
+            <Home className="mb-2 h-8 w-8 text-[var(--color-muted-dim)]" />
             <p className="text-sm text-[var(--color-muted)]">
               You are not following any teams yet.{' '}
               <Link className="text-[var(--color-electric)] hover:underline" to="/search">Find teams</Link>
@@ -314,18 +405,18 @@ export default function Profile() {
       {/* ===== SETTINGS ===== */}
       <GlassCard className="p-5 sm:p-6" tilt={false}>
         <div className="mb-4 flex items-center gap-2">
-          <FiSettings className="text-[var(--color-emerald)]" />
+          <Settings className="text-[var(--color-emerald)]" />
           <h2 className="font-display text-lg font-semibold">Settings</h2>
         </div>
         <p className="mb-4 text-sm text-[var(--color-muted)]">Customize your account, appearance and security preferences.</p>
 
         <div className="space-y-2">
           <SettingsItem
-            icon={FiUser}
+            icon={User}
             label="Edit Profile"
             description="Update your display name and contact email"
             onClick={() => setActiveSection(activeSection === 'profile' ? null : 'profile')}
-            right={activeSection === 'profile' ? <FiCheck className="h-4 w-4 text-[var(--color-emerald)]" /> : <FiChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
+            right={activeSection === 'profile' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
           />
           <AnimatePresence>
             {activeSection === 'profile' && (
@@ -353,11 +444,11 @@ export default function Profile() {
           </AnimatePresence>
 
           <SettingsItem
-            icon={FiMail}
+            icon={Mail}
             label="Change Username"
             description={userUsername(user) ? `Current: ${userUsername(user)}` : 'Set a unique username'}
             onClick={() => setActiveSection(activeSection === 'username' ? null : 'username')}
-            right={activeSection === 'username' ? <FiCheck className="h-4 w-4 text-[var(--color-emerald)]" /> : <FiChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
+            right={activeSection === 'username' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
           />
           <AnimatePresence>
             {activeSection === 'username' && (
@@ -371,7 +462,7 @@ export default function Profile() {
                 <InlineForm
                   title="Change username"
                   description="Your username is how other fans find you."
-                  icon={FiUser}
+                  icon={User}
                   button="Update username"
                   onSubmit={async (form) => {
                     const next = form.get('username')?.trim()
@@ -388,11 +479,11 @@ export default function Profile() {
           </AnimatePresence>
 
           <SettingsItem
-            icon={FiMail}
+            icon={Mail}
             label="Change Email"
             description={user?.email ? `Current: ${user.email}` : 'Set your email address'}
             onClick={() => setActiveSection(activeSection === 'email' ? null : 'email')}
-            right={activeSection === 'email' ? <FiCheck className="h-4 w-4 text-[var(--color-emerald)]" /> : <FiChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
+            right={activeSection === 'email' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
           />
           <AnimatePresence>
             {activeSection === 'email' && (
@@ -406,7 +497,7 @@ export default function Profile() {
                 <InlineForm
                   title="Change email"
                   description="We'll send a verification link to your new address."
-                  icon={FiMail}
+                  icon={Mail}
                   button="Update email"
                   onSubmit={async (form) => {
                     const next = form.get('email')?.trim()
@@ -423,11 +514,11 @@ export default function Profile() {
           </AnimatePresence>
 
           <SettingsItem
-            icon={FiLock}
+            icon={Lock}
             label="Change Password"
             description="Use a strong password you don't reuse elsewhere"
             onClick={() => setActiveSection(activeSection === 'password' ? null : 'password')}
-            right={activeSection === 'password' ? <FiCheck className="h-4 w-4 text-[var(--color-emerald)]" /> : <FiChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
+            right={activeSection === 'password' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
           />
           <AnimatePresence>
             {activeSection === 'password' && (
@@ -441,7 +532,7 @@ export default function Profile() {
                 <InlineForm
                   title="Change password"
                   description="Choose a strong, unique password."
-                  icon={FiKey}
+                  icon={KeyRound}
                   button="Update password"
                   onSubmit={async (form) => {
                     if (form.get('newPassword') !== form.get('passwordConfrim')) throw Error('Passwords do not match.')
@@ -462,11 +553,11 @@ export default function Profile() {
           </AnimatePresence>
 
           <SettingsItem
-            icon={FiSliders}
+            icon={SlidersHorizontal}
             label="Theme Selection"
             description="Light, Dark or follow your system"
             onClick={() => setActiveSection(activeSection === 'theme' ? null : 'theme')}
-            right={activeSection === 'theme' ? <FiCheck className="h-4 w-4 text-[var(--color-emerald)]" /> : <FiChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
+            right={activeSection === 'theme' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
           />
           <AnimatePresence>
             {activeSection === 'theme' && (
@@ -479,7 +570,7 @@ export default function Profile() {
               >
                 <div className="rounded-2xl border border-white/5 bg-white/[.02] p-4">
                   <div className="mb-3 flex items-center gap-2">
-                    <FiSliders className="text-[var(--color-emerald)]" />
+                    <SlidersHorizontal className="text-[var(--color-emerald)]" />
                     <h3 className="font-display text-sm font-semibold">Appearance</h3>
                   </div>
                   <p className="mb-3 text-xs text-[var(--color-muted)]">Choose how Fotility looks to you. System will match your OS setting.</p>
@@ -490,11 +581,11 @@ export default function Profile() {
           </AnimatePresence>
 
           <SettingsItem
-            icon={FiInfo}
+            icon={Info}
             label="Account Information"
             description="User ID, role, status and verification"
             onClick={() => setActiveSection(activeSection === 'info' ? null : 'info')}
-            right={activeSection === 'info' ? <FiCheck className="h-4 w-4 text-[var(--color-emerald)]" /> : <FiChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
+            right={activeSection === 'info' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
           />
           <AnimatePresence>
             {activeSection === 'info' && (
@@ -507,7 +598,7 @@ export default function Profile() {
               >
                 <div className="rounded-2xl border border-white/5 bg-white/[.02] p-4">
                   <div className="mb-2 flex items-center gap-2">
-                    <FiInfo className="text-[var(--color-emerald)]" />
+                    <Info className="text-[var(--color-emerald)]" />
                     <h3 className="font-display text-sm font-semibold">Account details</h3>
                   </div>
                   <InfoRow label="User ID" value={user?._id || user?.id || '—'} />
@@ -529,7 +620,7 @@ export default function Profile() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-[rgba(62,123,250,.13)] text-[var(--color-electric)]">
-              <FiMonitor />
+              <Monitor />
             </span>
             <div>
               <h2 className="font-display text-lg font-semibold">Active sessions</h2>
@@ -537,7 +628,7 @@ export default function Profile() {
             </div>
           </div>
           <button onClick={loadSessions} disabled={sessionsLoading} className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-2 text-sm text-[var(--color-emerald)] transition hover:bg-white/10">
-            <FiRefreshCw className={sessionsLoading ? 'animate-spin' : ''} /> Refresh
+            <RefreshCw className={sessionsLoading ? 'animate-spin' : ''} /> Refresh
           </button>
         </div>
         {sessionsError && <Notice error={sessionsError} />}
@@ -553,7 +644,7 @@ export default function Profile() {
               return (
                 <div key={id || index} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[.035] p-3.5">
                   <div className="flex min-w-0 items-center gap-3">
-                    <FiActivity className="shrink-0 text-[var(--color-emerald)]" />
+                    <Activity className="shrink-0 text-[var(--color-emerald)]" />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{details.deviceModel}</p>
                       <p className="truncate text-xs text-[var(--color-muted)]">{details.browserName} {details.browserVersion} · {details.osName}</p>
@@ -584,10 +675,10 @@ export default function Profile() {
         </div>
         <div className="flex gap-2">
           <button onClick={() => setLogoutOpen(true)} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm font-semibold transition-colors hover:bg-white/10">
-            <FiLogOut /> Log out
+            <LogOut /> Log out
           </button>
           <button onClick={() => { setDeleteError(''); setDeleteOpen(true) }} className="inline-flex items-center gap-2 rounded-xl bg-red-500/12 px-3.5 py-2.5 text-sm font-medium text-red-300 hover:bg-red-500/20">
-            <FiTrash2 /> Delete
+            <Trash2 /> Delete
           </button>
         </div>
       </GlassCard>

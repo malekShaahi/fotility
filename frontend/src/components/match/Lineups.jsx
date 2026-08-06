@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  FiUser, FiX, FiArrowRight, FiChevronRight,
-} from 'react-icons/fi'
+  User, X, ArrowRight, ChevronRight,
+} from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '@/services/api'
 import { sanitizeNumber, ratingColor } from '@/utils/formatters'
@@ -26,22 +26,14 @@ const playerImageFrom = (data) => {
 
 const ensureHex = (c) => (c && c.startsWith('#') ? c : c ? `#${c}` : '#12e29a')
 
+/**
+ * Player avatar for lineups. Rendered directly from the fotmob image URL
+ * convention — no per-player profile request (previously N+1 HTTP calls).
+ * Falls back to a placeholder icon on missing id / image error.
+ */
 function ProfileImage({ id, name, small = false, size }) {
-  const [profile, setProfile] = useState(null)
-  useEffect(() => {
-    if (!id) return
-    const c = new AbortController()
-    api.getPlayerProfile(id, c.signal)
-      .then((r) => {
-        const unwrapped = r?.player || r?.data?.player || r?.data || r?.result || r?.resualt || r
-        setProfile(unwrapped)
-      })
-      .catch(() => {})
-    return () => c.abort()
-  }, [id])
-
-  const src = playerImageFrom(profile)
   const dim = size ?? (small ? 32 : 56)
+  const src = id ? `https://images.fotmob.com/image_resources/playerimages/${id}.png` : ''
 
   return (
     <span
@@ -51,13 +43,13 @@ function ProfileImage({ id, name, small = false, size }) {
       {src ? (
         <img
           src={src}
-          alt=""
+          alt={name || ''}
           loading="lazy"
           className="h-full w-full object-cover"
           onError={(e) => { e.currentTarget.style.display = 'none' }}
         />
       ) : null}
-      <FiUser
+      <User
         className={`text-[var(--color-muted)] ${src ? 'hidden' : ''}`}
         style={{ width: dim * 0.45, height: dim * 0.45 }}
       />
@@ -159,7 +151,7 @@ function PlayerModal({ player, onClose }) {
               onClick={onClose}
               className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-white/[.06] text-[var(--color-muted)] transition hover:bg-white/10 hover:text-white"
             >
-              <FiX className="h-4 w-4" />
+              <X className="h-4 w-4" />
             </button>
 
             {/* Player info row */}
@@ -185,7 +177,7 @@ function PlayerModal({ player, onClose }) {
                       onError={(e) => { e.currentTarget.style.display = 'none' }}
                     />
                   ) : null}
-                  <FiUser
+                  <User
                     className={`text-[var(--color-muted)] ${image ? 'hidden' : ''}`}
                     style={{ width: 28, height: 28 }}
                   />
@@ -278,7 +270,7 @@ function PlayerModal({ player, onClose }) {
               }}
             >
               View Full Profile
-              <FiArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" />
             </button>
           </div>
         </motion.div>
@@ -330,7 +322,7 @@ function SubRow({ player, onOpen }) {
     >
       <ProfileImage id={id} small size={28} />
       <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{player?.name || 'Substitute'}</span>
-      <FiChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--color-muted-dim)]" />
+      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--color-muted-dim)]" />
     </button>
   )
 }

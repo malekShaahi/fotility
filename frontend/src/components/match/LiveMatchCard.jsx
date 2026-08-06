@@ -1,6 +1,5 @@
 import { memo } from 'react'
 import { motion } from 'framer-motion'
-import { FiActivity } from 'react-icons/fi'
 import FactCard from './FactCard'
 import FactsFeedItem from './FactsFeedItem'
 import GlassCard from '@/components/ui/GlassCard'

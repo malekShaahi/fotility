@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { FiUser, FiCheck } from 'react-icons/fi'
+import { User, Check } from 'lucide-react'
 import { formatFileSize } from '@/services/user.service'
 
 function PreviewTile({ label, src, name, highlight = false }) {
@@ -14,7 +14,7 @@ function PreviewTile({ label, src, name, highlight = false }) {
         {src ? (
           <img src={src} alt={label} className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none' }} />
         ) : (
-          <FiUser className="h-9 w-9 text-[#06070A]" />
+          <User className="h-9 w-9 text-[#06070A]" />
         )}
         {highlight && (
           <motion.span
@@ -24,7 +24,7 @@ function PreviewTile({ label, src, name, highlight = false }) {
             className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full text-[#06070A] shadow-lg"
             style={{ background: 'linear-gradient(135deg,var(--color-emerald),var(--color-cyan))' }}
           >
-            <FiCheck className="h-4 w-4" />
+            <Check className="h-4 w-4" />
           </motion.span>
         )}
       </div>
@@ -50,7 +50,7 @@ export default function ImagePreview({ currentSrc, newSrc, fileName, fileSize })
           transition={{ type: 'spring', stiffness: 320, damping: 24 }}
           className="text-[var(--color-muted-dim)]"
         >
-          <FiCheck className="h-4 w-4 rotate-90" />
+          <Check className="h-4 w-4 rotate-90" />
         </motion.div>
         <PreviewTile label="New photo" src={newSrc} name="New profile picture" highlight />
       </div>

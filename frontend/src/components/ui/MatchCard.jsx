@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import TeamLogo from './TeamLogo'
@@ -7,7 +8,7 @@ import GoalFlash from '@/components/animations/GoalFlash'
 import { useGoalFlash } from '@/hooks/useGoalFlash'
 import { isMatchLive, formatKickoffDate, formatKickoffTime } from '@/utils/formatters'
 
-function RedCardDots({ count }) {
+const RedCardDots = memo(function RedCardDots({ count }) {
   if (!count) return null
   return (
     <span
@@ -23,9 +24,9 @@ function RedCardDots({ count }) {
       ))}
     </span>
   )
-}
+})
 
-function TeamRow({ team, score, isLive, isUpcoming, redCards }) {
+const TeamRow = memo(function TeamRow({ team, score, isLive, isUpcoming, redCards }) {
   const t = team ?? {}
   return (
     <div className="flex items-center justify-between py-1.5">
@@ -47,9 +48,9 @@ function TeamRow({ team, score, isLive, isUpcoming, redCards }) {
       )}
     </div>
   )
-}
+})
 
-export default function MatchCard({ match, compact = false }) {
+function MatchCard({ match, compact = false }) {
   const navigate = useNavigate()
   const m = match ?? {}
   const isLive = isMatchLive(m)
@@ -114,3 +115,41 @@ export default function MatchCard({ match, compact = false }) {
     </GlassCard>
   )
 }
+
+/**
+ * Skip re-render when nothing user-visible changed. Match objects are rebuilt
+ * on every poll/socket tick, so reference equality is not enough — compare
+ * the fields that actually render.
+ */
+function matchPropsEqual(prev, next) {
+  if (prev === next) return true
+  const p = prev.match ?? {}
+  const n = next.match ?? {}
+  if (
+    p.id !== n.id ||
+    p.status !== n.status ||
+    p.minute !== n.minute ||
+    p.kickoff !== n.kickoff ||
+    p.leagueName !== n.leagueName ||
+    prev.compact !== next.compact
+  ) {
+    return false
+  }
+  for (const side of ['home', 'away']) {
+    const a = p[side] ?? {}
+    const b = n[side] ?? {}
+    if (
+      a.id !== b.id ||
+      a.name !== b.name ||
+      a.short !== b.short ||
+      a.score !== b.score ||
+      a.redCards !== b.redCards ||
+      a.logo !== b.logo
+    ) {
+      return false
+    }
+  }
+  return true
+}
+
+export default memo(MatchCard, matchPropsEqual)

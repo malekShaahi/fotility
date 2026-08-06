@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { FiAlertTriangle, FiCheck, FiImage, FiTrash2, FiUploadCloud, FiX } from 'react-icons/fi'
+import { TriangleAlert, Check, Image, Trash2, CloudUpload, X } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { applyAvatarToUser, uploadProfileImage, userAvatarUrl, validateProfileImage } from '@/services/user.service'
 import ImagePreview from '@/components/profile/ImagePreview'
@@ -24,7 +24,7 @@ function SuccessState() {
         className="grid h-16 w-16 place-items-center rounded-full text-[#06070A] shadow-lg shadow-emerald-500/25"
         style={{ background: 'linear-gradient(135deg,var(--color-emerald),var(--color-cyan))' }}
       >
-        <FiCheck className="h-8 w-8" strokeWidth={3} />
+        <Check className="h-8 w-8" strokeWidth={3} />
       </motion.span>
       <div>
         <p className="font-display text-lg font-semibold">Profile picture updated!</p>
@@ -157,7 +157,7 @@ export default function AvatarUploadModal({ open, onClose }) {
                 </p>
               </div>
               <button type="button" aria-label="Close dialog" onClick={onClose} disabled={busy} className="rounded-lg p-1.5 text-[var(--color-muted)] transition-colors hover:bg-white/10">
-                <FiX className="h-5 w-5" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
@@ -189,7 +189,7 @@ export default function AvatarUploadModal({ open, onClose }) {
                       whileHover={{ y: -3 }}
                       className="grid h-14 w-14 place-items-center rounded-2xl bg-[rgba(18,226,154,.1)] text-[var(--color-emerald)] transition-transform duration-300 group-hover:scale-110"
                     >
-                      {dragOver ? <FiUploadCloud className="h-7 w-7" /> : <FiImage className="h-7 w-7" />}
+                      {dragOver ? <CloudUpload className="h-7 w-7" /> : <Image className="h-7 w-7" />}
                     </motion.span>
                     <div>
                       <p className="font-display text-base font-semibold">
@@ -226,16 +226,16 @@ export default function AvatarUploadModal({ open, onClose }) {
                       animate={{ opacity: 1, y: 0 }}
                       className="flex items-start gap-2 rounded-xl bg-red-500/10 p-3 text-sm text-red-300"
                     >
-                      <FiAlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                      <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
                       <span>{error}</span>
                     </motion.p>
                   )}
                   <div className="flex flex-col-reverse gap-2 sm:flex-row">
                     <button type="button" onClick={removeSelection} className={`${buttonClasses.secondary} sm:flex-1`}>
-                      <FiTrash2 className="h-4 w-4" /> Remove
+                      <Trash2 className="h-4 w-4" /> Remove
                     </button>
                     <button type="button" onClick={handleUpload} className={buttonClasses.primary}>
-                      <FiUploadCloud className="h-4 w-4" /> Upload photo
+                      <CloudUpload className="h-4 w-4" /> Upload photo
                     </button>
                   </div>
                 </motion.div>

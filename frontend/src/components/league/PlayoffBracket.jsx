@@ -1,3 +1,4 @@
+import { Trophy } from 'lucide-react'
 import TeamLogo from '@/components/ui/TeamLogo'
 import { formatKickoffTime, formatKickoffDate } from '@/utils/formatters'
 
@@ -96,7 +97,7 @@ export default function PlayoffBracket({ playoffs = [] }) {
         style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}
       >
         <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
-          <span className="text-lg">🏆</span>
+          <Trophy className="w-5 h-5 text-[var(--color-muted)]" />
         </div>
         No playoff fixtures yet.
       </div>

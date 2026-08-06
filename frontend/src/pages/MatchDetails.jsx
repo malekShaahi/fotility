@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef, memo } from "react";
 import { useParams, Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { FiChevronLeft, FiClock } from "react-icons/fi";
+import { ChevronLeft, Clock } from "lucide-react";
 import { api } from "@/services/api";
 import useMatchSocket from "@/hooks/useMatchSocket";
 import { mapMatchDetail } from "@/services/matchDetailMapper";
@@ -112,7 +112,7 @@ export default function MatchDetails() {
   if (error) {
     return (
       <div className="py-20 text-center">
-        <FiChevronLeft className="w-5 h-5 mx-auto mb-4 text-[var(--color-muted)]" />
+        <ChevronLeft className="w-5 h-5 mx-auto mb-4 text-[var(--color-muted)]" />
         <p className="text-sm text-[var(--color-muted)]">
           Could not load this match's details.
         </p>
@@ -149,7 +149,7 @@ export default function MatchDetails() {
         to="/"
         className="match-details-back inline-flex items-center gap-1 text-sm text-[var(--color-muted)] hover:text-[var(--color-white)] mb-4 transition-colors"
       >
-        <FiChevronLeft className="w-4 h-4" /> Back
+        <ChevronLeft className="w-4 h-4" /> Back
       </Link>
 
       <Scoreboard detail={detail} />
@@ -288,7 +288,7 @@ function EmptyState({ message }) {
         className="w-10 h-10 rounded-full flex items-center justify-center mb-3"
         style={{ background: "rgba(255,255,255,0.04)" }}
       >
-        <FiClock className="w-5 h-5" />
+        <Clock className="w-5 h-5" />
       </div>
       <p className="text-sm">{message}</p>
     </div>

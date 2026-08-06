@@ -2,9 +2,9 @@ import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import TeamLogo from '@/components/ui/TeamLogo'
 import {
-  FiTrendingUp, FiCalendar, FiTarget, FiBarChart2,
-  FiZap, FiClock, FiChevronRight
-} from 'react-icons/fi'
+  TrendingUp, Calendar, Target, BarChart2,
+  Zap, Clock, ChevronRight
+} from 'lucide-react'
 
 // ─── Helpers ──────────────────────────────────────────────────────
 
@@ -112,7 +112,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
           className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4"
           style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
         >
-          <FiTrendingUp className="w-6 h-6" />
+          <TrendingUp className="w-6 h-6" />
         </div>
         <p className="text-sm font-medium mb-1">No previous meetings</p>
         <p className="text-xs text-[var(--color-muted-dim)]">These two teams have never played each other.</p>
@@ -202,7 +202,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
           style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
         >
           <div className="flex items-center gap-2 mb-3">
-            <FiZap className="w-3.5 h-3.5 text-[var(--color-muted)]" />
+            <Zap className="w-3.5 h-3.5 text-[var(--color-muted)]" />
             <span className="text-xs font-semibold">Recent Form</span>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -253,7 +253,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
           />
 
           <div className="flex items-center gap-2 mb-3">
-            <FiClock className="w-3.5 h-3.5 text-[var(--color-muted)]" />
+            <Clock className="w-3.5 h-3.5 text-[var(--color-muted)]" />
             <span className="text-xs font-semibold">Last Meeting</span>
           </div>
 
@@ -322,26 +322,26 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
         style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
       >
         <div className="flex items-center gap-2 mb-2">
-          <FiBarChart2 className="w-3.5 h-3.5 text-[var(--color-muted)]" />
+          <BarChart2 className="w-3.5 h-3.5 text-[var(--color-muted)]" />
           <span className="text-xs font-semibold">Statistics</span>
         </div>
         <div>
-          <StatRow icon={FiTarget} label="Total Matches" value={total} />
+          <StatRow icon={Target} label="Total Matches" value={total} />
           <Divider />
-          <StatRow icon={FiTrendingUp} label={`${homeName} Wins`} value={hw} />
+          <StatRow icon={TrendingUp} label={`${homeName} Wins`} value={hw} />
           <Divider />
-          <StatRow icon={FiTrendingUp} label={`${awayName} Wins`} value={aw} />
+          <StatRow icon={TrendingUp} label={`${awayName} Wins`} value={aw} />
           <Divider />
-          <StatRow icon={FiClock} label="Draws" value={dr} />
+          <StatRow icon={Clock} label="Draws" value={dr} />
           <Divider />
-          <StatRow icon={FiZap} label={`${homeName} Goals`} value={stats?.homeGoals ?? 0} />
+          <StatRow icon={Zap} label={`${homeName} Goals`} value={stats?.homeGoals ?? 0} />
           <Divider />
-          <StatRow icon={FiZap} label={`${awayName} Goals`} value={stats?.awayGoals ?? 0} />
+          <StatRow icon={Zap} label={`${awayName} Goals`} value={stats?.awayGoals ?? 0} />
           <Divider />
-          <StatRow icon={FiBarChart2} label="Avg Goals/Match" value={stats?.avgGoals ?? '0.0'} />
+          <StatRow icon={BarChart2} label="Avg Goals/Match" value={stats?.avgGoals ?? '0.0'} />
           <Divider />
           <StatRow
-            icon={FiTarget}
+            icon={Target}
             label="Biggest Win"
             value={
               stats?.biggestVictory
@@ -351,19 +351,19 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
           />
           <Divider />
           <StatRow
-            icon={FiZap}
+            icon={Zap}
             label={`${homeName} Longest Streak`}
             value={`${stats?.longestHomeWinStreak ?? 0}`}
           />
           <Divider />
           <StatRow
-            icon={FiZap}
+            icon={Zap}
             label={`${awayName} Longest Streak`}
             value={`${stats?.longestAwayWinStreak ?? 0}`}
           />
           <Divider />
           <StatRow
-            icon={FiCalendar}
+            icon={Calendar}
             label="Last Meeting"
             value={stats?.lastMeetingDate ? fmtDateShort(stats.lastMeetingDate) : '—'}
           />
@@ -377,7 +377,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
         transition={{ duration: 0.25, delay: 0.2 }}
       >
         <div className="flex items-center gap-2 mb-3 px-1">
-          <FiCalendar className="w-3.5 h-3.5 text-[var(--color-muted)]" />
+          <Calendar className="w-3.5 h-3.5 text-[var(--color-muted)]" />
           <span className="text-xs font-semibold">All Previous Meetings</span>
           <span className="text-[10px] font-mono text-[var(--color-muted-dim)] ml-auto">
             {matches.length}

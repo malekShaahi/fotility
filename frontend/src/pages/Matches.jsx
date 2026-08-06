@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { FiAlertCircle, FiCalendar, FiChevronDown } from 'react-icons/fi'
+import { CircleAlert, Calendar, ChevronDown } from 'lucide-react'
 import MatchCard from '@/components/ui/MatchCard'
 import GlassCard from '@/components/ui/GlassCard'
 import DateNavigation from '@/components/matches/DateNavigation'
@@ -70,7 +70,7 @@ function LeagueSection({ league, collapsed, onToggle }) {
           transition={{ duration: 0.2, ease: 'easeOut' }}
           className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/4 text-[var(--color-muted)]"
         >
-          <FiChevronDown className="h-4 w-4" aria-hidden="true" />
+          <ChevronDown className="h-4 w-4" aria-hidden="true" />
         </motion.span>
       </button>
 
@@ -179,7 +179,7 @@ export default function Matches() {
 
       {isLoading ? <MatchSkeletons /> : error ? (
         <GlassCard className="p-10 text-center">
-          <FiAlertCircle className="mx-auto mb-3 text-2xl text-[var(--color-red)]" aria-hidden="true" />
+          <CircleAlert className="mx-auto mb-3 text-2xl text-[var(--color-red)]" aria-hidden="true" />
           <p className="text-sm text-[var(--color-muted)]">We couldn’t load matches for this date.</p>
           <button type="button" onClick={retry} className="mt-3 text-sm font-semibold text-[var(--color-emerald)]">
             Try again
@@ -208,7 +208,7 @@ export default function Matches() {
       ) : (
         <GlassCard className="p-10 text-center">
           <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-white/4">
-            <FiCalendar className="text-2xl text-[var(--color-muted)]" aria-hidden="true" />
+            <Calendar className="text-2xl text-[var(--color-muted)]" aria-hidden="true" />
           </div>
           <p className="text-sm text-[var(--color-muted)]">No matches scheduled</p>
           <p className="mt-1 text-xs text-[var(--color-muted-dim)]">Try selecting a different date</p>

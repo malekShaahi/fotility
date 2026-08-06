@@ -26,9 +26,8 @@ export default function MomentumChart({ data, homeShort, awayShort }) {
             return (
               <motion.div
                 key={i}
-                initial={{ height: 0 }}
                 animate={{ height: `${h}%` }}
-                transition={{ duration: 0.5, delay: i * 0.02 }}
+                transition={{ duration: 0.25, ease: 'easeOut' }}
                 style={{
                   width: `${width}%`,
                   background: positive ? 'var(--color-emerald)' : 'var(--color-electric)',

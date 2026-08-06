@@ -1,14 +1,23 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 
 const ThemeContext = createContext(null)
-const STORAGE_KEY = 'futbol-theme'
+const STORAGE_KEY = 'fotility-theme'
+const LEGACY_STORAGE_KEY = 'futbol-theme'
 const MODES = new Set(['light', 'dark', 'system'])
 
 function getStoredMode() {
   if (typeof window === 'undefined') return 'system'
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY)
-    return MODES.has(stored) ? stored : 'system'
+    if (MODES.has(stored)) return stored
+    // Migrate the old key (futbol-theme) to the current brand.
+    const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY)
+    if (MODES.has(legacy)) {
+      window.localStorage.setItem(STORAGE_KEY, legacy)
+      window.localStorage.removeItem(LEGACY_STORAGE_KEY)
+      return legacy
+    }
+    return 'system'
   } catch {
     return 'system'
   }

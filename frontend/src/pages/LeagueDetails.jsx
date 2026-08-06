@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams, useLocation, Link } from 'react-router-dom'
-import { FiChevronLeft } from 'react-icons/fi'
+import { ChevronLeft, CalendarX, ChartColumn, Trophy } from 'lucide-react'
 import { api } from '@/services/api'
 import { mapMatch, mapLeagueTable, mapLeague } from '@/services/mappers'
 import { sortMatchesByPriority } from '@/utils/dateGroups'
@@ -76,7 +76,7 @@ export default function LeagueDetails() {
   if (!data) {
     return (
       <div className="py-20 text-center">
-        <FiChevronLeft className="w-5 h-5 mx-auto mb-4 text-[var(--color-muted)]" />
+        <ChevronLeft className="w-5 h-5 mx-auto mb-4 text-[var(--color-muted)]" />
         <p className="text-sm text-[var(--color-muted)]">Could not load league data.</p>
         <Link to="/leagues" className="text-sm text-[var(--color-emerald)] hover:underline mt-2 inline-block">
           Back to leagues
@@ -126,7 +126,7 @@ export default function LeagueDetails() {
   return (
     <div>
       <Link to="/leagues" className="inline-flex items-center gap-1 mb-5 text-sm text-[var(--color-muted)] hover:text-[var(--color-white)] transition-colors">
-        <FiChevronLeft /> Back
+        <ChevronLeft className="w-4 h-4" /> Back
       </Link>
 
       <div className="mb-6">
@@ -161,7 +161,7 @@ export default function LeagueDetails() {
           ) : (
             <GlassCard className="p-6 text-center text-sm text-[var(--color-muted)]">
               <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
-                <span className="text-lg">🏟️</span>
+                <CalendarX className="w-5 h-5 text-[var(--color-muted)]" />
               </div>
               No matches found
             </GlassCard>
@@ -181,7 +181,7 @@ export default function LeagueDetails() {
           ) : (
             <GlassCard className="p-6 text-center text-sm text-[var(--color-muted)]">
               <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
-                <span className="text-lg">📊</span>
+                <ChartColumn className="w-5 h-5 text-[var(--color-muted)]" />
               </div>
               No table available
             </GlassCard>
@@ -199,7 +199,7 @@ export default function LeagueDetails() {
           ) : (
             <GlassCard className="p-6 text-center text-sm text-[var(--color-muted)]">
               <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
-                <span className="text-lg">🏆</span>
+                <Trophy className="w-5 h-5 text-[var(--color-muted)]" />
               </div>
               No playoff fixtures yet.
             </GlassCard>

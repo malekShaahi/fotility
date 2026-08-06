@@ -1,5 +1,5 @@
 import GlassCard from '@/components/ui/GlassCard'
-import { HiOutlineSparkles } from 'react-icons/hi2'
+import { Sparkles } from 'lucide-react'
 
 export default function AIInsights({ match }) {
   // Only render if we have real prediction data from the backend
@@ -8,7 +8,7 @@ export default function AIInsights({ match }) {
     <section className="mb-8">
       <GlassCard tilt={false} className="p-5">
         <div className="flex items-center gap-2 mb-4">
-          <HiOutlineSparkles className="w-4 h-4" style={{ color: 'var(--color-cyan)' }} />
+          <Sparkles className="w-4 h-4" style={{ color: 'var(--color-cyan)' }} />
           <h2 className="font-display text-base font-semibold">AI Match Insight</h2>
         </div>
         <div className="mt-4 flex items-center gap-1.5 h-2 rounded-full overflow-hidden bg-white/5">

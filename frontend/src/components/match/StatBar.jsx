@@ -39,13 +39,13 @@ export default function StatBar({ stat }) {
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: `${homePct}%` }}
-          transition={{ duration: 0.8, ease: 'easeOut' }}
+          transition={{ duration: 0.3, ease: 'easeOut' }}
           style={{ background: homeWins ? 'var(--color-emerald)' : 'var(--color-muted-dim)' }}
         />
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: `${100 - homePct}%` }}
-          transition={{ duration: 0.8, ease: 'easeOut' }}
+          transition={{ duration: 0.3, ease: 'easeOut' }}
           style={{ background: !homeWins ? 'var(--color-electric)' : 'var(--color-muted-dim)' }}
         />
       </div>

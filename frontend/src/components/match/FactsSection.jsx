@@ -1,4 +1,4 @@
-import { FiClock } from 'react-icons/fi'
+import { Clock } from 'lucide-react'
 import GlassCard from '@/components/ui/GlassCard'
 import FactGroup from './FactGroup'
 
@@ -16,7 +16,7 @@ export default function FactsSection({ facts }) {
       <GlassCard tilt={false} className="p-5">
         <div className="flex flex-col items-center justify-center py-10 text-[var(--color-muted)]">
           <div className="w-10 h-10 rounded-full flex items-center justify-center mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
-            <FiClock className="w-5 h-5" />
+            <Clock className="w-5 h-5" />
           </div>
           <p className="text-sm">No match facts available.</p>
         </div>

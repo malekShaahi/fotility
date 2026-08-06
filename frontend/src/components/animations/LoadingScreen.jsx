@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { GiSoccerBall } from 'react-icons/gi'
+import { SoccerBall } from '@/components/ui/icons'
 
 export default function LoadingScreen({ onDone }) {
   const [progress, setProgress] = useState(0)
@@ -51,7 +51,7 @@ export default function LoadingScreen({ onDone }) {
             animate={{ rotate: 360 }}
             transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}
           >
-            <GiSoccerBall className="text-3xl" style={{ color: 'var(--color-emerald)' }} />
+            <SoccerBall className="w-9 h-9" style={{ color: 'var(--color-emerald)' }} />
           </motion.div>
 
           <motion.div

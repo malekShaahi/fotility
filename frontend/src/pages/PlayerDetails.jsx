@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  FiArrowLeft, FiUser, FiUserPlus, FiUserX, FiCalendar, FiFlag,
-  FiTrendingUp, FiActivity, FiAward, FiBarChart2, FiClock,
-  FiDollarSign, FiInfo, FiGrid, FiChevronRight, FiHome, FiShield,
-  FiLoader,
-} from 'react-icons/fi'
+  ArrowLeft, User, UserPlus, UserX, Calendar, Flag,
+  TrendingUp, Activity, Award, BarChart2, Clock,
+  DollarSign, Info, Grid3x3, ChevronRight, Home, Shield,
+  Loader,
+} from 'lucide-react'
 import GlassCard from '@/components/ui/GlassCard'
 import MarketValueChart from '@/components/player/MarketValueChart'
 import { api } from '@/services/api'
@@ -330,7 +330,7 @@ function PlayerStatsChart({ stats, accent }) {
               </div>
               <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-white/[.06]">
                 <div
-                  className="absolute inset-y-0 left-0 rounded-full transition-all duration-700 ease-out"
+                  className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-300 ease-out"
                   style={{
                     width: `${pct}%`,
                     background: isValid
@@ -378,7 +378,7 @@ function RecentMatchCard({ m, onClick, accent }) {
             {r.toFixed(1)}
           </span>
         )}
-        <FiChevronRight className="h-3 w-3 text-[var(--color-muted-dim)]" style={{ color: accent }} />
+        <ChevronRight className="h-3 w-3 text-[var(--color-muted-dim)]" style={{ color: accent }} />
       </div>
     </button>
   )
@@ -524,7 +524,7 @@ export default function PlayerDetails() {
   if (error || !player) {
     return (
       <GlassCard className="p-10 text-center" tilt={false}>
-        <FiUser className="mx-auto mb-3 text-3xl text-[var(--color-muted)]" />
+        <User className="mx-auto mb-3 text-3xl text-[var(--color-muted)]" />
         <p className="text-sm text-[var(--color-muted)]">{error || 'Player not found.'}</p>
         <Link to="/search" className="mt-4 inline-block text-sm font-semibold text-[var(--color-emerald)] hover:underline">
           Search players
@@ -548,7 +548,7 @@ export default function PlayerDetails() {
         onClick={() => (window.history.length > 1 ? nav(-1) : nav('/search'))}
         className="inline-flex items-center gap-1 text-sm text-[var(--color-muted)] hover:text-white"
       >
-        <FiArrowLeft /> Back
+        <ArrowLeft /> Back
       </button>
 
       {/* ============= HEADER ============= */}
@@ -583,7 +583,7 @@ export default function PlayerDetails() {
                 ) : null}
                 {!image && (
                   <span className="grid h-24 w-24 place-items-center text-3xl text-white/80 sm:h-28 sm:w-28">
-                    <FiUser />
+                    <User />
                   </span>
                 )}
               </div>
@@ -617,9 +617,9 @@ export default function PlayerDetails() {
                   className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
                   style={{ color: onPrimary === '#ffffff' ? 'rgba(255,255,255,.85)' : 'rgba(6,7,10,.7)' }}
                 >
-                  {teamName && <span className="inline-flex items-center gap-1"><FiHome className="h-3.5 w-3.5" />{teamName}{onLoan && <em className="text-[10px] not-italic opacity-80">(on loan)</em>}</span>}
-                  {primaryPosition && <span className="inline-flex items-center gap-1"><FiGrid className="h-3.5 w-3.5" />{primaryPosition}</span>}
-                  {shirt != null && <span className="inline-flex items-center gap-1"><FiAward className="h-3.5 w-3.5" />#{shirt}</span>}
+                  {teamName && <span className="inline-flex items-center gap-1"><Home className="h-3.5 w-3.5" />{teamName}{onLoan && <em className="text-[10px] not-italic opacity-80">(on loan)</em>}</span>}
+                  {primaryPosition && <span className="inline-flex items-center gap-1"><Grid3x3 className="h-3.5 w-3.5" />{primaryPosition}</span>}
+                  {shirt != null && <span className="inline-flex items-center gap-1"><Award className="h-3.5 w-3.5" />#{shirt}</span>}
                 </p>
               </div>
               {loggedIn && (
@@ -632,7 +632,7 @@ export default function PlayerDetails() {
                     color: primary,
                   }}
                 >
-                  {busy ? <FiLoader className="h-4 w-4 animate-spin" /> : following ? <FiUserX /> : <FiUserPlus />}
+                  {busy ? <Loader className="h-4 w-4 animate-spin" /> : following ? <UserX /> : <UserPlus />}
                   {busy ? 'Saving…' : following ? 'Following' : 'Follow'}
                 </button>
               )}
@@ -643,14 +643,14 @@ export default function PlayerDetails() {
 
       {/* ============= QUICK STAT TILES ============= */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile icon={FiCalendar} label="Age" value={age ?? '—'} accent={primary} />
-        <StatTile icon={FiFlag} label="Country" value={country ?? '—'} accent={primary} />
-        <StatTile icon={FiActivity} label="Height" value={height ?? '—'} accent={primary} />
-        <StatTile icon={FiActivity} label="Preferred foot" value={preferredFoot ?? '—'} accent={primary} />
+        <StatTile icon={Calendar} label="Age" value={age ?? '—'} accent={primary} />
+        <StatTile icon={Flag} label="Country" value={country ?? '—'} accent={primary} />
+        <StatTile icon={Activity} label="Height" value={height ?? '—'} accent={primary} />
+        <StatTile icon={Activity} label="Preferred foot" value={preferredFoot ?? '—'} accent={primary} />
       </div>
 
       {/* ============= BASIC INFORMATION ============= */}
-      <SectionCard icon={FiInfo} title="Basic Information" accent={primary}>
+      <SectionCard icon={Info} title="Basic Information" accent={primary}>
         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
             ['Full name', name],
@@ -678,7 +678,7 @@ export default function PlayerDetails() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         {/* ============= CURRENT TEAM ============= */}
-        <SectionCard icon={FiHome} title="Current Team" accent={primary}>
+        <SectionCard icon={Home} title="Current Team" accent={primary}>
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <span
@@ -712,7 +712,7 @@ export default function PlayerDetails() {
         </SectionCard>
 
         {/* ============= POSITION ============= */}
-        <SectionCard icon={FiGrid} title="Position" accent={primary}>
+        <SectionCard icon={Grid3x3} title="Position" accent={primary}>
           <div className="space-y-3">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">Primary position</p>
@@ -745,7 +745,7 @@ export default function PlayerDetails() {
 
       {/* ============= MARKET VALUE ============= */}
       <SectionCard
-        icon={FiDollarSign}
+        icon={DollarSign}
         title="Market Value"
         accent={primary}
         action={marketValue ? (
@@ -790,7 +790,7 @@ export default function PlayerDetails() {
       </SectionCard>
 
       {/* ============= SEASON STATISTICS — FotMob-style chart ============= */}
-      <SectionCard icon={FiBarChart2} title="Season Statistics" accent={primary}
+      <SectionCard icon={BarChart2} title="Season Statistics" accent={primary}
         action={mainLeague?.season ? (
           <span className="rounded-lg bg-white/5 px-2.5 py-1 text-xs font-medium text-[var(--color-muted)]">
             {mainLeague.leagueName} · {mainLeague.season}
@@ -803,7 +803,7 @@ export default function PlayerDetails() {
       </SectionCard>
 
       {/* ============= TOURNAMENT STATISTICS (statSeasons) ============= */}
-      <SectionCard icon={FiAward} title="Tournament Statistics" accent={primary}>
+      <SectionCard icon={Award} title="Tournament Statistics" accent={primary}>
         {statSeasons.length > 0 ? (
           <div className="space-y-3">
             {statSeasons.slice(0, 6).map((season, i) => (
@@ -820,7 +820,7 @@ export default function PlayerDetails() {
                         color: t.hasDeepStats ? primary : 'var(--color-muted)',
                       }}
                     >
-                      <FiAward className="h-3 w-3" />
+                      <Award className="h-3 w-3" />
                       {t?.name || '—'}
                     </span>
                   ))}
@@ -834,7 +834,7 @@ export default function PlayerDetails() {
       </SectionCard>
 
       {/* ============= LEAGUE STATISTICS (career seasonEntries) ============= */}
-      <SectionCard icon={FiTrendingUp} title="League Statistics" accent={primary}>
+      <SectionCard icon={TrendingUp} title="League Statistics" accent={primary}>
         {seniorSeasons.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -870,7 +870,7 @@ export default function PlayerDetails() {
       </SectionCard>
 
       {/* ============= CAREER HISTORY ============= */}
-      <SectionCard icon={FiClock} title="Career History" accent={primary}>
+      <SectionCard icon={Clock} title="Career History" accent={primary}>
         <p className="mb-3 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">Senior career</p>
         <CareerTable entries={seniorTeamEntries} />
         {nationalTeamEntries.length > 0 && (
@@ -883,7 +883,7 @@ export default function PlayerDetails() {
 
       {/* ============= RECENT MATCHES ============= */}
       <SectionCard
-        icon={FiActivity}
+        icon={Activity}
         title="Recent Matches"
         accent={primary}
         action={recentMatches.length > 0 ? (
@@ -903,7 +903,7 @@ export default function PlayerDetails() {
 
       {/* ============= MARKET VALUE HISTORY ============= */}
       {marketValues.length > 0 && (
-        <SectionCard icon={FiTrendingUp} title="Market Value History" accent={primary}
+        <SectionCard icon={TrendingUp} title="Market Value History" accent={primary}
           action={<span className="text-xs text-[var(--color-muted)]">{marketValues.length} entries</span>}
         >
           <MarketValueChart
@@ -916,7 +916,7 @@ export default function PlayerDetails() {
 
       {/* ============= POSITION INFORMATION ============= */}
       {positions.length > 0 && (
-        <SectionCard icon={FiShield} title="Position Information" accent={primary}>
+        <SectionCard icon={Shield} title="Position Information" accent={primary}>
           <div className="space-y-2">
             {positions.map((p, i) => (
               <div key={i} className="flex items-center justify-between rounded-xl bg-white/[.03] px-3 py-2.5">
