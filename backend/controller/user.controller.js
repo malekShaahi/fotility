@@ -1,6 +1,7 @@
 import User from "../models/User.js";
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
+import { processAvatar } from "../services/image.service.js";
 // Get Me
 export const getMe = async (req, res) => {
   try {
@@ -37,7 +38,7 @@ export const updateMe = async (req, res) => {
         .status(400)
         .json({ status: "fail", message: "not found this user" });
 
-    const { email, name } = req.body;
+    const { email, name } = req.body || {};
 
     const updateUser = await User.findByIdAndUpdate(
       userObject._id,
@@ -98,9 +99,9 @@ export const deleteMe = async (req, res) => {
 // Get All Users
 export const getAllUser = async (req, res) => {
   try {
-    const user = await User.find({ status: "active" }).select(
-      "-userPic -createdAt -updatedAt -__v -isDeleted",
-    );
+    const user = await User.find({
+      status: { $in: ["active", "banned"] },
+    }).select("-userPic -createdAt -updatedAt -__v -isDeleted");
     if (user.length === 0)
       return res
         .status(400)
@@ -162,7 +163,7 @@ export const banUser = async (req, res) => {
 export const updateUserWithId = async (req, res) => {
   const { id } = req.params;
   try {
-    const { name, email, role, ban } = req.body;
+    const { name, email, role, ban } = req.body || {};
 
     const user = await User.findByIdAndUpdate(
       id,
@@ -238,5 +239,41 @@ export const removeSession = async (req, res) => {
   } catch (error) {
     console.log(`Remove session error: ${error.message}`);
     return res.status(500).json({ status: "error", message: error.message });
+  }
+};
+
+// upload file
+export const uploadImageProfile = async (req, res) => {
+  const userId = req.user;
+
+  try {
+    const file = req.file;
+
+    if (!file)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "please upload file" });
+    const avatar = await processAvatar(file, userId._id);
+
+    if (!avatar)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "error in process image" });
+
+    await User.findByIdAndUpdate(userId._id, {
+      userPic: avatar.filename,
+    });
+
+    return res.status(200).json({
+      status: "success",
+      message: "successful update profile",
+      avatar: avatar.filename,
+    });
+  } catch (error) {
+    console.log(`Profile upload error: ${error.message}`);
+    return res.status(500).json({
+      status: "error",
+      message: "error in upload profile",
+    });
   }
 };
