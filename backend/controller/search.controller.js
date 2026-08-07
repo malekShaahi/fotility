@@ -14,7 +14,7 @@ export const search = async (req, res) => {
       PlayerInfo.find(
         {},
         { name: 1, playerIcon: 1, id: 1, _id: 0, "primaryTeam.teamName": 1 },
-      ),
+      ).lean(),
       Match.find(
         {},
         {
@@ -28,9 +28,9 @@ export const search = async (req, res) => {
           utcTime: 1,
           "teams.imageUrl": 1,
         },
-      ),
-      League.find({}, { name: 1, id: 1, _id: 0 }),
-      TeamInfo.find({}, { name: 1, id: 1, _id: 0, teamLogo: 1 }),
+      ).lean(),
+      League.find({}, { name: 1, id: 1, _id: 0 }).lean(),
+      TeamInfo.find({}, { name: 1, id: 1, _id: 0, teamLogo: 1 }).lean(),
     ]);
 
     let playerFuseData, matchFuseData, leagueFuseData, teamFuseData;

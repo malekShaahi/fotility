@@ -89,6 +89,13 @@ export const login = async (req, res) => {
       ],
     }).select("+password");
 
+    // just access to craete 4 sessions
+    const MAX_SESSIONS = Number(process.env.MAX_SESSIONS);
+
+    if (user.sessions.length >= MAX_SESSIONS)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "Maximum session limit reached" });
     // cheack user exists and hashed password is correct
     if (!user || !(await user.correctPassword(password, user.password)))
       return res.status(401).json({

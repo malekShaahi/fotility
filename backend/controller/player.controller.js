@@ -11,9 +11,9 @@ export const followPlayer = async (req, res) => {
   try {
     const userId = req.user;
 
-    let playerDoc = await PlayerInfo.findOne({ id: player }).select(
-      "_id name id",
-    );
+    let playerDoc = await PlayerInfo.findOne({ id: player })
+      .select("_id name id")
+      .lean();
 
     // if player not exists send request to fotmob for search player
     if (!playerDoc) {
@@ -43,7 +43,7 @@ export const followPlayer = async (req, res) => {
         {
           $addToSet: { players: playerDoc._id },
         },
-        { upsert: true, returnDocument: "after" },
+        { returnDocument: "after" },
       ),
     ]);
 
@@ -66,9 +66,9 @@ export const unfollowPlayer = async (req, res) => {
   try {
     const userId = req.user;
 
-    const playerDoc = await PlayerInfo.findOne({ id: player }).select(
-      "_id name id",
-    );
+    const playerDoc = await PlayerInfo.findOne({ id: player })
+      .select("_id name id")
+      .lean();
 
     if (!playerDoc)
       return res
@@ -102,7 +102,7 @@ export const getPlayerWithId = async (req, res) => {
   const { id } = req.params;
 
   try {
-    let player = await Player.findOne({ id });
+    let player = await Player.findOne({ id }).lean();
 
     if (!player) {
       const getPlayerFromFotmob = await getPlayer(id);
@@ -131,7 +131,9 @@ export const getPlayerProfile = async (req, res) => {
   const { id } = req.params;
 
   try {
-    const player = await PlayerInfo.findOne({ id });
+    const player = await PlayerInfo.findOne({ id })
+      .select("age country id name playerIcon position status team -_id")
+      .lean();
 
     return res.status(200).json({ status: "success", player });
   } catch (error) {

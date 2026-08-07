@@ -10,7 +10,7 @@ export const getAllTodayMatch = async (req, res) => {
   try {
     const todayMatches = await Match.find({
       utcTime: { $gte: startOfDay, $lte: tomorrow },
-    });
+    }).lean();
 
     if (!todayMatches.length)
       return res
@@ -28,7 +28,9 @@ export const getMatchDetail = async (req, res) => {
   try {
     const matchId = req.params.id;
 
-    const MatchDetailData = await MatchDetail.findOne({ matchId });
+    const MatchDetailData = await MatchDetail.findOne({ matchId })
+      .select("content general header matchId -_id")
+      .lean();
 
     if (!matchId)
       return res
@@ -59,7 +61,11 @@ export const getMatchWithDate = async (req, res) => {
 
     const matchData = await Match.find({
       utcTime: { $gte: startOfDay, $lte: tomorrow },
-    });
+    })
+      .select(
+        "awayTeam cancelled finished homeTeam leagueId liveTime matchId scoreStr started statusLong teams statusShort -_id",
+      )
+      .lean();
 
     return res.status(200).json({ status: "success", matchData });
   } catch (error) {
@@ -74,7 +80,7 @@ export const liveMatches = async (req, res) => {
       started: true,
       finished: false,
       cancelled: false,
-    });
+    }).lean();
 
     if (!liveMatches.length)
       return res

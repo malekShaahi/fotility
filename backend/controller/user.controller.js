@@ -14,8 +14,9 @@ export const getMe = async (req, res) => {
 
     // find the user
     const user = await User.findById(userId._id)
-      .select("-__v -createdAt -updatedAt")
-      .populate("players teams");
+      .select("email name players role status teams userPic")
+      .populate("players", "name playerIcon id")
+      .populate("teams", "name primaryLeagueName id");
 
     if (!user)
       return res
@@ -198,7 +199,7 @@ export const getAllSessions = async (req, res) => {
     return res.status(403).json({ status: "fail", message: "Unauthorized" });
 
   try {
-    const user = await User.findById(id).select("-tokenHash");
+    const user = await User.findById(id).select("-sessions.createdAt");
     if (!user)
       return res
         .status(400)

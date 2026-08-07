@@ -10,7 +10,7 @@ export const followTeam = async (req, res) => {
   try {
     const userId = req.user;
 
-    let teamDoc = await TeamInfo.findOne({ id: teamId });
+    let teamDoc = await TeamInfo.findOne({ id: teamId }).lean();
     if (!teamDoc) {
       // search from fotmob and return a team
       const dataFromFotmob = await getTeamData(teamId);
@@ -46,7 +46,7 @@ export const unFollowTeam = async (req, res) => {
   try {
     const userId = req.user;
 
-    let teamDoc = await TeamInfo.findOne({ id: teamId });
+    let teamDoc = await TeamInfo.findOne({ id: teamId }).lean();
     if (!teamDoc) {
       // search from fotmob and return a team
       const dataFromFotmob = await getTeamData(teamId);
@@ -83,7 +83,7 @@ export const getTeamWithId = async (req, res) => {
   const { id } = req.params;
 
   try {
-    let team = await Team.findOne({ "details.id": id });
+    let team = await Team.findOne({ "details.id": id }).lean();
 
     if (!team) {
       // get data from fotmob

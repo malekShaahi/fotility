@@ -7,7 +7,7 @@ import PlayOffs from "../models/Playoff.js";
 
 export const getLeagues = async (req, res) => {
   try {
-    const leagueData = await League.find().select("-_id -__v");
+    const leagueData = await League.find().select("-_id -__v").lean();
 
     if (leagueData.length === 0)
       return res
@@ -21,53 +21,17 @@ export const getLeagues = async (req, res) => {
   }
 };
 
-export const findLeague = async (req, res) => {
-  try {
-    const { q } = req.query;
-
-    const leagues = await League.find().select("-_id -__v");
-
-    if (leagues.length === 0)
-      return res
-        .status(404)
-        .json({ status: "fail", message: "not found any league" });
-
-    const fuse = new Fuse(leagues, {
-      keys: ["name"],
-      threshold: 0.3,
-    });
-
-    const resualt = fuse.search(q);
-    const leagueId = resualt[0]?.item.id;
-
-    const [tableData, leagueDetailData] = await Promise.all([
-      Table.findOne({ leagueId }).select("-_id -__v -legend"),
-      LeagueDetail.findOne({ leagueId }).select(
-        "-_id -__v -allAvailableSeasons",
-      ),
-    ]);
-
-    return res
-      .status(200)
-      .json({ status: "success", resualt: { tableData, leagueDetailData } });
-  } catch (error) {
-    console.log(`Server Error: ${error}`);
-
-    res.status(500).json({ status: "error", message: error.message });
-  }
-};
-
 export const getLeagueDetail = async (req, res) => {
   try {
     const id = req.params.id;
     const [tableData, matchData, playOffsData, leagueDetailData] =
       await Promise.all([
-        Table.findOne({ leagueId: id }).select("-_id -__v -legend"),
-        Match.find({ leagueId: id }).select("-_id -__v -pageUrl"),
-        PlayOffs.findOne({ leagueId: id }).select("-_id -__v -pageUrl"),
-        LeagueDetail.findOne({ leagueId: id }).select(
-          "-_id -__v -allAvailableSeasons",
-        ),
+        Table.findOne({ leagueId: id }).select("-_id -__v -legend").lean(),
+        Match.find({ leagueId: id }).select("-_id -__v -pageUrl").lean(),
+        PlayOffs.findOne({ leagueId: id }).select("-_id -__v -pageUrl").lean(),
+        LeagueDetail.findOne({ leagueId: id })
+          .select("-_id -__v -allAvailableSeasons")
+          .lean(),
       ]);
 
     if (!tableData || !matchData || !leagueDetailData) {
