@@ -7,6 +7,7 @@ import { getIO } from "../websocket/index.js";
 import { extractMatchDetail } from "../mappers/matchMappers.js";
 import { acquire, release } from "../utils/lockManager.js";
 import { hashData } from "../utils/chackUpdated.js";
+import { log } from "console";
 
 // dotenv.config();
 
@@ -90,7 +91,7 @@ const updateMatches20D = async () => {
 
     const matches = await Match.find(
       {
-        matches: false,
+        cancelled: false,
         utcTime: {
           $gte: last24Hours,
           $lte: next20Days,
