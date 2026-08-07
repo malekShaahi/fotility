@@ -1,4 +1,5 @@
 import express from "express";
+import compression from "compression";
 import dotenv from "dotenv";
 import cors from "cors";
 import http from "http";
@@ -31,6 +32,7 @@ const io = initSocket(server);
 registerEvents(io);
 
 // middelware setup
+app.use(compression({ threshold: "5kb" }));
 app.use(morgan("dev"));
 app.use(express.json());
 app.use(cookieParser());
