@@ -7,7 +7,7 @@ import TeamLogo from '@/components/ui/TeamLogo'
 import LiveBadge from '@/components/ui/LiveBadge'
 import GoalFlash from '@/components/animations/GoalFlash'
 import { useGoalFlash } from '@/hooks/useGoalFlash'
-import { isMatchLive, formatKickoffTime } from '@/utils/formatters'
+import { isMatchLive, formatKickoffTime, sanitizeNumber } from '@/utils/formatters'
 import { dayLabel } from '@/utils/dateGroups'
 
 /**
@@ -211,14 +211,15 @@ export default function HeroBanner({ matches, loading }) {
 
 function TeamBlock({ team, redCards, align = 'left' }) {
   const t = team ?? {}
+  const redCardsCount = Math.min(Math.max(Math.round(sanitizeNumber(redCards, 0)), 0), 5)
   return (
     <div className={`flex flex-col items-center gap-2 w-24 ${align === 'right' ? 'items-center' : ''}`}>
       <TeamLogo name={t.name} src={t.logo} size={44} />
       <div className="flex items-center gap-1 text-center leading-tight">
         <span className="text-sm font-semibold max-w-[100px] truncate">{t.name ?? '—'}</span>
-        {redCards > 0 && (
-          <span className="inline-flex items-center" aria-label={`${redCards} red card${redCards > 1 ? 's' : ''}`}>
-            {Array.from({ length: redCards }).map((_, i) => (
+        {redCardsCount > 0 && (
+          <span className="inline-flex items-center" aria-label={`${redCardsCount} red card${redCardsCount > 1 ? 's' : ''}`}>
+            {Array.from({ length: redCardsCount }).map((_, i) => (
               <span key={i} className="inline-block w-3 h-3 rounded" style={{ background: 'var(--color-red)' }} />
             ))}
           </span>

@@ -6,16 +6,17 @@ import LiveBadge from './LiveBadge'
 import GlassCard from './GlassCard'
 import GoalFlash from '@/components/animations/GoalFlash'
 import { useGoalFlash } from '@/hooks/useGoalFlash'
-import { isMatchLive, formatKickoffDate, formatKickoffTime } from '@/utils/formatters'
+import { isMatchLive, formatKickoffDate, formatKickoffTime, sanitizeNumber } from '@/utils/formatters'
 
 const RedCardDots = memo(function RedCardDots({ count }) {
-  if (!count) return null
+  const redCardsCount = Math.min(Math.max(Math.round(sanitizeNumber(count, 0)), 0), 5)
+  if (!redCardsCount) return null
   return (
     <span
       className="inline-flex items-center gap-0.5"
-      aria-label={`${count} red card${count > 1 ? 's' : ''}`}
+      aria-label={`${redCardsCount} red card${redCardsCount > 1 ? 's' : ''}`}
     >
-      {Array.from({ length: count }).map((_, i) => (
+      {Array.from({ length: redCardsCount }).map((_, i) => (
         <span
           key={i}
           className="inline-block w-2.5 h-2.5 rounded-sm"

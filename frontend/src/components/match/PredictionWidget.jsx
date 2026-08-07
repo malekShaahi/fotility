@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion'
+import { sanitizeNumber } from '@/utils/formatters'
 
 export default function PredictionWidget({ prediction, homeShort, awayShort }) {
-  const home = Number(prediction?.home ?? 0)
-  const draw = Number(prediction?.draw ?? 0)
-  const away = Number(prediction?.away ?? 0)
+  const home = Math.max(0, Math.min(100, sanitizeNumber(prediction?.home, 0)))
+  const draw = Math.max(0, Math.min(100, sanitizeNumber(prediction?.draw, 0)))
+  const away = Math.max(0, Math.min(100, sanitizeNumber(prediction?.away, 0)))
 
   return (
     <div>

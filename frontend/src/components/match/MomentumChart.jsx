@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion'
+import { sanitizeNumber } from '@/utils/formatters'
 
 export default function MomentumChart({ data, homeShort, awayShort }) {
-  const arr = Array.isArray(data) ? data : []
+  const arr = Array.isArray(data) ? data.map((v) => sanitizeNumber(v)) : []
   if (!arr.length) {
     return (
       <p className="text-sm text-[var(--color-muted)] text-center py-6">No momentum data.</p>

@@ -135,13 +135,14 @@ function ScoreDigit({ value, pulse, accentColor }) {
 
 /* Team name block */
 function TeamName({ name, redCards, fifaRank }) {
+  const redCardsCount = Math.min(Math.max(Math.round(sanitizeNumber(redCards, 0)), 0), 5)
   return (
     <div className="text-center">
       <div className="flex items-center justify-center gap-1">
         <div className="text-sm font-semibold leading-tight hover:text-[var(--color-emerald)] transition-colors">{name}</div>
-        {(redCards ?? 0) > 0 && (
-          <span className="inline-flex items-center" aria-label={`${redCards} red card${redCards > 1 ? 's' : ''}`}>
-            {Array.from({ length: redCards }).map((_, i) => (
+        {redCardsCount > 0 && (
+          <span className="inline-flex items-center" aria-label={`${redCardsCount} red card${redCardsCount > 1 ? 's' : ''}`}>
+            {Array.from({ length: redCardsCount }).map((_, i) => (
               <span key={i} className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: 'var(--color-red)' }} />
             ))}
           </span>

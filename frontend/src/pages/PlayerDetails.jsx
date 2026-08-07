@@ -41,8 +41,15 @@ const formatDate = (iso) => {
   return d.toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
+const yearOf = (iso) => {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return String(d.getFullYear())
+}
+
 const formatMoney = (value, currency = 'EUR') => {
-  if (value == null || Number.isNaN(Number(value))) return '—'
+  if (value == null || !Number.isFinite(Number(value))) return '—'
   const n = Number(value)
   const symbol = currency === 'EUR' ? '€' : currency === 'USD' ? '$' : currency === 'GBP' ? '£' : ''
   if (n >= 1_000_000) return `${symbol}${(n / 1_000_000).toFixed(2)}M`
@@ -114,24 +121,28 @@ function SectionCard({ icon: Icon, title, action, children, accent }) {
 
 function MiniBarChart({ data, accent }) {
   if (!data || data.length === 0) return <p className="text-sm text-[var(--color-muted)]">No data available.</p>
-  const max = Math.max(...data.map((d) => d.value || 0), 1)
+  const values = data.map((d) => (Number.isFinite(Number(d.value)) ? Number(d.value) : 0))
+  const max = Math.max(...values, 1)
   return (
     <div className="flex h-32 items-end gap-1.5">
-      {data.slice(-18).map((d, i) => (
-        <div key={i} className="group relative flex-1">
-          <div
-            className="w-full rounded-t-md transition-all hover:opacity-80"
-            style={{
-              height: `${Math.max(4, ((d.value || 0) / max) * 100)}%`,
-              background: accent || 'var(--color-emerald)',
-              minHeight: 4,
-            }}
-          />
-          <div className="pointer-events-none absolute -top-8 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-black/80 px-2 py-1 text-[10px] text-white group-hover:block">
-            {formatMoney(d.value)} · {formatDate(readDate(d.date))}
+      {data.slice(-18).map((d, i) => {
+        const v = Number.isFinite(Number(d.value)) ? Number(d.value) : 0
+        return (
+          <div key={i} className="group relative flex-1">
+            <div
+              className="w-full rounded-t-md transition-all hover:opacity-80"
+              style={{
+                height: `${Math.max(4, (v / max) * 100)}%`,
+                background: accent || 'var(--color-emerald)',
+                minHeight: 4,
+              }}
+            />
+            <div className="pointer-events-none absolute -top-8 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-black/80 px-2 py-1 text-[10px] text-white group-hover:block">
+              {formatMoney(d.value)} · {formatDate(readDate(d.date))}
+            </div>
           </div>
-        </div>
-      ))}
+        )
+      })}
     </div>
   )
 }
@@ -142,7 +153,7 @@ function MiniBarChart({ data, accent }) {
    ======================================================================== */
 function PlayerStatsChart({ stats, accent }) {
   // Normalize stat values for the radar chart (0–1 scale based on max).
-  const numericStats = stats.filter((s) => s.value != null && !isNaN(Number(s.value)))
+  const numericStats = stats.filter((s) => s.value != null && Number.isFinite(Number(s.value)))
   const maxVal = Math.max(...numericStats.map((s) => Number(s.value) || 0), 1)
 
   // Pick up to 8 stats for the radar (prioritize common football stats).
@@ -308,7 +319,7 @@ function PlayerStatsChart({ stats, accent }) {
       <div className="space-y-2.5">
         {sorted.map((s, i) => {
           const numVal = Number(s.value)
-          const isValid = !isNaN(numVal) && numVal > 0
+          const isValid = Number.isFinite(numVal) && numVal > 0
           const pct = isValid ? Math.max(3, (numVal / maxVal) * 100) : 0
           return (
             <div
@@ -402,7 +413,7 @@ function CareerTable({ entries }) {
           {entries.map((e, i) => {
             const start = readDate(e?.startDate)
             const end = e?.active ? 'Present' : readDate(e?.endDate)
-            const period = [start ? new Date(start).getFullYear() : '', end === 'Present' ? 'Present' : end ? new Date(end).getFullYear() : '']
+            const period = [yearOf(start), end === 'Present' ? 'Present' : yearOf(end)]
               .filter(Boolean).join('–')
             return (
               <tr key={i} className="border-b border-white/[.03] last:border-0">

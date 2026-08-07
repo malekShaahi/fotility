@@ -18,7 +18,7 @@ const readDate = (d) => {
 }
 
 const formatMoney = (value, currency = 'EUR') => {
-  if (value == null || Number.isNaN(Number(value))) return '\u2014'
+  if (value == null || !Number.isFinite(Number(value))) return '\u2014'
   const n = Number(value)
   const symbol = currency === 'EUR' ? '\u20ac' : currency === 'USD' ? '$' : currency === 'GBP' ? '\u00a3' : ''
   if (n >= 1_000_000) return `${symbol}${(n / 1_000_000).toFixed(1)}M`
@@ -103,10 +103,17 @@ export default function MarketValueChart({ values = [], careerEntries = [], acce
     const el = containerRef.current
     if (!el) return
     const ro = new ResizeObserver(([entry]) => {
-      setWidth(Math.max(280, entry.contentRect.width))
+      const w = entry?.contentRect?.width
+      // Never allow a non-finite or collapsed width to reach the chart —
+      // ResizeObserver can report a tiny/fractional width during initial
+      // layout settling (fonts, reflow, refresh races).
+      setWidth(Number.isFinite(w) ? Math.max(280, w) : 280)
     })
     ro.observe(el)
-    setWidth(el.offsetWidth || 600)
+    // offsetWidth is an integer, but it can also be collapsed before the
+    // container has laid out; guard it exactly like the ResizeObserver path.
+    const w = el.offsetWidth
+    setWidth(Number.isFinite(w) && w > 0 ? Math.max(280, w) : 600)
     return () => ro.disconnect()
   }, [])
 
@@ -138,7 +145,7 @@ export default function MarketValueChart({ values = [], careerEntries = [], acce
         const value = Number(v?.value)
         return { ...v, date, value, originalIndex: i }
       })
-      .filter((d) => d.date && !Number.isNaN(d.value))
+      .filter((d) => d.date && Number.isFinite(d.value))
       .sort((a, b) => a.date - b.date)
   }, [values])
 
@@ -152,12 +159,12 @@ export default function MarketValueChart({ values = [], careerEntries = [], acce
       .sort((a, b) => a - b)
   }, [careerEntries])
 
-  const chartW = width - PADDING.left - PADDING.right
+  const chartW = Math.max(0, width - PADDING.left - PADDING.right)
   const chartH = CHART_HEIGHT - PADDING.top - PADDING.bottom
 
   const minVal = Math.min(...parsedData.map((d) => d.value))
   const maxVal = Math.max(...parsedData.map((d) => d.value))
-  const valRange = maxVal - minVal || 1
+  const valRange = Number.isFinite(maxVal - minVal) && maxVal - minVal > 0 ? maxVal - minVal : 1
   const yPad = valRange * 0.12
   const yMin = Math.max(0, minVal - yPad)
   const yMax = maxVal + yPad
@@ -205,7 +212,7 @@ export default function MarketValueChart({ values = [], careerEntries = [], acce
     })
   }, [parsedData, width])
 
-  const clipWidth = chartW * animProgress
+  const clipWidth = Math.max(0, chartW * animProgress)
 
   const hoveredData = hoveredIndex != null ? parsedData[hoveredIndex] : null
 

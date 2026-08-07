@@ -280,11 +280,14 @@ function SeasonStatsBars({ ranks, accent }) {
 
 // ========== W/D/L Donut ==========
 function WDLDonut({ wins = 0, draws = 0, losses = 0, accent }) {
-  const total = wins + draws + losses
+  const w = Number(wins) || 0
+  const d = Number(draws) || 0
+  const l = Number(losses) || 0
+  const total = w + d + l
   if (total === 0) return <p className="text-sm text-[var(--color-muted)]">No match data.</p>
-  const wPct = (wins / total) * 100
-  const dPct = (draws / total) * 100
-  const lPct = (losses / total) * 100
+  const wPct = (w / total) * 100
+  const dPct = (d / total) * 100
+  const lPct = (l / total) * 100
   const r = 50
   const c = 2 * Math.PI * r
   const wLen = (wPct / 100) * c
@@ -307,17 +310,17 @@ function WDLDonut({ wins = 0, draws = 0, losses = 0, accent }) {
       </div>
       <div className="grid grid-cols-3 gap-4 text-center">
         <div>
-          <p className="font-display text-2xl font-bold" style={{ color: accent }}>{wins}</p>
+          <p className="font-display text-2xl font-bold" style={{ color: accent }}>{w}</p>
           <p className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">Wins</p>
           <p className="text-[10px] text-[var(--color-muted-dim)]">{wPct.toFixed(0)}%</p>
         </div>
         <div>
-          <p className="font-display text-2xl font-bold" style={{ color: `${accent}88` }}>{draws}</p>
+          <p className="font-display text-2xl font-bold" style={{ color: `${accent}88` }}>{d}</p>
           <p className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">Draws</p>
           <p className="text-[10px] text-[var(--color-muted-dim)]">{dPct.toFixed(0)}%</p>
         </div>
         <div>
-          <p className="font-display text-2xl font-bold text-[var(--color-red)]">{losses}</p>
+          <p className="font-display text-2xl font-bold text-[var(--color-red)]">{l}</p>
           <p className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">Losses</p>
           <p className="text-[10px] text-[var(--color-muted-dim)]">{lPct.toFixed(0)}%</p>
         </div>
@@ -397,8 +400,8 @@ function MatchCard({ m, onClick, teamId, accent }) {
   const date = readDate(m?.status?.utcTime)
   const finished = m?.status?.finished
   const scoreStr = m?.status?.scoreStr || (m?.home?.score != null ? `${m.home.score} - ${m.away.score}` : '')
-  const homeScore = m?.home?.score ?? 0
-  const awayScore = m?.away?.score ?? 0
+  const homeScore = Number(m?.home?.score ?? 0)
+  const awayScore = Number(m?.away?.score ?? 0)
   const teamScore = isHome ? homeScore : awayScore
   const oppScore = isHome ? awayScore : homeScore
   const result = !finished ? '' : teamScore > oppScore ? 'W' : teamScore < oppScore ? 'L' : 'D'
@@ -452,7 +455,7 @@ function CoachHistoryTable({ coaches, accent }) {
               <td className="px-3 py-2 text-right font-mono" style={{ color: accent }}>{c?.win ?? '—'}</td>
               <td className="px-3 py-2 text-right font-mono">{c?.draw ?? '—'}</td>
               <td className="px-3 py-2 text-right font-mono text-[var(--color-red)]">{c?.loss ?? '—'}</td>
-              <td className="px-3 py-2 text-right font-mono font-semibold">{c?.pointsPerGame != null ? c.pointsPerGame.toFixed(2) : '—'}</td>
+              <td className="px-3 py-2 text-right font-mono font-semibold">{c?.pointsPerGame != null ? Number(c.pointsPerGame).toFixed(2) : '—'}</td>
             </tr>
           ))}
         </tbody>
