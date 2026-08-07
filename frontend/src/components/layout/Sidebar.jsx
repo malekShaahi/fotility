@@ -9,12 +9,11 @@ export default function Sidebar() {
   return (
     <aside className="hidden lg:flex sticky top-6 self-start w-[76px] flex-col items-center justify-between rounded-3xl glass-strong py-6 h-[calc(100dvh-3rem)]">
       <div className="flex flex-col items-center gap-8">
-        <div
-          className="w-10 h-10 rounded-2xl flex items-center justify-center font-display font-bold text-lg"
-          style={{ background: 'linear-gradient(135deg, var(--color-emerald), var(--color-electric))', color: '#06070A' }}
-        >
-          F
-        </div>
+        <img
+          src="/favicon.webp"
+          alt="Fotility"
+          className="hidden lg:block w-10 h-10 shrink-0 object-contain"
+        />
 
         <nav className="flex flex-col gap-2">
           {(navItems ?? []).filter((item) => item?.to !== '/profile').map((item) => (
