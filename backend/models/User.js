@@ -38,6 +38,16 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       validate: [validator.isEmail, "invalid Email"],
     },
+    xp: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    level: {
+      type: Number,
+      default: 1,
+      min: 1,
+    },
     role: {
       type: String,
       required: true,
