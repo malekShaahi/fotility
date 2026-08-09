@@ -1113,7 +1113,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"identifier\":\"mamad\",\"password\":\"test1234\"}",
+              "raw": "{\"identifier\":\"wow\",\"password\":\"test1234\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1866,6 +1866,38 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "upload profile",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "avatar",
+                  "type": "file",
+                  "uuid": "1b604162-43a9-4ee1-b772-711a13122862",
+                  "src": "postman-cloud:///1f1131b5-c1a0-4590-8607-56846b9e72ee"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{URL}}/api/v1/users/upload/profile",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "upload",
+                "profile"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -1966,7 +1998,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{URL}}/api/v1/search?name=\"Carl Zeiss Jena\"",
+              "raw": "{{URL}}/api/v1/search?name=real",
               "host": [
                 "{{URL}}"
               ],
@@ -1978,7 +2010,7 @@
               "query": [
                 {
                   "key": "name",
-                  "value": "\"Carl Zeiss Jena\""
+                  "value": "real"
                 }
               ]
             }
@@ -2012,7 +2044,7 @@
           "response": []
         },
         {
-          "name": "follow team Copy",
+          "name": "unfollow follow team",
           "request": {
             "method": "DELETE",
             "header": [],
@@ -2037,6 +2069,78 @@
           "request": {
             "method": "GET",
             "header": []
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Challenges",
+      "item": [
+        {
+          "name": "today Challenges",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL}}/api/v1/challenges",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "challenges"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "activity",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"type\": \"player_view\",\n    \"targetId\" : 940010\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL}}/api/v1/activity",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "activity"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "challenges status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL}}/api/v1/me/challenges",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "challenges"
+              ]
+            }
           },
           "response": []
         }
