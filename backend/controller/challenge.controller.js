@@ -1,6 +1,7 @@
 import Team from "../models/Team.js";
 import Match from "../models/Match.js";
 import Player from "../models/Player.js";
+import UserChallenege from "../models/UserChallenege.js";
 import { getTodayChallenges } from "../services/challeange.service.js";
 import { recordActivity } from "../services/activity.service.js";
 
@@ -64,5 +65,36 @@ export const activity = async (req, res) => {
     return res
       .status(500)
       .json({ status: "error", message: "Internal server error" });
+  }
+};
+
+export const todayCompletedChallenges = async (req, res) => {
+  try {
+    const userId = req.user;
+
+    const startTime = new Date();
+    startTime.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(startTime);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const userChallenges = await UserChallenege.find({
+      userId: userId._id,
+      createdAt: { $gte: startTime, $lt: tomorrow },
+    })
+      .select("completed completedAt progress -_id")
+      .populate("challengeId", "type target rewardXp date -_id");
+
+    if (!userChallenges.length)
+      return res.status(200).json({
+        status: "success",
+        message: "You have not completed or started a challenge.",
+      });
+
+    return res.status(200).json({ status: "success", userChallenges });
+  } catch (error) {
+    console.log(`Challenge error: ${error.message}`);
+    return res
+      .status(500)
+      .json({ status: "error", message: "Problem retrieving challenges" });
   }
 };
