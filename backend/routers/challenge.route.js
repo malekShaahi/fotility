@@ -6,5 +6,10 @@ const route = express.Router();
 
 route.get("/challenges", isAuthicated, challenegeController.todayChallenegs);
 route.post("/activity", isAuthicated, challenegeController.activity);
+route.get(
+  "/me/challenges",
+  isAuthicated,
+  challenegeController.todayCompletedChallenges,
+);
 
 export default route;
