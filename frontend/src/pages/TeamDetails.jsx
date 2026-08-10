@@ -10,6 +10,7 @@ import {
 import GlassCard from '@/components/ui/GlassCard'
 import { api } from '@/services/api'
 import { useAuth } from '@/context/AuthContext'
+import useGamification from '@/hooks/useGamification'
 
 // ========== Helpers ==========
 const unwrap = (d) => d?.team || d?.data?.team || d?.data || d?.result || d?.resualt || d
@@ -534,12 +535,22 @@ function Skeleton() {
 export default function TeamDetails() {
   const { id } = useParams()
   const { loggedIn, refresh, isTeamFollowed } = useAuth()
+  const { reportActivity } = useGamification()
   const nav = useNavigate()
   const [team, setTeam] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [optimisticFollowing, setOptimisticFollowing] = useState(null)
+
+  // Report team_view activity to backend for challenge tracking.
+  // Fire-and-forget — does not block the page or affect error state.
+  const activityReported = useRef(false)
+  useEffect(() => {
+    if (!loggedIn || !id || activityReported.current) return
+    activityReported.current = true
+    reportActivity({ type: 'team_view', targetId: Number(id) }).catch(() => {})
+  }, [loggedIn, id, reportActivity])
 
   useEffect(() => {
     const c = new AbortController()

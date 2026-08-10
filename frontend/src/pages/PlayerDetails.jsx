@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
@@ -11,6 +11,7 @@ import GlassCard from '@/components/ui/GlassCard'
 import MarketValueChart from '@/components/player/MarketValueChart'
 import { api } from '@/services/api'
 import { useAuth } from '@/context/AuthContext'
+import useGamification from '@/hooks/useGamification'
 import { sanitizeNumber, ratingColor, formatKickoffFull } from '@/utils/formatters'
 
 const unwrap = (d) => d?.player || d?.data?.player || d?.data || d?.result || d?.resualt || d
@@ -443,6 +444,7 @@ function CareerTable({ entries }) {
 export default function PlayerDetails() {
   const { id } = useParams()
   const { loggedIn, refresh, isPlayerFollowed } = useAuth()
+  const { reportActivity } = useGamification()
   const nav = useNavigate()
   const [player, setPlayer] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -450,6 +452,15 @@ export default function PlayerDetails() {
   const [busy, setBusy] = useState(false)
   // Local override for optimistic UI – null means "defer to AuthContext"
   const [optimisticFollowing, setOptimisticFollowing] = useState(null)
+
+  // Report player_view activity to backend for challenge tracking.
+  // Fire-and-forget — does not block the page or affect error state.
+  const activityReported = useRef(false)
+  useEffect(() => {
+    if (!loggedIn || !id || activityReported.current) return
+    activityReported.current = true
+    reportActivity({ type: 'player_view', targetId: Number(id) }).catch(() => {})
+  }, [loggedIn, id, reportActivity])
 
   useEffect(() => {
     const c = new AbortController()

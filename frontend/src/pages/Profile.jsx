@@ -13,6 +13,7 @@ import { api } from '@/services/api'
 import { Field, Notice, Submit } from '@/components/auth/AuthLayout'
 import ConfirmModal from '@/components/ui/ConfirmModal'
 import ProfileAvatar from '@/components/profile/ProfileAvatar'
+import GamificationSection from '@/components/profile/GamificationSection'
 
 const userName = (user) => user?.name || user?.username || user?.email || 'Fan'
 const userUsername = (user) => user?.username || user?.name || ''
@@ -281,6 +282,9 @@ export default function Profile() {
           </div>
         </div>
       </GlassCard>
+
+      {/* ===== PROGRESS (XP / LEVEL / DAILY MISSIONS) ===== */}
+      <GamificationSection />
 
       {/* ===== FOLLOWED PLAYERS ===== */}
       <GlassCard className="p-5 sm:p-6" tilt={false}>

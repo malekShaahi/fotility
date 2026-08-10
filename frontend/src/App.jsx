@@ -17,6 +17,7 @@ const MatchDetails = lazy(() => import('@/pages/MatchDetails'))
 const PlayerDetails = lazy(() => import('@/pages/PlayerDetails'))
 const TeamDetails = lazy(() => import('@/pages/TeamDetails'))
 const Admin = lazy(() => import('@/pages/Admin'))
+const Challenges = lazy(() => import('@/pages/Challenges'))
 
 const Login = lazy(() => import('@/pages/AuthPages').then((m) => ({ default: m.Login })))
 const Register = lazy(() => import('@/pages/AuthPages').then((m) => ({ default: m.Register })))
@@ -64,6 +65,14 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   {page(Profile)}
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/challenges"
+              element={
+                <ProtectedRoute>
+                  {page(Challenges)}
                 </ProtectedRoute>
               }
             />

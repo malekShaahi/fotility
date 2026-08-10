@@ -104,6 +104,10 @@ export const api = {
   changePassword: (payload) => protectedRequest('/change-password', { method: 'POST', body: payload }), forgotPassword: (payload) => request('/forgot-password', { method: 'POST', body: payload }),
   resetPassword: (token, payload) => request(`/reset-password/${encodeURIComponent(token)}`, { method: 'PATCH', body: payload }),
   getSessions: () => protectedRequest('/users/sessions'), removeSession: (id) => protectedRequest(`/users/session/${id}`, { method: 'PATCH' }),
+  // Gamification / daily challenges. `options` may carry an AbortSignal.
+  getChallenges: (options) => protectedRequest('/challenges', options),
+  getMyChallenges: (options) => protectedRequest('/me/challenges', options),
+  reportActivity: (payload) => protectedRequest('/activity', { method: 'POST', body: payload }),
   getUsers: () => protectedRequest('/users'), getUser: (id) => protectedRequest(`/users/${id}`), setUserBan: (id) => protectedRequest(`/users/${id}/ban`, { method: 'PATCH' }), banUser: (id) => protectedRequest(`/users/${id}/ban`, { method: 'PATCH' }),
   updateUser: (id, payload) => protectedRequest(`/users/${id}`, { method: 'PATCH', body: payload }), syncLeagues: () => protectedRequest('/sync/leagues'), syncLeagueDetails: () => protectedRequest('/sync/league/detail'), syncLeagueDetail: (id) => protectedRequest(`/sync/league/detail/${encodeURIComponent(id)}`), syncMatchDetails: () => protectedRequest('/sync/matches/detail'),
 }
