@@ -14,7 +14,7 @@ export const getMe = async (req, res) => {
 
     // find the user
     const user = await User.findById(userId._id)
-      .select("email name players role status teams userPic")
+      .select("email name players role status teams userPic xp level")
       .populate("players", "name playerIcon id")
       .populate("teams", "name primaryLeagueName id");
 
