@@ -90,12 +90,10 @@ export const login = async (req, res) => {
     }).select("+password");
 
     if (!user)
-      return res
-        .status(404)
-        .json({
-          status: "fail",
-          message: "This user was not found; please try again.",
-        });
+      return res.status(404).json({
+        status: "fail",
+        message: "This user was not found please try again.",
+      });
 
     // just access to craete 4 sessions
     const MAX_SESSIONS = Number(process.env.MAX_SESSIONS);
