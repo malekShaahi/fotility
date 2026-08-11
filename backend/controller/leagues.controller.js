@@ -22,12 +22,17 @@ export const getLeagues = async (req, res) => {
 };
 
 export const getLeagueDetail = async (req, res) => {
+  const { page, limit } = req.query;
   try {
     const id = req.params.id;
     const [tableData, matchData, playOffsData, leagueDetailData] =
       await Promise.all([
         Table.findOne({ leagueId: id }).select("-_id -__v -legend").lean(),
-        Match.find({ leagueId: id }).select("-_id -__v -pageUrl").lean(),
+        Match.find({ leagueId: id })
+          .select("-_id -__v -pageUrl")
+          .skip((page - 1) * limit)
+          .limit(limit)
+          .lean(),
         PlayOffs.findOne({ leagueId: id }).select("-_id -__v -pageUrl").lean(),
         LeagueDetail.findOne({ leagueId: id })
           .select("-_id -__v -allAvailableSeasons")
