@@ -27,7 +27,7 @@ export const updateAllLeagues = async (req, res) => {
 export const syncLeagueDetail = async (req, res) => {
   try {
     await updateAllLeaguesDetails();
-    await updateLogo();
+    // await updateLogo();
 
     return res
       .status(200)
