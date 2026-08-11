@@ -1,4 +1,5 @@
 import dotenv from "dotenv";
+import { performance } from "node:perf_hooks";
 import getLeagueDetail from "../services/leagueDetail.service.js";
 import LeagueDetail from "../models/LeagueDetail.js";
 import Table from "../models/Table.js";
@@ -19,25 +20,42 @@ import { getIO } from "../websocket/index.js";
 
 const updateLeagueDetail = async (leagueId) => {
   try {
+    console.log("================================");
+    let start = performance.now();
     const apiData = await getLeagueDetail(leagueId);
-    const season = apiData.details?.selectedSeason;
+    console.log(`api data: ${(performance.now() - start).toFixed(2)}ms`);
 
-    const detail = extractDetail(apiData, leagueId, season);
-    await LeagueDetail.findOneAndUpdate({ leagueId, season }, detail, {
+    console.log(
+      "Json size:",
+      (JSON.stringify(apiData).length / 1024 / 1024).toFixed(2),
+      "MB",
+    );
+
+    start = performance.now();
+    const detail = extractDetail(apiData, leagueId);
+    await LeagueDetail.findOneAndUpdate({ leagueId }, detail, {
       upsert: true,
       returnDocument: "after",
     });
+    console.log(`detail: ${(performance.now() - start).toFixed(2)}ms`);
 
-    const table = extractTable(apiData, leagueId, season);
+    start = performance.now();
+    const table = extractTable(apiData, leagueId);
     if (table) {
-      await Table.findOneAndUpdate({ leagueId, season }, table, {
+      await Table.findOneAndUpdate({ leagueId }, table, {
         upsert: true,
         returnDocument: "after",
       });
     }
+    console.log(`table: ${(performance.now() - start).toFixed(2)}ms`);
 
-    const matches = extractMatches(apiData, leagueId, season);
+    start = performance.now();
+    const matches = extractMatches(apiData, leagueId);
+    console.log(`extractMatches: ${(performance.now() - start).toFixed(2)}ms`);
+
     if (matches.length) {
+      start = performance.now();
+
       const bulkOps = matches.map((match) => ({
         updateOne: {
           filter: { leagueId: match.leagueId, matchId: match.matchId }, // ترکیبی
@@ -45,9 +63,14 @@ const updateLeagueDetail = async (leagueId) => {
           upsert: true,
         },
       }));
+      console.log(`bulkOps: ${(performance.now() - start).toFixed(2)}ms`);
 
       try {
+        start = performance.now();
         await Match.bulkWrite(bulkOps, { ordered: false });
+        console.log(
+          `write data on db: ${(performance.now() - start).toFixed(2)}ms`,
+        );
       } catch (err) {
         console.error(
           `Some matches failed for league ${leagueId}:`,
@@ -55,23 +78,33 @@ const updateLeagueDetail = async (leagueId) => {
         );
       }
     }
-    const io = getIO();
+    // const io = getIO();
+    start = performance.now();
     const liveMatches = await Match.find({
       started: true,
       finished: false,
       cancelled: false,
-    });
-    io.to("home-live").emit("live-match-update", liveMatches);
+    }).lean();
+    console.log(
+      `find live matches: ${(performance.now() - start).toFixed(2)}ms`,
+    );
+    // io.to("home-live").emit("live-match-update", liveMatches);
 
-    const playoff = extractPlayoff(apiData, leagueId, season);
+    start = performance.now();
+
+    const playoff = extractPlayoff(apiData, leagueId);
     if (playoff) {
-      await Playoff.findOneAndUpdate({ leagueId, season }, playoff, {
+      await Playoff.findOneAndUpdate({ leagueId }, playoff, {
         upsert: true,
         returnDocument: "after",
       });
     }
 
+    console.log(`playoffs: ${(performance.now() - start).toFixed(2)}ms`);
+
     console.log(`League ${leagueId} (${apiData.details?.name}) updated`);
+
+    console.log("================================");
   } catch (error) {
     console.log(`update league ditail error: ${error.message}`);
   }
@@ -80,8 +113,7 @@ const updateLeagueDetail = async (leagueId) => {
 const updateAllLeaguesDetails = async () => {
   if (!acquire("all-league-detail-sync")) return;
   try {
-    // await dataBase();
-    const leagues = await League.find();
+    const leagues = await League.find().lean();
 
     for (const league of leagues) {
       try {
