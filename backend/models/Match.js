@@ -44,7 +44,14 @@ const matchSchema = new mongoose.Schema({
 });
 
 matchSchema.index(
-  { leagueId: 1, matchId: 1, utcTime: 1, started: 1, finished: 1 },
+  {
+    leagueId: 1,
+    matchId: 1,
+    utcTime: 1,
+    started: 1,
+    finished: 1,
+    cancelled: 1,
+  },
   { unique: true },
 );
 
