@@ -1,11 +1,23 @@
 import axios from "axios";
 
-const getMatchDetail = async (matchId) => {
-  const response = await axios.get(
-    `https://www.fotmob.com/api/data/matchDetails?matchId=${matchId}`,
-  );
+const api = axios.create({
+  baseURL: "https://www.fotmob.com/api",
+  timeout: 50000,
+  headers: {
+    Accept: "application/json",
+    "Accept-Encoding": "gzip, deflate, br",
+  },
+  withCredentials: false,
+  responseType: "json",
+});
 
-  return [response.data];
+const getMatchDetail = async (matchId) => {
+  const { data } = await api.get(`/data/matchDetails`, {
+    params: {
+      matchId,
+    },
+  });
+  return [data];
 };
 
 export default getMatchDetail;
