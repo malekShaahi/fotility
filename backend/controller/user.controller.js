@@ -99,10 +99,15 @@ export const deleteMe = async (req, res) => {
 
 // Get All Users
 export const getAllUser = async (req, res) => {
+  const { page, limit } = req.query();
   try {
     const user = await User.find({
       status: { $in: ["active", "banned"] },
-    }).select("-userPic -createdAt -updatedAt -__v -isDeleted");
+    })
+      .select("-userPic -createdAt -updatedAt -__v -isDeleted")
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean();
     if (user.length === 0)
       return res
         .status(400)
