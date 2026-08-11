@@ -1,4 +1,5 @@
 import dotenv from "dotenv";
+import { performance } from "node:perf_hooks";
 import dataBase from "../database/db.js";
 import Match from "../models/Match.js";
 import MatchDitail from "../models/MatchDetail.js";
@@ -7,34 +8,67 @@ import { getIO } from "../websocket/index.js";
 import { extractMatchDetail } from "../mappers/matchMappers.js";
 import { acquire, release } from "../utils/lockManager.js";
 import { hashData } from "../utils/chackUpdated.js";
-import { log } from "console";
-
-// dotenv.config();
 
 const updateMatchDitail = async (mId) => {
   try {
-    // await dataBase();
+    let start = performance.now();
+    console.log(`========================================`);
     const getMatchs = await getMatchDetail(mId);
+    console.log(`GetMatchData: ${(performance.now() - start).toFixed(2)}ms`);
+
+    start = performance.now();
     const detail = extractMatchDetail(getMatchs);
+    console.log(`Detail: ${(performance.now() - start).toFixed(2)}ms`);
+
     // GET HASH DATA
+    start = performance.now();
     const newHash = await hashData(detail);
-    const old = await MatchDitail.findOne({ matchId: mId }).select("apiHash");
+    console.log(`Hash: ${(performance.now() - start).toFixed(2)}ms`);
+
+    start = performance.now();
+    const old = await MatchDitail.findOne({ matchId: mId })
+      .select("apiHash")
+      .lean();
+    console.log(`old Hash: ${(performance.now() - start).toFixed(2)}ms`);
 
     if (old?.apiHash === newHash) {
       console.log(`Match ${mId} unchanged`);
-      return;
+      return null;
     }
 
-    for (const d of detail) {
-      await MatchDitail.findOneAndUpdate(
-        { "general.matchId": mId },
-        { $set: d, apiHash: newHash },
-        { upsert: true },
-      );
-    }
+    start = performance.now();
+    const operations = detail.map((match) => ({
+      updateOne: {
+        filter: {
+          matchId: mId,
+        },
+        update: {
+          $set: {
+            match,
+          },
+        },
+        upsert: true,
+      },
+    }));
+
+    await MatchDitail.bulkWrite(operations);
+
+    // for (const d of detail) {
+    //   await MatchDitail.findOneAndUpdate(
+    //     { "general.matchId": mId },
+    //     { $set: d, apiHash: newHash },
+    //     { upsert: true },
+    //   );
+    // }
+    console.log(
+      `update match details: ${(performance.now() - start).toFixed(2)}ms`,
+    );
 
     // send on websocket
-    const data = await MatchDitail.findOne({ matchId: mId });
+    start = performance.now();
+    const data = await MatchDitail.findOne({ matchId: mId }).lean();
+    console.log(`read data: ${(performance.now() - start).toFixed(2)}ms`);
+    console.log(`========================================`);
 
     // console.log(`match id: ${mId}, data: ${data}`);
     const io = getIO();
@@ -53,7 +87,7 @@ const updateAllMatchDitail = async () => {
   if (!acquire("all-match-detail-sync")) return;
 
   try {
-    // await dataBase();
+    let start = performance.now();
     const matches = await Match.find(
       {
         cancelled: false,
@@ -68,11 +102,15 @@ const updateAllMatchDitail = async () => {
         ],
       },
       { matchId: 1, _id: 0 },
-    );
+    ).lean();
+    console.log(`find matches on: ${(performance.now() - start).toFixed(2)}ms`);
 
+    start = performance.now();
     for (const m of matches) {
       await updateMatchDitail(m.matchId);
     }
+    console.log(`update time: ${(performance.now() - start).toFixed(2)}ms`);
+
     console.log("Done.");
   } catch (error) {
     console.error(`Failed to update match `, error.message);
@@ -88,6 +126,7 @@ const updateMatches20D = async () => {
     const now = new Date();
     const next20Days = new Date(Date.now() + 20 * 24 * 60 * 60 * 1000);
     const last24Hours = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    let start = performance.now();
 
     const matches = await Match.find(
       {
@@ -98,11 +137,17 @@ const updateMatches20D = async () => {
         },
       },
       { matchId: 1, _id: 0 },
-    );
+    ).lean();
+
+    console.log(`read data: ${(performance.now() - start).toFixed(2)}ms`);
+
+    start = performance.now();
 
     for (const m of matches) {
       await updateMatchDitail(m.matchId);
     }
+    console.log(`update time: ${(performance.now() - start).toFixed(2)}ms`);
+
     console.log("Done.");
   } catch (error) {
     console.error(`Failed to update match `, error.message);
