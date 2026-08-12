@@ -63,7 +63,7 @@ export const getMatchWithDate = async (req, res) => {
       utcTime: { $gte: startOfDay, $lte: tomorrow },
     })
       .select(
-        "awayTeam cancelled finished homeTeam leagueId liveTime matchId scoreStr started statusLong teams statusShort -_id",
+        "awayTeam cancelled finished homeTeam leagueId liveTime matchId scoreStr started statusLong teams statusShort -_id utcTime",
       )
       .lean();
 
