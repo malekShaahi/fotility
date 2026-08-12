@@ -1,5 +1,6 @@
-import { motion } from 'framer-motion'
-import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useState, useRef, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Calendar, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { toLocalISODate } from '@/utils/dateGroups'
 
 function shiftDate(iso, offset) {
@@ -12,12 +13,118 @@ function dateLabel(iso) {
   const date = new Date(`${iso}T00:00:00`)
   const today = toLocalISODate(new Date())
   const formatted = date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
-  if (iso === today) return `Today · ${formatted}`
+  if (iso === today) return `Today \u00b7 ${formatted}`
   return formatted
 }
 
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December']
+const WEEKDAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+
+function CustomCalendar({ selectedDate, onDateChange, onClose }) {
+  const [viewDate, setViewDate] = useState(() => new Date(`${selectedDate}T00:00:00`))
+  const today = toLocalISODate(new Date())
+
+  const year = viewDate.getFullYear()
+  const month = viewDate.getMonth()
+  const firstDay = new Date(year, month, 1).getDay()
+  const daysInMonth = new Date(year, month + 1, 0).getDate()
+
+  const prevMonth = () => setViewDate(new Date(year, month - 1, 1))
+  const nextMonth = () => setViewDate(new Date(year, month + 1, 1))
+
+  const selectDay = (day) => {
+    const d = new Date(year, month, day)
+    onDateChange(toLocalISODate(d))
+    onClose()
+  }
+
+  const goToday = () => {
+    setViewDate(new Date())
+    onDateChange(today)
+    onClose()
+  }
+
+  const days = []
+  for (let i = 0; i < firstDay; i++) days.push(null)
+  for (let d = 1; d <= daysInMonth; d++) days.push(d)
+
+  const isSelected = (day) => {
+    if (!day) return false
+    const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+    return iso === selectedDate
+  }
+
+  const isToday = (day) => {
+    if (!day) return false
+    const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+    return iso === today
+  }
+
+  return (
+    <div className="absolute right-0 top-full mt-2 z-50 w-72 overflow-hidden rounded-2xl border border-white/10 bg-[var(--color-surface)] p-3 shadow-2xl">
+      <div className="mb-3 flex items-center justify-between">
+        <button onClick={prevMonth} className="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-white/10">
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        <span className="text-sm font-semibold">{MONTHS[month]} {year}</span>
+        <button onClick={nextMonth} className="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-white/10">
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="mb-1 grid grid-cols-7 gap-0.5">
+        {WEEKDAYS.map((wd) => (
+          <div key={wd} className="py-1 text-center text-[10px] font-semibold uppercase tracking-wider text-[var(--color-muted-dim)]">
+            {wd}
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-7 gap-0.5">
+        {days.map((day, i) => (
+          <button
+            key={i}
+            disabled={!day}
+            onClick={() => day && selectDay(day)}
+            className={`grid h-9 place-items-center rounded-lg text-sm font-medium transition ${
+              !day ? 'invisible' :
+              isSelected(day)
+                ? 'bg-[var(--color-emerald)] text-[#06070A] font-bold'
+                : isToday(day)
+                  ? 'bg-[rgba(18,226,154,.15)] text-[var(--color-emerald)] hover:bg-[rgba(18,226,154,.25)]'
+                  : 'text-[var(--color-white)] hover:bg-white/8'
+            }`}
+          >
+            {day}
+          </button>
+        ))}
+      </div>
+
+      <button
+        onClick={goToday}
+        className="mt-3 w-full rounded-xl bg-[rgba(18,226,154,.1)] py-2 text-xs font-semibold text-[var(--color-emerald)] transition hover:bg-[rgba(18,226,154,.18)]"
+      >
+        Go to today
+      </button>
+    </div>
+  )
+}
+
 export default function DateNavigation({ selectedDate, onDateChange }) {
+  const [calendarOpen, setCalendarOpen] = useState(false)
+  const calendarRef = useRef(null)
   const controlClass = 'h-11 w-11 shrink-0 rounded-xl grid place-items-center transition-colors hover:bg-white/8 active:scale-95'
+
+  useEffect(() => {
+    if (!calendarOpen) return
+    const handleClick = (e) => {
+      if (calendarRef.current && !calendarRef.current.contains(e.target)) {
+        setCalendarOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [calendarOpen])
 
   return (
     <div className="sticky top-0 z-20 -mx-1 mb-6 rounded-b-2xl px-1 pt-2 pb-3 glass-strong">
@@ -48,16 +155,32 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
           <div className="truncate font-display text-sm font-semibold">{dateLabel(selectedDate)}</div>
         </motion.div>
 
-        <label className={`${controlClass} relative cursor-pointer`} aria-label="Choose a date">
-          <Calendar aria-hidden="true" className="text-lg" />
-          <input
-            type="date"
-            value={selectedDate}
-            onChange={(event) => onDateChange(event.target.value)}
-            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-            aria-label="Choose match date"
-          />
-        </label>
+        <div ref={calendarRef} className="relative">
+          <button
+            type="button"
+            className={controlClass}
+            onClick={() => setCalendarOpen((o) => !o)}
+            aria-label="Choose a date"
+          >
+            <Calendar aria-hidden="true" className="text-lg" />
+          </button>
+          <AnimatePresence>
+            {calendarOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.95 }}
+                transition={{ duration: 0.15 }}
+              >
+                <CustomCalendar
+                  selectedDate={selectedDate}
+                  onDateChange={onDateChange}
+                  onClose={() => setCalendarOpen(false)}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
         <button
           type="button"

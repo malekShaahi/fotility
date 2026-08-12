@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams, useLocation, Link } from 'react-router-dom'
-import { ChevronLeft, CalendarX, ChartColumn, Trophy } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CalendarX, ChartColumn, Trophy } from 'lucide-react'
 import { api } from '@/services/api'
 import { mapMatch, mapLeagueTable, mapLeague } from '@/services/mappers'
 import { sortMatchesByPriority } from '@/utils/dateGroups'
@@ -29,6 +29,8 @@ export default function LeagueDetails() {
   const [data, setData] = useState(null)
   const [leagueMeta, setLeagueMeta] = useState(location.state?.league || null)
   const [tab, setTab] = useState('matches')
+  const [matchPage, setMatchPage] = useState(1)
+  const MATCHES_PER_PAGE = 10
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -154,20 +156,49 @@ export default function LeagueDetails() {
         ))}
       </div>
 
-      {tab === 'matches' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          {matches.length ? (
-            sortMatchesByPriority(matches).map((m) => <MatchCard key={m.id} match={m} />)
-          ) : (
-            <GlassCard className="p-6 text-center text-sm text-[var(--color-muted)]">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
-                <CalendarX className="w-5 h-5 text-[var(--color-muted)]" />
+      {tab === 'matches' && (() => {
+        const sorted = sortMatchesByPriority(matches)
+        const totalPages = Math.max(1, Math.ceil(sorted.length / MATCHES_PER_PAGE))
+        const safePage = Math.min(matchPage, totalPages)
+        const paged = sorted.slice((safePage - 1) * MATCHES_PER_PAGE, safePage * MATCHES_PER_PAGE)
+        return (
+          <>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {sorted.length ? (
+                paged.map((m) => <MatchCard key={m.id} match={m} />)
+              ) : (
+                <GlassCard className="p-6 text-center text-sm text-[var(--color-muted)]">
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+                    <CalendarX className="w-5 h-5 text-[var(--color-muted)]" />
+                  </div>
+                  No matches found
+                </GlassCard>
+              )}
+            </div>
+            {sorted.length > MATCHES_PER_PAGE && (
+              <div className="mt-4 flex items-center justify-between">
+                <button
+                  onClick={() => setMatchPage((p) => Math.max(1, p - 1))}
+                  disabled={safePage <= 1}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/[.08]"
+                >
+                  <ChevronLeft className="w-4 h-4" /> Previous
+                </button>
+                <span className="text-xs text-[var(--color-muted-dim)]">
+                  Page {safePage} / {totalPages}
+                </span>
+                <button
+                  onClick={() => setMatchPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={safePage >= totalPages}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/[.08]"
+                >
+                  Next <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
-              No matches found
-            </GlassCard>
-          )}
-        </div>
-      )}
+            )}
+          </>
+        )
+      })()}
 
       {tab === 'table' && (
         <div className="space-y-5">

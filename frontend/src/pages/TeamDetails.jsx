@@ -4,10 +4,11 @@ import { motion } from 'framer-motion'
 import {
   ArrowLeft, UserPlus, UserX, Calendar, Flag,
   TrendingUp, Activity, Award, BarChart2, Clock,
-  Info, Grid3x3, ChevronRight, Home, Shield,
+  Info, Grid3x3, ChevronRight, Shield,
   Loader, Users, Target, Zap, Star, MapPin, Repeat,
 } from 'lucide-react'
 import GlassCard from '@/components/ui/GlassCard'
+import TeamLogo from '@/components/ui/TeamLogo'
 import { api } from '@/services/api'
 import { useAuth } from '@/context/AuthContext'
 import useGamification from '@/hooks/useGamification'
@@ -644,7 +645,7 @@ export default function TeamDetails() {
   if (error || !team) {
     return (
       <GlassCard className="p-10 text-center" tilt={false}>
-        <Home className="mx-auto mb-3 text-3xl text-[var(--color-muted)]" />
+        <Shield className="mx-auto mb-3 text-3xl text-[var(--color-muted)]" />
         <p className="text-sm text-[var(--color-muted)]">{error || 'Team not found.'}</p>
         <Link to="/search" className="mt-4 inline-block text-sm font-semibold text-[var(--color-emerald)] hover:underline">
           Search teams
@@ -690,19 +691,15 @@ export default function TeamDetails() {
                 backgroundImage: `radial-gradient(circle at 20% 50%, ${awayAlt}55 0%, transparent 40%)`,
               }}
             />
-            <div className="relative flex flex-wrap items-center gap-5">
-              <div
-                className="shrink-0 overflow-hidden rounded-2xl bg-white/10 shadow-xl ring-2"
-                style={{ '--tw-ring-color': 'rgba(255,255,255,.4)' }}
-              >
+            <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+              <div className="h-16 w-16 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-2xl bg-white/10 shadow-xl ring-2"
+                style={{ '--tw-ring-color': 'rgba(255,255,255,.4)' }}>
                 {logo ? (
-                  <img src={logo} alt={name} className="h-24 w-24 object-contain p-2 sm:h-28 sm:w-28" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                  <img src={logo} alt={name} className="h-full w-full object-contain p-1.5 sm:p-2" onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'flex' }} />
                 ) : null}
-                {!logo && (
-                  <span className="grid h-24 w-24 place-items-center text-3xl text-white/80 sm:h-28 sm:w-28">
-                    <Home />
-                  </span>
-                )}
+                <div className={`h-full w-full items-center justify-center text-2xl text-white/80 sm:text-3xl ${logo ? 'hidden' : 'flex'}`}>
+                  <Shield className="h-8 w-8 sm:h-10 sm:w-10 opacity-60" />
+                </div>
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
@@ -714,7 +711,7 @@ export default function TeamDetails() {
                   </p>
                 </div>
                 <h1
-                  className="mt-1 truncate font-display text-3xl font-bold sm:text-4xl"
+                  className="mt-1 break-words font-display text-2xl font-bold leading-tight sm:text-4xl"
                   style={{ color: onPrimary }}
                 >
                   {name}
@@ -739,7 +736,7 @@ export default function TeamDetails() {
                 <button
                   onClick={follow}
                   disabled={busy}
-                  className="inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60"
+                  className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60 sm:w-auto"
                   style={{
                     background: onPrimary === '#ffffff' ? 'rgba(6,7,10,.85)' : 'rgba(255,255,255,.92)',
                     color: primary,
@@ -770,8 +767,6 @@ export default function TeamDetails() {
             ['Country', country],
             ['League', leagueName],
             ['Season', latestSeason],
-            ['Gender', details.gender],
-            ['Team ID', details.id || id],
           ]
             .filter(([, v]) => v !== '' && v != null && v !== '—')
             .map(([k, v]) => (

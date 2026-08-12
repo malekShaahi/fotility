@@ -1,7 +1,7 @@
-import { useEffect, useState, useCallback, useRef, memo } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, Clock } from "lucide-react";
+import { ChevronLeft, Clock, ChevronRight, Loader2 } from "lucide-react";
 import { api } from "@/services/api";
 import useMatchSocket from "@/hooks/useMatchSocket";
 import { mapMatchDetail } from "@/services/matchDetailMapper";
@@ -17,17 +17,33 @@ import FactsSection from "@/components/match/FactsSection";
 import FactGroup from "@/components/match/FactGroup";
 import LiveMatchCard from "@/components/match/LiveMatchCard";
 import GlassCard from "@/components/ui/GlassCard";
-
-// const POLL_INTERVAL = 15000;
+import { useAuth } from "@/context/AuthContext";
+import useGamification from "@/hooks/useGamification";
 
 export default function MatchDetails() {
   const { id } = useParams();
   const matchId = Number(id);
+  const { loggedIn } = useAuth();
+  const { reportActivity } = useGamification();
   const [tab, setTab] = useState("Overview");
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  // const timerRef = useRef(null);
+
+  // H2H pagination state
+  const [h2hPage, setH2hPage] = useState(1);
+  const [h2hLoading, setH2hLoading] = useState(false);
+  const [h2hData, setH2hData] = useState(null);
+  const [h2hMeta, setH2hMeta] = useState(null);
+  const h2hRequestedRef = useRef(false);
+
+  // Report match_view activity once per visit
+  const activityReported = useRef(false);
+  useEffect(() => {
+    if (!loggedIn || !matchId || activityReported.current) return;
+    activityReported.current = true;
+    reportActivity({ type: 'match_view', targetId: matchId }).catch(() => {});
+  }, [loggedIn, matchId, reportActivity]);
 
   const fetchDetail = useCallback((mid) => {
     api
@@ -41,62 +57,67 @@ export default function MatchDetails() {
       .finally(() => setLoading(false));
   }, []);
 
+  // Fetch paginated H2H data
+  const fetchH2H = useCallback((mid, page) => {
+    setH2hLoading(true);
+    api.getMatchH2H(mid, { page, limit: 10 })
+      .then((res) => {
+        // Try to use server-mapped H2H data if available
+        const content = res?.MatchDetailData?.content || res?.content || res?.data;
+        if (content?.h2h) {
+          const mapped = mapMatchDetail(res);
+          if (mapped?.h2h) {
+            setH2hData(mapped.h2h);
+          }
+        }
+        // Extract pagination metadata from response
+        const meta = res?.pagination || res?.meta || res?.data?.pagination || null;
+        setH2hMeta(meta);
+      })
+      .catch(() => {
+        // Fallback: use embedded H2H from match detail
+        setH2hData(null);
+      })
+      .finally(() => setH2hLoading(false));
+  }, []);
+
   // Initial load + id change
   useEffect(() => {
     setTab("Overview");
     setDetail(null);
     setError(false);
     setLoading(true);
+    setH2hData(null);
+    setH2hMeta(null);
+    setH2hPage(1);
+    h2hRequestedRef.current = false;
+    activityReported.current = false;
     fetchDetail(matchId);
   }, [matchId, fetchDetail]);
 
+  // Fetch H2H paginated data when H2H tab is activated
+  useEffect(() => {
+    if (tab !== "H2H" || !matchId) return;
+    if (!h2hRequestedRef.current) {
+      h2hRequestedRef.current = true;
+      fetchH2H(matchId, h2hPage);
+    }
+  }, [tab, matchId, h2hPage, fetchH2H]);
+
   useMatchSocket(matchId, (data) => {
     const mapped = mapMatchDetail(data);
-
-    // console.log("MAPPED DATA:", mapped);
-
     if (mapped) {
       setDetail(mapped);
       setLoading(false);
     }
   });
 
-  // Auto-refresh polling while match is live
-  // useEffect(() => {
-  //   if (loading || error) return;
-  //   const isLive =
-  //     detail?.header?.status?.started &&
-  //     !detail?.header?.status?.finished &&
-  //     !detail?.header?.status?.cancelled;
-  //   if (!isLive) return;
-
-  //   const tick = () => {
-  //     api
-  //       .getMatchDetail(matchId)
-  //       .then((res) => {
-  //         const mapped = mapMatchDetail(res);
-  //         if (mapped) {
-  //           setDetail(mapped);
-  //           if (mapped.header?.status?.finished) {
-  //             clearInterval(timerRef.current);
-  //           }
-  //         }
-  //       })
-  //       .catch(() => {
-  //         /* silent */
-  //       });
-  //   };
-
-  //   timerRef.current = setInterval(tick, POLL_INTERVAL);
-  //   return () => clearInterval(timerRef.current);
-  // }, [
-  //   matchId,
-  //   loading,
-  //   error,
-  //   detail?.header?.status?.started,
-  //   detail?.header?.status?.finished,
-  //   detail?.header?.status?.cancelled,
-  // ]);
+  const h2hPrev = () => setH2hPage((p) => Math.max(1, p - 1));
+  const h2hNext = () => setH2hPage((p) => p + 1);
+  const h2hHasPrev = h2hPage > 1;
+  const h2hHasNext = h2hMeta
+    ? (h2hMeta.hasNextPage ?? (h2hMeta.page < h2hMeta.totalPages))
+    : (h2hData?.matches?.length >= 10);
 
   if (loading) {
     return (
@@ -136,7 +157,7 @@ export default function MatchDetails() {
   const playerRatings = detail?.playerRatings ?? null;
   const momentum = detail?.momentum ?? null;
   const prediction = detail?.prediction ?? null;
-  const h2h = detail?.h2h ?? null;
+  const h2h = h2hData || detail?.h2h || null;
   const facts = detail?.facts ?? null;
   const isLive = !!detail?.isLive;
 
@@ -214,7 +235,6 @@ export default function MatchDetails() {
 
           {tab === "Stats" && (
             <div className="match-details-sections space-y-4">
-              {/* Live Match card — appears first when the match is live */}
               <LiveMatchCard
                 facts={facts?.liveMatch}
                 eventFeed={facts?.eventFeed}
@@ -263,20 +283,53 @@ export default function MatchDetails() {
           {tab === "Facts" && <FactsSection facts={facts} />}
 
           {tab === "H2H" && (
-            <HeadToHead
-              data={h2h}
-              homeTeam={{ id: header?.home?.id, name: header?.home?.name }}
-              awayTeam={{ id: header?.away?.id, name: header?.away?.name }}
-            />
+            <div>
+              {h2hLoading && h2hPage > 1 ? (
+                <div className="flex items-center justify-center py-10 text-[var(--color-muted)]">
+                  <Loader2 className="w-5 h-5 animate-spin mr-2" />
+                  <span className="text-sm">Loading...</span>
+                </div>
+              ) : (
+                <HeadToHead
+                  data={h2h}
+                  homeTeam={{ id: header?.home?.id, name: header?.home?.name }}
+                  awayTeam={{ id: header?.away?.id, name: header?.away?.name }}
+                />
+              )}
+              {/* H2H Pagination Controls */}
+              {(h2hData?.matches?.length > 0 || h2hMeta) && (
+                <div className="flex items-center justify-between mt-4">
+                  <button
+                    onClick={h2hPrev}
+                    disabled={!h2hHasPrev || h2hLoading}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.04] px-3.5 py-2 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/[.08]"
+                  >
+                    <ChevronLeft className="w-4 h-4" /> Previous
+                  </button>
+                  {h2hMeta && (
+                    <span className="text-xs text-[var(--color-muted-dim)]">
+                      Page {h2hMeta.page ?? h2hPage}{h2hMeta.totalPages ? ` / ${h2hMeta.totalPages}` : ''}
+                    </span>
+                  )}
+                  <button
+                    onClick={h2hNext}
+                    disabled={!h2hHasNext || h2hLoading}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.04] px-3.5 py-2 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/[.08]"
+                  >
+                    Next <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+            </div>
           )}
         </motion.div>
       </AnimatePresence>
 
-      <div className="match-details-footer mt-5 text-center text-[11px] font-mono text-[var(--color-muted-dim)]">
-        {general?.round ?? ""}
-        {general?.round && general?.matchId != null ? " · " : ""}Match #
-        {general?.matchId ?? "—"}
-      </div>
+      {general?.round && (
+        <div className="match-details-footer mt-5 text-center text-[11px] font-mono text-[var(--color-muted-dim)]">
+          {general.round}
+        </div>
+      )}
     </div>
   );
 }

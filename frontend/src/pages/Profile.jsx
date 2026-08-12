@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Activity, Pencil, LogOut, Monitor, RefreshCw,
+  Activity, LogOut, Monitor, RefreshCw,
   Shield, Trash2, User, Mail, Lock, Sun, Moon, SlidersHorizontal,
   Info, KeyRound, Check, ChevronRight, Settings, Users, Home,
 } from 'lucide-react'
@@ -259,13 +259,6 @@ export default function Profile() {
               )}
               <button
                 type="button"
-                onClick={() => setActiveSection(activeSection === 'profile' ? null : 'profile')}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold transition hover:bg-white/10"
-              >
-                <Pencil className="h-4 w-4" /> Edit profile
-              </button>
-              <button
-                type="button"
                 onClick={() => setLogoutOpen(true)}
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-red-300 transition hover:bg-red-500/10"
               >
@@ -417,39 +410,7 @@ export default function Profile() {
         <div className="space-y-2">
           <SettingsItem
             icon={User}
-            label="Edit Profile"
-            description="Update your display name and contact email"
-            onClick={() => setActiveSection(activeSection === 'profile' ? null : 'profile')}
-            right={activeSection === 'profile' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
-          />
-          <AnimatePresence>
-            {activeSection === 'profile' && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.25 }}
-                className="overflow-hidden"
-              >
-                <InlineForm
-                  title="Account details"
-                  description="Keep your contact information up to date."
-                  onSubmit={async (form) => {
-                    const data = await api.updateMe({ name: form.get('name'), email: form.get('email') })
-                    setUser(data?.user || data?.data?.user || data?.data || user)
-                    return 'Profile updated.'
-                  }}
-                >
-                  <Field label="Name" name="name" defaultValue={user?.name || user?.username || ''} />
-                  <Field label="Email" name="email" type="email" defaultValue={user?.email || ''} />
-                </InlineForm>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <SettingsItem
-            icon={Mail}
-            label="Change Username"
+            label="Edit Username"
             description={userUsername(user) ? `Current: ${userUsername(user)}` : 'Set a unique username'}
             onClick={() => setActiveSection(activeSection === 'username' ? null : 'username')}
             right={activeSection === 'username' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
@@ -672,17 +633,17 @@ export default function Profile() {
       </GlassCard>
 
       {/* ===== ACCOUNT ACTIONS ===== */}
-      <GlassCard className="flex flex-wrap items-center justify-between gap-4 border border-red-500/15 p-5 sm:p-6" tilt={false}>
-        <div>
-          <h2 className="font-semibold">Account actions</h2>
+      <GlassCard className="border border-red-500/15 p-5 sm:p-6" tilt={false}>
+        <div className="mb-4">
+          <h2 className="font-display text-lg font-semibold">Account actions</h2>
           <p className="mt-1 text-sm text-[var(--color-muted)]">Sign out here, or permanently remove your account.</p>
         </div>
-        <div className="flex gap-2">
-          <button onClick={() => setLogoutOpen(true)} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm font-semibold transition-colors hover:bg-white/10">
-            <LogOut /> Log out
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <button onClick={() => setLogoutOpen(true)} className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold transition-colors hover:bg-white/10 sm:w-auto">
+            <LogOut className="h-4 w-4" /> Log out
           </button>
-          <button onClick={() => { setDeleteError(''); setDeleteOpen(true) }} className="inline-flex items-center gap-2 rounded-xl bg-red-500/12 px-3.5 py-2.5 text-sm font-medium text-red-300 hover:bg-red-500/20">
-            <Trash2 /> Delete
+          <button onClick={() => { setDeleteError(''); setDeleteOpen(true) }} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-red-500/12 px-4 py-3 text-sm font-medium text-red-300 transition-colors hover:bg-red-500/20 sm:w-auto">
+            <Trash2 className="h-4 w-4" /> Delete account
           </button>
         </div>
       </GlassCard>

@@ -354,17 +354,6 @@ export default function Search() {
         </GlassCard>
       )}
 
-      {/* Initial state — no query yet or too short */}
-      {!loading && !error && (!q || q.trim().length < MIN_QUERY_LENGTH) && !totalShown && (
-        <GlassCard className="p-10 text-center" tilt={false}>
-          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-emerald-500/[.08] text-[var(--color-emerald)]">
-            <SearchIcon className="text-2xl" />
-          </div>
-          <p className="text-sm font-medium">{q.trim().length > 0 ? `Type at least ${MIN_QUERY_LENGTH} characters` : 'Start typing to search'}</p>
-          <p className="mt-1 text-xs text-[var(--color-muted)]">Players, teams, matches and leagues will appear here.</p>
-        </GlassCard>
-      )}
-
       {/* Results */}
       {!loading && !error && (
         <div className="space-y-6">

@@ -8,6 +8,7 @@ import {
   Loader,
 } from 'lucide-react'
 import GlassCard from '@/components/ui/GlassCard'
+import TeamLogo from '@/components/ui/TeamLogo'
 import MarketValueChart from '@/components/player/MarketValueChart'
 import { api } from '@/services/api'
 import { useAuth } from '@/context/AuthContext'
@@ -540,6 +541,8 @@ export default function PlayerDetails() {
   const seniorSeasons = seniorCareer.seasonEntries || []
 
   const teamName = player?.primaryTeam?.teamName || first(player, 'teamName') || player?.team?.name || ''
+  const teamId = player?.primaryTeam?.teamId || player?.primaryTeam?.id || player?.teamId || player?.team?.id || ''
+  const teamLogo = teamId ? `https://images.fotmob.com/image_resources/logo/teamlogo/${teamId}.png` : (player?.primaryTeam?.teamLogo || '')
   const onLoan = player?.primaryTeam?.onLoan
 
   if (loading) return <Skeleton />
@@ -595,16 +598,16 @@ export default function PlayerDetails() {
                 backgroundImage: `radial-gradient(circle at 20% 50%, ${awayAlt}55 0%, transparent 40%)`,
               }}
             />
-            <div className="relative flex flex-wrap items-center gap-5">
+            <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
               <div
                 className="shrink-0 overflow-hidden rounded-2xl bg-white/10 shadow-xl ring-2"
                 style={{ '--tw-ring-color': 'rgba(255,255,255,.4)' }}
               >
                 {image ? (
-                  <img src={image} alt={name} className="h-24 w-24 object-cover sm:h-28 sm:w-28" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                  <img src={image} alt={name} className="h-16 w-16 object-cover sm:h-28 sm:w-28" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                 ) : null}
                 {!image && (
-                  <span className="grid h-24 w-24 place-items-center text-3xl text-white/80 sm:h-28 sm:w-28">
+                  <span className="grid h-16 w-16 place-items-center text-2xl text-white/80 sm:h-28 sm:w-28 sm:text-3xl">
                     <User />
                   </span>
                 )}
@@ -630,7 +633,7 @@ export default function PlayerDetails() {
                   )}
                 </div>
                 <h1
-                  className="mt-1 truncate font-display text-3xl font-bold sm:text-4xl"
+                  className="mt-1 break-words font-display text-2xl font-bold leading-tight sm:text-4xl"
                   style={{ color: onPrimary }}
                 >
                   {name}
@@ -648,7 +651,7 @@ export default function PlayerDetails() {
                 <button
                   onClick={follow}
                   disabled={busy}
-                  className="inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60"
+                  className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60 sm:w-auto"
                   style={{
                     background: onPrimary === '#ffffff' ? 'rgba(6,7,10,.85)' : 'rgba(255,255,255,.92)',
                     color: primary,
@@ -679,14 +682,12 @@ export default function PlayerDetails() {
             ['Date of birth', birthDate ? formatDate(birthDate) : ''],
             ['Age', age],
             ['Country', country],
-            ['Gender', player?.gender],
             ['Height', height],
             ['Preferred foot', preferredFoot],
             ['Shirt number', shirt != null ? `#${shirt}` : ''],
             ['Status', player?.status],
             ['Captain', player?.isCaptain != null ? (player.isCaptain ? 'Yes' : 'No') : ''],
             ['Coach', player?.isCoach != null ? (player.isCoach ? 'Yes' : 'No') : ''],
-            ['Player ID', player?.id],
           ]
             .filter(([, v]) => v !== '' && v != null && v !== '—')
             .map(([k, v]) => (
@@ -703,12 +704,7 @@ export default function PlayerDetails() {
         <SectionCard icon={Home} title="Current Team" accent={primary}>
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              <span
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-xs font-bold"
-                style={{ background: `${primary}22`, color: primary }}
-              >
-                {teamName ? teamName.slice(0, 2).toUpperCase() : '—'}
-              </span>
+              <TeamLogo name={teamName} src={teamLogo} size={44} className="rounded-xl" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{teamName || '—'}</p>
                 <p className="text-xs text-[var(--color-muted)]">

@@ -71,8 +71,8 @@ async function request(path, { params, body, headers, auth = false, ...options }
 const protectedRequest = (path, options = {}) => request(path, { ...options, auth: true })
 export const api = {
   getLeagues: () => request('/leagues'), searchLeagues: (q) => request('/leagues/search', { params: { q } }),
-  getLeagueDetail: (id) => request(`/leagues/${id}`), getMatchesToday: () => request('/matches/today'),
-  getMatchesByDate: (date, signal) => request('/matches', { params: { date }, signal }), getLiveMatches: () => request('/matches/live'), getMatchDetail: (id) => request(`/matches/${id}`),
+  getLeagueDetail: (id, opts) => { const p = {}; if (opts?.page != null) p.page = opts.page; if (opts?.limit != null) p.limit = opts.limit; return request(`/leagues/${id}`, { params: Object.keys(p).length ? p : undefined }) }, getMatchesToday: () => request('/matches/today'),
+  getMatchesByDate: (date, signal) => request('/matches', { params: { date }, signal }), getLiveMatches: () => request('/matches/live'), getMatchDetail: (id) => request(`/matches/${id}`), getMatchH2H: (id, { page, limit } = {}) => request(`/matches/${id}/h2h`, { params: { page: page || 1, limit: limit || 10 } }),
   searchPlayers: (name, signal) => request('/search', { params: { name }, signal }),
   // Unified search — /search returns { status, players[], teams[], match[], league[] }
   // Teams come with { id, name, teamLogo } ready to use.
@@ -108,7 +108,7 @@ export const api = {
   getChallenges: (options) => protectedRequest('/challenges', options),
   getMyChallenges: (options) => protectedRequest('/me/challenges', options),
   reportActivity: (payload) => protectedRequest('/activity', { method: 'POST', body: payload }),
-  getUsers: () => protectedRequest('/users'), getUser: (id) => protectedRequest(`/users/${id}`), setUserBan: (id) => protectedRequest(`/users/${id}/ban`, { method: 'PATCH' }), banUser: (id) => protectedRequest(`/users/${id}/ban`, { method: 'PATCH' }),
+  getUsers: ({ page, limit } = {}) => protectedRequest('/users', { params: { page: page || 1, limit: limit || 10 } }), getUser: (id) => protectedRequest(`/users/${id}`), setUserBan: (id) => protectedRequest(`/users/${id}/ban`, { method: 'PATCH' }), banUser: (id) => protectedRequest(`/users/${id}/ban`, { method: 'PATCH' }),
   updateUser: (id, payload) => protectedRequest(`/users/${id}`, { method: 'PATCH', body: payload }), syncLeagues: () => protectedRequest('/sync/leagues'), syncLeagueDetails: () => protectedRequest('/sync/league/detail'), syncLeagueDetail: (id) => protectedRequest(`/sync/league/detail/${encodeURIComponent(id)}`), syncMatchDetails: () => protectedRequest('/sync/matches/detail'),
 }
 export default api
