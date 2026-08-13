@@ -21,7 +21,7 @@ export const processAvatar = async (file, userId) => {
     .rotate()
     .resize({ width: 400, height: 400, fit: "cover" })
     .webp({ quality: 80 })
-    .toFile(outPutPatch);
+    .toFile(outputPath);
 
   return {
     filename: `avatars/${fileName}`,
