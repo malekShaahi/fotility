@@ -2,13 +2,16 @@ import sharp from "sharp";
 import path from "path";
 import fs from "fs/promises";
 
+const UPLOADS_DIR = "/uploads";
+
 export const processAvatar = async (file, userId) => {
   // create unique file name
   const fileName = `${userId}.webp`;
   // difine file path for save images
-  const outPutPatch = path.join("uploads", "avatars", fileName);
+  const avatarsDir = path.join(UPLOADS_DIR, "avatars");
+  const outputPath = path.join(avatarsDir, fileName);
   // craete folder if not exsists
-  await fs.mkdir("uploads/avatars", {
+  await fs.mkdir(avatarsDir, {
     recursive: true,
   });
 
