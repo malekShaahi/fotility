@@ -119,11 +119,32 @@ export const getAllUser = async (req, res) => {
     return res.status(500).json({ status: "error", message: error.message });
   }
 };
-// Get Users With Id
+// Get Users With Id And Name
 export const getUser = async (req, res) => {
-  const { id } = req.params;
+  const { id, name } = req.body;
+
   try {
-    const user = await User.findById(id).select("-__v");
+    const conditions = [];
+
+    if (id) {
+      conditions.push({ _id: id });
+    }
+
+    if (name) {
+      conditions.push({ name });
+    }
+
+    if (!conditions.length)
+      return res.status(400).json({
+        status: 400,
+        message: "Please provide id or name",
+      });
+
+    const user = await User.findOne({
+      $or: conditions,
+    })
+      .select("name email sessions")
+      .lean();
 
     if (!user)
       return res
