@@ -57,16 +57,13 @@ route.patch(
 
 // admin routes
 
-route.get(
-  "/users",
-  isAuthicated,
-  authorize("admin"),
-  userController.getAllUser,
-);
+route
+  .route("/users")
+  .post(isAuthicated, authorize("admin"), userController.getUser)
+  .get(isAuthicated, authorize("admin"), userController.getAllUser);
 
 route
   .route("/users/:id")
-  .get(isAuthicated, authorize("admin"), userController.getUser)
   .patch(isAuthicated, authorize("admin"), userController.updateUserWithId);
 
 // Ban User
