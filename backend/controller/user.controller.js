@@ -14,7 +14,7 @@ export const getMe = async (req, res) => {
 
     // find the user
     const user = await User.findById(userId._id)
-      .select("email name players role status teams userPic xp level")
+      .select("email name players role status teams userPic xp level createdAt")
       .populate("players", "name playerIcon id")
       .populate("teams", "name primaryLeagueName id");
 
@@ -99,7 +99,7 @@ export const deleteMe = async (req, res) => {
 
 // Get All Users
 export const getAllUser = async (req, res) => {
-  const { page, limit } = req.query();
+  const { page, limit } = req.query;
   try {
     const user = await User.find({
       status: { $in: ["active", "banned"] },
