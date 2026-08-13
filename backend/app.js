@@ -56,8 +56,8 @@ app.use(cors(corsOptions));
 
 // upload images
 
-app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
-
+// app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
+app.use("/uploads", express.static("/uploads"));
 // Difine simple route
 
 app.use("/api/v1/", leaguesRoute);
