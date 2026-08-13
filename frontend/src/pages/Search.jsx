@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   CircleAlert, Calendar, Search as SearchIcon, User, Grid3x3, X,
-  ChevronRight, Home,
+  ChevronRight, ChevronLeft, Home,
 } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '@/services/api'
@@ -266,6 +266,14 @@ export default function Search() {
 
   return (
     <div className="mx-auto max-w-3xl">
+      <button
+        type="button"
+        onClick={() => nav(-1)}
+        className="inline-flex items-center gap-1 text-sm text-[var(--color-muted)] hover:text-[var(--color-white)] mb-4 transition-colors"
+      >
+        <ChevronLeft className="w-4 h-4" /> Back
+      </button>
+
       <div className="mb-4">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Search</h1>
         <p className="mt-1 text-sm text-[var(--color-muted)]">Find players, teams, matches and leagues across the football universe.</p>

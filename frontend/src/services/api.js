@@ -108,7 +108,12 @@ export const api = {
   getChallenges: (options) => protectedRequest('/challenges', options),
   getMyChallenges: (options) => protectedRequest('/me/challenges', options),
   reportActivity: (payload) => protectedRequest('/activity', { method: 'POST', body: payload }),
-  getUsers: ({ page, limit } = {}) => protectedRequest('/users', { params: { page: page || 1, limit: limit || 10 } }), getUser: (id) => protectedRequest(`/users/${id}`), setUserBan: (id) => protectedRequest(`/users/${id}/ban`, { method: 'PATCH' }), banUser: (id) => protectedRequest(`/users/${id}/ban`, { method: 'PATCH' }),
+  // Browse users with pagination (kept for the "Load users" button).
+  getUsers: ({ page, limit } = {}) => protectedRequest('/users', { params: { page: page || 1, limit: limit || 10 } }),
+  // Admin search: POST /users with { name, id } — only one field is required.
+  // The backend returns users matching the supplied name and/or id.
+  searchUsers: (payload = {}) => protectedRequest('/users', { method: 'POST', body: payload }),
+  getUser: (id) => protectedRequest(`/users/${id}`), setUserBan: (id) => protectedRequest(`/users/${id}/ban`, { method: 'PATCH' }), banUser: (id) => protectedRequest(`/users/${id}/ban`, { method: 'PATCH' }),
   updateUser: (id, payload) => protectedRequest(`/users/${id}`, { method: 'PATCH', body: payload }), syncLeagues: () => protectedRequest('/sync/leagues'), syncLeagueDetails: () => protectedRequest('/sync/league/detail'), syncLeagueDetail: (id) => protectedRequest(`/sync/league/detail/${encodeURIComponent(id)}`), syncMatchDetails: () => protectedRequest('/sync/matches/detail'),
 }
 export default api

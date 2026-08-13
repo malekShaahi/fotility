@@ -150,7 +150,6 @@ export default function MatchDetails() {
   if (!detail) return null;
 
   const header = detail?.header ?? { home: {}, away: {}, status: {} };
-  const general = detail?.general ?? {};
   const stats = detail?.stats ?? [];
   const events = detail?.events ?? [];
   const lineups = detail?.lineups ?? null;
@@ -324,12 +323,6 @@ export default function MatchDetails() {
           )}
         </motion.div>
       </AnimatePresence>
-
-      {general?.round && (
-        <div className="match-details-footer mt-5 text-center text-[11px] font-mono text-[var(--color-muted-dim)]">
-          {general.round}
-        </div>
-      )}
     </div>
   );
 }

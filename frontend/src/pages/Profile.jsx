@@ -592,8 +592,8 @@ export default function Profile() {
               <p className="text-xs text-[var(--color-muted)]">Review devices that can access your account.</p>
             </div>
           </div>
-          <button onClick={loadSessions} disabled={sessionsLoading} className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-2 text-sm text-[var(--color-emerald)] transition hover:bg-white/10">
-            <RefreshCw className={sessionsLoading ? 'animate-spin' : ''} /> Refresh
+          <button onClick={loadSessions} disabled={sessionsLoading} className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-2 text-sm text-[var(--color-emerald)] transition hover:bg-white/10 disabled:opacity-60 disabled:cursor-not-allowed">
+            <RefreshCw /> Refresh
           </button>
         </div>
         {sessionsError && <Notice error={sessionsError} />}

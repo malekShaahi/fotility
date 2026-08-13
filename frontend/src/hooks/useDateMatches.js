@@ -5,6 +5,10 @@ import { mapMatch } from '@/services/mappers'
 /**
  * Loads one calendar day's matches at a time. Successful dates are retained
  * for the lifetime of the page; changing dates cancels the previous request.
+ *
+ * `selectDate` flips `isLoading` to true synchronously (when the target date
+ * is not yet cached) so that the very first render after a date change shows
+ * skeletons instead of briefly flashing the previous date's match cards.
  */
 export default function useDateMatches(initialDate) {
   const cacheRef = useRef(new Map())
@@ -16,9 +20,23 @@ export default function useDateMatches(initialDate) {
   const [reloadKey, setReloadKey] = useState(0)
 
   const selectDate = useCallback((date) => {
-    if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      setSelectedDate(date)
-    }
+    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return
+    setSelectedDate((current) => {
+      if (current === date) return current
+      // Cache hit → matches will be filled by the effect; no skeleton needed.
+      // Cache miss → go straight to loading so the previous date's cards
+      // never get a chance to render for the new date.
+      if (cacheRef.current.has(date)) {
+        setMatches(cacheRef.current.get(date))
+        setError(null)
+        setIsLoading(false)
+      } else {
+        setMatches([])
+        setError(null)
+        setIsLoading(true)
+      }
+      return date
+    })
   }, [])
 
   const retry = useCallback(() => setReloadKey((key) => key + 1), [])
