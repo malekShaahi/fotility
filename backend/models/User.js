@@ -19,7 +19,7 @@ const userSchema = new mongoose.Schema(
       minLength: [6, "Your password is less than 6 characters long."],
       select: false,
     },
-    colors: {
+    theme: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Theme",
     },
