@@ -11,5 +11,13 @@ route.post(
   authorize("admin"),
   themeController.addTheme,
 );
+route.get("/themes", isAuthicated, themeController.getAllThems);
+
+route.delete(
+  "/themes/:name/delete",
+  isAuthicated,
+  authorize("admin"),
+  themeController.deleteTheme,
+);
 
 export default route;
