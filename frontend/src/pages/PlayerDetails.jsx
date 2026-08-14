@@ -105,7 +105,7 @@ function SectionCard({ icon: Icon, title, action, children, accent }) {
             <span
               className="grid h-7 w-7 place-items-center rounded-lg"
               style={{
-                background: accent ? `${accent}1a` : 'rgba(18,226,154,.08)',
+                background: accent ? `${accent}1a` : 'var(--color-primary-a8)',
                 color: accent || 'var(--color-emerald)',
               }}
             >
@@ -207,7 +207,7 @@ function PlayerStatsChart({ stats, accent }) {
             <svg
               viewBox={`0 0 ${radarSize} ${radarSize}`}
               className="w-full h-full"
-              style={{ filter: 'drop-shadow(0 0 24px rgba(18,226,154,0.08))' }}
+              style={{ filter: 'drop-shadow(0 0 24px var(--color-primary-a8))' }}
             >
               {/* Grid rings */}
               {rings.map((r) => {

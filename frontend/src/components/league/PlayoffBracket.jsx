@@ -184,9 +184,9 @@ export default function PlayoffBracket({ playoffs = [] }) {
           <div
             className="rounded-xl px-1 py-1"
             style={{
-              background: 'rgba(18,226,154,0.08)',
-              border: '1px solid rgba(18,226,154,0.3)',
-              boxShadow: '0 0 0 4px rgba(18,226,154,0.04)',
+              background: 'var(--color-primary-a8)',
+              border: '1px solid var(--color-primary-a30)',
+              boxShadow: '0 0 0 4px var(--color-primary-a4)',
             }}
           >
             <BracketMatch match={finalMatch} label="Final" />

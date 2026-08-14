@@ -72,7 +72,7 @@ export default class ErrorBoundary extends Component {
                 alignItems: 'center',
                 justifyContent: 'center',
                 background:
-                  'linear-gradient(135deg, rgba(18,226,154,0.18), rgba(255,77,77,0.18))',
+                  'linear-gradient(135deg, var(--color-primary-a18), rgba(255,77,77,0.18))',
                 border: '1px solid rgba(255,255,255,0.08)',
                 fontSize: 26,
               }}

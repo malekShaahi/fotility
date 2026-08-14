@@ -49,7 +49,7 @@ export default function GamificationSection() {
   return (
     <GlassCard className="p-5 sm:p-6" tilt={false}>
       <div className="mb-4 flex items-center gap-2">
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-[rgba(18,226,154,.1)] text-[var(--color-emerald)]">
+        <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--color-primary-a10)] text-[var(--color-emerald)]">
           <Trophy className="h-4 w-4" />
         </span>
         <h2 className="font-display text-lg font-semibold">Progress</h2>

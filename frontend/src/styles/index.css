@@ -37,6 +37,56 @@
 
 :root {
   color-scheme: dark;
+
+  /* ---- Primary (emerald) alpha variants ---- */
+  --color-primary-a4: rgba(18,226,154,0.04);
+  --color-primary-a8: rgba(18,226,154,0.08);
+  --color-primary-a10: rgba(18,226,154,0.10);
+  --color-primary-a12: rgba(18,226,154,0.12);
+  --color-primary-a13: rgba(18,226,154,0.13);
+  --color-primary-a14: rgba(18,226,154,0.14);
+  --color-primary-a15: rgba(18,226,154,0.15);
+  --color-primary-a16: rgba(18,226,154,0.16);
+  --color-primary-a17: rgba(18,226,154,0.17);
+  --color-primary-a18: rgba(18,226,154,0.18);
+  --color-primary-a20: rgba(18,226,154,0.20);
+  --color-primary-a22: rgba(18,226,154,0.22);
+  --color-primary-a25: rgba(18,226,154,0.25);
+  --color-primary-a28: rgba(18,226,154,0.28);
+  --color-primary-a30: rgba(18,226,154,0.30);
+  --color-primary-a32: rgba(18,226,154,0.32);
+  --color-primary-a35: rgba(18,226,154,0.35);
+  --color-primary-a36: rgba(18,226,154,0.36);
+  --color-primary-a40: rgba(18,226,154,0.40);
+  --color-primary-a45: rgba(18,226,154,0.45);
+  --color-primary-a50: rgba(18,226,154,0.50);
+  --color-primary-a55: rgba(18,226,154,0.55);
+
+  /* ---- Secondary (electric) alpha variants ---- */
+  --color-secondary-a10: rgba(62,123,250,0.10);
+  --color-secondary-a13: rgba(62,123,250,0.15);
+  --color-secondary-a14: rgba(62,123,250,0.15);
+  --color-secondary-a18: rgba(62,123,250,0.15);
+  --color-secondary-a20: rgba(62,123,250,0.20);
+  --color-secondary-a24: rgba(62,123,250,0.15);
+  --color-secondary-a25: rgba(62,123,250,0.15);
+  --color-secondary-a28: rgba(62,123,250,0.15);
+
+  /* ---- Accent (violet) alpha variants ---- */
+  --color-accent-a8: rgba(139,92,246,0.15);
+  --color-accent-a10: rgba(139,92,246,0.10);
+  --color-accent-a12: rgba(139,92,246,0.15);
+  --color-accent-a16: rgba(139,92,246,0.15);
+  --color-accent-a18: rgba(139,92,246,0.15);
+  --color-accent-a34: rgba(139,92,246,0.15);
+  --color-accent-a40: rgba(139,92,246,0.40);
+
+  /* ---- Danger (red) alpha variants ---- */
+  --color-danger-a12: rgba(255,92,114,0.15);
+  --color-danger-a15: rgba(255,92,114,0.15);
+  --color-danger-a18: rgba(255,92,114,0.15);
+  --color-danger-a25: rgba(255,92,114,0.15);
+  --color-danger-a55: rgba(255,92,114,0.15);
 }
 
 /* ---- Light mode: same materials, swapped colors ---- */
@@ -59,23 +109,73 @@
   --color-muted-dim: #838d9c;
   --color-red: #d93a54;
   --color-amber: #c9791a;
+
+  /* ---- Primary alpha (light) ---- */
+  --color-primary-a4: rgba(10,158,110,0.04);
+  --color-primary-a8: rgba(10,158,110,0.08);
+  --color-primary-a10: rgba(10,158,110,0.10);
+  --color-primary-a12: rgba(10,158,110,0.12);
+  --color-primary-a13: rgba(10,158,110,0.13);
+  --color-primary-a14: rgba(10,158,110,0.14);
+  --color-primary-a15: rgba(10,158,110,0.15);
+  --color-primary-a16: rgba(10,158,110,0.16);
+  --color-primary-a17: rgba(10,158,110,0.17);
+  --color-primary-a18: rgba(10,158,110,0.18);
+  --color-primary-a20: rgba(10,158,110,0.20);
+  --color-primary-a22: rgba(10,158,110,0.22);
+  --color-primary-a25: rgba(10,158,110,0.25);
+  --color-primary-a28: rgba(10,158,110,0.28);
+  --color-primary-a30: rgba(10,158,110,0.30);
+  --color-primary-a32: rgba(10,158,110,0.32);
+  --color-primary-a35: rgba(10,158,110,0.35);
+  --color-primary-a36: rgba(10,158,110,0.36);
+  --color-primary-a40: rgba(10,158,110,0.40);
+  --color-primary-a45: rgba(10,158,110,0.45);
+  --color-primary-a50: rgba(10,158,110,0.50);
+  --color-primary-a55: rgba(10,158,110,0.55);
+
+  /* ---- Secondary alpha (light) ---- */
+  --color-secondary-a10: rgba(47,102,224,0.10);
+  --color-secondary-a13: rgba(47,102,224,0.13);
+  --color-secondary-a14: rgba(47,102,224,0.14);
+  --color-secondary-a18: rgba(47,102,224,0.18);
+  --color-secondary-a20: rgba(47,102,224,0.20);
+  --color-secondary-a24: rgba(47,102,224,0.24);
+  --color-secondary-a25: rgba(47,102,224,0.25);
+  --color-secondary-a28: rgba(47,102,224,0.28);
+
+  /* ---- Accent alpha (light) ---- */
+  --color-accent-a8: rgba(124,79,224,0.08);
+  --color-accent-a10: rgba(124,79,224,0.10);
+  --color-accent-a12: rgba(124,79,224,0.12);
+  --color-accent-a16: rgba(124,79,224,0.16);
+  --color-accent-a18: rgba(124,79,224,0.18);
+  --color-accent-a34: rgba(124,79,224,0.34);
+  --color-accent-a40: rgba(124,79,224,0.40);
+
+  /* ---- Danger alpha (light) ---- */
+  --color-danger-a12: rgba(217,58,84,0.12);
+  --color-danger-a15: rgba(217,58,84,0.15);
+  --color-danger-a18: rgba(217,58,84,0.18);
+  --color-danger-a25: rgba(217,58,84,0.25);
+  --color-danger-a55: rgba(217,58,84,0.55);
 }
 
 :root.light body::before {
   background:
     radial-gradient(
       60% 45% at 12% -8%,
-      rgba(10, 158, 110, 0.12),
+      var(--color-primary-a12),
       transparent 60%
     ),
     radial-gradient(
       55% 40% at 100% 0%,
-      rgba(47, 102, 224, 0.1),
+      var(--color-secondary-a10),
       transparent 60%
     ),
     radial-gradient(
       70% 50% at 50% 110%,
-      rgba(124, 79, 224, 0.08),
+      var(--color-accent-a8),
       transparent 60%
     );
 }
@@ -113,17 +213,17 @@ body::before {
   background:
     radial-gradient(
       60% 45% at 12% -8%,
-      rgba(18, 226, 154, 0.16),
+      var(--color-primary-a16),
       transparent 60%
     ),
     radial-gradient(
       55% 40% at 100% 0%,
-      rgba(62, 123, 250, 0.14),
+      var(--color-secondary-a14),
       transparent 60%
     ),
     radial-gradient(
       70% 50% at 50% 110%,
-      rgba(139, 92, 246, 0.1),
+      var(--color-accent-a10),
       transparent 60%
     );
 }
@@ -165,7 +265,7 @@ body::after {
 }
 
 ::selection {
-  background: rgba(18, 226, 154, 0.3);
+  background: var(--color-primary-a30);
 }
 
 :focus-visible {
@@ -212,9 +312,9 @@ body::after {
   border-radius: inherit;
   background: linear-gradient(
     135deg,
-    rgba(18, 226, 154, 0.55),
-    rgba(62, 123, 250, 0.25),
-    rgba(139, 92, 246, 0.4)
+    var(--color-primary-a55),
+    var(--color-secondary-a25),
+    var(--color-accent-a40)
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -275,7 +375,7 @@ body::after {
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(255, 92, 114, 0.55);
+    box-shadow: 0 0 0 0 var(--color-danger-a55);
   }
   70% {
     box-shadow: 0 0 0 9px rgba(255, 92, 114, 0);
@@ -726,7 +826,7 @@ input {
     pointer-events: none;
     background: radial-gradient(
       60% 60% at 50% 0%,
-      rgba(18, 226, 154, 0.1),
+      var(--color-primary-a10),
       transparent 70%
     );
     transition: opacity 0.25s ease;
@@ -753,12 +853,12 @@ input {
   }
 }
 .admin-btn {
-  border: 1px solid rgba(18, 226, 154, 0.28);
+  border: 1px solid var(--color-primary-a28);
   border-radius: 0.75rem;
   padding: 0.55rem 0.75rem;
   font-size: 0.875rem;
   color: var(--color-emerald);
-  background: rgba(18, 226, 154, 0.08);
+  background: var(--color-primary-a8);
 }
 .admin-btn:disabled {
   opacity: 0.5;
@@ -778,20 +878,20 @@ input {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  border: 1px solid rgba(18, 226, 154, 0.28);
+  border: 1px solid var(--color-primary-a28);
   border-radius: 0.75rem;
   padding: 0.6rem 0.8rem;
   font-size: 0.825rem;
   font-weight: 600;
   color: var(--color-emerald);
-  background: rgba(18, 226, 154, 0.08);
+  background: var(--color-primary-a8);
   transition:
     background 0.2s,
     border-color 0.2s;
 }
 .admin-btn:hover:not(:disabled) {
-  background: rgba(18, 226, 154, 0.15);
-  border-color: rgba(18, 226, 154, 0.45);
+  background: var(--color-primary-a15);
+  border-color: var(--color-primary-a45);
 }
 .admin-input {
   border: 1px solid rgba(255, 255, 255, 0.12);

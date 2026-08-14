@@ -24,7 +24,7 @@ function TeamLogo({ name, src, size = 28, className = '' }) {
           width: size,
           height: size,
           fontSize: size * 0.34,
-          background: 'linear-gradient(135deg, rgba(18,226,154,0.18), rgba(62,123,250,0.18))',
+          background: 'linear-gradient(135deg, var(--color-primary-a18), var(--color-secondary-a18))',
           color: 'var(--color-white)',
           border: '1px solid rgba(255,255,255,0.08)',
         }}

@@ -37,7 +37,7 @@ function ErrorState({ onRetry }) {
 function EmptyState() {
   return (
     <GlassCard className="p-8 text-center" tilt={false}>
-      <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[rgba(18,226,154,.1)]">
+      <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[var(--color-primary-a10)]">
         <Target className="h-5 w-5 text-[var(--color-emerald)]" />
       </div>
       <h3 className="mt-4 font-display text-lg font-semibold">No active challenges</h3>
@@ -96,7 +96,7 @@ export default function Challenges() {
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Profile
           </Link>
           <div className="flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[rgba(18,226,154,.1)] text-[var(--color-emerald)]">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--color-primary-a10)] text-[var(--color-emerald)]">
               <Trophy className="h-4 w-4" />
             </span>
             <div>
@@ -145,7 +145,7 @@ export default function Challenges() {
                     onClick={() => setTab('active')}
                     className={`flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                       tab === 'active'
-                        ? 'bg-[rgba(18,226,154,.12)] text-[var(--color-emerald)]'
+                        ? 'bg-[var(--color-primary-a12)] text-[var(--color-emerald)]'
                         : 'text-[var(--color-muted)] hover:bg-white/[.04]'
                     }`}
                   >
@@ -156,7 +156,7 @@ export default function Challenges() {
                     onClick={() => setTab('completed')}
                     className={`flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                       tab === 'completed'
-                        ? 'bg-[rgba(18,226,154,.12)] text-[var(--color-emerald)]'
+                        ? 'bg-[var(--color-primary-a12)] text-[var(--color-emerald)]'
                         : 'text-[var(--color-muted)] hover:bg-white/[.04]'
                     }`}
                   >
@@ -187,7 +187,7 @@ export default function Challenges() {
           {/* Tip card */}
           <GlassCard className="p-4 sm:p-5" tilt={false}>
             <div className="flex items-start gap-3">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[rgba(18,226,154,.08)] text-[var(--color-emerald)]">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--color-primary-a8)] text-[var(--color-emerald)]">
                 <Zap className="h-4 w-4" />
               </span>
               <div>

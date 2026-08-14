@@ -91,7 +91,7 @@ function CustomCalendar({ selectedDate, onDateChange, onClose }) {
               isSelected(day)
                 ? 'bg-[var(--color-emerald)] text-[#06070A] font-bold'
                 : isToday(day)
-                  ? 'bg-[rgba(18,226,154,.15)] text-[var(--color-emerald)] hover:bg-[rgba(18,226,154,.25)]'
+                  ? 'bg-[var(--color-primary-a15)] text-[var(--color-emerald)] hover:bg-[var(--color-primary-a25)]'
                   : 'text-[var(--color-white)] hover:bg-white/8'
             }`}
           >
@@ -102,7 +102,7 @@ function CustomCalendar({ selectedDate, onDateChange, onClose }) {
 
       <button
         onClick={goToday}
-        className="mt-3 w-full rounded-xl bg-[rgba(18,226,154,.1)] py-2 text-xs font-semibold text-[var(--color-emerald)] transition hover:bg-[rgba(18,226,154,.18)]"
+        className="mt-3 w-full rounded-xl bg-[var(--color-primary-a10)] py-2 text-xs font-semibold text-[var(--color-emerald)] transition hover:bg-[var(--color-primary-a18)]"
       >
         Go to today
       </button>
@@ -145,8 +145,8 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
           transition={{ duration: 0.18 }}
           className="min-w-0 flex-1 rounded-xl border px-3 py-2 text-center"
           style={{
-            background: 'rgba(18,226,154,0.12)',
-            borderColor: 'rgba(18,226,154,0.36)',
+            background: 'var(--color-primary-a12)',
+            borderColor: 'var(--color-primary-a36)',
             color: 'var(--color-emerald)',
           }}
           aria-live="polite"

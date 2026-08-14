@@ -14,6 +14,7 @@ import { Field, Notice, Submit } from '@/components/auth/AuthLayout'
 import ConfirmModal from '@/components/ui/ConfirmModal'
 import ProfileAvatar from '@/components/profile/ProfileAvatar'
 import GamificationSection from '@/components/profile/GamificationSection'
+import CustomThemeSelector from '@/components/profile/CustomThemeSelector'
 
 const userName = (user) => user?.name || user?.username || user?.email || 'Fan'
 const userUsername = (user) => user?.username || user?.name || ''
@@ -59,7 +60,7 @@ function SettingsItem({ icon: Icon, label, description, onClick, right, danger }
       className={`flex w-full items-center gap-3 rounded-xl border border-white/5 bg-white/[.03] px-3.5 py-3 text-left transition hover:bg-white/[.06] ${danger ? 'hover:border-red-500/20' : ''}`}
     >
       {Icon && (
-        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${danger ? 'bg-red-500/10 text-red-300' : 'bg-[rgba(18,226,154,.1)] text-[var(--color-emerald)]'}`}>
+        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${danger ? 'bg-red-500/10 text-red-300' : 'bg-[var(--color-primary-a10)] text-[var(--color-emerald)]'}`}>
           <Icon className="h-4 w-4" />
         </span>
       )}
@@ -90,7 +91,7 @@ function ThemeSelector() {
             onClick={() => setMode(opt.key)}
             className={`flex flex-col items-center gap-1.5 rounded-xl border px-3 py-3 transition ${
               active
-                ? 'border-[var(--color-emerald)]/40 bg-[rgba(18,226,154,.12)] text-[var(--color-emerald)]'
+                ? 'border-[var(--color-emerald)]/40 bg-[var(--color-primary-a12)] text-[var(--color-emerald)]'
                 : 'border-white/5 bg-white/[.02] text-[var(--color-muted)] hover:bg-white/[.05]'
             }`}
           >
@@ -195,7 +196,7 @@ export default function Profile() {
           className="relative h-24 sm:h-28 md:h-36"
           style={{
             background:
-              'linear-gradient(120deg, rgba(18,226,154,.4), rgba(62,123,250,.28) 45%, rgba(139,92,246,.34))',
+              'linear-gradient(120deg, var(--color-primary-a40), var(--color-secondary-a28) 45%, var(--color-accent-a34))',
           }}
         >
           <div
@@ -228,7 +229,7 @@ export default function Profile() {
               <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
                 <h2 className="truncate font-display text-xl font-semibold sm:text-2xl">{userName(user)}</h2>
                 {isVerified && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(18,226,154,.14)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-emerald)]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-primary-a14)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-emerald)]">
                     <Check className="h-3 w-3" /> Verified
                   </span>
                 )}
@@ -241,7 +242,7 @@ export default function Profile() {
               )}
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold capitalize md:justify-start">
                 <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">{user?.role || 'Member'}</span>
-                <span className={`rounded-full border px-3 py-1 ${status === 'active' ? 'border-[rgba(18,226,154,.25)] bg-[rgba(18,226,154,.1)] text-[var(--color-emerald)]' : status === 'banned' ? 'border-amber-500/25 bg-amber-500/10 text-amber-300' : 'border-red-500/25 bg-red-500/10 text-red-300'}`}>
+                <span className={`rounded-full border px-3 py-1 ${status === 'active' ? 'border-[var(--color-primary-a25)] bg-[var(--color-primary-a10)] text-[var(--color-emerald)]' : status === 'banned' ? 'border-amber-500/25 bg-amber-500/10 text-amber-300' : 'border-red-500/25 bg-red-500/10 text-red-300'}`}>
                   Status: {status}
                 </span>
               </div>
@@ -252,7 +253,7 @@ export default function Profile() {
               {isAdmin(user) && (
                 <Link
                   to="/admin"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(18,226,154,.32)] bg-[rgba(18,226,154,.1)] px-4 py-2.5 text-sm font-semibold text-[var(--color-emerald)] transition hover:bg-[rgba(18,226,154,.17)] md:hidden"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--color-primary-a32)] bg-[var(--color-primary-a10)] px-4 py-2.5 text-sm font-semibold text-[var(--color-emerald)] transition hover:bg-[var(--color-primary-a17)] md:hidden"
                 >
                   <Shield className="h-4 w-4" /> Admin panel
                 </Link>
@@ -283,7 +284,7 @@ export default function Profile() {
       <GlassCard className="p-5 sm:p-6" tilt={false}>
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[rgba(18,226,154,.1)] text-[var(--color-emerald)]">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--color-primary-a10)] text-[var(--color-emerald)]">
               <Users className="h-4 w-4" />
             </span>
             <div>
@@ -346,7 +347,7 @@ export default function Profile() {
       <GlassCard className="p-5 sm:p-6" tilt={false}>
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[rgba(62,123,250,.13)] text-[var(--color-electric)]">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--color-secondary-a13)] text-[var(--color-electric)]">
               <Home className="h-4 w-4" />
             </span>
             <div>
@@ -540,6 +541,9 @@ export default function Profile() {
                   </div>
                   <p className="mb-3 text-xs text-[var(--color-muted)]">Choose how Fotility looks to you. System will match your OS setting.</p>
                   <ThemeSelector />
+                  <div className="mt-4 border-t border-white/5 pt-4">
+                    <CustomThemeSelector />
+                  </div>
                 </div>
               </motion.div>
             )}
@@ -584,7 +588,7 @@ export default function Profile() {
       <GlassCard className="p-5 sm:p-6" tilt={false}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[rgba(62,123,250,.13)] text-[var(--color-electric)]">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--color-secondary-a13)] text-[var(--color-electric)]">
               <Monitor />
             </span>
             <div>

@@ -38,7 +38,7 @@ function ScorePill({ score, result }) {
   }
   const bg =
     result === 'home'
-      ? 'rgba(18,226,154,0.15)'
+      ? 'var(--color-primary-a15)'
       : result === 'away'
         ? 'rgba(239,68,68,0.15)'
         : 'rgba(255,255,255,0.05)'
@@ -65,7 +65,7 @@ function FormBadge({ type }) {
   const isW = type === 'home'
   const isL = type === 'away'
   const label = isW ? 'W' : isL ? 'L' : 'D'
-  const bg = isW ? 'rgba(18,226,154,0.18)' : isL ? 'rgba(239,68,68,0.18)' : 'rgba(255,255,255,0.06)'
+  const bg = isW ? 'var(--color-primary-a18)' : isL ? 'rgba(239,68,68,0.18)' : 'rgba(255,255,255,0.06)'
   const color = isW ? 'var(--color-emerald)' : isL ? 'var(--color-red)' : 'var(--color-muted)'
 
   return (

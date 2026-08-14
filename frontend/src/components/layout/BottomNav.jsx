@@ -26,8 +26,8 @@ export default function BottomNav() {
                     layoutId="bottomnav-active"
                     className="absolute inset-x-1.5 inset-y-1 rounded-2xl -z-10"
                     style={{
-                      background: 'rgba(18,226,154,0.12)',
-                      border: '0.5px solid rgba(18,226,154,0.18)',
+                      background: 'var(--color-primary-a12)',
+                      border: '0.5px solid var(--color-primary-a18)',
                     }}
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                   />
@@ -36,7 +36,7 @@ export default function BottomNav() {
                   className="w-[20px] h-[20px]"
                   style={{
                     color: isActive ? 'var(--color-emerald)' : 'var(--color-muted)',
-                    filter: isActive ? 'drop-shadow(0 0 6px rgba(18,226,154,0.4))' : 'none',
+                    filter: isActive ? 'drop-shadow(0 0 6px var(--color-primary-a40))' : 'none',
                   }}
                 />
                 <span

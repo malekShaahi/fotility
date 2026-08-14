@@ -29,8 +29,8 @@ export default function Scoreboard({ detail }) {
           className="absolute inset-0"
           style={{
             background: isLive
-              ? 'radial-gradient(70% 60% at 20% 0%, rgba(255,92,114,0.15), transparent 60%), radial-gradient(60% 50% at 90% 20%, rgba(18,226,154,0.18), transparent 60%)'
-              : 'radial-gradient(70% 60% at 20% 0%, rgba(18,226,154,0.22), transparent 60%), radial-gradient(60% 50% at 90% 20%, rgba(62,123,250,0.20), transparent 60%)',
+              ? 'radial-gradient(70% 60% at 20% 0%, var(--color-danger-a15), transparent 60%), radial-gradient(60% 50% at 90% 20%, var(--color-primary-a18), transparent 60%)'
+              : 'radial-gradient(70% 60% at 20% 0%, var(--color-primary-a22), transparent 60%), radial-gradient(60% 50% at 90% 20%, var(--color-secondary-a20), transparent 60%)',
           }}
         />
       </div>

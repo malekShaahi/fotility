@@ -38,8 +38,8 @@ export default function TodaysMatches({ matches, title = 'Matches' }) {
               onClick={() => setActiveKey(d.key)}
               className="shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 hover:scale-105 active:scale-95"
               style={{
-                background: activeKey === d.key ? 'rgba(18,226,154,0.14)' : 'rgba(255,255,255,0.03)',
-                border: `1px solid ${activeKey === d.key ? 'rgba(18,226,154,0.35)' : 'rgba(255,255,255,0.07)'}`,
+                background: activeKey === d.key ? 'var(--color-primary-a14)' : 'rgba(255,255,255,0.03)',
+                border: `1px solid ${activeKey === d.key ? 'var(--color-primary-a35)' : 'rgba(255,255,255,0.07)'}`,
                 color: activeKey === d.key ? 'var(--color-emerald)' : 'var(--color-muted)',
               }}
             >

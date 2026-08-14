@@ -115,5 +115,10 @@ export const api = {
   searchUsers: (payload = {}) => protectedRequest('/users', { method: 'POST', body: payload }),
   getUser: (id) => protectedRequest(`/users/${id}`), setUserBan: (id) => protectedRequest(`/users/${id}/ban`, { method: 'PATCH' }), banUser: (id) => protectedRequest(`/users/${id}/ban`, { method: 'PATCH' }),
   updateUser: (id, payload) => protectedRequest(`/users/${id}`, { method: 'PATCH', body: payload }), syncLeagues: () => protectedRequest('/sync/leagues'), syncLeagueDetails: () => protectedRequest('/sync/league/detail'), syncLeagueDetail: (id) => protectedRequest(`/sync/league/detail/${encodeURIComponent(id)}`), syncMatchDetails: () => protectedRequest('/sync/matches/detail'),
+  // ── Theme management ──
+  getThemes: () => protectedRequest('/themes'),
+  createTheme: (payload) => protectedRequest('/theme/create', { method: 'POST', body: payload }),
+  deleteTheme: (name) => protectedRequest(`/themes/${encodeURIComponent(name)}/delete`, { method: 'DELETE' }),
+  activateTheme: (name) => protectedRequest(`/user/theme/${encodeURIComponent(name)}/active`, { method: 'PATCH' }),
 }
 export default api

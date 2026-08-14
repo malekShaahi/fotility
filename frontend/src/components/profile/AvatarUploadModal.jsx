@@ -181,13 +181,13 @@ export default function AvatarUploadModal({ open, onClose }) {
                     onDrop={handleDrop}
                     className={`group flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-10 text-center outline-none transition-all duration-300 ${
                       dragOver
-                        ? 'scale-[1.01] border-[var(--color-emerald)] bg-[rgba(18,226,154,.08)]'
-                        : 'border-white/15 bg-white/[.02] hover:border-[rgba(18,226,154,.4)] hover:bg-white/[.05]'
+                        ? 'scale-[1.01] border-[var(--color-emerald)] bg-[var(--color-primary-a8)]'
+                        : 'border-white/15 bg-white/[.02] hover:border-[var(--color-primary-a40)] hover:bg-white/[.05]'
                     }`}
                   >
                     <motion.span
                       whileHover={{ y: -3 }}
-                      className="grid h-14 w-14 place-items-center rounded-2xl bg-[rgba(18,226,154,.1)] text-[var(--color-emerald)] transition-transform duration-300 group-hover:scale-110"
+                      className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--color-primary-a10)] text-[var(--color-emerald)] transition-transform duration-300 group-hover:scale-110"
                     >
                       {dragOver ? <CloudUpload className="h-7 w-7" /> : <Image className="h-7 w-7" />}
                     </motion.span>

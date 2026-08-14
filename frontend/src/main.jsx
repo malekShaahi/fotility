@@ -6,6 +6,7 @@ import { BrowserRouter } from "react-router-dom";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import SocketProvider from "@/context/SocketProvider";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { CustomThemeProvider } from "@/context/CustomThemeContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { LevelUpProvider, useLevelUp } from "@/context/LevelUpContext";
 import LevelUpCelebration from "@/components/animations/LevelUpCelebration";
@@ -31,6 +32,7 @@ createRoot(document.getElementById("root")).render(
     <MotionConfig reducedMotion="user">
       <ErrorBoundary>
       <ThemeProvider>
+      <CustomThemeProvider>
         <AuthProvider>
         <SocketProvider>
           <LevelUpProvider>
@@ -40,6 +42,7 @@ createRoot(document.getElementById("root")).render(
           </LevelUpProvider>
         </SocketProvider>
         </AuthProvider>
+      </CustomThemeProvider>
       </ThemeProvider>
       </ErrorBoundary>
     </MotionConfig>

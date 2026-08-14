@@ -36,7 +36,7 @@ export default function LoadingScreen({ onDone }) {
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'radial-gradient(45% 35% at 50% 40%, rgba(18,226,154,0.14), transparent 65%)',
+                'radial-gradient(45% 35% at 50% 40%, var(--color-primary-a14), transparent 65%)',
             }}
           />
 
@@ -45,8 +45,8 @@ export default function LoadingScreen({ onDone }) {
             style={{
               width: 76,
               height: 76,
-              border: '1.5px solid rgba(18,226,154,0.4)',
-              boxShadow: '0 0 40px rgba(18,226,154,0.25)',
+              border: '1.5px solid var(--color-primary-a40)',
+              boxShadow: '0 0 40px var(--color-primary-a25)',
             }}
             animate={{ rotate: 360 }}
             transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}

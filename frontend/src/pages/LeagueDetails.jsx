@@ -146,8 +146,8 @@ export default function LeagueDetails() {
             onClick={() => setTab(t)}
             className="px-4 py-2 rounded-xl capitalize text-sm font-medium transition-all duration-200 hover:scale-105 active:scale-95"
             style={{
-              background: tab === t ? 'rgba(18,226,154,0.14)' : 'rgba(255,255,255,0.06)',
-              border: `1px solid ${tab === t ? 'rgba(18,226,154,0.35)' : 'transparent'}`,
+              background: tab === t ? 'var(--color-primary-a14)' : 'rgba(255,255,255,0.06)',
+              border: `1px solid ${tab === t ? 'var(--color-primary-a35)' : 'transparent'}`,
               color: tab === t ? 'var(--color-emerald)' : 'var(--color-muted)',
             }}
           >

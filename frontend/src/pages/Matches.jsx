@@ -165,7 +165,7 @@ export default function Matches() {
                 style={{
                   background: 'var(--color-emerald)',
                   color: '#06070A',
-                  boxShadow: '0 8px 24px rgba(18,226,154,0.2)',
+                  boxShadow: '0 8px 24px var(--color-primary-a20)',
                 }}
               >
                 Today

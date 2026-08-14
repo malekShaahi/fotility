@@ -24,7 +24,7 @@ export default function Sidebar() {
                     <motion.div
                       layoutId="sidebar-active"
                       className="absolute inset-0 rounded-2xl"
-                      style={{ background: 'rgba(18,226,154,0.14)', border: '1px solid rgba(18,226,154,0.3)' }}
+                      style={{ background: 'var(--color-primary-a14)', border: '1px solid var(--color-primary-a30)' }}
                       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                     />
                   )}

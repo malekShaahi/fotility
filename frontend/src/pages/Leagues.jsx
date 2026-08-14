@@ -55,10 +55,10 @@ export default function Leagues() {
                 <div className="flex flex-col items-center justify-center px-5 py-8 text-center gap-5">
                   {/* Icon container — centered, with glow */}
                   <div
-                    className="w-16 h-16 rounded-2xl flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_24px_rgba(18,226,154,0.15)]"
+                    className="w-16 h-16 rounded-2xl flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_24px_var(--color-primary-a15)]"
                     style={{
-                      background: 'linear-gradient(145deg, rgba(18,226,154,0.16), rgba(18,226,154,0.04))',
-                      border: '1px solid rgba(18,226,154,0.22)',
+                      background: 'linear-gradient(145deg, var(--color-primary-a16), var(--color-primary-a4))',
+                      border: '1px solid var(--color-primary-a22)',
                     }}
                   >
                     <Icon className="w-8 h-8" style={{ color: 'var(--color-emerald)' }} />

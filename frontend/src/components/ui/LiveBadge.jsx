@@ -21,11 +21,11 @@ export default function LiveBadge({ minute = '', size = 'sm' }) {
       }`}
       style={{
         background: hasDigit
-          ? 'rgba(255, 92, 114, 0.12)'
+          ? 'var(--color-danger-a12)'
           : 'rgba(255,255,255,0.06)',
         color: hasDigit ? 'var(--color-red)' : 'var(--color-muted)',
         border: hasDigit
-          ? '1px solid rgba(255, 92, 114, 0.25)'
+          ? '1px solid var(--color-danger-a25)'
           : '1px solid rgba(255,255,255,0.08)',
       }}
     >

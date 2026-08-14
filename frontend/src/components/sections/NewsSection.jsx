@@ -12,7 +12,7 @@ export default function NewsSection({ news }) {
             <GlassCard key={n?.id} tilt={false} className="p-4 flex items-center gap-4">
               <div
                 className="w-14 h-14 rounded-2xl shrink-0"
-                style={{ background: 'linear-gradient(135deg, rgba(18,226,154,0.16), rgba(139,92,246,0.16))' }}
+                style={{ background: 'linear-gradient(135deg, var(--color-primary-a16), var(--color-accent-a16))' }}
               />
               <div className="min-w-0">
                 {n?.tag && (

@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { api, clearAuthToken, getAuthToken } from '@/services/api'
+import { useCustomTheme } from '@/context/CustomThemeContext'
+
 const AuthContext = createContext(null)
 const extractUser = (data) => data?.user || data?.data?.user || data?.data || data
 const validUser = (value) => value && typeof value === 'object' && !Array.isArray(value)
@@ -20,29 +22,49 @@ const followedTeamIdsFrom = (user) => {
   return new Set(list.map((t) => t?.id ?? t?.teamId ?? t?._id).filter(Boolean))
 }
 
+/** Extract theme from user and apply via CSS variables */
+function applyThemeFromUser(user, loadFromUser) {
+  try { loadFromUser(user) } catch { /* non-critical */ }
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const { loadFromUser, clearTheme } = useCustomTheme()
+
   const refresh = useCallback(async () => {
     try {
       const next = extractUser(await api.me())
-      if (validUser(next)) { setUser(next); return next }
-      setUser(null); return null
+      if (validUser(next)) {
+        setUser(next)
+        applyThemeFromUser(next, loadFromUser)
+        return next
+      }
+      setUser(null)
+      clearTheme()
+      return null
     } catch (error) {
-      if (error.status === 401 || error.status === 403) { clearAuthToken(); setUser(null); return null }
+      if (error.status === 401 || error.status === 403) {
+        clearAuthToken()
+        setUser(null)
+        clearTheme()
+        return null
+      }
       throw error
     }
-  }, [])
+  }, [loadFromUser, clearTheme])
+
   useEffect(() => { refresh().catch(() => {}).finally(() => setLoading(false)) }, [refresh])
+
   const login = async (values) => {
     const data = await api.login(values)
-    // A token is already a successful authentication result. Do not relabel a later
-    // /me transport failure as bad credentials; refresh will populate the user when available.
     try { await refresh() } catch (error) { if (!getAuthToken()) throw error }
     return data
   }
   const register = (values) => api.register(values)
-  const logout = async () => { try { await api.logout() } finally { clearAuthToken(); setUser(null) } }
+  const logout = async () => {
+    try { await api.logout() } finally { clearAuthToken(); setUser(null); clearTheme() }
+  }
   const loggedIn = (!!user || !!getAuthToken()) && user?.status !== 'deleted'
   const followedPlayerIds = useMemo(() => followedIdsFrom(user), [user])
   const isPlayerFollowed = useCallback((playerId) => followedPlayerIds.has(Number(playerId) ?? playerId), [followedPlayerIds])

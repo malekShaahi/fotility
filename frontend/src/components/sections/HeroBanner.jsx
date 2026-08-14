@@ -57,7 +57,7 @@ export default function HeroBanner({ matches, loading }) {
     return (
       <div className="relative rounded-[28px] overflow-hidden mb-6 lg:mb-8" style={{ border: '1px solid rgba(255,255,255,0.07)' }}>
         <div className="absolute inset-0 bg-[var(--color-surface)]">
-          <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 60% at 15% 20%, rgba(18,226,154,0.28), transparent 60%)' }} />
+          <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 60% at 15% 20%, var(--color-primary-a28), transparent 60%)' }} />
         </div>
         <div className="relative z-10 p-6 lg:p-9 flex flex-col items-center gap-5 animate-pulse">
           <div className="h-6 w-28 rounded-full bg-white/5" />
@@ -110,13 +110,13 @@ export default function HeroBanner({ matches, loading }) {
             style={{
               background:
                 isLive
-                  ? 'radial-gradient(70% 60% at 15% 20%, rgba(255,92,114,0.18), transparent 60%), radial-gradient(60% 50% at 90% 10%, rgba(18,226,154,0.22), transparent 60%)'
-                  : 'radial-gradient(70% 60% at 15% 20%, rgba(18,226,154,0.28), transparent 60%), radial-gradient(60% 50% at 90% 10%, rgba(62,123,250,0.24), transparent 60%), radial-gradient(50% 50% at 50% 100%, rgba(139,92,246,0.18), transparent 60%)',
+                  ? 'radial-gradient(70% 60% at 15% 20%, var(--color-danger-a18), transparent 60%), radial-gradient(60% 50% at 90% 10%, var(--color-primary-a22), transparent 60%)'
+                  : 'radial-gradient(70% 60% at 15% 20%, var(--color-primary-a28), transparent 60%), radial-gradient(60% 50% at 90% 10%, var(--color-secondary-a24), transparent 60%), radial-gradient(50% 50% at 50% 100%, var(--color-accent-a18), transparent 60%)',
             }}
           />
           <motion.div
             className="absolute w-[380px] h-[380px] rounded-full blur-3xl"
-            style={{ background: isLive ? 'rgba(255,92,114,0.12)' : 'rgba(18,226,154,0.16)', top: '-10%', left: '-5%' }}
+            style={{ background: isLive ? 'var(--color-danger-a12)' : 'var(--color-primary-a16)', top: '-10%', left: '-5%' }}
             animate={{ x: [0, 40, 0], y: [0, 20, 0] }}
             transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
           />

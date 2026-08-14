@@ -104,7 +104,7 @@ export default function LevelUpCelebration({ event, onDismiss }) {
       <motion.div
         className="level-up-icon relative z-10"
         style={{
-          filter: 'drop-shadow(0 0 24px rgba(18,226,154,0.5)) drop-shadow(0 4px 12px rgba(0,0,0,0.5))',
+          filter: 'drop-shadow(0 0 24px var(--color-primary-a50)) drop-shadow(0 4px 12px rgba(0,0,0,0.5))',
           color: 'var(--color-emerald, #12e29a)',
         }}
         initial={{ y: -90, scale: 0.3, opacity: 0 }}
@@ -126,7 +126,7 @@ export default function LevelUpCelebration({ event, onDismiss }) {
                 fontSize: 'clamp(1.3rem, 6vw, 2rem)',
                 color: isSpecial ? 'var(--color-emerald, #12e29a)' : 'rgba(255,255,255,0.85)',
                 textShadow: isSpecial
-                  ? '0 0 16px var(--color-emerald, #12e29a), 0 0 32px rgba(18,226,154,0.3)'
+                  ? '0 0 16px var(--color-emerald, #12e29a), 0 0 32px var(--color-primary-a30)'
                   : 'none',
               }}
               initial={{ opacity: 0, scale: 0.3, y: 20 }}
