@@ -56,7 +56,7 @@ export const addTheme = async (req, res) => {
 
 export const getAllThems = async (req, res) => {
   try {
-    const themes = await Theme.find().select("themeName gradient").lean();
+    const themes = await Theme.find().select("themeName gradient -_id").lean();
 
     if (!themes.length)
       return res
