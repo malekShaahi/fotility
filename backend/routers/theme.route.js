@@ -8,7 +8,7 @@ const route = express.Router();
 route.post(
   "/theme/create",
   isAuthicated,
-  authorize["admin"],
+  authorize("admin"),
   themeController.addTheme,
 );
 
