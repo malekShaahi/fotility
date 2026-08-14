@@ -16,6 +16,7 @@ const themeSchema = new mongoose.Schema({
   surface: { type: String, required: true },
   surface2: { type: String, required: true },
   elevated: { type: String, required: true },
+  border: { type: String, required: true },
   primary: { type: String, required: true },
   secondary: { type: String, required: true },
   accent: { type: String, required: true },

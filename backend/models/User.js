@@ -20,17 +20,8 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
     colors: {
-      themeName: String,
-      background: String,
-      surface: String,
-      surface2: String,
-      elevated: String,
-      primary: String,
-      secondary: String,
-      accent: String,
-      highlight: String,
-      danger: String,
-      warning: String,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Theme",
     },
     players: [
       {
