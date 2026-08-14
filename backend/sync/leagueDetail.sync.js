@@ -78,7 +78,7 @@ const updateLeagueDetail = async (leagueId) => {
         );
       }
     }
-    // const io = getIO();
+    const io = getIO();
     start = performance.now();
     const liveMatches = await Match.find({
       started: true,
