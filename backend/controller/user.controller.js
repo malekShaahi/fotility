@@ -1,4 +1,5 @@
 import User from "../models/User.js";
+import Theme from "../models/Theme.js";
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { processAvatar } from "../services/image.service.js";
@@ -16,7 +17,8 @@ export const getMe = async (req, res) => {
     const user = await User.findById(userId._id)
       .select("email name players role status teams userPic xp level createdAt")
       .populate("players", "name playerIcon id")
-      .populate("teams", "name primaryLeagueName id");
+      .populate("teams", "name primaryLeagueName id")
+      .populate("theme", "-_id -__v");
 
     if (!user)
       return res
@@ -301,6 +303,51 @@ export const uploadImageProfile = async (req, res) => {
     return res.status(500).json({
       status: "error",
       message: "error in upload profile",
+    });
+  }
+};
+
+// change theme
+
+export const setActiveTheme = async (req, res) => {
+  try {
+    // 1 => get user body
+    const userId = req.user;
+    // 2 => get name of theme
+    const { name } = req.params;
+    // 3 => find the theme with name
+    const theme = await Theme.findOne({ themeName: name }).lean();
+
+    if (!theme)
+      return res
+        .status(404)
+        .json({ status: "fail", message: "Theme not found" });
+    // 4 => Removeing the pervious theme AND  5 => set to active new theme
+    const user = await User.findByIdAndUpdate(
+      userId._id,
+      {
+        $set: {
+          theme: theme._id,
+        },
+      },
+      { returnDocument: "after" },
+    );
+
+    if (!user)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "error to update user" });
+    // 6 => send response
+
+    return res
+      .status(200)
+      .json({ status: "success", message: "successful theme chanage" });
+  } catch (error) {
+    console.log(`Set theme error: ${error.message}`);
+
+    return res.status(500).json({
+      status: "error",
+      message: "Internal server error",
     });
   }
 };
