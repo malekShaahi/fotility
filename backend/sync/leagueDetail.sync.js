@@ -88,7 +88,7 @@ const updateLeagueDetail = async (leagueId) => {
     console.log(
       `find live matches: ${(performance.now() - start).toFixed(2)}ms`,
     );
-    // io.to("home-live").emit("live-match-update", liveMatches);
+    io.to("home-live").emit("live-match-update", liveMatches);
 
     start = performance.now();
 
