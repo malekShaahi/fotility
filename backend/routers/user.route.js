@@ -55,6 +55,15 @@ route.patch(
   userController.removeSession,
 );
 
+// set active theme
+
+route.patch(
+  "/user/theme/:name/active",
+  isAuthicated,
+  authorize("admin", "premium"),
+  userController.setActiveTheme,
+);
+
 // admin routes
 
 route
