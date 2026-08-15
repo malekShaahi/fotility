@@ -57,6 +57,8 @@ route.patch(
 
 // set active theme
 
+route.delete("/user/theme/remove", isAuthicated, userController.deleteTheme);
+
 route.patch(
   "/user/theme/:name/active",
   isAuthicated,
