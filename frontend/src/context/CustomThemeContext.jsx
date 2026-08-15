@@ -173,6 +173,14 @@ export function CustomThemeProvider({ children }) {
     return extractThemeFromUser(user)
   }, [])
 
+  /** Remove active theme — calls DELETE /user/theme/remove and reverts to default */
+  const removeActiveTheme = useCallback(async () => {
+    await api.removeActiveTheme()
+    clearCustomThemeFromDOM()
+    setCustomTheme(null)
+    setActiveThemeName(null)
+  }, [])
+
   useEffect(() => { initialized.current = true }, [])
 
   const value = {
@@ -182,6 +190,7 @@ export function CustomThemeProvider({ children }) {
     loadFromUser,
     clearTheme,
     activateTheme,
+    removeActiveTheme,
   }
 
   return <CustomThemeContext.Provider value={value}>{children}</CustomThemeContext.Provider>

@@ -120,5 +120,6 @@ export const api = {
   createTheme: (payload) => protectedRequest('/theme/create', { method: 'POST', body: payload }),
   deleteTheme: (name) => protectedRequest(`/themes/${encodeURIComponent(name)}/delete`, { method: 'DELETE' }),
   activateTheme: (name) => protectedRequest(`/user/theme/${encodeURIComponent(name)}/active`, { method: 'PATCH' }),
+  removeActiveTheme: () => protectedRequest('/user/theme/remove', { method: 'DELETE' }),
 }
 export default api

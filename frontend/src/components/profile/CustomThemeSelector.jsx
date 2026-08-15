@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Palette, RefreshCw, Check, X, Crown } from 'lucide-react'
+import { Palette, RefreshCw, Check, X, Crown, RotateCcw } from 'lucide-react'
 import { api } from '@/services/api'
 import { useAuth } from '@/context/AuthContext'
 import { useCustomTheme } from '@/context/CustomThemeContext'
@@ -105,11 +105,12 @@ function ThemeCircleCard({ theme, isActive, busy, canActivate, onActivate, onSho
 
 export default function CustomThemeSelector() {
   const { user, refresh } = useAuth()
-  const { activeThemeName, activateTheme, applyTheme } = useCustomTheme()
+  const { activeThemeName, activateTheme, applyTheme, removeActiveTheme } = useCustomTheme()
 
   const [themes, setThemes] = useState([])
   const [loading, setLoading] = useState(false)
   const [busy, setBusy] = useState('')
+  const [removing, setRemoving] = useState(false)
   const [error, setError] = useState('')
   const [premiumModalOpen, setPremiumModalOpen] = useState(false)
 
@@ -146,6 +147,19 @@ export default function CustomThemeSelector() {
     }
   }
 
+  const handleRemoveTheme = async () => {
+    setRemoving(true)
+    setError('')
+    try {
+      await removeActiveTheme()
+      await refresh()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setRemoving(false)
+    }
+  }
+
   return (
     <>
       <div className="rounded-2xl border border-white/5 bg-white/[.02] p-4">
@@ -154,13 +168,26 @@ export default function CustomThemeSelector() {
             <Palette className="text-[var(--color-violet)]" />
             <h3 className="font-display text-sm font-semibold">Custom Themes</h3>
           </div>
-          <button
-            onClick={loadThemes}
-            disabled={loading}
-            className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2.5 py-1.5 text-xs text-[var(--color-muted)] transition hover:bg-white/10 disabled:opacity-60"
-          >
-            <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
-          </button>
+          <div className="flex items-center gap-2">
+            {activeThemeName && (
+              <button
+                onClick={handleRemoveTheme}
+                disabled={removing}
+                className="inline-flex items-center gap-1 rounded-lg bg-red-500/8 px-2.5 py-1.5 text-xs text-red-300 transition hover:bg-red-500/15 disabled:opacity-60"
+                title="Remove active theme and return to default"
+              >
+                <RotateCcw className={`h-3 w-3 ${removing ? 'animate-spin' : ''}`} />
+                <span className="hidden sm:inline">Reset</span>
+              </button>
+            )}
+            <button
+              onClick={loadThemes}
+              disabled={loading}
+              className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2.5 py-1.5 text-xs text-[var(--color-muted)] transition hover:bg-white/10 disabled:opacity-60"
+            >
+              <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
         </div>
         <p className="mb-4 text-xs text-[var(--color-muted)]">
           {premium
