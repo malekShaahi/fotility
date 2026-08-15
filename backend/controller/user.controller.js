@@ -308,7 +308,6 @@ export const uploadImageProfile = async (req, res) => {
 };
 
 // change theme
-
 export const setActiveTheme = async (req, res) => {
   try {
     // 1 => get user body
@@ -338,10 +337,38 @@ export const setActiveTheme = async (req, res) => {
         .status(400)
         .json({ status: "fail", message: "error to update user" });
     // 6 => send response
-
     return res
       .status(200)
       .json({ status: "success", message: "successful theme chanage" });
+  } catch (error) {
+    console.log(`Set theme error: ${error.message}`);
+
+    return res.status(500).json({
+      status: "error",
+      message: "Internal server error",
+    });
+  }
+};
+
+// delete theme
+export const deleteTheme = async (req, res) => {
+  try {
+    const userObj = req.user;
+
+    const user = await User.findByIdAndUpdate(userObj._id, {
+      $set: {
+        theme: null,
+      },
+    });
+
+    if (!user)
+      return res
+        .status(400)
+        .json({ status: "fail", message: "error to update user" });
+
+    return res
+      .status(200)
+      .json({ status: "success", message: "successful removed theme" });
   } catch (error) {
     console.log(`Set theme error: ${error.message}`);
 
