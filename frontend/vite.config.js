@@ -21,6 +21,28 @@ export default defineConfig(({ mode }) => {
         '@': path.resolve(__dirname, './src'),
       },
     },
+    build: {
+      // Vite 6's default target (~Chrome 107+) is too new for the aging
+      // webviews this app needs to run on; ES2020 keeps coverage wide
+      // without bloating the output with downlevel helpers.
+      target: 'es2020',
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules')) {
+              if (
+                id.includes('react-dom') ||
+                id.includes('react/') ||
+                id.includes('react-router') ||
+                id.includes('scheduler')
+              ) {
+                return 'react-vendor'
+              }
+            }
+          },
+        },
+      },
+    },
     server: {
       proxy: { '/api': apiProxy },
       allowedHosts: ['.monkeycode-ai.live'],

@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Pencil } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { userAvatarUrl } from '@/services/user.service'
-import AvatarUploadModal from '@/components/profile/AvatarUploadModal'
+
+// The modal (and its animation/upload machinery) is only needed once the
+// user taps the pencil — never pay for it up front.
+const AvatarUploadModal = lazy(() => import('@/components/profile/AvatarUploadModal'))
 
 const SIZE_CLASSES = {
   sm: { box: 'h-9 w-9', text: 'text-xs', pen: 'h-3 w-3', penBox: 'h-5 w-5 -right-1 -bottom-1' },
@@ -28,33 +30,33 @@ export default function ProfileAvatar({ user, size = 'md', editable = true, clas
   return (
     <>
       <div className={`relative inline-block shrink-0 ${className}`}>
-        <motion.div
-          whileHover={editable ? { scale: 1.02 } : undefined}
-          className={`${s.box} grid place-items-center overflow-hidden rounded-full font-display font-bold text-[#06070A] ring-1 ring-white/10`}
+        <div
+          className={`${s.box} grid place-items-center overflow-hidden rounded-full font-display font-bold text-[#06070A] ring-1 ring-white/10${editable ? ' transition-transform' : ''}`}
           style={showImage ? undefined : { background: 'linear-gradient(135deg,var(--color-emerald),var(--color-cyan))' }}
         >
           {showImage ? (
-            <img src={src} alt={name} className="h-full w-full object-cover" onError={() => setFailed(true)} />
+            <img src={src} alt={name} loading="lazy" decoding="async" className="h-full w-full object-cover" onError={() => setFailed(true)} />
           ) : (
             <span className={s.text}>{initials}</span>
           )}
-        </motion.div>
+        </div>
         {editable && (
-          <motion.button
+          <button
             type="button"
             aria-label={`Edit ${name}'s profile picture`}
             onClick={() => setOpen(true)}
-            whileHover={{ scale: 1.12, rotate: -8 }}
-            whileTap={{ scale: 0.9 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-            className={`absolute ${s.penBox} grid place-items-center rounded-full border border-white/20 text-[#06070A] shadow-lg shadow-black/40`}
+            className={`absolute ${s.penBox} grid place-items-center rounded-full border border-white/20 text-[#06070A] shadow-lg shadow-black/40 transition-transform duration-200 hover:scale-110 hover:-rotate-8 active:scale-90`}
             style={{ background: 'linear-gradient(135deg,var(--color-emerald),var(--color-cyan))' }}
           >
             <Pencil className={s.pen} strokeWidth={2.5} />
-          </motion.button>
+          </button>
         )}
       </div>
-      {editable && <AvatarUploadModal open={open} onClose={() => setOpen(false)} />}
+      {editable && open && (
+        <Suspense fallback={null}>
+          <AvatarUploadModal open={open} onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
     </>
   )
 }

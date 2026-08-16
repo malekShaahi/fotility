@@ -1,5 +1,4 @@
 import { NavLink } from 'react-router-dom'
-import { motion } from 'framer-motion'
 import { navItems } from '@/utils/navigation'
 import { useAuth } from '@/context/AuthContext'
 import ProfileAvatar from '@/components/profile/ProfileAvatar'
@@ -21,11 +20,9 @@ export default function Sidebar() {
               {({ isActive }) => (
                 <div className="relative w-11 h-11 flex items-center justify-center rounded-2xl group">
                   {isActive && (
-                    <motion.div
-                      layoutId="sidebar-active"
-                      className="absolute inset-0 rounded-2xl"
+                    <div
+                      className="nav-active-pill absolute inset-0 rounded-2xl"
                       style={{ background: 'var(--color-primary-a14)', border: '1px solid var(--color-primary-a30)' }}
-                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                     />
                   )}
                   <item.icon

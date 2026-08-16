@@ -1,7 +1,10 @@
+import { memo } from 'react'
 import GlassCard from '@/components/ui/GlassCard'
 import SectionHeader from '@/components/ui/SectionHeader'
 
-export default function NewsSection({ news }) {
+const EMPTY_NEWS = []
+
+function NewsSection({ news = EMPTY_NEWS }) {
   const list = Array.isArray(news) ? news : []
   return (
     <section className="mb-8">
@@ -37,3 +40,5 @@ export default function NewsSection({ news }) {
     </section>
   )
 }
+
+export default memo(NewsSection)

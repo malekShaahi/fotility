@@ -52,7 +52,7 @@ export default function TodaysMatches({ matches, title = 'Matches' }) {
       <div className="space-y-5">
         {Object.entries(grouped).map(([league, lgMatches]) => (
           <div key={league}>
-            <div className="sticky top-0 z-10 py-1.5 mb-2 backdrop-blur-md bg-[var(--color-void)]/70 -mx-1 px-1 rounded-lg">
+            <div className="sticky top-0 z-10 py-1.5 mb-2 bg-[var(--color-void)]/95 -mx-1 px-1 rounded-lg">
               <span className="text-xs font-semibold text-[var(--color-muted)] uppercase tracking-wide">{league}</span>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">

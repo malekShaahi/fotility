@@ -50,6 +50,8 @@ function TeamLogo({ name, src, size = 28, className = '' }) {
         alt={name || ''}
         width={size}
         height={size}
+        loading="lazy"
+        decoding="async"
         className="rounded-full"
         style={{
           display: 'block',

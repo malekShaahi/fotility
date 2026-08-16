@@ -114,11 +114,13 @@ export default function HeroBanner({ matches, loading }) {
                   : 'radial-gradient(70% 60% at 15% 20%, var(--color-primary-a28), transparent 60%), radial-gradient(60% 50% at 90% 10%, var(--color-secondary-a24), transparent 60%), radial-gradient(50% 50% at 50% 100%, var(--color-accent-a18), transparent 60%)',
             }}
           />
-          <motion.div
-            className="absolute w-[380px] h-[380px] rounded-full blur-3xl"
-            style={{ background: isLive ? 'var(--color-danger-a12)' : 'var(--color-primary-a16)', top: '-10%', left: '-5%' }}
-            animate={{ x: [0, 40, 0], y: [0, 20, 0] }}
-            transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+          <div
+            className="hero-blob absolute w-[380px] h-[380px] rounded-full"
+            style={{
+              '--blob-color': isLive ? 'var(--color-danger-a12)' : 'var(--color-primary-a16)',
+              top: '-10%',
+              left: '-5%',
+            }}
           />
         </div>
 

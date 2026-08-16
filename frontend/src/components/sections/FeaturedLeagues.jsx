@@ -1,9 +1,10 @@
+import { memo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import SectionHeader from '@/components/ui/SectionHeader'
 import GlassCard from '@/components/ui/GlassCard'
 import { getLeagueIcon } from '@/utils/leagueIcons'
 
-export default function FeaturedLeagues({ leagues }) {
+function FeaturedLeagues({ leagues }) {
   const navigate = useNavigate()
   const list = Array.isArray(leagues) ? leagues : []
   return (
@@ -46,3 +47,6 @@ export default function FeaturedLeagues({ leagues }) {
     </section>
   )
 }
+
+/** Leagues rarely change — skip re-render on Home's live-score ticks. */
+export default memo(FeaturedLeagues)

@@ -1,5 +1,4 @@
-import { StrictMode } from "react";
-import { MotionConfig, AnimatePresence } from "framer-motion";
+import { StrictMode, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
@@ -9,10 +8,15 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import { CustomThemeProvider } from "@/context/CustomThemeContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { LevelUpProvider, useLevelUp } from "@/context/LevelUpContext";
-import LevelUpCelebration from "@/components/animations/LevelUpCelebration";
 
 import App from "./App.jsx";
 import "./styles/index.css";
+
+// framer-motion is ~⅓ of the old initial bundle; the celebration only needs
+// it the rare moment a level-up happens, so it is loaded on demand.
+const LevelUpCelebration = lazy(() =>
+  import("@/components/animations/LevelUpCelebration"),
+);
 
 /** Inner wrapper so the overlay can consume the context it's inside. */
 function AppShell() {
@@ -20,31 +24,38 @@ function AppShell() {
   return (
     <>
       <App />
-      <AnimatePresence>
-        {event && <LevelUpCelebration event={event} onDismiss={dismiss} />}
-      </AnimatePresence>
+      {event && (
+        <Suspense fallback={null}>
+          <LevelUpCelebration event={event} onDismiss={dismiss} />
+        </Suspense>
+      )}
     </>
   );
 }
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <MotionConfig reducedMotion="user">
-      <ErrorBoundary>
+    <ErrorBoundary>
       <ThemeProvider>
-      <CustomThemeProvider>
-        <AuthProvider>
-        <SocketProvider>
-          <LevelUpProvider>
-            <BrowserRouter>
-              <AppShell />
-            </BrowserRouter>
-          </LevelUpProvider>
-        </SocketProvider>
-        </AuthProvider>
-      </CustomThemeProvider>
+        <CustomThemeProvider>
+          <AuthProvider>
+            <SocketProvider>
+              <LevelUpProvider>
+                <BrowserRouter>
+                  <AppShell />
+                </BrowserRouter>
+              </LevelUpProvider>
+            </SocketProvider>
+          </AuthProvider>
+        </CustomThemeProvider>
       </ThemeProvider>
-      </ErrorBoundary>
-    </MotionConfig>
+    </ErrorBoundary>
   </StrictMode>,
 );
+
+// Registered after load so it never competes with boot; dev stays uncached.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}

@@ -36,7 +36,7 @@ export default function TopBar() {
   return (
     <>
       {/* Mobile top bar — gives access to search on phones */}
-      <header className="lg:hidden sticky top-0 z-30 -mx-4 mb-4 flex items-center justify-between gap-3 bg-[var(--color-void)]/85 px-4 py-3 backdrop-blur-xl">
+      <header className="lg:hidden sticky top-0 z-30 -mx-4 mb-4 flex items-center justify-between gap-3 bg-[var(--color-void)] px-4 py-3">
         <button
           onClick={() => navigate('/')}
           className="font-display text-lg font-bold tracking-tight"

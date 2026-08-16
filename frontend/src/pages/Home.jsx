@@ -35,38 +35,41 @@ export default function Home() {
   }, []);
 
   /**
-   * Fetch upcoming (not-started) matches for today, tomorrow, and the day
-   * after tomorrow.  We deliberately start from offset 0 (today) so that
-   * today's upcoming matches are never skipped.  Finished and live matches
-   * are filtered out — only UPCOMING status passes through.
+   * Fetch upcoming (not-started) matches. Today and tomorrow are requested
+   * in parallel — on slow phones the two round-trips running sequentially
+   * dominated the hero's time-to-content. The day after tomorrow is only
+   * fetched when both come back empty.  Finished and live matches are
+   * filtered out — only UPCOMING status passes through.
    */
   const fetchUpcoming = useCallback(async () => {
-    const upcoming = [];
     const now = Date.now();
 
-    for (let offset = 0; offset <= 2; offset++) {
+    const fetchOffset = async (offset) => {
       const d = new Date();
       d.setDate(d.getDate() + offset);
       const iso = toLocalISODate(d);
-      if (!iso) continue;
+      if (!iso) return [];
 
       try {
         const res = offset === 0
           ? await api.getMatchesToday()
           : await api.getMatchesByDate(iso);
         const mapped = (res?.matchData || []).map(mapMatch).filter(Boolean);
-        const notStarted = mapped.filter(
+        return mapped.filter(
           (m) =>
             m.status === "UPCOMING" &&
             (!m.kickoff || new Date(m.kickoff).getTime() > now),
         );
-        upcoming.push(...notStarted);
       } catch {
         /* skip unavailable dates */
+        return [];
       }
+    };
 
-      // Once we've checked today (offset 0), stop early if we already have matches
-      if (offset >= 1 && upcoming.length > 0) break;
+    let upcoming = (await Promise.all([fetchOffset(0), fetchOffset(1)])).flat();
+
+    if (upcoming.length === 0) {
+      upcoming = await fetchOffset(2);
     }
 
     return upcoming.sort(
@@ -225,7 +228,7 @@ export default function Home() {
       <HeroBanner matches={heroMatches} loading={loading} />
       <FeaturedLeagues leagues={leagues} />
       <TodaysMatches title={sectionLabel} matches={heroMatches} />
-      <NewsSection news={[]} />
+      <NewsSection />
     </div>
   );
 }

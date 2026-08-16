@@ -1,0 +1,1 @@
+import{S as o}from"./icons-BVtfVx2h.js";import{E as t,a,o as n}from"./react-vendor-BS17rpGg.js";function c(e=""){const r=e.toLowerCase();return r==="all"?t:r.includes("world cup")?a:r.includes("champions")||r.includes("elite")?n:o}export{c as g};
