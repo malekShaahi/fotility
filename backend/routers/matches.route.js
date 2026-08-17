@@ -12,6 +12,11 @@ route.post(
   isAuthicated,
   matchController.predictionCreateMatch,
 );
+route.get(
+  "/matche/:id/prediction",
+  isAuthicated,
+  matchController.getPredictionMatch,
+);
 route.get("/matches/:id", matchController.getMatchDetail);
 
 export default route;
