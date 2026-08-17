@@ -1,4 +1,6 @@
 import User from "../models/User.js";
+import Match from "../models/Match.js";
+import Prediction from "../models/Prediction.js";
 import Theme from "../models/Theme.js";
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
@@ -371,6 +373,63 @@ export const deleteTheme = async (req, res) => {
       .json({ status: "success", message: "successful removed theme" });
   } catch (error) {
     console.log(`Set theme error: ${error.message}`);
+
+    return res.status(500).json({
+      status: "error",
+      message: "Internal server error",
+    });
+  }
+};
+
+// Prediction logic
+export const predictionCreateMatch = async (req, res) => {
+  try {
+    const userId = req.user;
+    const { homeScore, awayScore, matchId } = req.body;
+
+    if (
+      homeScore === undefined ||
+      homeScore === null ||
+      awayScore === undefined ||
+      awayScore === null ||
+      !Number.isInteger(homeScore) ||
+      !Number.isInteger(awayScore) ||
+      homeScore < 0 ||
+      awayScore < 0
+    )
+      return res.status(400).json({
+        status: "fail",
+        message: "Scores must be non-negative integers.",
+      });
+
+    const match = await Match.findOne({ matchId });
+
+    if (!match || match.started || match.cancelled || match.finished)
+      return res.status(400).json({
+        status: "fail",
+        message: "This game was not found or has already started.",
+      });
+
+    await Prediction.create({
+      userId,
+      awayScore,
+      homeScore,
+      matchId,
+    });
+
+    return res.status(201).json({
+      status: "success",
+      message: "Your prediction has been successfully recorded.",
+    });
+  } catch (error) {
+    console.log(`Prediction match create error: ${error.message}`);
+
+    if (error.code === 11000) {
+      return res.status(409).json({
+        status: "fail",
+        message: "You have already predicted this match.",
+      });
+    }
 
     return res.status(500).json({
       status: "error",
