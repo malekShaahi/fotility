@@ -12,6 +12,7 @@ import MomentumChart from "@/components/match/MomentumChart";
 import Timeline from "@/components/match/Timeline";
 import Lineups from "@/components/match/Lineups";
 import PredictionWidget from "@/components/match/PredictionWidget";
+import UserPrediction from "@/components/match/UserPrediction";
 import HeadToHead from "@/components/match/HeadToHead";
 import FactsSection from "@/components/match/FactsSection";
 import FactGroup from "@/components/match/FactGroup";
@@ -218,6 +219,18 @@ export default function MatchDetails() {
                   />
                 </GlassCard>
               )}
+
+              <GlassCard tilt={false} className="p-5">
+                <h3 className="text-sm font-semibold mb-4">
+                  Your Prediction
+                </h3>
+                <UserPrediction
+                  matchId={id}
+                  home={header?.home ?? {}}
+                  away={header?.away ?? {}}
+                  status={header?.status ?? {}}
+                />
+              </GlassCard>
 
               <GlassCard tilt={false} className="p-5">
                 <h3 className="text-sm font-semibold mb-4">Key Stats</h3>

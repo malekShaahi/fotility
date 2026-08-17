@@ -115,6 +115,9 @@ export const api = {
   searchUsers: (payload = {}) => protectedRequest('/users', { method: 'POST', body: payload }),
   getUser: (id) => protectedRequest(`/users/${id}`), setUserBan: (id) => protectedRequest(`/users/${id}/ban`, { method: 'PATCH' }), banUser: (id) => protectedRequest(`/users/${id}/ban`, { method: 'PATCH' }),
   updateUser: (id, payload) => protectedRequest(`/users/${id}`, { method: 'PATCH', body: payload }), syncLeagues: () => protectedRequest('/sync/leagues'), syncLeagueDetails: () => protectedRequest('/sync/league/detail'), syncLeagueDetail: (id) => protectedRequest(`/sync/league/detail/${encodeURIComponent(id)}`), syncMatchDetails: () => protectedRequest('/sync/matches/detail'),
+  // ── User match predictions ──
+  submitPrediction: (matchId, { homeScore, awayScore }) => protectedRequest(`/matche/prediction`, { method: 'POST', body: { homeScore, awayScore, matchId: String(matchId) } }),
+  getPrediction: (matchId) => protectedRequest(`/matche/${matchId}/prediction`),
   // ── Theme management ──
   getThemes: () => protectedRequest('/themes'),
   createTheme: (payload) => protectedRequest('/theme/create', { method: 'POST', body: payload }),
