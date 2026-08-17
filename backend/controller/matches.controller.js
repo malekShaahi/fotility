@@ -1,5 +1,6 @@
 import Match from "../models/Match.js";
 import MatchDetail from "../models/MatchDetail.js";
+import Prediction from "../models/Prediction.js";
 
 export const getAllTodayMatch = async (req, res) => {
   const startOfDay = new Date();
@@ -115,7 +116,7 @@ export const predictionCreateMatch = async (req, res) => {
         message: "Scores must be non-negative integers.",
       });
 
-    const match = await Match.findOne({ matchId });
+    const match = await Match.findOne({ matchId }).lean();
 
     if (!match || match.started || match.cancelled || match.finished)
       return res.status(400).json({
