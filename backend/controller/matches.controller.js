@@ -124,12 +124,26 @@ export const predictionCreateMatch = async (req, res) => {
         message: "This game was not found or has already started.",
       });
 
-    await Prediction.create({
-      userId,
-      awayScore,
-      homeScore,
-      matchId,
-    });
+    // await Prediction.create({
+    //   userId,
+    //   awayScore,
+    //   homeScore,
+    //   matchId,
+    // });
+
+    await Prediction.findOneAndUpdate(
+      { matchId, userId: userId.id },
+      {
+        userId: userId.id,
+        matchId,
+        homeScore,
+        awayScore,
+      },
+      {
+        upsert: true,
+        returnDocument: "after",
+      },
+    );
 
     return res.status(201).json({
       status: "success",
@@ -144,6 +158,32 @@ export const predictionCreateMatch = async (req, res) => {
         message: "You have already predicted this match.",
       });
     }
+
+    return res.status(500).json({
+      status: "error",
+      message: "Internal server error",
+    });
+  }
+};
+
+export const getPredictionMatch = async (req, res) => {
+  try {
+    const userId = req.user;
+    const { id } = req.params;
+
+    const prediction = await Prediction.findOne({ userId, matchId: id })
+      .select("homeScore awayScore evaluated -_id")
+      .lean();
+
+    if (!prediction)
+      return res.status(400).json({
+        status: "fail",
+        message: "This user or match ID was not found.",
+      });
+
+    return res.status(200).json({ status: "success", prediction });
+  } catch (error) {
+    console.log(`Prediction match create error: ${error.message}`);
 
     return res.status(500).json({
       status: "error",
