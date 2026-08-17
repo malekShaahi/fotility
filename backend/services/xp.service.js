@@ -25,9 +25,7 @@ export const addXp = async (userId, amount) => {
   user.xp += amount;
   const oldLevel = user.level;
 
-  const newXp = user.xp + amount;
-
-  user.level = getLevelFromXp(newXp);
+  user.level = getLevelFromXp(user.xp);
 
   await user.save({ validateBeforeSave: false });
 
