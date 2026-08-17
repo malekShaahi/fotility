@@ -12,6 +12,16 @@ const signToken = (userId) =>
   jwt.sign({ userId }, process.env.SECRET_KEY, {
     expiresIn: process.env.EXPIRES,
   });
+
+// get user ip from header
+const getIp = (req) => {
+  const forwardIp = req.headerrs["x-forwarded-for"].split(",")[0].trim();
+  let ip = "";
+
+  if (forwardIp) ip = forwardIp;
+
+  return ip;
+};
 // register user controller
 export const register = async (req, res) => {
   try {
@@ -137,7 +147,7 @@ export const login = async (req, res) => {
       device: {
         model: userData.device.type || "PC",
       },
-      ip: req.ip,
+      ip: getIp(req),
     };
     await User.findByIdAndUpdate(user._id, {
       $push: { sessions: sessionData },
@@ -378,7 +388,7 @@ export const verifyEmail = async (req, res) => {
       device: {
         model: userData.device.type || "PC",
       },
-      ip: req.ip,
+      ip: getIp(req),
     });
 
     user.isEmailVerified = true;
