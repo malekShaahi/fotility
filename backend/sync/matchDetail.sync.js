@@ -78,6 +78,7 @@ const updateMatchDitail = async (mId) => {
     io.to(`match:${mId}`).emit("match-update", data);
     // log the updated match
     console.log(`Match ${mId} details updated`);
+    return data;
   } catch (error) {
     console.log(`Update match detail error: ${error.message}`);
   }
