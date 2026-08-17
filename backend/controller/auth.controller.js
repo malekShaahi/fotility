@@ -15,10 +15,10 @@ const signToken = (userId) =>
 
 // get user ip from header
 const getIp = (req) => {
-  const forwardIp = req.headerrs["x-forwarded-for"].split(",")[0].trim();
+  const forwardIp = req.headers["x-forwarded-for"];
   let ip = "";
 
-  if (forwardIp) ip = forwardIp;
+  if (forwardIp) ip = forwardIp.split(",")[0].trim();
 
   return ip;
 };
