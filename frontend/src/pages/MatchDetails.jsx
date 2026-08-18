@@ -106,9 +106,30 @@ export default function MatchDetails() {
   }, [tab, matchId, h2hPage, fetchH2H]);
 
   useMatchSocket(matchId, (data) => {
+    // Socket updates must never be allowed to replace this page with another
+    // match's payload. Some backend versions broadcast match updates globally,
+    // even when the client joined a specific room.
+    const payloadId =
+      data?.matchId ??
+      data?.id ??
+      data?.general?.matchId ??
+      data?.MatchDetailData?.content?.general?.matchId ??
+      data?.data?.matchId ??
+      data?.data?.general?.matchId;
+
+    if (payloadId != null && String(payloadId) !== String(matchId)) return;
+
     const mapped = mapMatchDetail(data);
+    const mappedId = mapped?.general?.matchId;
+    if (mappedId != null && String(mappedId) !== String(matchId)) return;
+
     if (mapped) {
-      setDetail(mapped);
+      setDetail((current) => {
+        // Ignore malformed/empty live packets instead of blanking the current
+        // page while a real update is on its way.
+        if (!current && !mapped) return current;
+        return mapped;
+      });
       setLoading(false);
     }
   });

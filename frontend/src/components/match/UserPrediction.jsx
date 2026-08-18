@@ -30,13 +30,14 @@ export default function UserPrediction({ matchId, home, away, status }) {
   const [submitError, setSubmitError] = useState(null)
   const [locked, setLocked] = useState(isLocked)        // may become true from API error
 
-  const homeInput = useState('')
-  const awayInput = useState('')
+  const homeInput = useState('0')
+  const awayInput = useState('0')
   const [homeVal, setHomeVal] = homeInput
   const [awayVal, setAwayVal] = awayInput
   const homeRef = useRef(null)
   const awayRef = useRef(null)
   const mountedRef = useRef(true)
+  const requestSeqRef = useRef(0)
 
   const homeName = home?.name ?? 'Home'
   const awayName = away?.name ?? 'Away'
@@ -44,35 +45,63 @@ export default function UserPrediction({ matchId, home, away, status }) {
   const awayLogo = away?.logo ?? null
 
   // ── Fetch existing prediction ──
+  // A prediction request can finish after the user has already navigated to
+  // another match. Guard every response with a sequence id so an old match
+  // can never paint its prediction into the new match.
   const fetchPrediction = useCallback(async () => {
+    const requestId = ++requestSeqRef.current
+
+    setPrediction(null)
+    setHomeVal('0')
+    setAwayVal('0')
+    setSubmitError(null)
+    setLocked(isLocked)
+
     if (!loggedIn || !matchId) {
       setFetching(false)
       return
     }
+
+    setFetching(true)
+
     try {
       const res = await api.getPrediction(matchId)
+
+      if (!mountedRef.current || requestId !== requestSeqRef.current) return
+
       const pred = res?.prediction ?? res?.data?.prediction ?? null
+      setPrediction(pred)
+
       if (pred) {
-        setPrediction(pred)
         setHomeVal(String(pred.homeScore ?? ''))
         setAwayVal(String(pred.awayScore ?? ''))
       }
     } catch (err) {
-      // 404 or no prediction — that's fine, show empty form
+      if (!mountedRef.current || requestId !== requestSeqRef.current) return
+      // 404/no prediction is a normal state. Do not retain the previous match.
+      setPrediction(null)
+      setHomeVal('0')
+      setAwayVal('0')
     } finally {
-      if (mountedRef.current) setFetching(false)
+      if (mountedRef.current && requestId === requestSeqRef.current) {
+        setFetching(false)
+      }
     }
-  }, [loggedIn, matchId])
+  }, [loggedIn, matchId, isLocked])
 
   useEffect(() => {
     mountedRef.current = true
     fetchPrediction()
-    return () => { mountedRef.current = false }
+    return () => {
+      mountedRef.current = false
+      requestSeqRef.current += 1
+    }
   }, [fetchPrediction])
 
-  // Lock if match status changes to started/cancelled/finished
+  // Keep the UI lock synchronized with the current match. This is important
+  // when a match detail component is reused while its match/status changes.
   useEffect(() => {
-    if (isLocked) setLocked(true)
+    setLocked(isLocked)
   }, [isLocked])
 
   // ── Validate & parse score input ──
@@ -189,35 +218,9 @@ export default function UserPrediction({ matchId, home, away, status }) {
     )
   }
 
-  // ── Locked state (match started / cancelled / finished, or API locked it) ──
-  if (locked) {
-    if (prediction) {
-      return (
-        <LockedPrediction
-          homeScore={prediction.homeScore}
-          awayScore={prediction.awayScore}
-          homeName={homeName}
-          awayName={awayName}
-          homeLogo={homeLogo}
-          awayLogo={awayLogo}
-          evaluated={prediction.evaluated}
-        />
-      )
-    }
-    return (
-      <div className="flex flex-col items-center justify-center py-8 text-center">
-        <div
-          className="w-12 h-12 rounded-full flex items-center justify-center mb-3"
-          style={{ background: 'rgba(255,255,255,0.04)' }}
-        >
-          <Lock className="w-5 h-5 text-[var(--color-muted-dim)]" />
-        </div>
-        <p className="text-sm text-[var(--color-muted)]">Prediction closed</p>
-      </div>
-    )
-  }
-
-  // ── Evaluated prediction (finished match, prediction was evaluated) ──
+  // Evaluated predictions must be checked BEFORE the generic lock.
+  // Finished matches are locked too, so the old order made the evaluated
+  // state unreachable and displayed only "Prediction closed".
   if (prediction?.evaluated) {
     return (
       <LockedPrediction
@@ -232,92 +235,145 @@ export default function UserPrediction({ matchId, home, away, status }) {
     )
   }
 
+  // ── Locked state (match started / cancelled / finished, or API locked it) ──
+  if (locked) {
+    if (prediction) {
+      return (
+        <LockedPrediction
+          homeScore={prediction.homeScore}
+          awayScore={prediction.awayScore}
+          homeName={homeName}
+          awayName={awayName}
+          homeLogo={homeLogo}
+          awayLogo={awayLogo}
+          evaluated={false}
+        />
+      )
+    }
+    return (
+      <div className="rounded-2xl border border-white/[.06] bg-white/[.02] flex flex-col items-center justify-center py-8 text-center">
+        <div className="w-11 h-11 rounded-full flex items-center justify-center mb-3 bg-white/[.04]">
+          <Lock className="w-5 h-5 text-[var(--color-muted-dim)]" />
+        </div>
+        <p className="text-sm font-medium">Prediction closed</p>
+        <p className="text-xs text-[var(--color-muted-dim)] mt-1">Predictions are locked after kickoff.</p>
+      </div>
+    )
+  }
+
   // ── Prediction form (match not started) ──
   const canSubmit = !submitting && (homeVal.trim() !== '' || awayVal.trim() !== '')
   const isDirty = (parseScore(homeVal) !== prediction?.homeScore) || (parseScore(awayVal) !== prediction?.awayScore)
 
   return (
-    <div>
-      {/* Team row + score inputs */}
-      <div className="flex items-center justify-center gap-4 sm:gap-6">
-        {/* Home team */}
-        <div className="flex flex-col items-center gap-2 flex-1 min-w-0 max-w-[120px]">
-          <TeamLogo name={homeName} src={homeLogo} size={40} />
-          <span className="text-xs font-semibold truncate w-full text-center">{homeName}</span>
+    <div className="rounded-2xl border border-white/[.07] bg-white/[.025] p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-3 mb-5">
+        <div>
+          <p className="text-sm font-semibold">Predict the final score</p>
+          <p className="mt-0.5 text-[11px] text-[var(--color-muted-dim)]">
+            Your prediction is locked when the match starts.
+          </p>
         </div>
+        {prediction && (
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--color-primary-a20)] bg-[var(--color-primary-a08)] px-2.5 py-1 text-[10px] font-semibold text-[var(--color-emerald)]">
+            <CheckCircle2 className="h-3 w-3" />
+            Saved
+          </span>
+        )}
+      </div>
 
-        {/* Score inputs */}
-        <div className="flex items-center gap-2.5">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
+        <PredictionTeam
+          name={homeName}
+          logo={homeLogo}
+          align="right"
+        />
+
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <ScoreInput
             ref={homeRef}
             value={homeVal}
             onChange={(e) => { handleScoreChange(setHomeVal)(e); setSubmitError(null) }}
             onKeyDown={(e) => handleKeyDown(e, awayRef)}
             disabled={submitting}
-            ariaLabel={`${homeName} score`}
+            ariaLabel={`${homeName} predicted score`}
           />
-          <span className="text-lg font-display font-bold text-[var(--color-muted-dim)] select-none">—</span>
+          <span className="text-sm font-bold text-[var(--color-muted-dim)]">:</span>
           <ScoreInput
             ref={awayRef}
             value={awayVal}
             onChange={(e) => { handleScoreChange(setAwayVal)(e); setSubmitError(null) }}
             onKeyDown={(e) => handleKeyDown(e, null)}
             disabled={submitting}
-            ariaLabel={`${awayName} score`}
+            ariaLabel={`${awayName} predicted score`}
           />
         </div>
 
-        {/* Away team */}
-        <div className="flex flex-col items-center gap-2 flex-1 min-w-0 max-w-[120px]">
-          <TeamLogo name={awayName} src={awayLogo} size={40} />
-          <span className="text-xs font-semibold truncate w-full text-center">{awayName}</span>
-        </div>
+        <PredictionTeam
+          name={awayName}
+          logo={awayLogo}
+          align="left"
+        />
       </div>
 
-      {/* Error */}
       {submitError && (
-        <div className="flex items-center gap-2 mt-4 text-[var(--color-red)]">
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-          <span className="text-xs">{submitError}</span>
+        <div
+          role="alert"
+          className="mt-4 flex items-center gap-2 rounded-xl border border-red-400/15 bg-red-400/[.06] px-3 py-2.5 text-xs text-[var(--color-red)]"
+        >
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+          <span>{submitError}</span>
         </div>
       )}
 
-      {/* Submit */}
-      <div className="flex justify-center mt-4">
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <span className="text-[10px] text-[var(--color-muted-dim)]">
+          {prediction ? (isDirty ? 'Changes not saved' : 'Prediction is up to date') : 'Enter both scores'}
+        </span>
+
         <button
           onClick={handleSubmit}
           disabled={!canSubmit || submitting}
-          className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all"
+          className="inline-flex min-w-[145px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed"
           style={{
-            background: canSubmit && !submitting
-              ? 'var(--color-emerald)'
-              : 'var(--color-primary-a10)',
-            color: canSubmit && !submitting
-              ? 'var(--color-void)'
-              : 'var(--color-muted-dim)',
-            border: canSubmit && !submitting
-              ? 'none'
-              : '1px solid var(--color-primary-a15)',
+            background: canSubmit && !submitting ? 'var(--color-emerald)' : 'var(--color-primary-a10)',
+            color: canSubmit && !submitting ? 'var(--color-void)' : 'var(--color-muted-dim)',
+            border: canSubmit && !submitting ? 'none' : '1px solid var(--color-primary-a15)',
           }}
         >
           {submitting ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
               Saving…
             </>
           ) : prediction ? (
             <>
-              <CheckCircle2 className="w-4 h-4" />
-              {isDirty ? 'Update prediction' : 'Prediction saved'}
+              <CheckCircle2 className="h-4 w-4" />
+              {isDirty ? 'Update prediction' : 'Saved'}
             </>
           ) : (
             <>
-              <CheckCircle2 className="w-4 h-4" />
-              Submit prediction
+              <CheckCircle2 className="h-4 w-4" />
+              Save prediction
             </>
           )}
         </button>
       </div>
+    </div>
+  )
+
+}
+
+function PredictionTeam({ name, logo, align = 'center' }) {
+  const isRight = align === 'right'
+  return (
+    <div className={`flex min-w-0 items-center gap-2.5 ${isRight ? 'justify-end text-right' : 'justify-start text-left'}`}>
+      <span className="min-w-0 text-xs font-semibold leading-tight">
+        {name}
+      </span>
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/[.07] bg-black/10">
+        <TeamLogo name={name} src={logo} size={32} />
+      </span>
     </div>
   )
 }

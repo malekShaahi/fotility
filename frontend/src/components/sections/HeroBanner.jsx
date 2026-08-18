@@ -33,7 +33,8 @@ export default function HeroBanner({ matches, loading }) {
   const currentMatch = list[idx] ?? null
   const isLive = currentMatch ? isMatchLive(currentMatch) : false
   const isUpcoming = currentMatch?.status === 'UPCOMING'
-  const isStarted = !isUpcoming
+  const isFinished = currentMatch?.status === 'FT'
+  const isStarted = !isUpcoming && !isFinished
   const scorer = useGoalFlash(currentMatch?.home?.score, currentMatch?.away?.score, isLive, currentMatch?.id)
 
   // Auto-advance carousel every 6s
@@ -127,8 +128,10 @@ export default function HeroBanner({ matches, loading }) {
         <div className="relative z-10 p-6 lg:p-9">
           {/* Status badge + league info */}
           <div className="flex items-center justify-center gap-2 mb-4">
-            {isStarted ? (
+            {isLive ? (
               <LiveBadge minute={match?.minute || match?.status || ''} size="md" />
+            ) : isFinished ? (
+              <span className="text-xs font-semibold text-[var(--color-muted)] rounded-full px-3 py-1" style={{ background: 'rgba(255,255,255,0.05)' }}>FT</span>
             ) : null}
             {match?.leagueName && (
               <span className="text-xs font-medium text-[var(--color-muted)]">

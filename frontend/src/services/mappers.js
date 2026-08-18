@@ -3,7 +3,7 @@
 
 function teamLogoUrl(teamId) {
   if (teamId == null) return null
-  return `https://images.fotmob.com/image_resources/logo/teamlogo/${teamId}_small.png`
+  return `https://images.fotmob.com/image_resources/logo/teamlogo/${teamId}.png`
 }
 
 function deriveStatus(raw) {

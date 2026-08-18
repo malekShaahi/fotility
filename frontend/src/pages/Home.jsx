@@ -12,8 +12,9 @@ import useHomeLiveSocket from "@/hooks/useHomeLiveSocket";
 
 export default function Home() {
   const [heroMatches, setHeroMatches] = useState([]);
+  const [homeMatches, setHomeMatches] = useState([]);
   const [leagues, setLeagues] = useState([]);
-  const [sectionLabel, setSectionLabel] = useState("");
+  const [homeSectionLabel, setHomeSectionLabel] = useState("Today's matches");
   const [loading, setLoading] = useState(true);
   const [hasLive, setHasLive] = useState(false);
   // const timerRef = useRef(null);
@@ -28,53 +29,99 @@ export default function Home() {
     try {
       const res = await api.getLiveMatches().catch(() => ({ liveMatches: [] }));
       if (!aliveRef.current) return [];
-      return (res?.liveMatches || []).map(mapMatch).filter(Boolean);
+      const todayKey = toLocalISODate(new Date());
+      return (res?.liveMatches || [])
+        .map(mapMatch)
+        .filter(Boolean)
+        // A live match must belong to the browser's current local date.
+        // This also prevents a backend UTC/date mismatch from putting a
+        // tomorrow fixture into the large home hero.
+        .filter((match) => !match.kickoff || toLocalISODate(new Date(match.kickoff)) === todayKey);
     } catch {
       return [];
     }
   }, []);
 
   /**
-   * Fetch upcoming (not-started) matches. Today and tomorrow are requested
-   * in parallel — on slow phones the two round-trips running sequentially
-   * dominated the hero's time-to-content. The day after tomorrow is only
-   * fetched when both come back empty.  Finished and live matches are
-   * filtered out — only UPCOMING status passes through.
+   * Homepage match selection:
+   * 1) If today has any matches, show TODAY — never mix tomorrow into it.
+   * 2) If today is empty, walk forward until the first day with matches.
    */
-  const fetchUpcoming = useCallback(async () => {
-    const now = Date.now();
-
-    const fetchOffset = async (offset) => {
+  const fetchHomeMatches = useCallback(async () => {
+    const getDay = async (offset) => {
       const d = new Date();
       d.setDate(d.getDate() + offset);
       const iso = toLocalISODate(d);
-      if (!iso) return [];
-
       try {
-        const res = offset === 0
-          ? await api.getMatchesToday()
-          : await api.getMatchesByDate(iso);
-        const mapped = (res?.matchData || []).map(mapMatch).filter(Boolean);
-        return mapped.filter(
-          (m) =>
-            m.status === "UPCOMING" &&
-            (!m.kickoff || new Date(m.kickoff).getTime() > now),
-        );
+        // Always use the explicit date endpoint. The /matches/today endpoint
+      // can be affected by the backend/server timezone and may return the
+      // next UTC day while the browser is still on the current local day.
+      const res = await api.getMatchesByDate(iso);
+        return (res?.matchData || []).map(mapMatch).filter(Boolean);
       } catch {
-        /* skip unavailable dates */
         return [];
       }
     };
 
-    let upcoming = (await Promise.all([fetchOffset(0), fetchOffset(1)])).flat();
-
-    if (upcoming.length === 0) {
-      upcoming = await fetchOffset(2);
+    const today = await getDay(0);
+    if (today.length > 0) {
+      return { matches: today, label: "Today's matches" };
     }
 
-    return upcoming.sort(
-      (a, b) => new Date(a.kickoff || 0) - new Date(b.kickoff || 0),
-    );
+    for (let offset = 1; offset <= 7; offset += 1) {
+      const matches = await getDay(offset);
+      if (matches.length > 0) {
+        return { matches, label: "Upcoming matches" };
+      }
+    }
+
+    return { matches: [], label: "Today's matches" };
+  }, []);
+
+  /**
+   * Upcoming matches are used only by the hero fallback when there is no live
+   * game. They intentionally exclude finished matches.
+   */
+  const fetchUpcoming = useCallback(async () => {
+    // Resolve the hero by an explicit LOCAL calendar date. Never use
+    // /matches/today here because its server timezone can make "today" mean
+    // tomorrow for the browser.
+    const today = await (async () => {
+      const d = new Date();
+      const iso = toLocalISODate(d);
+      try {
+        const res = await api.getMatchesByDate(iso);
+        return (res?.matchData || []).map(mapMatch).filter(Boolean);
+      } catch {
+        return [];
+      }
+    })();
+
+    // If today's exact date has any fixtures, the hero is locked to today.
+    // Do not filter these by kickoff/status: a finished or live match is
+    // still a match belonging to today.
+    if (today.length > 0) {
+      return today.sort((a, b) => new Date(a.kickoff || 0) - new Date(b.kickoff || 0));
+    }
+
+    // Only when today's exact date is empty do we search forward.
+    const todayDate = new Date();
+    for (let offset = 1; offset <= 7; offset += 1) {
+      const d = new Date(todayDate);
+      d.setDate(d.getDate() + offset);
+      const iso = toLocalISODate(d);
+      try {
+        const res = await api.getMatchesByDate(iso);
+        const matches = (res?.matchData || []).map(mapMatch).filter(Boolean);
+        if (matches.length > 0) {
+          return matches.sort((a, b) => new Date(a.kickoff || 0) - new Date(b.kickoff || 0));
+        }
+      } catch {
+        // Try the next date.
+      }
+    }
+
+    return [];
   }, []);
 
   /**
@@ -93,7 +140,7 @@ export default function Home() {
       if (mapped.length > 0) {
         setHeroMatches(mapped);
         setHasLive(true);
-        setSectionLabel("Live");
+        
         return;
       }
 
@@ -103,10 +150,10 @@ export default function Home() {
             if (!aliveRef.current) return;
             if (upcoming.length > 0) {
               setHeroMatches(upcoming);
-              setSectionLabel("Upcoming");
+              
             } else {
               setHeroMatches([]);
-              setSectionLabel("");
+              
             }
           });
         }
@@ -133,23 +180,23 @@ export default function Home() {
 
       if (liveMatches.length > 0) {
         setHeroMatches(liveMatches);
-        setSectionLabel("Live");
+        
         setHasLive(true);
         return;
       }
 
-      // ── Step 2: no live → fetch upcoming ──
+      // ── Step 2: no live → today's fixtures first ──
       setHasLive(false);
-      const upcoming = await fetchUpcoming();
+      const todayOrFuture = await fetchUpcoming();
       if (!aliveRef.current) return;
 
-      if (upcoming.length > 0) {
-        setHeroMatches(upcoming);
-        setSectionLabel("Upcoming");
+      if (todayOrFuture.length > 0) {
+        setHeroMatches(todayOrFuture);
+        
       } else {
         // No live, no upcoming — empty state
         setHeroMatches([]);
-        setSectionLabel("");
+        
       }
     },
     [fetchLive, fetchUpcoming],
@@ -165,10 +212,16 @@ export default function Home() {
     async function init() {
       // Resolve hero FIRST (live check → upcoming fallback).
       // Loading stays true until this completes, so the skeleton is shown.
-      await resolveHero(true);
+      const [homeResult] = await Promise.all([
+        fetchHomeMatches(),
+        resolveHero(true),
+      ]);
 
-      // Fetch leagues in parallel with hero (non-blocking for hero display,
-      // but we keep loading=true until both are done to avoid layout shift).
+      if (aliveRef.current) {
+        setHomeMatches(homeResult.matches);
+        setHomeSectionLabel(homeResult.label);
+      }
+
       try {
         const lg = await api.getLeagues().catch(() => ({ leagueData: [] }));
         if (aliveRef.current) {
@@ -185,7 +238,7 @@ export default function Home() {
     return () => {
       aliveRef.current = false;
     };
-  }, [resolveHero]);
+  }, [resolveHero, fetchHomeMatches]);
 
   /* ────────────────────────────────────────────
      Live polling – same interval as MatchDetails
@@ -207,10 +260,10 @@ export default function Home() {
   //       if (aliveRef.current) {
   //         if (upcoming.length > 0) {
   //           setHeroMatches(upcoming);
-  //           setSectionLabel("Upcoming");
+  //           
   //         } else {
   //           setHeroMatches([]);
-  //           setSectionLabel("");
+  //           
   //         }
   //       }
   //     }
@@ -227,7 +280,7 @@ export default function Home() {
     <div>
       <HeroBanner matches={heroMatches} loading={loading} />
       <FeaturedLeagues leagues={leagues} />
-      <TodaysMatches title={sectionLabel} matches={heroMatches} />
+      <TodaysMatches title={homeSectionLabel} matches={homeMatches} />
       <NewsSection />
     </div>
   );
