@@ -15,6 +15,7 @@ import {
   extractPlayoff,
 } from "../mappers/leagueMappers.js";
 import { getIO } from "../websocket/index.js";
+import { getTeamData } from "../utils/teamMap.js";
 
 // dotenv.config();
 
@@ -88,7 +89,11 @@ const updateLeagueDetail = async (leagueId) => {
     console.log(
       `find live matches: ${(performance.now() - start).toFixed(2)}ms`,
     );
-    io.to("home-live").emit("live-match-update", liveMatches);
+
+    const matchesWithTeams = await getTeamData(liveMatches);
+    start = performance.now();
+    io.to("home-live").emit("live-match-update", matchesWithTeams);
+    console.log(`Get Teams: ${(performance.now() - start).toFixed(2)}ms`);
 
     start = performance.now();
 
