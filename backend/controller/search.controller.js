@@ -4,6 +4,7 @@ import Match from "../models/Match.js";
 import League from "../models/League.js";
 import TeamInfo from "../models/TeamInfo.js";
 import seatchAll from "../services/search.service.js";
+import { getTeamData } from "../utils/teamMap.js";
 
 // search
 export const search = async (req, res) => {
@@ -32,6 +33,7 @@ export const search = async (req, res) => {
       League.find({}, { name: 1, id: 1, _id: 0 }).lean(),
       TeamInfo.find({}, { name: 1, id: 1, _id: 0, teamLogo: 1 }).lean(),
     ]);
+    const matchesWithTeams = await getTeamData(matches);
 
     let playerFuseData, matchFuseData, leagueFuseData, teamFuseData;
 
@@ -39,7 +41,7 @@ export const search = async (req, res) => {
       keys: ["name"],
       threshold: 0.3,
     });
-    const matchFuse = new fuse(matches, {
+    const matchFuse = new fuse(matchesWithTeams, {
       keys: ["awayTeam.name", "homeTeam.name"],
       threshold: 0.3,
     });
