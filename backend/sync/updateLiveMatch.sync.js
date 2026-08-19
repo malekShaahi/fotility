@@ -25,7 +25,7 @@ export const updateLiveMatches = async () => {
     ]);
 
     const finishedMatches = matchDetails.filter(
-      (match) => match.general.finished,
+      (match) => match?.general?.finished,
     );
 
     await Promise.all(
