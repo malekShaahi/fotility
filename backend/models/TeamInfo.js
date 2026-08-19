@@ -3,7 +3,11 @@ import mongoose from "mongoose";
 const TeamInfo = new mongoose.Schema({
   country: String,
   gender: String,
-  id: Number,
+  id: {
+    type: Number,
+    required: true,
+    unique: true,
+  },
   name: String,
   seopath: String,
   primaryLeagueId: Number,
@@ -11,4 +15,5 @@ const TeamInfo = new mongoose.Schema({
   teamLogo: String,
 });
 
+TeamInfo.index({ id: 1 }, { unique: true });
 export default mongoose.model("TeamInfo", TeamInfo);

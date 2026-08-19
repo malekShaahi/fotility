@@ -1,9 +1,6 @@
 import mongoose from "mongoose";
 
-const teamRefSchema = new mongoose.Schema(
-  { id: Number, name: String, shortName: String },
-  { _id: false },
-);
+const teamRefSchema = new mongoose.Schema({ id: Number }, { _id: false });
 
 const eventTeamDitails = new mongoose.Schema(
   {
@@ -39,18 +36,18 @@ const matchSchema = new mongoose.Schema({
   statusShort: String,
   statusLong: String,
   pageUrl: String,
-  teams: [eventTeamDitails],
+  // teams: [eventTeamDitails],
   apiHash: String,
 });
 
 matchSchema.index(
   {
-    leagueId: 1,
     matchId: 1,
-    utcTime: 1,
     started: 1,
     finished: 1,
     cancelled: 1,
+    leagueId: 1,
+    utcTime: 1,
   },
   { unique: true },
 );
