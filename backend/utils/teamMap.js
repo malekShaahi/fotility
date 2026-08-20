@@ -19,3 +19,18 @@ export const getTeamData = async (matches) => {
     awayTeam: teamMap.get(match.awayTeam.id),
   }));
 };
+
+export const getTeamDataObject = async (matches) => {
+  const teamIds = [matches.general.homeTeam.id, matches.general.awayTeam.id];
+
+  const teams = await TeamInfo.find({ id: { $in: teamIds } })
+    .select("id country name teamLogo -_id")
+    .lean();
+
+  const teamMap = new Map(teams.map((team) => [team.id, team]));
+
+  matches.general.homeTeam = teamMap.get(matches.general.homeTeam.id);
+  matches.general.awayTeam = teamMap.get(matches.general.awayTeam.id);
+
+  return matches;
+};
