@@ -6,10 +6,10 @@ import dataBase from "../database/db.js";
 import PlayerInfo from "../models/PlayerInfo.js";
 import { playerInfoMapper } from "../mappers/playerInfoMappers.js";
 
-dotenv.config();
+// dotenv.config();
 
 const importPlayers = async () => {
-  await dataBase();
+  // await dataBase();
 
   const matches = await MatchDetail.find({}, { content: 1, _id: 0 });
 
@@ -125,4 +125,4 @@ export const importPlayerInfo = async () => {
   console.log("Done");
 };
 
-importPlayerInfo();
+// importPlayerInfo();
