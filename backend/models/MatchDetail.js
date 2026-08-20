@@ -1,16 +1,10 @@
 import mongoose, { Mongoose, Schema } from "mongoose";
 // اطلاعات تیم
-const teamRefSchema = new mongoose.Schema(
-  { id: Number, name: String },
-  { _id: false },
-);
+const teamRefSchema = new mongoose.Schema({ id: Number }, { _id: false });
 
 const eventTeamDitails = new mongoose.Schema(
   {
-    fifaRank: Number,
     id: Number,
-    imageUrl: String,
-    name: String,
     score: Number,
   },
   { _id: false },
