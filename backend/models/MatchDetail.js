@@ -106,7 +106,10 @@ const teamLineupSchema = new mongoose.Schema(
       primaryTeamId: Number,
       primaryTeamName: String,
     },
-    formation: String,
+    formation: {
+      type: String,
+      default: "4-3-3",
+    },
     id: Number,
     name: String,
     rating: Number,
