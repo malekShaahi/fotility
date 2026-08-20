@@ -2,6 +2,7 @@ import Match from "../models/Match.js";
 import MatchDetail from "../models/MatchDetail.js";
 import Prediction from "../models/Prediction.js";
 import { getTeamData, getTeamDataObject } from "../utils/teamMap.js";
+import { getPlayers } from "../utils/playerMap.js";
 
 export const getAllTodayMatch = async (req, res) => {
   const startOfDay = new Date();
@@ -46,10 +47,11 @@ export const getMatchDetail = async (req, res) => {
         .json({ status: "fail", message: "not found any match with this id" });
 
     const matchesWithTeams = await getTeamDataObject(MatchDetailData);
+    const matchPlayers = await getPlayers(matchesWithTeams);
 
     return res
       .status(200)
-      .json({ status: "success", MatchDetailData: matchesWithTeams });
+      .json({ status: "success", MatchDetailData: matchPlayers });
   } catch (error) {
     console.log(`get match detail error ${error}`);
     res.status(500).json({ status: "error", message: error.message });
