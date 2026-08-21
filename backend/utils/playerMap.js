@@ -40,9 +40,11 @@ export const getPlayers = async (matche) => {
 
   // get players
 
-  const players = await PlayerInfo.find({ id: { $in: uniqueIds } }).select(
-    "id age country gender isCaptain isCoach name playerIcon status team teamId positionId -_id",
-  );
+  const players = await PlayerInfo.find({ id: { $in: uniqueIds } })
+    .select(
+      "id age country gender isCaptain isCoach name playerIcon status team teamId positionId -_id",
+    )
+    .lean();
 
   const playerMap = new Map(players.map((player) => [player.id, player]));
 
