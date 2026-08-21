@@ -54,31 +54,7 @@ const olderMatchesSchema = new mongoose.Schema(
 
 const playerLineUpSchema = new mongoose.Schema(
   {
-    age: Number,
-    countryName: String,
-    firstName: String,
-    horizontalLayout: {
-      height: Number,
-      width: Number,
-      x: Number,
-      y: Number,
-    },
     id: Number,
-    lastName: String,
-    name: String,
-    performance: {
-      seasonRating: Number,
-    },
-    positionId: Number,
-    primaryTeamId: Number,
-    primaryTeamName: String,
-    shirtNumber: Number,
-    verticalLayout: {
-      height: Number,
-      with: Number,
-      x: Number,
-      y: Number,
-    },
   },
   { _id: false },
 );
