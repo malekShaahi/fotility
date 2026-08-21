@@ -41,7 +41,7 @@ export const getMatchDetail = async (req, res) => {
       .select("content general header matchId -_id")
       .lean();
 
-    if (!matchId)
+    if (!MatchDetailData)
       return res
         .status(200)
         .json({ status: "fail", message: "not found any match with this id" });
