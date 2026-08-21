@@ -1,44 +1,42 @@
-import mongoose from "mongoose";
+export const playerInfoMapper = (player) => {
+  const age = player.playerInformation.find(
+    (item) => item.translationKey === "age_sentencecase",
+  )?.value.numberValue;
 
-const playerInfoSchema = new mongoose.Schema({
-  id: {
-    type: Number,
-    required: true,
-  },
+  const country = player.playerInformation.find(
+    (item) => item.translationKey === "country_sentencecase",
+  )?.value.fallback;
 
-  playerIcon: String,
-  gender: String,
+  const shirtNumber = player.playerInformation.find(
+    (item) => item.translationKey === "shirt",
+  )?.value.numberValue;
 
-  isCaptain: Boolean,
-  isCoach: Boolean,
+  const mainPosition = player.positionDescription?.positions?.find(
+    (position) => position.isMainPosition,
+  );
 
-  name: String,
-  lastName: String,
+  return {
+    id: player.id,
+    playerIcon: `https://images.fotmob.com/image_resources/playerimages/${player.id}.png`,
+    gender: player.gender,
+    isCaptain: player.isCaptain,
+    isCoach: player.isCoach,
+    name: player.name,
+    lastName: "",
+    status: player.status,
 
-  status: String,
+    team: player.primaryTeam?.teamName ?? null,
+    teamId: player.primaryTeam?.teamId ?? null,
 
-  team: String,
-  teamId: Number,
+    country,
+    age,
 
-  country: String,
-  age: Number,
+    ShirtNumbet: shirtNumber ?? null,
 
-  ShirtNumbet: Number,
+    position: player.positionDescription?.primaryPosition ?? null,
 
-  position: {
-    label: String,
-    key: String,
-  },
+    positionId: mainPosition?.position ?? null,
 
-  positionId: String,
-
-  pitchPositionData: {
-    right: Number,
-    top: Number,
-    ratio: Number,
-  },
-});
-
-playerInfoSchema.index({ id: 1 }, { unique: true });
-
-export default mongoose.model("PlayerInfo", playerInfoSchema);
+    pitchPositionData: mainPosition?.pitchPositionData ?? null,
+  };
+};
