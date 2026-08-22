@@ -21,6 +21,93 @@ import GlassCard from "@/components/ui/GlassCard";
 import { useAuth } from "@/context/AuthContext";
 import useGamification from "@/hooks/useGamification";
 
+/**
+ * Score how complete a lineups payload is, so socket updates that carry a
+ * degraded/partial lineup (a few players, missing ids/names) never replace
+ * the fuller lineup already rendered.  Complete = 11 starters + subs per team.
+ */
+function lineupsCompleteness(lineups) {
+  if (!lineups?.home?.startXI && !lineups?.away?.startXI) return 0;
+  const scoreSide = (side = {}) => {
+    const starters = Array.isArray(side.startXI) ? side.startXI : [];
+    const subs = Array.isArray(side.subs) ? side.subs : [];
+    const total = starters.length + subs.length;
+    const known = [...starters, ...subs].filter((p) => p?.id != null || p?.name).length;
+    return total * 100 + known;
+  };
+  return scoreSide(lineups.home) + scoreSide(lineups.away);
+}
+
+/**
+ * Deep-merge a WebSocket update into the current match detail state.
+ *
+ * Socket payloads are often partial (e.g. only score + status + events),
+ * missing lineups, playerRatings, H2H, etc.  Replacing the whole state would
+ * wipe those fields and break the formation display.
+ *
+ * Strategy:
+ *  - Always take the new: status, score, events, stats, isLive, facts
+ *  - Preserve current if the new lacks data: lineups, playerRatings, h2h, general
+ *  - For team names: keep current if new falls back to "Home"/"Away"
+ */
+function mergeMatchDetail(current, incoming) {
+  if (!current) return incoming;
+  if (!incoming) return current;
+
+  // If the incoming payload has no score AND no status change, it's
+  // probably a degraded partial packet — keep current entirely.
+  const incomingScore = incoming?.header?.home?.score ?? incoming?.header?.away?.score;
+  const currentScore = current?.header?.home?.score ?? current?.header?.away?.score;
+  const incomingStatus = incoming?.header?.status?.short;
+  const currentStatus = current?.header?.status?.short;
+  if (incomingScore == null && incomingStatus === currentStatus) return current;
+
+  const merged = { ...incoming };
+
+  // Preserve lineups if the incoming payload lacks them (common for socket updates)
+  if (!incoming.lineups && current.lineups) {
+    merged.lineups = current.lineups;
+  } else if (
+    incoming.lineups && current.lineups &&
+    lineupsCompleteness(incoming.lineups) < lineupsCompleteness(current.lineups)
+  ) {
+    // Socket updates occasionally carry a degraded/partial lineup.  Prefer the
+    // richer, stable lineup so the formation display never flickers or empties.
+    merged.lineups = current.lineups;
+  }
+
+  // Preserve player ratings if incoming lacks them
+  if ((!incoming.playerRatings?.byId || Object.keys(incoming.playerRatings?.byId).length === 0)
+      && current.playerRatings?.byId && Object.keys(current.playerRatings?.byId).length > 0) {
+    merged.playerRatings = current.playerRatings;
+  }
+
+  // Preserve H2H if incoming lacks it
+  if (!incoming.h2h && current.h2h) {
+    merged.h2h = current.h2h;
+  }
+
+  // Preserve general info if incoming lacks it
+  if (!incoming.general?.matchId && current.general?.matchId) {
+    merged.general = current.general;
+  }
+
+  // Protect team names: if incoming fell back to "Home"/"Away" but current
+  // has real names, keep the current names
+  if (incoming.header?.home?.name === "Home" && current.header?.home?.name && current.header?.home?.name !== "Home") {
+    merged.header = { ...merged.header, home: { ...merged.header.home, name: current.header.home.name, short: current.header.home.short || current.header.home.name } };
+  }
+  if (incoming.header?.away?.name === "Away" && current.header?.away?.name && current.header?.away?.name !== "Away") {
+    merged.header = { ...merged.header, away: { ...merged.header.away, name: current.header.away.name, short: current.header.away.short || current.header.away.name } };
+  }
+
+  // Preserve momentum/prediction if incoming doesn't have them
+  if (incoming.momentum == null && current.momentum != null) merged.momentum = current.momentum;
+  if (incoming.prediction == null && current.prediction != null) merged.prediction = current.prediction;
+
+  return merged;
+}
+
 export default function MatchDetails() {
   const { id } = useParams();
   const matchId = Number(id);
@@ -128,7 +215,10 @@ export default function MatchDetails() {
         // Ignore malformed/empty live packets instead of blanking the current
         // page while a real update is on its way.
         if (!current && !mapped) return current;
-        return mapped;
+        // Deep-merge with current state to preserve stable data (lineups,
+        // team names, player ratings) that socket packets often omit.
+        // Only overwrite fields that the socket payload actually provides.
+        return mergeMatchDetail(current, mapped);
       });
       setLoading(false);
     }

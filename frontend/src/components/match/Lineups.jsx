@@ -10,10 +10,45 @@ import { sanitizeNumber, ratingColor } from '@/utils/formatters'
 
 const ORDER = { GK: 0, DF: 1, RB: 1, CB: 1, LB: 1, MF: 2, CM: 2, AM: 2, DM: 2, FW: 3, RW: 3, LW: 3, ST: 3 }
 const key = (p) => p?.playerId ?? p?.id
+
+/**
+ * Deterministic sort for players inside a position row (or the bench).
+ *
+ * Order by the on-pitch horizontal coordinate when the backend provides one
+ * (FotMob verticalLayout.x), then by shirt number, then by name, and finally
+ * by player id as a last-resort tie-breaker.  Because every comparison is
+ * derived from stable player data — never from the source array position —
+ * the lineup keeps its shape even when a WebSocket update delivers the same
+ * players in a different order.
+ */
+const comparePlayers = (a, b) => {
+  const ax = Number(a?.x)
+  const bx = Number(b?.x)
+  const aHasX = Number.isFinite(ax)
+  const bHasX = Number.isFinite(bx)
+  if (aHasX !== bHasX) return aHasX ? -1 : 1
+  if (aHasX && ax !== bx) return ax - bx
+
+  const an = Number(a?.num)
+  const bn = Number(b?.num)
+  const aHasNum = Number.isFinite(an) && an > 0
+  const bHasNum = Number.isFinite(bn) && bn > 0
+  if (aHasNum !== bHasNum) return aHasNum ? -1 : 1
+  if (aHasNum && an !== bn) return an - bn
+
+  const aname = a?.name || ''
+  const bname = b?.name || ''
+  if (aname !== bname) return aname.localeCompare(bname)
+
+  return String(key(a)).localeCompare(String(key(b)))
+}
+
 const group = (a) => {
-  const x = [[], [], [], []]
-  ;(a || []).forEach((p) => x[ORDER[p?.pos] ?? 2].push(p))
-  return x.filter(Boolean).filter((arr) => arr.length)
+  const buckets = [[], [], [], []]
+  ;(a || []).forEach((p) => buckets[ORDER[p?.pos] ?? 2].push(p))
+  return buckets
+    .filter((arr) => arr.length)
+    .map((row) => [...row].sort(comparePlayers))
 }
 
 const playerImageFrom = (data) => {
@@ -358,7 +393,7 @@ function Team({ team, ratings, onOpen, flip }) {
           <p className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--color-muted-dim)]">
             Substitutes
           </p>
-          {subs.map((p, i) => <SubRow key={key(p) || i} player={p} onOpen={onOpen} />)}
+          {[...subs].sort(comparePlayers).map((p, i) => <SubRow key={key(p) || i} player={p} onOpen={onOpen} />)}
         </div>
       ) : null}
     </div>

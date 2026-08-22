@@ -129,7 +129,7 @@ function buildDefaultPositionMap(formation) {
 
   const positions = [{ pos: "GK" }];
   const posBuckets = ["DF", "MF", "FW"];
-  counts.forEach((count, groupIdx) => {
+  counts.slice(1).forEach((count, groupIdx) => {
     const bucket = posBuckets[groupIdx];
     for (let i = 0; i < count; i++) {
       positions.push({ pos: bucket });
@@ -162,8 +162,8 @@ function normalizePlayer(p, playerLookup) {
       team: pi.team ?? null,
       teamId: pi.teamId ?? null,
       age: pi.age ?? null,
-      verticalLayout: p.verticalLayout ?? null,
-      horizontalLayout: p.horizontalLayout ?? null,
+      verticalLayout: p.verticalLayout ?? pi.verticalLayout ?? null,
+      horizontalLayout: p.horizontalLayout ?? pi.horizontalLayout ?? null,
     };
   }
   // Format A / C: properties directly on the object (C has only id)
@@ -196,21 +196,18 @@ function mapStartXI(starters = [], playerLookup = null, formation = null) {
     const hLayout = norm?.horizontalLayout;
     const x = vLayout?.x ?? hLayout?.y ?? null;
     const y = vLayout?.y ?? hLayout?.x ?? null;
-
-    // Keep the real position whenever the API/socket provides one. Some
-    // payloads use position.id / positionId while others only contain the
-    // layout and player identity.
-    const rawPositionId =
-      norm?.positionId ??
-      norm?.position?.id ??
-      norm?.position?.positionId ??
-      p?.positionId ??
-      p?.position?.id ??
-      null;
-
-    let pos = positionBucket(rawPositionId);
-    if (rawPositionId == null && idx < defaultPositions.length) {
+    // Prefer the real positionId bucket, but when it is missing (some
+    // backend payloads only send bare {id}/{name} players) fall back to the
+    // formation-based default for this index.  Without this fallback every
+    // position-less player would collapse into the "MF" bucket and the
+    // formation rows would look scrambled.
+    let pos;
+    if (norm?.positionId != null) {
+      pos = positionBucket(norm.positionId);
+    } else if (idx < defaultPositions.length) {
       pos = defaultPositions[idx].pos;
+    } else {
+      pos = "MF";
     }
     return {
       id: norm?.id ?? null,
