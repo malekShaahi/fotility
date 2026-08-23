@@ -4,7 +4,7 @@ import LeagueDetail from "../models/LeagueDetail.js";
 import Table from "../models/Table.js";
 import Match from "../models/Match.js";
 import PlayOffs from "../models/Playoff.js";
-import { getTeamData } from "../utils/teamMap.js";
+import MatchDataEnricher from "../utils/MatchDataEnricher.js";
 
 export const getLeagues = async (req, res) => {
   try {
@@ -46,13 +46,14 @@ export const getLeagueDetail = async (req, res) => {
         message: "League data not found",
       });
     }
-    const matchesWithTeams = await getTeamData(matchData);
+    const enricher = new MatchDataEnricher();
+    const matches = await enricher.attachTeams(matchData);
 
     return res.status(200).json({
       status: "success",
       resualt: {
         tableData,
-        matchData: matchesWithTeams,
+        matchData: matches,
         playOffsData,
         leagueDetailData,
       },

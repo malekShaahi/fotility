@@ -1,8 +1,7 @@
 import Match from "../models/Match.js";
 import MatchDetail from "../models/MatchDetail.js";
 import Prediction from "../models/Prediction.js";
-import { getTeamData, getTeamDataObject } from "../utils/teamMap.js";
-import { getPlayers } from "../utils/playerMap.js";
+import MatchDataEnricher from "../utils/MatchDataEnricher.js";
 
 export const getAllTodayMatch = async (req, res) => {
   const startOfDay = new Date();
@@ -22,11 +21,10 @@ export const getAllTodayMatch = async (req, res) => {
         .status(200)
         .json({ status: "fail", message: "not found any match for today" });
 
-    const matchesWithTeams = await getTeamData(todayMatches);
+    const enricher = new MatchDataEnricher();
+    const matches = await enricher.attachTeams(todayMatches);
 
-    return res
-      .status(200)
-      .json({ status: "success", todayMatches: matchesWithTeams });
+    return res.status(200).json({ status: "success", todayMatches: matches });
   } catch (error) {
     console.log(`get today match error ${error}`);
     res.status(500).json({ status: "error", message: error.message });
@@ -46,12 +44,13 @@ export const getMatchDetail = async (req, res) => {
         .status(200)
         .json({ status: "fail", message: "not found any match with this id" });
 
-    const matchesWithTeams = await getTeamDataObject(MatchDetailData);
-    const matchPlayers = await getPlayers(matchesWithTeams);
+    const enricher = new MatchDataEnricher();
+    const matches = await enricher.attachTeamsToMatch(MatchDetailData);
+    const players = await enricher.attachPlayersToTeam(matches);
 
     return res
       .status(200)
-      .json({ status: "success", MatchDetailData: matchPlayers });
+      .json({ status: "success", MatchDetailData: players });
   } catch (error) {
     console.log(`get match detail error ${error}`);
     res.status(500).json({ status: "error", message: error.message });
@@ -81,11 +80,10 @@ export const getMatchWithDate = async (req, res) => {
       )
       .lean();
 
-    const matchesWithTeams = await getTeamData(matchData);
+    const enricher = new MatchDataEnricher();
+    const matches = await enricher.attachTeams(matchData);
 
-    return res
-      .status(200)
-      .json({ status: "success", matchData: matchesWithTeams });
+    return res.status(200).json({ status: "success", matchData: matches });
   } catch (error) {
     console.log(`get match by date error ${error}`);
     res.status(500).json({ status: "error", message: error.message });
@@ -107,11 +105,10 @@ export const liveMatches = async (req, res) => {
         .status(200)
         .json({ status: "fail", message: "no found any liveMatch" });
 
-    const matchesWithTeams = await getTeamData(liveMatches);
+    const enricher = new MatchDataEnricher();
+    const matches = await enricher.attachTeams(liveMatches);
 
-    return res
-      .status(200)
-      .json({ status: "success", liveMatches: matchesWithTeams });
+    return res.status(200).json({ status: "success", liveMatches: matches });
   } catch (error) {
     console.error(`Live Match Error ${error.message}`);
     res.status(500).json({ status: "error", message: error.message });
