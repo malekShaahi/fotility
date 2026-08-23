@@ -15,7 +15,7 @@ import {
   extractPlayoff,
 } from "../mappers/leagueMappers.js";
 import { getIO } from "../websocket/index.js";
-import { getTeamData } from "../utils/teamMap.js";
+import MatchDataEnricher from "../utils/MatchDataEnricher.js";
 
 // dotenv.config();
 
@@ -90,9 +90,11 @@ const updateLeagueDetail = async (leagueId) => {
       `find live matches: ${(performance.now() - start).toFixed(2)}ms`,
     );
 
-    const matchesWithTeams = await getTeamData(liveMatches);
+    const enricher = new MatchDataEnricher();
+    const matchesEnricher = await enricher.attachTeams(liveMatches);
+
     start = performance.now();
-    io.to("home-live").emit("live-match-update", matchesWithTeams);
+    io.to("home-live").emit("live-match-update", matchesEnricher);
     console.log(`Get Teams: ${(performance.now() - start).toFixed(2)}ms`);
 
     start = performance.now();

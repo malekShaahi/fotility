@@ -8,8 +8,7 @@ import { getIO } from "../websocket/index.js";
 import { extractMatchDetail } from "../mappers/matchMappers.js";
 import { acquire, release } from "../utils/lockManager.js";
 import { hashData } from "../utils/chackUpdated.js";
-import { getTeamData, getTeamDataObject } from "../utils/teamMap.js";
-import { getPlayers } from "../utils/playerMap.js";
+import MatchDataEnricher from "../utils/MatchDataEnricher.js";
 
 const updateMatchDitail = async (mId) => {
   try {
@@ -78,10 +77,11 @@ const updateMatchDitail = async (mId) => {
     // console.log("ROOMS:", io.sockets.adapter.rooms);
     // console.log("EMIT TO:", `match:${mId}`);
 
-    const matchesWithTeams = await getTeamDataObject(data);
-    const matchPlayers = await getPlayers(matchesWithTeams);
+    const enricher = new MatchDataEnricher();
+    const matches = await enricher.attachTeamsToMatch(data);
+    const players = await enricher.attachPlayersToTeam(matches);
 
-    io.to(`match:${mId}`).emit("match-update", matchesWithTeams);
+    io.to(`match:${mId}`).emit("match-update", players);
     // log the updated match
     console.log(`Match ${mId} details updated`);
     return data;
