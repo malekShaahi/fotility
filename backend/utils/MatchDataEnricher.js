@@ -2,7 +2,7 @@ import TeamInfo from "../models/TeamInfo.js";
 import PlayerInfo from "../models/PlayerInfo.js";
 
 class MatchDataEnricher {
-  async getTeams(teamId) {
+  async #getTeams(teamId) {
     const teamInfo = await TeamInfo.find({ id: { $in: teamId } })
       .select("id country name primaryLeagueName teamLogo -_id")
       .lean();
@@ -39,7 +39,7 @@ class MatchDataEnricher {
     };
   }
 
-  async getPlayer(playerId) {
+  async #getPlayer(playerId) {
     const players = await PlayerInfo.find({ id: { $in: playerId } })
       .select(
         "id age country gender isCaptain isCoach name playerIcon status team teamId positionId -_id",
@@ -49,14 +49,14 @@ class MatchDataEnricher {
     return new Map(players.map((player) => [player.id, player]));
   }
 
-  attachPlayers(players, playerMap) {
+  #attachPlayers(players, playerMap) {
     return (players ?? []).map((player) => ({
       ...player,
       playerInfo: playerMap.get(player.id),
     }));
   }
 
-  attachPlayersToLineup(team, playerMap) {
+  #attachPlayersToLineup(team, playerMap) {
     if (!team) return;
 
     return {
