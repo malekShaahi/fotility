@@ -67,10 +67,49 @@ function toSurname(name) {
 
 function positionBucket(positionId) {
   if (positionId == null) return "MF";
-  if (positionId < 20) return "GK";
-  if (positionId < 60) return "DF";
-  if (positionId < 90) return "MF";
+  const n = Number(positionId);
+  if (!Number.isFinite(n)) return "MF";
+  if (n < 20) return "GK";
+  if (n < 60) return "DF";
+  if (n < 90) return "MF";
   return "FW";
+}
+
+/**
+ * Parse a formation string ("4-1-4-1", "5-3-2", "4-2-3-1", …) into its
+ * outfield lines.  Returns e.g. [4,1,4,1], or null when the string is
+ * missing/invalid or the lines do not add up to the 10 outfield players.
+ *
+ * The formation string is the authoritative pitch layout: positionId
+ * bucketing alone mangles hybrid formations (a DM listed as CB, a winger
+ * listed as MF, a withdrawn striker listed as AM …), which is how a
+ * 4-1-4-1 ends up rendered as a flat 5-3-2.
+ */
+function parseFormationLines(formation) {
+  if (!formation || typeof formation !== "string") return null;
+  const parts = formation.split(/[-\u2013]/).map((s) => Number(s.trim()));
+  if (parts.length < 3) return null;
+  if (parts.some((n) => !Number.isFinite(n) || n <= 0)) return null;
+  if (parts.reduce((a, b) => a + b, 0) !== 10) return null;
+  return parts;
+}
+
+/**
+ * Row index per starter when the formation string is usable.
+ * starters[0] is always the goalkeeper (row 0); the remaining 10 players
+ * are chunked line by line in the order the backend provides them
+ * ( FotMob sends starters GK-first, then each formation line in order ).
+ * Returns null when the rows cannot be derived safely.
+ */
+function buildFormationRows(starters, formation) {
+  const arr = starters || [];
+  const lines = parseFormationLines(formation);
+  if (!lines || arr.length !== 11) return null;
+  const rows = [0]; // goalkeeper
+  lines.forEach((count, lineIdx) => {
+    for (let i = 0; i < count; i++) rows.push(lineIdx + 1);
+  });
+  return rows.length === arr.length ? rows : null;
 }
 
 // ─── Player name/position lookup from matchFacts events ──────────
@@ -119,10 +158,12 @@ function buildDefaultPositionMap(formation) {
 
   if (formation && typeof formation === "string") {
     const parts = formation.split(/[-\u2013]/).map(Number).filter((n) => Number.isFinite(n) && n > 0);
-    if (parts.length >= 3 && parts.reduce((a, b) => a + b, 0) <= 11) {
+    if (parts.length >= 3 && parts.reduce((a, b) => a + b, 0) === 10) {
+      // First line = defenders, last line = forwards, everything in
+      // between collapses into midfield (e.g. 4-1-4-1 -> 4 DF, 5 MF, 1 FW).
       const df = parts[0] || 4;
-      const mf = parts[1] || 3;
-      const fw = parts.slice(2).reduce((a, b) => a + b, 0) || 3;
+      const fw = parts[parts.length - 1] || 3;
+      const mf = parts.slice(1, -1).reduce((a, b) => a + b, 0) || 3;
       counts = [1, df, mf, fw];
     }
   }
@@ -187,9 +228,10 @@ function normalizePlayer(p, playerLookup) {
   };
 }
 
-function mapStartXI(starters = [], playerLookup = null, formation = null) {
+function mapStartXI(starters = [], playerLookup = null, formation = null, shirtLookup = null) {
   const arr = starters || [];
   const defaultPositions = buildDefaultPositionMap(formation);
+  const formationRows = buildFormationRows(arr, formation);
   return arr.map((p, idx) => {
     const norm = normalizePlayer(p, playerLookup);
     const vLayout = norm?.verticalLayout;
@@ -211,23 +253,26 @@ function mapStartXI(starters = [], playerLookup = null, formation = null) {
     }
     return {
       id: norm?.id ?? null,
-      num: norm?.shirtNumber,
+      num: norm?.shirtNumber ?? (norm?.id != null ? shirtLookup?.[String(norm.id)] : undefined) ?? null,
       name: norm?.lastName || toSurname(norm?.name) || null,
+      fullName: norm?.name ?? null,
       pos,
       x,
       y,
+      row: formationRows ? formationRows[idx] : null,
       playerIcon: norm?.playerIcon ?? null,
     };
   });
 }
 
-function mapSubs(subs = [], playerLookup = null) {
+function mapSubs(subs = [], playerLookup = null, shirtLookup = null) {
   return (subs || []).map((p) => {
     const norm = normalizePlayer(p, playerLookup);
     return {
       id: norm?.id ?? null,
-      num: norm?.shirtNumber,
+      num: norm?.shirtNumber ?? (norm?.id != null ? shirtLookup?.[String(norm.id)] : undefined) ?? null,
       name: norm?.lastName || toSurname(norm?.name) || null,
+      fullName: norm?.name ?? null,
       pos: positionBucket(norm?.positionId),
       playerIcon: norm?.playerIcon ?? null,
     };
@@ -283,6 +328,122 @@ function mapPlayerRatings(playerStats) {
     if (rating != null) out[String(id)] = rating;
   });
   return out;
+}
+
+/** { [playerId]: shirtNumber } built from content.playerStats — the lineup
+ *  arrays themselves often omit shirt numbers while playerStats carries
+ *  them for every squad member (starters, used subs and bench alike). */
+function buildShirtNumberLookup(playerStats) {
+  const out = {};
+  if (!playerStats || typeof playerStats !== "object") return out;
+  Object.keys(playerStats).forEach((key) => {
+    const entry = playerStats[key];
+    const id = entry?.id ?? key;
+    const num = Number(entry?.shirtNumber);
+    if (id != null && Number.isFinite(num) && num > 0) out[String(id)] = num;
+  });
+  return out;
+}
+
+// ─── Substitutions ─────────────────────────────────────────────────
+// Backend sources, in either of two shapes:
+//   matchFacts: { type: "Substitution", time, swap: [ {id,name} (in), {id,name} (out) ] }
+//   incidents:  { type: "substitution", isHome, playerIn/playerOut or player/assistPlayer }
+// Team attribution is done by matching player ids against each lineup's
+// starters/bench pools — the matchFacts variant carries no isHome flag.
+
+function collectSubstitutionEvents(content, lineupHome, lineupAway, shirtLookup) {
+  const events = [];
+  if (!lineupHome && !lineupAway) return events;
+
+  const sideOf = new Map();      // playerId -> "home" | "away"
+  const starterOf = new Map();   // playerId -> true when in a starting XI
+  const nameOf = new Map();      // playerId -> full name (fallback for swap entries)
+  const register = (side, players, isStarter) => {
+    (players || []).forEach((p) => {
+      const id = p?.playerInfo?.id ?? p?.id;
+      if (id == null) return;
+      const key = String(id);
+      if (!sideOf.has(key)) sideOf.set(key, side);
+      if (isStarter) starterOf.set(key, true);
+      const nm = p?.playerInfo?.name || p?.name;
+      if (nm && !nameOf.has(key)) nameOf.set(key, nm);
+    });
+  };
+  register("home", lineupHome?.starters, true);
+  register("home", lineupHome?.subs, false);
+  register("away", lineupAway?.starters, true);
+  register("away", lineupAway?.subs, false);
+
+  const raws = [];
+  if (Array.isArray(content?.matchFacts?.events?.events)) raws.push(...content.matchFacts.events.events);
+  if (Array.isArray(content?.incidents?.incidents)) raws.push(...content.incidents.incidents);
+
+  const seen = new Set();
+  raws.forEach((e) => {
+    if (!e || typeof e !== "object") return;
+    const t = String(e.type || e.incidentType || "");
+    if (!/substitution/i.test(t)) return;
+
+    let first = null;   // presumed player coming ON
+    let second = null;  // presumed player going OFF
+    if (Array.isArray(e.swap) && e.swap.length >= 2) {
+      first = e.swap[0];
+      second = e.swap[1];
+    } else {
+      first = e.playerIn || e.assistPlayer || null;
+      second = e.playerOut || e.player || null;
+    }
+    if (!first && !second) return;
+
+    const normRef = (pl) => {
+      if (!pl || typeof pl !== "object") return null;
+      const id = pl.id ?? pl.playerId ?? null;
+      if (id == null) return null;
+      return { id, name: pl.name || pl.fullName || nameOf.get(String(id)) || null };
+    };
+    let inPlayer = normRef(first);
+    let outPlayer = normRef(second);
+
+    let team = (outPlayer && sideOf.get(String(outPlayer.id))) || (inPlayer && sideOf.get(String(inPlayer.id)));
+    if (!team && typeof e.isHome === "boolean") team = e.isHome ? "home" : "away";
+    if (!team) return; // cannot attribute this substitution to either side
+
+    // Orientation check: the player going OFF must be a starter (or at least
+    // the player coming ON must NOT be a starter). Some feeds invert swap.
+    if (inPlayer && outPlayer) {
+      const inIsStarter = starterOf.has(String(inPlayer.id));
+      const outIsStarter = starterOf.has(String(outPlayer.id));
+      if (inIsStarter && !outIsStarter) {
+        const tmp = inPlayer; inPlayer = outPlayer; outPlayer = tmp;
+      }
+    }
+
+    const minute = buildMinute(e);
+    const dedupeKey = `${team}-${inPlayer?.id ?? "?"}-${outPlayer?.id ?? "?"}-${e.time ?? "?"}`;
+    if (seen.has(dedupeKey)) return;
+    seen.add(dedupeKey);
+
+    const decorate = (pl) => {
+      if (!pl) return null;
+      return {
+        id: pl.id,
+        name: pl.name ?? null,
+        surname: toSurname(pl.name) || null,
+        num: shirtLookup?.[String(pl.id)] ?? null,
+      };
+    };
+
+    events.push({
+      team,
+      minute,
+      sortMinute: (e.time ?? 0) + (e.overloadTime ? e.overloadTime / 100 : 0),
+      in: decorate(inPlayer),
+      out: decorate(outPlayer),
+    });
+  });
+
+  return events.sort((a, b) => (a.sortMinute ?? 0) - (b.sortMinute ?? 0));
 }
 
 // ─── Minute formatting ────────────────────────────────────────────
@@ -862,6 +1023,14 @@ export function mapMatchDetail(raw) {
   const rawMatchEvents = content?.matchFacts?.events?.events;
   const playerLookup = buildPlayerLookupFromEvents(rawMatchEvents);
 
+  // ── Shirt numbers (lineup payloads often omit them; playerStats has all) ──
+  const shirtLookup = buildShirtNumberLookup(content?.playerStats);
+
+  // ── Substitutions (who came on / went off, and when) ──
+  const substitutionEvents = collectSubstitutionEvents(content, lineupHome, lineupAway, shirtLookup);
+  const homeSubsUsed = substitutionEvents.filter((e) => e.team === "home");
+  const awaySubsUsed = substitutionEvents.filter((e) => e.team === "away");
+
   // ── Lineups ──
   const hasLineups = !!(lineupHome?.starters?.length && lineupAway?.starters?.length);
 
@@ -920,7 +1089,20 @@ export function mapMatchDetail(raw) {
     },
     events: allEvents, h2h, stats: flatStats, facts,
     lineups: hasLineups
-      ? { home: { formation: lineupHome?.formation, startXI: mapStartXI(lineupHome?.starters, playerLookup, lineupHome?.formation), subs: mapSubs(lineupHome?.subs, playerLookup) }, away: { formation: lineupAway?.formation, startXI: mapStartXI(lineupAway?.starters, playerLookup, lineupAway?.formation), subs: mapSubs(lineupAway?.subs, playerLookup) } }
+      ? {
+          home: {
+            formation: lineupHome?.formation,
+            startXI: mapStartXI(lineupHome?.starters, playerLookup, lineupHome?.formation, shirtLookup),
+            subs: mapSubs(lineupHome?.subs, playerLookup, shirtLookup),
+            subsUsed: homeSubsUsed,
+          },
+          away: {
+            formation: lineupAway?.formation,
+            startXI: mapStartXI(lineupAway?.starters, playerLookup, lineupAway?.formation, shirtLookup),
+            subs: mapSubs(lineupAway?.subs, playerLookup, shirtLookup),
+            subsUsed: awaySubsUsed,
+          },
+        }
       : null,
     playerRatings: { byId: mapPlayerRatings(content?.playerStats), motmIds: buildMotmIds(lineupHome, lineupAway) },
     momentum: null, prediction: null, isLive,

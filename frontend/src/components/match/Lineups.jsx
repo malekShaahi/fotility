@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  User, X, ArrowRight, ChevronRight,
+  User, X, ArrowRight, ChevronRight, ArrowDown, ArrowUp,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '@/services/api'
@@ -21,18 +21,20 @@ const key = (p) => p?.playerId ?? p?.id
  * the lineup keeps its shape even when a WebSocket update delivers the same
  * players in a different order.
  */
+const finiteOrNull = (v) => (v == null ? null : Number(v))
+
 const comparePlayers = (a, b) => {
-  const ax = Number(a?.x)
-  const bx = Number(b?.x)
-  const aHasX = Number.isFinite(ax)
-  const bHasX = Number.isFinite(bx)
+  const ax = finiteOrNull(a?.x)
+  const bx = finiteOrNull(b?.x)
+  const aHasX = ax != null && Number.isFinite(ax)
+  const bHasX = bx != null && Number.isFinite(bx)
   if (aHasX !== bHasX) return aHasX ? -1 : 1
   if (aHasX && ax !== bx) return ax - bx
 
-  const an = Number(a?.num)
-  const bn = Number(b?.num)
-  const aHasNum = Number.isFinite(an) && an > 0
-  const bHasNum = Number.isFinite(bn) && bn > 0
+  const an = finiteOrNull(a?.num)
+  const bn = finiteOrNull(b?.num)
+  const aHasNum = an != null && Number.isFinite(an) && an > 0
+  const bHasNum = bn != null && Number.isFinite(bn) && bn > 0
   if (aHasNum !== bHasNum) return aHasNum ? -1 : 1
   if (aHasNum && an !== bn) return an - bn
 
@@ -43,12 +45,52 @@ const comparePlayers = (a, b) => {
   return String(key(a)).localeCompare(String(key(b)))
 }
 
+/**
+ * Sort a single formation row.  When the backend supplies pitch coordinates
+ * (x) we sort by them; otherwise the row keeps the source order, which for
+ * FotMob lineups is the formation order (GK first, then each line in
+ * order) — that preserves the intended left/right positions instead of
+ * shuffling players by shirt number or alphabetically.
+ */
+const sortRow = (row) => {
+  if (!row?.length) return row
+  // NOTE: Number(null) === 0 is finite, so null coordinates must be
+  // excluded explicitly before the isFinite check.
+  const hasCoords = row.some((p) => p?.x != null && Number.isFinite(Number(p.x)))
+  return hasCoords ? [...row].sort(comparePlayers) : [...row]
+}
+
 const group = (a) => {
   const buckets = [[], [], [], []]
   ;(a || []).forEach((p) => buckets[ORDER[p?.pos] ?? 2].push(p))
   return buckets
     .filter((arr) => arr.length)
     .map((row) => [...row].sort(comparePlayers))
+}
+
+/**
+ * Build the pitch rows for a starting XI.
+ *
+ * Preferred path: the mapper assigns every starter a `row` derived from the
+ * team's actual formation string ("4-1-4-1" -> GK / 4 / 1 / 4 / 1), so the
+ * rendered lines always match the announced formation.  When `row` is not
+ * available (degraded payloads) we fall back to grouping by position bucket.
+ */
+const buildRows = (starters) => {
+  const arr = starters || []
+  if (!arr.length) return []
+  // NOTE: Number(null) === 0 is finite, so an explicit null check is required.
+  const rowsUsable = arr.length > 0 && arr.every((p) => p?.row != null && Number.isFinite(Number(p.row)))
+  if (rowsUsable) {
+    const maxRow = Math.max(...arr.map((p) => Number(p.row)))
+    const rows = Array.from({ length: maxRow + 1 }, () => [])
+    arr.forEach((p) => {
+      const r = Number(p.row)
+      if (r >= 0 && r <= maxRow) rows[r].push(p)
+    })
+    return rows.filter((r) => r.length).map(sortRow)
+  }
+  return group(arr)
 }
 
 const playerImageFrom = (data) => {
@@ -316,10 +358,33 @@ function PlayerModal({ player, onClose }) {
 }
 
 /* ========================================================================
+   SubBadge - Minute pill shown on the pitch for substitutions.
+   dir "out" (red, player went off) or "in" (green, player came on).
+   ======================================================================== */
+function SubBadge({ minute, dir }) {
+  if (!minute) return null
+  const isIn = dir === 'in'
+  return (
+    <span
+      className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-[2px] text-[8px] font-bold leading-none tabular-nums"
+      style={{
+        background: isIn ? 'rgba(18,226,154,.14)' : 'rgba(255,92,114,.14)',
+        color: isIn ? 'var(--color-emerald)' : 'var(--color-red)',
+      }}
+    >
+      {isIn ? <ArrowUp style={{ width: 8, height: 8 }} strokeWidth={3} /> : <ArrowDown style={{ width: 8, height: 8 }} strokeWidth={3} />}
+      {minute}
+    </span>
+  )
+}
+
+/* ========================================================================
    Dot - Lineup player dot with rating and name.
    Fixed alignment: consistent width, centered content, uniform sizing.
+   `offMinute` marks a starter that was substituted (red badge); the
+   replacement is rendered right underneath by the Team component.
    ======================================================================== */
-function Dot({ player, rating, onOpen }) {
+function Dot({ player, rating, onOpen, offMinute, onMinute }) {
   const id = key(player)
   const r = sanitizeNumber(rating, null)
   return (
@@ -329,6 +394,7 @@ function Dot({ player, rating, onOpen }) {
       disabled={!id}
       className="group flex w-[60px] flex-col items-center gap-1 transition disabled:cursor-default"
     >
+      {offMinute || onMinute ? <SubBadge minute={offMinute || onMinute} dir={offMinute ? 'out' : 'in'} /> : null}
       <span
         className="text-[10px] font-bold tabular-nums"
         style={{ color: r == null ? 'var(--color-muted-dim)' : ratingColor(r) }}
@@ -338,8 +404,33 @@ function Dot({ player, rating, onOpen }) {
       <span className="transition-transform duration-150 group-hover:scale-110 group-active:scale-95">
         <ProfileImage id={id} name={player?.name} small />
       </span>
-      <span className="w-full truncate text-center text-[9px] leading-tight text-[var(--color-muted)]">
-        {player?.name || ''}
+      <span className="flex w-full items-center justify-center gap-0.5 text-[9px] leading-tight text-[var(--color-muted)]">
+        {player?.num != null && (
+          <span className="font-semibold tabular-nums text-[var(--color-muted-dim)]">{player.num}</span>
+        )}
+        <span className="truncate">{player?.name || ''}</span>
+      </span>
+    </button>
+  )
+}
+
+/* ========================================================================
+   SubInIndicator - Compact replacement indicator shown beneath a
+   substituted-out starter on the pitch.  Displays only the sub-in arrow,
+   minute, and sub name — no full avatar/rating dot.
+   ======================================================================== */
+function SubInIndicator({ subEvent, onOpen }) {
+  const sub = subEvent?.in
+  if (!sub) return null
+  return (
+    <button
+      type="button"
+      onClick={() => sub.id && onOpen({ id: sub.id, name: sub.surname || sub.name, num: sub.num })}
+      className="mt-0.5 flex flex-col items-center border-t border-white/[.06] pt-1 transition-opacity hover:opacity-80"
+    >
+      <SubBadge minute={subEvent.minute} dir="in" />
+      <span className="mt-0.5 max-w-[60px] truncate text-center text-[8px] leading-tight text-[var(--color-emerald)]">
+        {sub.surname || sub.name || ''}
       </span>
     </button>
   )
@@ -347,16 +438,41 @@ function Dot({ player, rating, onOpen }) {
 
 /* ========================================================================
    SubRow - Substitute bench row.
+   Shows the shirt number, name, the minute the player came on (green),
+   the starter they replaced and — when the sub took part in the match —
+   their FotMob rating.
    ======================================================================== */
-function SubRow({ player, onOpen }) {
+function SubRow({ player, onOpen, rating, subEvent }) {
   const id = key(player)
+  const r = sanitizeNumber(rating, null)
   return (
     <button
       onClick={() => onOpen(player)}
-      className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors duration-150 hover:bg-white/[.04] active:bg-white/[.06]"
+      className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors duration-150 hover:bg-white/[.04] active:bg-white/[.06]"
     >
       <ProfileImage id={id} small size={28} />
-      <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{player?.name || 'Substitute'}</span>
+      <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
+        {player?.num != null && (
+          <span className="mr-1 font-semibold tabular-nums text-[11px] text-[var(--color-muted-dim)]">{player.num}</span>
+        )}
+        {player?.fullName || player?.name || 'Substitute'}
+      </span>
+      {subEvent?.out?.surname ? (
+        <span className="hidden shrink-0 text-[10px] text-[var(--color-muted-dim)] sm:inline">
+          for {subEvent.out.surname}
+        </span>
+      ) : null}
+      {subEvent?.minute ? <SubBadge minute={subEvent.minute} dir="in" /> : null}
+      {r != null ? (
+        <span
+          className="w-7 shrink-0 text-right text-[12px] font-bold tabular-nums"
+          style={{ color: ratingColor(r) }}
+        >
+          {r.toFixed(1)}
+        </span>
+      ) : (
+        <span className="w-7 shrink-0" />
+      )}
       <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--color-muted-dim)]" />
     </button>
   )
@@ -364,10 +480,51 @@ function SubRow({ player, onOpen }) {
 
 /* ========================================================================
    Team - Formation grid layout.
+   Rows follow the team's actual formation; substituted starters carry a
+   red badge with their off-minute and a compact SubInIndicator beneath
+   them (green arrow + minute + name only — no full avatar/rating dot).
+   The bench is split into the substitutes that took part and the unused ones.
    ======================================================================== */
 function Team({ team, ratings, onOpen, flip }) {
   const starters = team?.startXI || []
   const subs = team?.subs || []
+  const subsUsed = team?.subsUsed || []
+
+  // outgoing starter id -> substitution event
+  const subByOutId = useMemo(() => {
+    const m = new Map()
+    subsUsed.forEach((s) => {
+      if (s?.out?.id != null) m.set(String(s.out.id), s)
+    })
+    return m
+  }, [subsUsed])
+
+  // incoming sub id -> substitution event
+  const subByInId = useMemo(() => {
+    const m = new Map()
+    subsUsed.forEach((s) => {
+      if (s?.in?.id != null) m.set(String(s.in.id), s)
+    })
+    return m
+  }, [subsUsed])
+
+  const rows = useMemo(() => buildRows(starters), [starters])
+
+  const { usedSubs, benchSubs } = useMemo(() => {
+    const used = []
+    const bench = []
+    subs.forEach((p) => {
+      if (subByInId.has(String(key(p)))) used.push(p)
+      else bench.push(p)
+    })
+    used.sort((a, b) => {
+      const ma = subByInId.get(String(key(a)))?.sortMinute ?? 0
+      const mb = subByInId.get(String(key(b)))?.sortMinute ?? 0
+      return ma - mb
+    })
+    return { usedSubs: used, benchSubs: bench }
+  }, [subs, subByInId])
+
   return (
     <div>
       <p className="mb-2.5 text-center text-xs font-medium text-[var(--color-muted)]">
@@ -376,11 +533,27 @@ function Team({ team, ratings, onOpen, flip }) {
       <div className="rounded-2xl bg-white/[.03] p-3">
         {starters.length ? (
           <div className={`flex flex-col gap-6 py-2 ${flip ? 'flex-col-reverse' : ''}`}>
-            {group(starters).map((row, i) => (
-              <div key={i} className="flex justify-around px-1">
-                {row.map((p, j) => (
-                  <Dot key={key(p) || j} player={p} rating={ratings.get(String(key(p)))} onOpen={onOpen} />
-                ))}
+            {rows.map((row, i) => (
+              <div key={i} className="flex items-start justify-around px-1">
+                {row.map((p, j) => {
+                  const subEvent = subByOutId.get(String(key(p)))
+                  return (
+                    <div key={key(p) || j} className="flex flex-col items-center">
+                      <Dot
+                        player={p}
+                        rating={ratings.get(String(key(p)))}
+                        onOpen={onOpen}
+                        offMinute={subEvent?.minute}
+                      />
+                      {subEvent?.in ? (
+                        <SubInIndicator
+                          subEvent={subEvent}
+                          onOpen={onOpen}
+                        />
+                      ) : null}
+                    </div>
+                  )
+                })}
               </div>
             ))}
           </div>
@@ -393,7 +566,23 @@ function Team({ team, ratings, onOpen, flip }) {
           <p className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--color-muted-dim)]">
             Substitutes
           </p>
-          {[...subs].sort(comparePlayers).map((p, i) => <SubRow key={key(p) || i} player={p} onOpen={onOpen} />)}
+          {usedSubs.map((p, i) => (
+            <SubRow
+              key={key(p) || `used-${i}`}
+              player={p}
+              onOpen={onOpen}
+              rating={ratings.get(String(key(p)))}
+              subEvent={subByInId.get(String(key(p)))}
+            />
+          ))}
+          {usedSubs.length > 0 && benchSubs.length > 0 ? (
+            <p className="mb-1.5 mt-3 px-1 text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--color-muted-dim)]">
+              Bench
+            </p>
+          ) : null}
+          {benchSubs.map((p, i) => (
+            <SubRow key={key(p) || `bench-${i}`} player={p} onOpen={onOpen} />
+          ))}
         </div>
       ) : null}
     </div>
