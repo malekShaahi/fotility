@@ -67,8 +67,8 @@ class MatchDataEnricher {
   }
 
   async attachPlayersToTeam(match) {
-    const lineup = match.content?.lineup;
-    if (!lineup) return;
+    const lineup = match?.content?.lineup;
+    if (!lineup) return match;
 
     const playerIds = [
       ...(lineup.homeTeam?.starters ?? []),
