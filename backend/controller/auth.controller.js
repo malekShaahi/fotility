@@ -6,6 +6,8 @@ import { sendEmail } from "../services/mail.service.js";
 import { resetPasswordTemplate } from "../templates/resetPasswordTemplate.js";
 import verifyEmailTemplate from "../templates/verifyEmailTemplate.js";
 import createHash from "../utils/crateHash.js";
+import ApiError from "../utils/ApiError.js";
+import catchAsync from "../utils/catchAsync.js";
 
 // create jwt
 const signToken = (userId) =>
@@ -23,447 +25,347 @@ const getIp = (req) => {
   return ip;
 };
 // register user controller
-export const register = async (req, res) => {
-  try {
-    const { username, email, password, passwordConfrim } = req.body;
+export const register = catchAsync(async (req, res) => {
+  const { username, email, password, passwordConfrim } = req.body;
 
-    if (!username || !email || !password || !passwordConfrim)
-      return res
-        .status(400)
-        .json({ status: "fail", message: "please enter all required filedes" });
+  if (!username || !email || !password || !passwordConfrim)
+    throw new ApiError(400, "please enter all required filedes");
 
-    // cheack user exists?
-    const exists = await User.findOne({
-      $or: [{ name: username }, { email }],
-    });
+  // cheack user exists?
+  const exists = await User.findOne({
+    $or: [{ name: username }, { email }],
+  });
 
-    if (exists)
-      return res.status(409).json({
-        status: "fail",
-        message: "this username or email already exists",
-      });
-    // create token for verfied a user
-    const emailToken = crypto.randomBytes(32).toString("hex");
-    // hash token for save in database
-    const hashedTokenEmail = await createHash(emailToken);
-    // time for use token
-    const tokenDate = Date.now() + 15 * 60 * 1000;
+  if (exists) throw new ApiError(409, "this username or email already exists");
 
-    const createUser = await User.create({
-      name: username,
-      email,
-      password,
-      passwordConfrim,
-      isEmailVerified: false,
-      isEmailVerifiedExpires: tokenDate,
-      isEmailVerifiedToken: hashedTokenEmail,
-    });
+  // create token for verfied a user
+  const emailToken = crypto.randomBytes(32).toString("hex");
+  // hash token for save in database
+  const hashedTokenEmail = await createHash(emailToken);
+  // time for use token
+  const tokenDate = Date.now() + 15 * 60 * 1000;
 
-    // create link for verify token
-    const link = `${process.env.CLIENT_URL}verify-email/${emailToken}`;
-    // send link on email
-    await sendEmail({
-      to: email,
-      subject: `verify email`,
-      html: verifyEmailTemplate(link),
-    });
+  const createUser = await User.create({
+    name: username,
+    email,
+    password,
+    passwordConfrim,
+    isEmailVerified: false,
+    isEmailVerifiedExpires: tokenDate,
+    isEmailVerifiedToken: hashedTokenEmail,
+  });
 
-    return res
-      .status(201)
-      .json({ status: "success", message: "sened verify link on your email" });
-  } catch (error) {
-    console.error(`Create User Error: ${error.message}`);
-    res.status(502).json({
-      status: "error",
-      message: "Error in sending email for verify please try again",
-    });
-  }
-};
+  // create link for verify token
+  const link = `${process.env.CLIENT_URL}verify-email/${emailToken}`;
+  // send link on email
+  await sendEmail({
+    to: email,
+    subject: `verify email`,
+    html: verifyEmailTemplate(link),
+  });
+
+  return res
+    .status(201)
+    .json({ status: "success", message: "sened verify link on your email" });
+});
 
 // login logic
 
-export const login = async (req, res) => {
-  try {
-    const { identifier, password } = req.body;
+export const login = catchAsync(async (req, res) => {
+  const { identifier, password } = req.body;
 
-    if (!identifier || !password)
-      return res
-        .status(400)
-        .json({ status: "fail", message: "please enter all required feildes" });
+  if (!identifier || !password)
+    throw new ApiError(400, "please enter all required feildes");
 
-    // find a user with username/password
-    const user = await User.findOne({
-      $or: [
-        { name: identifier.toLowerCase() },
-        { email: identifier.toLowerCase() },
-      ],
-    }).select("+password");
+  // find a user with username/password
+  const user = await User.findOne({
+    $or: [
+      { name: identifier.toLowerCase() },
+      { email: identifier.toLowerCase() },
+    ],
+  }).select("+password");
 
-    if (!user)
-      return res.status(404).json({
-        status: "fail",
-        message: "This user was not found please try again.",
-      });
+  if (!user)
+    throw new ApiError(404, "This user was not found please try again.");
 
-    // just access to craete 4 sessions
-    const MAX_SESSIONS = Number(process.env.MAX_SESSIONS);
+  // just access to craete 4 sessions
+  const MAX_SESSIONS = Number(process.env.MAX_SESSIONS);
 
-    if (user.sessions.length >= MAX_SESSIONS)
-      return res
-        .status(400)
-        .json({ status: "fail", message: "Maximum session limit reached" });
-    // cheack user exists and hashed password is correct
-    if (!user || !(await user.correctPassword(password, user.password)))
-      return res.status(401).json({
-        status: "fail",
-        message: "Invalid username/email or password",
-      });
-    if (user.status === "banned")
-      return res
-        .status(403)
-        .json({ status: "fail", message: "Account banned" });
+  if (user.sessions.length >= MAX_SESSIONS)
+    throw new ApiError(400, "Maximum session limit reached");
 
-    // chcek user verfied email
-    if (!user.isEmailVerified)
-      return res
-        .status(403)
-        .json({ status: "fail", message: "Please verify your email" });
-    // get user data
-    const userData = UAParser(req.headers["user-agent"]);
-    // send jwt token
-    const token = signToken(user._id);
-    // hash token
-    const hashedToken = await createHash(token);
-    // create sesssion data
-    const sessionData = {
-      tokenHash: hashedToken,
-      browser: {
-        name: userData.browser.name,
-        version: userData.browser.version,
-      },
-      os: {
-        name: userData.os.name,
-      },
-      device: {
-        model: userData.device.type || "PC",
-      },
-      ip: getIp(req),
-    };
-    await User.findByIdAndUpdate(user._id, {
-      $push: { sessions: sessionData },
-    });
-    // send token to cookie
-    return res
-      .cookie("token", token, {
-        httpOnly: true,
-        sameSite: "none",
-        secure: false,
-        maxAge: 80 * 24 * 60 * 60 * 1000,
-      })
-      .json({ status: "success", message: `Welcome Back ${user.name}`, token });
-  } catch (error) {
-    console.error(`login User Error: ${error.message}`);
-    res.status(500).json({ status: "error", message: error.message });
-  }
-};
+  // cheack user exists and hashed password is correct
+  if (!user || !(await user.correctPassword(password, user.password)))
+    throw new ApiError(401, "Invalid username/email or password");
 
-export const logout = async (req, res) => {
+  if (user.status === "banned") throw new ApiError(403, "Account banned");
+
+  // chcek user verfied email
+  if (!user.isEmailVerified)
+    throw new ApiError(403, "Please verify your email");
+
+  // get user data
+  const userData = UAParser(req.headers["user-agent"]);
+  // send jwt token
+  const token = signToken(user._id);
+  // hash token
+  const hashedToken = await createHash(token);
+  // create sesssion data
+  const sessionData = {
+    tokenHash: hashedToken,
+    browser: {
+      name: userData.browser.name,
+      version: userData.browser.version,
+    },
+    os: {
+      name: userData.os.name,
+    },
+    device: {
+      model: userData.device.type || "PC",
+    },
+    ip: getIp(req),
+  };
+  await User.findByIdAndUpdate(user._id, {
+    $push: { sessions: sessionData },
+  });
+  // send token to cookie
+  return res
+    .cookie("token", token, {
+      httpOnly: true,
+      sameSite: "none",
+      secure: false,
+      maxAge: 80 * 24 * 60 * 60 * 1000,
+    })
+    .json({ status: "success", message: `Welcome Back ${user.name}`, token });
+});
+
+export const logout = catchAsync(async (req, res) => {
   const token = req.cookies.token || req.headers.authorization.split(" ")[1];
 
-  try {
-    // hash token
-    const hashedToken = await createHash(token);
+  // hash token
+  const hashedToken = await createHash(token);
 
-    // find user
-    await User.findByIdAndUpdate(req.user._id, {
-      $pull: {
-        sessions: {
-          tokenHash: hashedToken,
-        },
+  // find user
+  await User.findByIdAndUpdate(req.user._id, {
+    $pull: {
+      sessions: {
+        tokenHash: hashedToken,
       },
-    });
-    res.clearCookie("token");
+    },
+  });
+  res.clearCookie("token");
 
-    return res.status(200).json({
-      status: "success",
-      message: "Logged out successfully",
-    });
-  } catch (error) {
-    console.log(`Logout error: ${error.message}`);
+  return res.status(200).json({
+    status: "success",
+    message: "Logged out successfully",
+  });
+});
 
-    return res.status(500).json({
-      status: "error",
-      message: error.message,
-    });
-  }
-};
+export const changePassword = catchAsync(async (req, res) => {
+  const { oldPassword, newPassword, passwordConfrim } = req.body;
 
-export const changePassword = async (req, res) => {
-  try {
-    const { oldPassword, newPassword, passwordConfrim } = req.body;
+  // chack all feilds used
+  if (!oldPassword || !newPassword || !passwordConfrim)
+    throw new ApiError(400, "All fields are required");
 
-    // chack all feilds used
-    if (!oldPassword || !newPassword || !passwordConfrim)
-      return res
-        .status(400)
-        .json({ status: "fail", message: "All fields are required" });
-    // chack newPassword === confrimPassword
-    if (newPassword !== passwordConfrim)
-      return res
-        .status(400)
-        .json({ status: "fail", message: "Passwords do not match" });
-    // oldPassword !== newPassword
-    if (oldPassword === newPassword)
-      return res
-        .status(400)
-        .json({ status: "fail", message: "New password must be different" });
-    // req include user Object
-    if (!req.user)
-      return res
-        .status(400)
-        .json({ status: "fail", message: "this user not found" });
+  // chack newPassword === confrimPassword
+  if (newPassword !== passwordConfrim)
+    throw new ApiError(400, "Passwords do not match");
 
-    const user = await User.findById(req.user._id).select("+password");
+  // oldPassword !== newPassword
+  if (oldPassword === newPassword)
+    throw new ApiError(400, "New password must be different");
 
-    const isMatch = await user.correctPassword(oldPassword, user.password);
-    // curent Password === hashed Password
-    if (!isMatch)
-      return res
-        .status(401)
-        .json({ status: "fail", message: "Current password is incorrect" });
-    // Set new Password
-    user.password = newPassword;
-    user.passwordConfrim = passwordConfrim;
-    user.sessions = [];
+  // req include user Object
+  if (!req.user) throw new ApiError(400, "this user not found");
 
-    // save user object
-    await user.save();
+  const user = await User.findById(req.user._id).select("+password");
 
-    return res
-      .status(200)
-      .json({ status: "success", message: "Password changed sucessfuly" });
-  } catch (error) {
-    console.log(`Change password error: ${error.message}`);
+  const isMatch = await user.correctPassword(oldPassword, user.password);
+  // curent Password === hashed Password
+  if (!isMatch) throw new ApiError(401, "Current password is incorrect");
 
-    return res.status(500).json({ status: "error", message: error.message });
-  }
-};
+  // Set new Password
+  user.password = newPassword;
+  user.passwordConfrim = passwordConfrim;
+  user.sessions = [];
+
+  // save user object
+  await user.save();
+
+  return res
+    .status(200)
+    .json({ status: "success", message: "Password changed sucessfuly" });
+});
 
 // Forgot password logic
-export const forgotPassword = async (req, res) => {
+export const forgotPassword = catchAsync(async (req, res) => {
   const { email } = req.body;
 
-  if (!email)
-    return res
-      .status(400)
-      .json({ status: "fail", message: "email  is required" });
+  if (!email) throw new ApiError(400, "email  is required");
 
-  try {
-    // Send This to email
-    const resetToken = await crypto.randomBytes(32).toString("hex");
+  // Send This to email
+  const resetToken = await crypto.randomBytes(32).toString("hex");
 
-    const hahsedToken = await createHash(resetToken);
+  const hahsedToken = await createHash(resetToken);
 
-    const user = await User.findOne({ email });
+  const user = await User.findOne({ email });
 
-    if (!user || user.status === "deleted")
-      return res
-        .status(400)
-        .json({ status: "fail", message: "not found this user" });
-    // check user id banned
-    if (user.isBan)
-      return res
-        .status(403)
-        .json({ status: "fail", message: "Account banned" });
+  if (!user || user.status === "deleted")
+    throw new ApiError(400, "not found this user");
 
-    // save hashedToken to db
-    user.passwordResetToken = hahsedToken;
-    user.passwordResetExpires = Date.now() + 15 * 60 * 1000;
+  // check user id banned
+  if (user.isBan) throw new ApiError(403, "Account banned");
 
-    await user.save({ validateBeforeSave: false });
+  // save hashedToken to db
+  user.passwordResetToken = hahsedToken;
+  user.passwordResetExpires = Date.now() + 15 * 60 * 1000;
 
-    const link = `${process.env.CLIENT_URL}reset-password/${resetToken}`;
-    await sendEmail({
-      to: email,
-      subject: `Reset Password`,
-      html: resetPasswordTemplate(link),
-    });
+  await user.save({ validateBeforeSave: false });
 
-    res.status(200).json({
-      status: "success",
-      message: "Password reset details sent to your email",
-    });
-  } catch (error) {
-    console.log(`Send Link error: ${error.message}`);
+  const link = `${process.env.CLIENT_URL}reset-password/${resetToken}`;
+  await sendEmail({
+    to: email,
+    subject: `Reset Password`,
+    html: resetPasswordTemplate(link),
+  });
 
-    return res.status(502).json({
-      status: "error",
-      message: "Error in sending email please try again",
-    });
-  }
-};
+  res.status(200).json({
+    status: "success",
+    message: "Password reset details sent to your email",
+  });
+});
 
 // Rest password logic
-export const resetPassword = async (req, res) => {
+export const resetPassword = catchAsync(async (req, res) => {
   const { password, passwordConfrim } = req.body;
 
   if (!password || !passwordConfrim)
-    return res
-      .status(400)
-      .json({ status: "fail", message: "All fields are required" });
+    throw new ApiError(400, "All fields are required");
 
-  try {
-    const { token } = req.params;
-
-    if (!token)
-      return res
-        .status(400)
-        .json({ status: "fail", message: "please enter valid link" });
-
-    // hash the token
-    const hahsedToken = await createHash(token);
-
-    const user = await User.findOne({
-      passwordResetToken: hahsedToken,
-      passwordResetExpires: { $gt: Date.now() },
-    });
-
-    if (!user)
-      return res.status(401).json({ status: "fail", message: "expired link" });
-
-    user.password = password;
-    user.passwordConfrim = passwordConfrim;
-    // remove password token feilds
-    user.passwordResetExpires = undefined;
-    user.passwordResetToken = undefined;
-    user.sessions = [];
-
-    await user.save();
-
-    return res
-      .status(200)
-      .json({ status: "success", message: "Password reset successful" });
-  } catch (error) {
-    console.log(`Reset password error ${error.message}`);
-    return res.status(500).json({ status: "error", message: error.message });
-  }
-};
-
-// verify-email
-export const verifyEmail = async (req, res) => {
   const { token } = req.params;
 
-  try {
-    // get user data
-    const userData = UAParser(req.headers["user-agent"]);
-    // craete hash for find token in db
-    const hahsedTokenEmail = await createHash(token);
-    const user = await User.findOne({
-      isEmailVerifiedToken: hahsedTokenEmail,
-      isEmailVerifiedExpires: { $gt: Date.now() },
-    });
+  if (!token) throw new ApiError(400, "please enter valid link");
 
-    if (!user)
-      return res
-        .status(400)
-        .json({ status: "fail", message: "invalid or expired token" });
+  // hash the token
+  const hahsedToken = await createHash(token);
 
-    // create token for login
-    const loginToken = signToken(user._id);
+  const user = await User.findOne({
+    passwordResetToken: hahsedToken,
+    passwordResetExpires: { $gt: Date.now() },
+  });
 
-    // Create session
-    // hash token for login
-    const hashedToken = await createHash(loginToken);
+  if (!user) throw new ApiError(401, "expired link");
 
-    // create sessions model
-    user.sessions.push({
-      tokenHash: hashedToken,
-      browser: {
-        name: userData.browser.name,
-        version: userData.browser.version,
-      },
-      os: {
-        name: userData.os.name,
-      },
-      device: {
-        model: userData.device.type || "PC",
-      },
-      ip: getIp(req),
-    });
+  user.password = password;
+  user.passwordConfrim = passwordConfrim;
+  // remove password token feilds
+  user.passwordResetExpires = undefined;
+  user.passwordResetToken = undefined;
+  user.sessions = [];
 
-    user.isEmailVerified = true;
-    user.isEmailVerifiedExpires = undefined;
-    user.isEmailVerifiedToken = undefined;
+  await user.save();
 
-    await user.save({ validateBeforeSave: false });
+  return res
+    .status(200)
+    .json({ status: "success", message: "Password reset successful" });
+});
 
-    // remove sessionToken field
+// verify-email
+export const verifyEmail = catchAsync(async (req, res) => {
+  const { token } = req.params;
 
-    const userObj = user.toObject();
+  // get user data
+  const userData = UAParser(req.headers["user-agent"]);
+  // craete hash for find token in db
+  const hahsedTokenEmail = await createHash(token);
+  const user = await User.findOne({
+    isEmailVerifiedToken: hahsedTokenEmail,
+    isEmailVerifiedExpires: { $gt: Date.now() },
+  });
 
-    userObj.sessions.forEach((session) => delete session.tokenHash);
+  if (!user) throw new ApiError(400, "invalid or expired token");
 
-    // send data to cookie
-    return res
-      .cookie("token", loginToken, {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: false,
-        maxAge: 80 * 24 * 60 * 60 * 1000,
-      })
-      .status(200)
-      .json({ status: "success", message: "Welcome", userObj, loginToken });
-  } catch (error) {
-    console.log(`verify error ${error.message}`);
-    res
-      .status(500)
-      .json({ status: "error", message: "feild to verifay please try again " });
-  }
-};
+  // create token for login
+  const loginToken = signToken(user._id);
+
+  // Create session
+  // hash token for login
+  const hashedToken = await createHash(loginToken);
+
+  // create sessions model
+  user.sessions.push({
+    tokenHash: hashedToken,
+    browser: {
+      name: userData.browser.name,
+      version: userData.browser.version,
+    },
+    os: {
+      name: userData.os.name,
+    },
+    device: {
+      model: userData.device.type || "PC",
+    },
+    ip: getIp(req),
+  });
+
+  user.isEmailVerified = true;
+  user.isEmailVerifiedExpires = undefined;
+  user.isEmailVerifiedToken = undefined;
+
+  await user.save({ validateBeforeSave: false });
+
+  // remove sessionToken field
+
+  const userObj = user.toObject();
+
+  userObj.sessions.forEach((session) => delete session.tokenHash);
+
+  // send data to cookie
+  return res
+    .cookie("token", loginToken, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: false,
+      maxAge: 80 * 24 * 60 * 60 * 1000,
+    })
+    .status(200)
+    .json({ status: "success", message: "Welcome", userObj, loginToken });
+});
 
 // resend verify-email
-export const resendEmail = async (req, res) => {
+export const resendEmail = catchAsync(async (req, res) => {
   const { email } = req.body;
-  try {
-    const user = await User.findOne({ email });
+  const user = await User.findOne({ email });
 
-    if (!user) {
-      return res.status(404).json({
-        message: "User not found",
-      });
-    }
-
-    if (user.isEmailVerified) {
-      return res.status(400).json({
-        message: "Email is already verified",
-      });
-    }
-    // create token
-    const token = crypto.randomBytes(32).toString("hex");
-    // hash token
-    const hashedToken = await createHash(token);
-    // save data to db
-    user.isEmailVerifiedToken = hashedToken;
-    user.isEmailVerifiedExpires = Date.now() + 15 * 60 * 1000;
-
-    // save data
-    await user.save({ validateBeforeSave: false });
-    // create link
-    const link = `${process.env.CLIENT_URL}verify-email/${token}`;
-
-    await sendEmail({
-      to: email,
-      subject: `verify email`,
-      html: verifyEmailTemplate(link),
-    });
-
-    return res
-      .status(200)
-      .json({ status: "success", message: "email send successful" });
-  } catch (error) {
-    console.log(`resend link error: ${error.message}`);
-    return res
-      .status(500)
-      .json({ status: "error", message: "error in resend email" });
+  if (!user) {
+    throw new ApiError(404, "User not found");
   }
-};
+
+  if (user.isEmailVerified) {
+    throw new ApiError(400, "Email is already verified");
+  }
+
+  // create token
+  const token = crypto.randomBytes(32).toString("hex");
+  // hash token
+  const hashedToken = await createHash(token);
+  // save data to db
+  user.isEmailVerifiedToken = hashedToken;
+  user.isEmailVerifiedExpires = Date.now() + 15 * 60 * 1000;
+
+  // save data
+  await user.save({ validateBeforeSave: false });
+  // create link
+  const link = `${process.env.CLIENT_URL}verify-email/${token}`;
+
+  await sendEmail({
+    to: email,
+    subject: `verify email`,
+    html: verifyEmailTemplate(link),
+  });
+
+  return res
+    .status(200)
+    .json({ status: "success", message: "email send successful" });
+});

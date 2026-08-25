@@ -2,155 +2,129 @@ import Match from "../models/Match.js";
 import MatchDetail from "../models/MatchDetail.js";
 import Prediction from "../models/Prediction.js";
 import MatchDataEnricher from "../utils/MatchDataEnricher.js";
+import ApiError from "../utils/ApiError.js";
+import catchAsync from "../utils/catchAsync.js";
 
-export const getAllTodayMatch = async (req, res) => {
+export const getAllTodayMatch = catchAsync(async (req, res) => {
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
 
   const tomorrow = new Date(startOfDay);
   tomorrow.setDate(tomorrow.getDate() + 1);
-  try {
-    const todayMatches = await Match.find({
-      utcTime: { $gte: startOfDay, $lte: tomorrow },
-    })
-      .select("-_id -__v -apiHash -pageUrl -teams")
-      .lean();
 
-    if (!todayMatches.length)
-      return res
-        .status(200)
-        .json({ status: "fail", message: "not found any match for today" });
+  const todayMatches = await Match.find({
+    utcTime: { $gte: startOfDay, $lte: tomorrow },
+  })
+    .select("-_id -__v -apiHash -pageUrl -teams")
+    .lean();
 
-    const enricher = new MatchDataEnricher();
-    const matches = await enricher.attachTeams(todayMatches);
-
-    return res.status(200).json({ status: "success", todayMatches: matches });
-  } catch (error) {
-    console.log(`get today match error ${error}`);
-    res.status(500).json({ status: "error", message: error.message });
-  }
-};
-
-export const getMatchDetail = async (req, res) => {
-  try {
-    const matchId = req.params.id;
-
-    const MatchDetailData = await MatchDetail.findOne({ matchId })
-      .select("content general header matchId -_id")
-      .lean();
-
-    if (!MatchDetailData)
-      return res
-        .status(200)
-        .json({ status: "fail", message: "not found any match with this id" });
-
-    const enricher = new MatchDataEnricher();
-    const matches = await enricher.attachTeamsToMatch(MatchDetailData);
-    const players = await enricher.attachPlayersToTeam(matches);
-
+  if (!todayMatches.length)
     return res
       .status(200)
-      .json({ status: "success", MatchDetailData: players });
-  } catch (error) {
-    console.log(`get match detail error ${error}`);
-    res.status(500).json({ status: "error", message: error.message });
-  }
-};
+      .json({ status: "fail", message: "not found any match for today" });
 
-export const getMatchWithDate = async (req, res) => {
-  try {
-    const { date } = req.query;
+  const enricher = new MatchDataEnricher();
+  const matches = await enricher.attachTeams(todayMatches);
 
-    const startOfDay = new Date(date);
-    startOfDay.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(startOfDay);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+  return res.status(200).json({ status: "success", todayMatches: matches });
+});
 
-    if (isNaN(startOfDay.getTime()))
-      return res.status(400).json({
-        status: "fail",
-        message: "invalid date format",
-      });
+export const getMatchDetail = catchAsync(async (req, res) => {
+  const matchId = req.params.id;
 
-    const matchData = await Match.find({
-      utcTime: { $gte: startOfDay, $lte: tomorrow },
-    })
-      .select(
-        "awayTeam cancelled finished homeTeam leagueId liveTime matchId scoreStr started statusLong statusShort -_id utcTime",
-      )
-      .lean();
+  const MatchDetailData = await MatchDetail.findOne({ matchId })
+    .select("content general header matchId -_id")
+    .lean();
 
-    const enricher = new MatchDataEnricher();
-    const matches = await enricher.attachTeams(matchData);
+  if (!MatchDetailData)
+    return res
+      .status(200)
+      .json({ status: "fail", message: "not found any match with this id" });
 
-    return res.status(200).json({ status: "success", matchData: matches });
-  } catch (error) {
-    console.log(`get match by date error ${error}`);
-    res.status(500).json({ status: "error", message: error.message });
-  }
-};
+  const enricher = new MatchDataEnricher();
+  const matches = await enricher.attachTeamsToMatch(MatchDetailData);
+  const players = await enricher.attachPlayersToTeam(matches);
 
-export const liveMatches = async (req, res) => {
-  try {
-    const liveMatches = await Match.find({
-      started: true,
-      finished: false,
-      cancelled: false,
-    })
-      .select("-_id -__v -apiHash -teams -pageUrl")
-      .lean();
+  return res
+    .status(200)
+    .json({ status: "success", MatchDetailData: players });
+});
 
-    if (!liveMatches.length)
-      return res
-        .status(200)
-        .json({ status: "fail", message: "no found any liveMatch" });
+export const getMatchWithDate = catchAsync(async (req, res) => {
+  const { date } = req.query;
 
-    const enricher = new MatchDataEnricher();
-    const matches = await enricher.attachTeams(liveMatches);
+  const startOfDay = new Date(date);
+  startOfDay.setHours(0, 0, 0, 0);
+  const tomorrow = new Date(startOfDay);
+  tomorrow.setDate(tomorrow.getDate() + 1);
 
-    return res.status(200).json({ status: "success", liveMatches: matches });
-  } catch (error) {
-    console.error(`Live Match Error ${error.message}`);
-    res.status(500).json({ status: "error", message: error.message });
-  }
-};
+  if (isNaN(startOfDay.getTime()))
+    throw new ApiError(400, "invalid date format");
+
+  const matchData = await Match.find({
+    utcTime: { $gte: startOfDay, $lte: tomorrow },
+  })
+    .select(
+      "awayTeam cancelled finished homeTeam leagueId liveTime matchId scoreStr started statusLong statusShort -_id utcTime",
+    )
+    .lean();
+
+  const enricher = new MatchDataEnricher();
+  const matches = await enricher.attachTeams(matchData);
+
+  return res.status(200).json({ status: "success", matchData: matches });
+});
+
+export const liveMatches = catchAsync(async (req, res) => {
+  const liveMatches = await Match.find({
+    started: true,
+    finished: false,
+    cancelled: false,
+  })
+    .select("-_id -__v -apiHash -teams -pageUrl")
+    .lean();
+
+  if (!liveMatches.length)
+    return res
+      .status(200)
+      .json({ status: "fail", message: "no found any liveMatch" });
+
+  const enricher = new MatchDataEnricher();
+  const matches = await enricher.attachTeams(liveMatches);
+
+  return res.status(200).json({ status: "success", liveMatches: matches });
+});
 
 // Prediction logic
-export const predictionCreateMatch = async (req, res) => {
+export const predictionCreateMatch = catchAsync(async (req, res) => {
+  const userId = req.user;
+  const { homeScore, awayScore, matchId } = req.body;
+
+  if (
+    homeScore === undefined ||
+    homeScore === null ||
+    awayScore === undefined ||
+    awayScore === null ||
+    !Number.isInteger(homeScore) ||
+    !Number.isInteger(awayScore) ||
+    homeScore < 0 ||
+    awayScore < 0
+  )
+    throw new ApiError(400, "Scores must be non-negative integers.");
+
+  const match = await Match.findOne({ matchId }).lean();
+
+  if (!match || match.started || match.cancelled || match.finished)
+    throw new ApiError(400, "This game was not found or has already started.");
+
+  // await Prediction.create({
+  //   userId,
+  //   awayScore,
+  //   homeScore,
+  //   matchId,
+  // });
+
   try {
-    const userId = req.user;
-    const { homeScore, awayScore, matchId } = req.body;
-
-    if (
-      homeScore === undefined ||
-      homeScore === null ||
-      awayScore === undefined ||
-      awayScore === null ||
-      !Number.isInteger(homeScore) ||
-      !Number.isInteger(awayScore) ||
-      homeScore < 0 ||
-      awayScore < 0
-    )
-      return res.status(400).json({
-        status: "fail",
-        message: "Scores must be non-negative integers.",
-      });
-
-    const match = await Match.findOne({ matchId }).lean();
-
-    if (!match || match.started || match.cancelled || match.finished)
-      return res.status(400).json({
-        status: "fail",
-        message: "This game was not found or has already started.",
-      });
-
-    // await Prediction.create({
-    //   userId,
-    //   awayScore,
-    //   homeScore,
-    //   matchId,
-    // });
-
     await Prediction.findOneAndUpdate(
       { matchId, userId: userId.id },
       {
@@ -164,50 +138,29 @@ export const predictionCreateMatch = async (req, res) => {
         returnDocument: "after",
       },
     );
-
-    return res.status(201).json({
-      status: "success",
-      message: "Your prediction has been successfully recorded.",
-    });
   } catch (error) {
-    console.log(`Prediction match create error: ${error.message}`);
+    if (error.code === 11000)
+      throw new ApiError(409, "You have already predicted this match.");
 
-    if (error.code === 11000) {
-      return res.status(409).json({
-        status: "fail",
-        message: "You have already predicted this match.",
-      });
-    }
-
-    return res.status(500).json({
-      status: "error",
-      message: "Internal server error",
-    });
+    throw error;
   }
-};
 
-export const getPredictionMatch = async (req, res) => {
-  try {
-    const userId = req.user;
-    const { id } = req.params;
+  return res.status(201).json({
+    status: "success",
+    message: "Your prediction has been successfully recorded.",
+  });
+});
 
-    const prediction = await Prediction.findOne({ userId, matchId: id })
-      .select("homeScore awayScore evaluated -_id")
-      .lean();
+export const getPredictionMatch = catchAsync(async (req, res) => {
+  const userId = req.user;
+  const { id } = req.params;
 
-    if (!prediction)
-      return res.status(400).json({
-        status: "fail",
-        message: "This user or match ID was not found.",
-      });
+  const prediction = await Prediction.findOne({ userId, matchId: id })
+    .select("homeScore awayScore evaluated -_id")
+    .lean();
 
-    return res.status(200).json({ status: "success", prediction });
-  } catch (error) {
-    console.log(`Prediction match create error: ${error.message}`);
+  if (!prediction)
+    throw new ApiError(400, "This user or match ID was not found.");
 
-    return res.status(500).json({
-      status: "error",
-      message: "Internal server error",
-    });
-  }
-};
+  return res.status(200).json({ status: "success", prediction });
+});
