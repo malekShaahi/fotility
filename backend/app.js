@@ -21,6 +21,8 @@ import seatchRoute from "./routers/search.router.js";
 import teamRoute from "./routers/team.route.js";
 import ChallengeRoute from "./routers/challenge.route.js";
 import themeRoute from "./routers/theme.route.js";
+import ApiError from "./utils/ApiError.js";
+import { errorConvert, errorHandeler } from "./middlewares/error.js";
 // call liberays
 dotenv.config({ path: ".env" });
 const app = express();
@@ -71,13 +73,13 @@ app.use("/api/v1/", teamRoute);
 app.use("/api/v1/", ChallengeRoute);
 app.use("/api/v1/", themeRoute);
 
-app.use((req, res) => {
-  res.status(404).json({
-    status: "fail",
-    message: "Route not found",
-  });
+app.use((rea, res, next) => {
+  next(new ApiError(404, "Not Found"));
 });
 
+app.use(errorConvert);
+
+app.use(errorHandeler);
 // create server
 const startServer = async function () {
   await dataBase();
