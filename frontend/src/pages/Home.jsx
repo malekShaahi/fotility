@@ -6,7 +6,7 @@ import HeroBanner from "@/components/sections/HeroBanner";
 import FeaturedLeagues from "@/components/sections/FeaturedLeagues";
 import TodaysMatches from "@/components/sections/TodaysMatches";
 import NewsSection from "@/components/sections/NewsSection";
-import useHomeLiveSocket from "@/hooks/useHomeLiveSocket";
+import useLiveMatchesSocket from "@/hooks/useLiveMatchesSocket";
 
 // const LIVE_POLL_MS = 15000;
 
@@ -24,19 +24,21 @@ export default function Home() {
      Data fetchers
      ──────────────────────────────────────────── */
 
-  /** Fetch and map live matches from the /matches/live endpoint. */
+  /**
+   * Fetch and map live matches from the /matches/live endpoint.
+   *
+   * Live matches ALWAYS take priority in the hero — regardless of which
+   * calendar day their kickoff belongs to. A game that started last night
+   * and is still in progress this morning is still "live" and must be shown
+   * first; filtering it to "today" would silently drop it and the hero would
+   * fall back to today's fixtures, which is exactly the behaviour the user
+   * reported as a bug.
+   */
   const fetchLive = useCallback(async () => {
     try {
       const res = await api.getLiveMatches().catch(() => ({ liveMatches: [] }));
       if (!aliveRef.current) return [];
-      const todayKey = toLocalISODate(new Date());
-      return (res?.liveMatches || [])
-        .map(mapMatch)
-        .filter(Boolean)
-        // A live match must belong to the browser's current local date.
-        // This also prevents a backend UTC/date mismatch from putting a
-        // tomorrow fixture into the large home hero.
-        .filter((match) => !match.kickoff || toLocalISODate(new Date(match.kickoff)) === todayKey);
+      return (res?.liveMatches || []).map(mapMatch).filter(Boolean);
     } catch {
       return [];
     }
@@ -127,20 +129,44 @@ export default function Home() {
   /**
    * Live socket handler.
    *
-   * The socket pushes live matches every ~20s via cron. If it reports an
-   * empty array (no live games right now), we must NOT blank the hero —
-   * we only fall back to an HTTP fetch of upcoming matches if we were
-   * actually showing live matches a moment ago (i.e. a live → not-live
-   * transition). If we were already showing "Upcoming", we leave it as-is.
+   * The socket pushes the full list of currently-live matches every ~20s via
+   * cron. We use the same payload to keep TWO views in sync:
+   *
+   *   1. The hero (large header) — live matches always win, and we fall back
+   *      to upcoming fixtures only on a live → not-live transition.
+   *   2. The "Today's matches" section below the hero — each match that is
+   *      currently live gets its score/minute/status refreshed in place, and
+   *      any live match that is not yet in the section (e.g. a fixture from
+   *      another day that is still in progress) is prepended so the user can
+   *      see it without scrolling to a different day tab.
+   *
+   * If the socket reports an empty array (no live games right now), we must
+   * NOT blank the hero — we only fall back to an HTTP fetch of upcoming
+   * matches if we were actually showing live matches a moment ago (i.e. a
+   * live → not-live transition). If we were already showing "Upcoming", we
+   * leave it as-is.
    */
   const handleLiveSocketUpdate = useCallback(
     (matches) => {
       const mapped = (matches || []).map(mapMatch).filter(Boolean);
 
+      // ── Refresh the section below the hero (TodaysMatches) ──
+      // Merge by id so existing cards update in place; prepend any live
+      // match that isn't already in the list so it surfaces at the top.
+      if (mapped.length > 0) {
+        const liveById = new Map(mapped.map((m) => [m.id, m]));
+        setHomeMatches((prev) => {
+          const updated = prev.map((m) => liveById.get(m.id) ?? m);
+          const existingIds = new Set(prev.map((m) => m.id));
+          const fresh = mapped.filter((m) => !existingIds.has(m.id));
+          return fresh.length > 0 ? [...fresh, ...updated] : updated;
+        });
+      }
+
+      // ── Refresh the hero (large header) ──
       if (mapped.length > 0) {
         setHeroMatches(mapped);
         setHasLive(true);
-        
         return;
       }
 
@@ -150,10 +176,8 @@ export default function Home() {
             if (!aliveRef.current) return;
             if (upcoming.length > 0) {
               setHeroMatches(upcoming);
-              
             } else {
               setHeroMatches([]);
-              
             }
           });
         }
@@ -163,7 +187,7 @@ export default function Home() {
     [fetchUpcoming],
   );
 
-  useHomeLiveSocket(handleLiveSocketUpdate);
+  useLiveMatchesSocket(handleLiveSocketUpdate);
 
   /**
    * Core hero-resolution logic.
@@ -218,7 +242,15 @@ export default function Home() {
       ]);
 
       if (aliveRef.current) {
-        setHomeMatches(homeResult.matches);
+        // Merge instead of overwrite: if the live socket has already pushed
+        // matches into `homeMatches` while we were fetching, keep them and
+        // only append the new ones from this HTTP fetch (deduped by id).
+        setHomeMatches((prev) => {
+          if (prev.length === 0) return homeResult.matches;
+          const existingIds = new Set(prev.map((m) => m.id));
+          const newFromInit = homeResult.matches.filter((m) => !existingIds.has(m.id));
+          return newFromInit.length > 0 ? [...prev, ...newFromInit] : prev;
+        });
         setHomeSectionLabel(homeResult.label);
       }
 
