@@ -6,6 +6,7 @@ import http from "http";
 import helmet from "helmet";
 import morgan from "morgan";
 import path from "path";
+import pinoHttp from "pino-http";
 import cookieParser from "cookie-parser";
 import dataBase from "./database/db.js";
 import startScheduler from "./scheduler/index.js";
@@ -23,6 +24,7 @@ import ChallengeRoute from "./routers/challenge.route.js";
 import themeRoute from "./routers/theme.route.js";
 import ApiError from "./utils/ApiError.js";
 import { errorConvert, errorHandeler } from "./middlewares/error.js";
+import logger from "./config/logger.js";
 // call liberays
 dotenv.config({ path: ".env" });
 const app = express();
@@ -37,7 +39,10 @@ registerEvents(io);
 
 // middelware setup
 app.use(compression({ threshold: "5kb" }));
-app.use(morgan("dev"));
+
+if (process.env.NODE_APP === "development") app.use(morgan("dev"));
+
+app.use(pinoHttp({ logger }));
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
@@ -86,7 +91,7 @@ const startServer = async function () {
   startScheduler();
 
   server.listen(process.env.PORT, () => {
-    console.log(`Server started on port ${process.env.PORT}`);
+    logger.info(`Server started on port ${process.env.PORT}`);
   });
 };
 startServer();
