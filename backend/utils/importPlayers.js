@@ -5,6 +5,7 @@ import getPlayer from "../services/player.service.js";
 import dataBase from "../database/db.js";
 import PlayerInfo from "../models/PlayerInfo.js";
 import { playerInfoMapper } from "../mappers/playerInfoMappers.js";
+import logger from "../config/logger.js";
 
 // dotenv.config();
 
@@ -39,11 +40,11 @@ const importPlayers = async () => {
     }
   }
 
-  console.log(`Found ${playerIds.size} unique players`);
+  logger.info(`Found ${playerIds.size} unique players`);
 
   for (const playerId of playerIds) {
     try {
-      console.log(`Importing ${playerId}`);
+      logger.info(`Importing ${playerId}`);
 
       const player = await getPlayer(playerId);
 
@@ -60,18 +61,16 @@ const importPlayers = async () => {
         },
       );
 
-      console.log(`✔ Imported ${playerId}`);
+      logger.info(`✔ Imported ${playerId}`);
     } catch (err) {
-      console.error(`❌ Error importing ${playerId}`, err.message);
+      logger.error(err, `❌ Error importing ${playerId}`);
     }
   }
 
-  console.log("Done");
+  logger.info("Done");
 };
 
 export const syncPlayerImages = async () => {
-  await dataBase();
-
   try {
     const players = await Player.find({}, { id: 1, _id: 1 });
 
@@ -93,20 +92,18 @@ export const syncPlayerImages = async () => {
 
     await Player.bulkWrite(operations);
 
-    console.log(`✅ Synced ${players.length} player images.`);
+    logger.info(`✅ Synced ${players.length} player images.`);
   } catch (error) {
-    console.error("Sync player images error:", error.message);
+    logger.error(error, "Sync player images error:");
   }
 };
 
 export const importPlayerInfo = async () => {
-  await dataBase();
-
   const players = await Player.find({}, { id: 1, _id: 0 }).lean();
 
   for (const { id } of players) {
     try {
-      console.log(`Importing ${id}...`);
+      logger.info(`Importing ${id}...`);
 
       const player = await getPlayer(id);
 
@@ -116,13 +113,13 @@ export const importPlayerInfo = async () => {
         setDefaultsOnInsert: true,
       });
 
-      console.log(`✅ Imported ${id}`);
+      logger.info(`✅ Imported ${id}`);
     } catch (err) {
-      console.error(`❌ Error importing ${id}:`, err.message);
+      logger.error(err, `❌ Error importing ${id}:`);
     }
   }
 
-  console.log("Done");
+  logger.info("Done");
 };
 
 // importPlayerInfo();

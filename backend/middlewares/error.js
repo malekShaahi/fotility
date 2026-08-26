@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import httpStatus from "http-status";
 import ApiError from "../utils/ApiError.js";
+import logger from "../config/logger.js";
 
 const errorConvert = (err, req, res, next) => {
   let error = err;
@@ -34,7 +35,7 @@ const errorHandeler = (err, req, res, next) => {
   };
 
   if (process.env.NODE_APP === "development") {
-    console.error(err);
+    logger.error(err);
   }
 
   res.status(statusCode).send(response);

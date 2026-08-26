@@ -16,6 +16,7 @@ import {
 } from "../mappers/leagueMappers.js";
 import { getIO } from "../websocket/index.js";
 import MatchDataEnricher from "../utils/MatchDataEnricher.js";
+import logger from "../config/logger.js";
 
 // dotenv.config();
 
@@ -24,13 +25,7 @@ const updateLeagueDetail = async (leagueId) => {
     console.log("================================");
     let start = performance.now();
     const apiData = await getLeagueDetail(leagueId);
-    console.log(`api data: ${(performance.now() - start).toFixed(2)}ms`);
-
-    console.log(
-      "Json size:",
-      (JSON.stringify(apiData).length / 1024 / 1024).toFixed(2),
-      "MB",
-    );
+    logger.info(`api data: ${(performance.now() - start).toFixed(2)}ms`);
 
     start = performance.now();
     const detail = extractDetail(apiData, leagueId);
@@ -38,7 +33,7 @@ const updateLeagueDetail = async (leagueId) => {
       upsert: true,
       returnDocument: "after",
     });
-    console.log(`detail: ${(performance.now() - start).toFixed(2)}ms`);
+    logger.info(`detail: ${(performance.now() - start).toFixed(2)}ms`);
 
     start = performance.now();
     const table = extractTable(apiData, leagueId);
@@ -48,11 +43,11 @@ const updateLeagueDetail = async (leagueId) => {
         returnDocument: "after",
       });
     }
-    console.log(`table: ${(performance.now() - start).toFixed(2)}ms`);
+    logger.info(`table: ${(performance.now() - start).toFixed(2)}ms`);
 
     start = performance.now();
     const matches = extractMatches(apiData, leagueId);
-    console.log(`extractMatches: ${(performance.now() - start).toFixed(2)}ms`);
+    logger.info(`extractMatches: ${(performance.now() - start).toFixed(2)}ms`);
 
     if (matches.length) {
       start = performance.now();
@@ -64,19 +59,16 @@ const updateLeagueDetail = async (leagueId) => {
           upsert: true,
         },
       }));
-      console.log(`bulkOps: ${(performance.now() - start).toFixed(2)}ms`);
+      logger.info(`bulkOps: ${(performance.now() - start).toFixed(2)}ms`);
 
       try {
         start = performance.now();
         await Match.bulkWrite(bulkOps, { ordered: false });
-        console.log(
+        logger.info(
           `write data on db: ${(performance.now() - start).toFixed(2)}ms`,
         );
       } catch (err) {
-        console.error(
-          `Some matches failed for league ${leagueId}:`,
-          err.writeErrors?.length ?? err.message,
-        );
+        logger.error(err, `Some matches failed for league ${leagueId}:`);
       }
     }
     const io = getIO();
@@ -86,7 +78,7 @@ const updateLeagueDetail = async (leagueId) => {
       finished: false,
       cancelled: false,
     }).lean();
-    console.log(
+    logger.info(
       `find live matches: ${(performance.now() - start).toFixed(2)}ms`,
     );
 
@@ -95,7 +87,7 @@ const updateLeagueDetail = async (leagueId) => {
 
     start = performance.now();
     io.to("home-live").emit("live-match-update", matchesEnricher);
-    console.log(`Get Teams: ${(performance.now() - start).toFixed(2)}ms`);
+    logger.info(`Get Teams: ${(performance.now() - start).toFixed(2)}ms`);
 
     start = performance.now();
 
@@ -107,13 +99,13 @@ const updateLeagueDetail = async (leagueId) => {
       });
     }
 
-    console.log(`playoffs: ${(performance.now() - start).toFixed(2)}ms`);
+    logger.info(`playoffs: ${(performance.now() - start).toFixed(2)}ms`);
 
-    console.log(`League ${leagueId} (${apiData.details?.name}) updated`);
+    logger.info(`League ${leagueId} (${apiData.details?.name}) updated`);
 
     console.log("================================");
   } catch (error) {
-    console.log(`update league ditail error: ${error.message}`);
+    logger.err(error, `update league ditail error`);
   }
 };
 
@@ -126,12 +118,12 @@ const updateAllLeaguesDetails = async () => {
       try {
         await updateLeagueDetail(league.id);
       } catch (err) {
-        console.error(`Failed to update league ${league.id}:`, err.message);
+        logger.error(err, `Failed to update league ${league.id}`);
       }
     }
-    console.log("Done.");
+    logger.info("Done.");
   } catch (error) {
-    console.log(`error all league detail update: ${error.message}`);
+    logger.error(error, `error all league detail update`);
   } finally {
     release("all-league-detail-sync");
   }

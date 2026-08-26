@@ -4,6 +4,7 @@ import { registerMatchDetailJob } from "./matchDetails.job.js";
 import { registerMatchLogoJob } from "./matchlogo.job.js";
 import { registerLiveMatchJob } from "./findLive.job.js";
 import { updateLiveMatchJob } from "./updateLiveMatch.job.js";
+import logger from "../config/logger.js";
 
 export default function startScheduler() {
   registerLeagueJob();
@@ -12,5 +13,5 @@ export default function startScheduler() {
   registerLiveMatchJob();
   updateLiveMatchJob();
 
-  console.log("✅ Scheduler started");
+  logger.info("✅ Scheduler started");
 }

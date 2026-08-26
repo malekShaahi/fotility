@@ -2,6 +2,7 @@ import Match from "../models/Match.js";
 import { updateLeagueDetail } from "../sync/leagueDetail.sync.js";
 import { updateMatchDitail } from "../sync/matchDetail.sync.js";
 import { evaluateMatchPredictions } from "../services/prediction.service.js";
+import logger from "../config/logger.js";
 
 let isRun = false;
 
@@ -35,7 +36,7 @@ export const updateLiveMatches = async () => {
     // update mathces
     // await Promise.all();
   } catch (error) {
-    console.error("Error in live update", error.message);
+    logger.error(error, "Error in live update");
   } finally {
     isRun = false;
   }

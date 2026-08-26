@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import User from "../models/User.js";
+import logger from "../config/logger.js";
 
 const isAuthicated = async (req, res, next) => {
   try {
@@ -53,7 +54,7 @@ const isAuthicated = async (req, res, next) => {
 
     next();
   } catch (error) {
-    console.log(`Authicated Error: ${error.message}`);
+    logger.error(error, `Authicated Error:`);
     res.status(500).json({ status: "error", message: "invalid token" });
   }
 };

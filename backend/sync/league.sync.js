@@ -3,6 +3,7 @@ import League from "../models/League.js";
 import getLeagues from "../services/leagues.service.js";
 import dataBase from "../database/db.js";
 import { acquire, release } from "../utils/lockManager.js";
+import logger from "../config/logger.js";
 
 // dotenv.config();
 
@@ -10,7 +11,7 @@ const updateLeagues = async () => {
   if (!acquire("league-sync")) return;
 
   try {
-    console.log(`Start Sync Leagues`);
+    logger.info(`Start Sync Leagues`);
     const apiLeagues = await getLeagues();
     const dataBaseLeagues = await League.find().select("-__v -_id");
 
@@ -25,7 +26,7 @@ const updateLeagues = async () => {
           name: league.name,
           ccode: league.ccode,
         });
-        console.log("Leagues Updated");
+        logger.info("Leagues Updated");
 
         continue;
       }
@@ -36,12 +37,12 @@ const updateLeagues = async () => {
           { $set: { name: league.name, ccode: league.ccode } },
           { upsert: true },
         );
-        console.log(`updated ${league.name}`);
+        logger.info(`updated ${league.name}`);
       }
     }
-    console.log(`league updated successfully`);
+    logger.info(`league updated successfully`);
   } catch (error) {
-    console.log(`League sync error ${error.message}`);
+    logger.error(error, `League sync error`);
   } finally {
     release("league-sync");
   }

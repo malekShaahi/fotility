@@ -1,9 +1,10 @@
+import logger from "../config/logger.js";
 import Match from "../models/Match.js";
 
 export const updateLiveMatch = async () => {
   try {
     const now = new Date();
-    console.log(now);
+    logger.info(`CORN JOB FOR FIND LIVE MATCH ${now}`);
 
     const result = await Match.updateMany(
       {
@@ -17,8 +18,8 @@ export const updateLiveMatch = async () => {
 
     if (result.modifiedCount === 0) return;
 
-    console.log(`Started ${result.modifiedCount} matches`);
+    logger.info(`Started ${result.modifiedCount} matches`);
   } catch (error) {
-    console.error(" Error in updateLiveMatch:", error);
+    logger.error(error, "Error in updateLiveMatch:");
   }
 };

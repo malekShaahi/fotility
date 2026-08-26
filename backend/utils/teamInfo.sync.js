@@ -5,11 +5,11 @@ import Match from "../models/Match.js";
 import getTeamData from "../services/teams.service.js";
 import { teamInfoMapper } from "../mappers/teamMappers.js";
 import dataBase from "../database/db.js";
+import logger from "../config/logger.js";
 
-dotenv.config({});
+// dotenv.config({});
 
 const syncTeamsInfo = async () => {
-  await dataBase();
   const getTeamId = await Match.find({}, { homeTeam: 1, awayTeam: 1, _id: 0 });
   const teamIds = new Set();
 
@@ -21,7 +21,7 @@ const syncTeamsInfo = async () => {
     }
   }
 
-  console.log(`Found ${teamIds.size} unique Team`);
+  logger.info(`Found ${teamIds.size} unique Team`);
 
   for (const teamId of teamIds) {
     try {
@@ -33,12 +33,12 @@ const syncTeamsInfo = async () => {
         { ...mapedData },
         { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
       );
-      console.log(`✔ Imported ${teamId}`);
+      logger.info(`✔ Imported ${teamId}`);
     } catch (error) {
-      console.log(`Impoert Team Erro: ${error.message}`);
+      logger.error(error, `Impoert Team Erro`);
     }
   }
-  console.log("Done");
+  logger.info("Done");
 };
 
 const syncTeams = async () => {
@@ -54,7 +54,7 @@ const syncTeams = async () => {
     }
   }
 
-  console.log(`Found ${teamIds.size} unique Team`);
+  logger.info(`Found ${teamIds.size} unique Team`);
 
   for (const teamId of teamIds) {
     try {
@@ -65,10 +65,10 @@ const syncTeams = async () => {
         { ...getTeamFromFotmob },
         { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
       );
-      console.log(`✔ Imported ${teamId}`);
+      logger.info(`✔ Imported ${teamId}`);
     } catch (error) {
-      console.log(`Impoert Team Erro: ${error.message}`);
+      logger.error(error, `Impoert Team Erro`);
     }
   }
-  console.log("Done");
+  logger.info("Done");
 };

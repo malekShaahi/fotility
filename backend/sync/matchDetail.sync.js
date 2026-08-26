@@ -9,31 +9,32 @@ import { extractMatchDetail } from "../mappers/matchMappers.js";
 import { acquire, release } from "../utils/lockManager.js";
 import { hashData } from "../utils/chackUpdated.js";
 import MatchDataEnricher from "../utils/MatchDataEnricher.js";
+import logger from "../config/logger.js";
 
 const updateMatchDitail = async (mId) => {
   try {
     let start = performance.now();
     console.log(`========================================`);
     const getMatchs = await getMatchDetail(mId);
-    console.log(`GetMatchData: ${(performance.now() - start).toFixed(2)}ms`);
+    logger.info(`GetMatchData: ${(performance.now() - start).toFixed(2)}ms`);
 
     start = performance.now();
     const detail = extractMatchDetail(getMatchs);
-    console.log(`Detail: ${(performance.now() - start).toFixed(2)}ms`);
+    logger.info(`Detail: ${(performance.now() - start).toFixed(2)}ms`);
 
     // GET HASH DATA
     start = performance.now();
     const newHash = await hashData(detail);
-    console.log(`Hash: ${(performance.now() - start).toFixed(2)}ms`);
+    logger.info(`Hash: ${(performance.now() - start).toFixed(2)}ms`);
 
     start = performance.now();
     const old = await MatchDitail.findOne({ matchId: mId })
       .select("apiHash")
       .lean();
-    console.log(`old Hash: ${(performance.now() - start).toFixed(2)}ms`);
+    logger.info(`old Hash: ${(performance.now() - start).toFixed(2)}ms`);
 
     if (old?.apiHash === newHash) {
-      console.log(`Match ${mId} unchanged`);
+      logger.info(`Match ${mId} unchanged`);
       return null;
     }
 
@@ -61,14 +62,14 @@ const updateMatchDitail = async (mId) => {
         { upsert: true },
       );
     }
-    console.log(
+    logger.info(
       `update match details: ${(performance.now() - start).toFixed(2)}ms`,
     );
 
     // send on websocket
     start = performance.now();
     const data = await MatchDitail.findOne({ matchId: mId }).lean();
-    console.log(`read data: ${(performance.now() - start).toFixed(2)}ms`);
+    logger.info(`read data: ${(performance.now() - start).toFixed(2)}ms`);
     console.log(`========================================`);
 
     // console.log(`match id: ${mId}, data: ${data}`);
@@ -83,10 +84,10 @@ const updateMatchDitail = async (mId) => {
 
     io.to(`match:${mId}`).emit("match-update", players);
     // log the updated match
-    console.log(`Match ${mId} details updated`);
+    logger.info(`Match ${mId} details updated`);
     return data;
   } catch (error) {
-    console.log(`Update match detail error: ${error.message}`);
+    logger.error(error, `Update match detail error`);
   }
 };
 
@@ -110,17 +111,17 @@ const updateAllMatchDitail = async () => {
       },
       { matchId: 1, _id: 0 },
     ).lean();
-    console.log(`find matches on: ${(performance.now() - start).toFixed(2)}ms`);
+    logger.info(`find matches on: ${(performance.now() - start).toFixed(2)}ms`);
 
     start = performance.now();
     for (const m of matches) {
       await updateMatchDitail(m.matchId);
     }
-    console.log(`update time: ${(performance.now() - start).toFixed(2)}ms`);
+    logger.info(`update time: ${(performance.now() - start).toFixed(2)}ms`);
 
-    console.log("Done.");
+    logger.info("Done.");
   } catch (error) {
-    console.error(`Failed to update match `, error.message);
+    logger.error(error, `Failed to update match`);
   } finally {
     release("all-match-detail-sync");
   }
@@ -146,18 +147,18 @@ const updateMatches20D = async () => {
       { matchId: 1, _id: 0 },
     ).lean();
 
-    console.log(`read data: ${(performance.now() - start).toFixed(2)}ms`);
+    logger.info(`read data: ${(performance.now() - start).toFixed(2)}ms`);
 
     start = performance.now();
 
     for (const m of matches) {
       await updateMatchDitail(m.matchId);
     }
-    console.log(`update time: ${(performance.now() - start).toFixed(2)}ms`);
+    logger.info(`update time: ${(performance.now() - start).toFixed(2)}ms`);
 
-    console.log("Done.");
+    logger.info("Done.");
   } catch (error) {
-    console.error(`Failed to update match `, error.message);
+    logger.error(error, `Failed to update match`);
   } finally {
     release("all-match-detail-sync");
   }

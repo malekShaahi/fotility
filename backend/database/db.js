@@ -1,15 +1,15 @@
 import mongoose from "mongoose";
+import logger from "../config/logger.js";
 let cachedDBConnecton = null;
 const dataBase = async () => {
   try {
     if (cachedDBConnecton) return cachedDBConnecton;
     const conn = await mongoose.connect(process.env.DATABASE_URI);
     cachedDBConnecton = conn;
-    console.log(`Data Base Connected:\ndbname:${conn.connection.name}
-    `);
+    logger.info(`Data Base Connected: dbname:${conn.connection.name}`);
     return conn;
   } catch (error) {
-    console.error(`💢 Data Base Connectios Error: ${error.message}`);
+    logger.error(error, `💢 Data Base Connectios Error`);
     process.exit(1);
   }
 };

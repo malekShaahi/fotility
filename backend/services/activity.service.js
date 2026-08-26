@@ -1,3 +1,4 @@
+import logger from "../config/logger.js";
 import Activity from "../models/Activity.js";
 import { checkChallnges } from "./challeange.service.js";
 
@@ -37,5 +38,7 @@ export const recordActivity = async (userId, type, targetId) => {
     return await checkChallnges(activity.type, activity.userId);
   } catch (error) {
     if (error.code === 11000) throw "duplicate key error";
+
+    logger.error(error, "Activiry service error");
   }
 };
