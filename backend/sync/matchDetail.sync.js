@@ -39,29 +39,30 @@ const updateMatchDitail = async (mId) => {
     }
 
     start = performance.now();
-    // const operations = detail.map((match) => ({
-    //   updateOne: {
-    //     filter: {
-    //       matchId: mId,
-    //     },
-    //     update: {
-    //       $set: {
-    //         match,
-    //       },
-    //     },
-    //     upsert: true,
-    //   },
-    // }));
+    const operations = detail.map((match) => ({
+      updateOne: {
+        filter: {
+          "general.matchId": mId,
+        },
+        update: {
+          $set: {
+            ...match,
+            apiHash: newHash,
+          },
+        },
+        upsert: true,
+      },
+    }));
 
-    // await MatchDitail.bulkWrite(operations);
+    await MatchDitail.bulkWrite(operations);
 
-    for (const d of detail) {
-      await MatchDitail.findOneAndUpdate(
-        { "general.matchId": mId },
-        { $set: d, apiHash: newHash },
-        { upsert: true },
-      );
-    }
+    // for (const d of detail) {
+    //   await MatchDitail.findOneAndUpdate(
+    //     { "general.matchId": mId },
+    //     { $set: d, apiHash: newHash },
+    //     { upsert: true },
+    //   );
+    // }
     logger.info(
       `update match details: ${(performance.now() - start).toFixed(2)}ms`,
     );
