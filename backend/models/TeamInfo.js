@@ -7,6 +7,7 @@ const TeamInfo = new mongoose.Schema({
     type: Number,
     required: true,
   },
+  nameFa: String,
   name: String,
   seopath: String,
   primaryLeagueId: Number,
