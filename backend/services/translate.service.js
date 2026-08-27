@@ -6,12 +6,14 @@ export async function translateWord(word) {
     const { data } = await axios.get(
       "https://abadis.ir/ajaxcmd/inlinetranslate",
       {
+        timeout: 5000,
         params: {
           in: "en",
           exp: word,
         },
         headers: {
-          "User-Agent": "Mozilla/5.0",
+          "User-Agent":
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/149.0.0.0 Safari/537.36",
         },
       },
     );
