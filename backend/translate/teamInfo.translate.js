@@ -1,4 +1,7 @@
-import { translateWord } from "../services/translate.service.js";
+import {
+  translateWord,
+  bingTranslateWord,
+} from "../services/translate.service.js";
 import TeamInfo from "../models/TeamInfo.js";
 import logger from "../config/logger.js";
 
@@ -12,7 +15,13 @@ const processInBatches = async (items, batchSize, delay) => {
 
     await Promise.all(
       batch.map(async (item) => {
-        const toPersain = await translateWord(item.name);
+        let toPersain = await bingTranslateWord(
+          item.name,
+          "P1rz5ev8fe6SSCAHQ6jI0FeSyrFFOgl1",
+          "1788006445954",
+        );
+
+        if (!toPersain) toPersain = await translateWord(item.name);
 
         translatedNames.push({
           name: item.name,
@@ -24,6 +33,21 @@ const processInBatches = async (items, batchSize, delay) => {
       }),
     );
   }
+
+  await TeamInfo.bulkWrite(
+    translatedNames.map((result) => ({
+      updateOne: {
+        filter: {
+          id: result.id,
+        },
+        update: {
+          $set: {
+            nameFa: result.nameFa,
+          },
+        },
+      },
+    })),
+  );
 
   await sleep(delay);
 };
@@ -41,22 +65,8 @@ export const translateTeamInfo = async () => {
 
     if (!teams.length) return;
 
-    await processInBatches(teams, 20, 200);
+    await processInBatches(teams, 40, 200);
 
-    await TeamInfo.bulkWrite(
-      translatedNames.map((result) => ({
-        updateOne: {
-          filter: {
-            id: result.id,
-          },
-          update: {
-            $set: {
-              nameFa: result.nameFa,
-            },
-          },
-        },
-      })),
-    );
     logger.info("Done.");
   } catch (error) {
     logger.error(error, "error to tranalte teamInfo");
