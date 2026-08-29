@@ -17,8 +17,8 @@ export const processInBatches = async (items, batchSize, delay) => {
       batch.map(async (item) => {
         let toPersain = await bingTranslateWord(
           item.name,
-          "P1rz5ev8fe6SSCAHQ6jI0FeSyrFFOgl1",
-          "1788006445954",
+          "NR5-xQfw74zZbmEZPD6sEHJsaUNcAC7s",
+          "1788011608586",
         );
 
         if (!toPersain) toPersain = await translateWord(item.name);
