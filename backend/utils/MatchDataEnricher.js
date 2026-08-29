@@ -4,7 +4,7 @@ import PlayerInfo from "../models/PlayerInfo.js";
 class MatchDataEnricher {
   async getTeams(teamId) {
     const teamInfo = await TeamInfo.find({ id: { $in: teamId } })
-      .select("id country name primaryLeagueName teamLogo -_id")
+      .select("id country name primaryLeagueName teamLogo -_id nameFa")
       .lean();
 
     return new Map(teamInfo.map((team) => [team.id, team]));
