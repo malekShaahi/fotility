@@ -13,7 +13,7 @@ const playerInfoSchema = new mongoose.Schema({
   isCoach: Boolean,
 
   name: String,
-  lastName: String,
+  nameFa: String,
 
   status: String,
 
