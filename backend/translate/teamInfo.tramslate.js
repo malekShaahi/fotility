@@ -1,6 +1,5 @@
 import { translateWord } from "../services/translate.service.js";
 import TeamInfo from "../models/TeamInfo.js";
-import dotenv from "dotenv";
 import logger from "../config/logger.js";
 
 const translatedNames = [];
