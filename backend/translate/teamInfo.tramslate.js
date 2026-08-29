@@ -1,9 +1,34 @@
 import { translateWord } from "../services/translate.service.js";
 import TeamInfo from "../models/TeamInfo.js";
 import dotenv from "dotenv";
-import dataBase from "../database/db.js";
+import logger from "../config/logger.js";
 
-dotenv.config();
+const translatedNames = [];
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const processInBatches = async (items, batchSize, delay) => {
+  for (let i = 0; i < items.length; i += batchSize) {
+    const batch = items.slice(i, i + batchSize);
+
+    await Promise.all(
+      batch.map(async (item) => {
+        const toPersain = await translateWord(item.name);
+
+        translatedNames.push({
+          name: item.name,
+          id: item.id,
+          nameFa: toPersain,
+        });
+
+        logger.info(`Translated ${item.name} to ${toPersain} name`);
+      }),
+    );
+  }
+
+  await sleep(delay);
+};
+
 export const translateTeamInfo = async () => {
   try {
     await dataBase();
@@ -13,19 +38,13 @@ export const translateTeamInfo = async () => {
       .select("name id -_id")
       .lean();
 
-    if (!teams.length) throw new Error("Error to find fields not translated");
+    logger.warn(`Found team not translated: ${teams.length}`);
 
-    console.log(`Found team not translated: ${teams.length}`);
+    if (!teams.length) return;
 
-    const translatedNames = [];
-    for (const team of teams) {
-      const toPersain = await translateWord(team.name);
+    await processInBatches(teams, 20, 200);
 
-      translatedNames.push({ name: team.name, id: team.id, nameFa: toPersain });
-      console.log(`Translated ${team.name} to ${toPersain} name`);
-    }
-
-    const write = await TeamInfo.bulkWrite(
+    await TeamInfo.bulkWrite(
       translatedNames.map((result) => ({
         updateOne: {
           filter: {
@@ -39,7 +58,9 @@ export const translateTeamInfo = async () => {
         },
       })),
     );
-    console.log("Done.");
-  } catch (error) {}
+    logger.info("Done.");
+  } catch (error) {
+    logger.error(error, "error to tranalte teamInfo");
+    throw new Error("Error to translate teamInfo");
+  }
 };
-translateTeamInfo();
