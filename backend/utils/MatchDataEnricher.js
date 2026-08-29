@@ -42,7 +42,7 @@ class MatchDataEnricher {
   async getPlayer(playerId) {
     const players = await PlayerInfo.find({ id: { $in: playerId } })
       .select(
-        "id age country gender isCaptain isCoach name playerIcon status team teamId positionId -_id",
+        "id age country gender isCaptain isCoach name playerIcon status team teamId positionId -_id nameFa",
       )
       .lean();
 
