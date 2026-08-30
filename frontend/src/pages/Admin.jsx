@@ -126,7 +126,7 @@ export default function Admin() {
               disabled={!hasPrev || !!busy}
               className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/[.08]"
             >
-              <ChevronLeft className="w-4 h-4" /> Previous
+              <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> Previous
             </button>
             <span className="text-xs text-[var(--color-muted-dim)]">
               Page {userMeta?.page ?? userPage}{userMeta?.totalPages ? ` / ${userMeta.totalPages}` : ''}
@@ -136,7 +136,7 @@ export default function Admin() {
               disabled={!hasNext || !!busy}
               className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/[.08]"
             >
-              Next <ChevronRight className="w-4 h-4" />
+              Next <ChevronRight className="w-4 h-4 rtl:-scale-x-100" />
             </button>
           </div>
         )}

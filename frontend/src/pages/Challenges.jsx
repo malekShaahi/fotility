@@ -5,6 +5,7 @@ import GlassCard from '@/components/ui/GlassCard'
 import useGamification from '@/hooks/useGamification'
 import LevelProgress from '@/components/profile/LevelProgress'
 import MissionProgress from '@/components/profile/MissionProgress'
+import { useLanguage } from '@/context/LanguageContext'
 
 function Skeleton() {
   return (
@@ -20,35 +21,38 @@ function Skeleton() {
 }
 
 function ErrorState({ onRetry }) {
+  const { t } = useLanguage()
   return (
     <GlassCard className="p-6 text-center" tilt={false}>
-      <p className="text-sm text-[var(--color-muted)]">Unable to load challenges.</p>
+      <p className="text-sm text-[var(--color-muted)]">{t('challenges.unableToLoad')}</p>
       <button
         type="button"
         onClick={onRetry}
         className="mt-3 rounded-xl bg-white/5 px-4 py-2 text-sm font-medium text-[var(--color-emerald)] transition hover:bg-white/10"
       >
-        Try again
+        {t('challenges.tryAgain')}
       </button>
     </GlassCard>
   )
 }
 
 function EmptyState() {
+  const { t } = useLanguage()
   return (
     <GlassCard className="p-8 text-center" tilt={false}>
       <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[var(--color-primary-a10)]">
         <Target className="h-5 w-5 text-[var(--color-emerald)]" />
       </div>
-      <h3 className="mt-4 font-display text-lg font-semibold">No active challenges</h3>
+      <h3 className="mt-4 font-display text-lg font-semibold">{t('challenges.noActive')}</h3>
       <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-        Check back later for new daily challenges. Complete them to earn XP and level up.
+        {t('challenges.noActiveDesc')}
       </p>
     </GlassCard>
   )
 }
 
 function SummaryCard({ level, xp, nextLevelXp, progress, missions }) {
+  const { t } = useLanguage()
   const active = missions.filter((m) => !m.completed)
   const completed = missions.filter((m) => m.completed)
   const totalReward = active.reduce((sum, m) => sum + m.reward, 0)
@@ -58,25 +62,26 @@ function SummaryCard({ level, xp, nextLevelXp, progress, missions }) {
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <div className="rounded-2xl border border-white/5 bg-white/[.03] px-3 py-3 text-center">
         <p className="font-display text-xl font-bold">{active.length}</p>
-        <p className="mt-0.5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">Active</p>
+        <p className="mt-0.5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">{t('challenges.active')}</p>
       </div>
       <div className="rounded-2xl border border-white/5 bg-white/[.03] px-3 py-3 text-center">
         <p className="font-display text-xl font-bold text-[var(--color-emerald)]">{completed.length}</p>
-        <p className="mt-0.5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">Completed</p>
+        <p className="mt-0.5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">{t('challenges.completed')}</p>
       </div>
       <div className="rounded-2xl border border-white/5 bg-white/[.03] px-3 py-3 text-center">
         <p className="font-display text-xl font-bold text-[var(--color-electric)]">{totalReward}</p>
-        <p className="mt-0.5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">XP Available</p>
+        <p className="mt-0.5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">{t('challenges.xpAvailable')}</p>
       </div>
       <div className="rounded-2xl border border-white/5 bg-white/[.03] px-3 py-3 text-center">
         <p className="font-display text-xl font-bold text-[var(--color-cyan)]">{completedReward}</p>
-        <p className="mt-0.5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">XP Earned</p>
+        <p className="mt-0.5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">{t('challenges.xpEarned')}</p>
       </div>
     </div>
   )
 }
 
 export default function Challenges() {
+  const { t } = useLanguage()
   const { level, xp, nextLevelXp, progress, missions, loading, error, refetch } = useGamification()
   const [tab, setTab] = useState('active')
 
@@ -93,15 +98,15 @@ export default function Challenges() {
             to="/profile"
             className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted)] transition hover:text-[var(--color-emerald)]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to Profile
+            <ArrowLeft className="h-3.5 w-3.5 rtl:-scale-x-100" /> {t('challenges.backToProfile')}
           </Link>
           <div className="flex items-center gap-2">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--color-primary-a10)] text-[var(--color-emerald)]">
               <Trophy className="h-4 w-4" />
             </span>
             <div>
-              <h1 className="font-display text-2xl font-semibold tracking-tight">Challenges</h1>
-              <p className="text-sm text-[var(--color-muted)]">Track your XP, level, and daily missions.</p>
+              <h1 className="font-display text-2xl font-semibold tracking-tight">{t('challenges.title')}</h1>
+              <p className="text-sm text-[var(--color-muted)]">{t('challenges.subtitle')}</p>
             </div>
           </div>
         </div>
@@ -131,7 +136,7 @@ export default function Challenges() {
           <GlassCard className="p-5 sm:p-6" tilt={false}>
             <div className="flex items-center gap-2 mb-4">
               <Zap className="h-4 w-4 text-[var(--color-emerald)]" />
-              <h2 className="font-display text-lg font-semibold">Daily Missions</h2>
+              <h2 className="font-display text-lg font-semibold">{t('challenges.dailyMissions')}</h2>
             </div>
 
             {missions.length === 0 ? (
@@ -149,7 +154,7 @@ export default function Challenges() {
                         : 'text-[var(--color-muted)] hover:bg-white/[.04]'
                     }`}
                   >
-                    In Progress ({active.length})
+                    {t('challenges.inProgress', { count: active.length })}
                   </button>
                   <button
                     type="button"
@@ -160,7 +165,7 @@ export default function Challenges() {
                         : 'text-[var(--color-muted)] hover:bg-white/[.04]'
                     }`}
                   >
-                    Completed ({completed.length})
+                    {t('challenges.completedTab', { count: completed.length })}
                   </button>
                 </div>
 
@@ -174,8 +179,8 @@ export default function Challenges() {
                       <CheckCircle2 className="mx-auto h-6 w-6 text-[var(--color-emerald)]" />
                       <p className="mt-2 text-sm text-[var(--color-muted)]">
                         {tab === 'active'
-                          ? 'All missions completed! Great work.'
-                          : 'No completed missions yet. Keep going!'}
+                          ? t('challenges.allCompleted')
+                          : t('challenges.noCompletedYet')}
                       </p>
                     </div>
                   )}
@@ -191,11 +196,9 @@ export default function Challenges() {
                 <Zap className="h-4 w-4" />
               </span>
               <div>
-                <p className="text-sm font-medium">How challenges work</p>
+                <p className="text-sm font-medium">{t('challenges.howItWorks')}</p>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--color-muted)]">
-                  Complete daily missions like exploring teams and players to earn XP.
-                  As you accumulate XP, you will level up and unlock new milestones.
-                  Challenges refresh daily, so check back often.
+                  {t('challenges.howItWorksDesc')}
                 </p>
               </div>
             </div>

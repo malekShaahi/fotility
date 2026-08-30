@@ -1,21 +1,24 @@
 import { Trophy } from 'lucide-react'
 import TeamLogo from '@/components/ui/TeamLogo'
+import { useLanguage } from '@/context/LanguageContext'
+import { getLocalizedName } from '@/utils/getLocalizedName'
 
 export default function StandingsTable({ rows }) {
+  const { language, t } = useLanguage()
   const list = Array.isArray(rows) ? rows : []
   return (
     <div className="rounded-2xl overflow-hidden glass overflow-x-auto">
       <table className="w-full text-sm min-w-[500px]">
         <thead>
           <tr className="text-[11px] uppercase tracking-wide text-[var(--color-muted)] border-b border-white/5 bg-white/[.02]">
-            <th className="text-left font-medium py-3 px-3">#</th>
-            <th className="text-left font-medium py-3 px-3">Team</th>
-            <th className="text-center font-medium py-3 px-2">P</th>
-            <th className="text-center font-medium py-3 px-2">W</th>
-            <th className="text-center font-medium py-3 px-2">D</th>
-            <th className="text-center font-medium py-3 px-2">L</th>
-            <th className="text-center font-medium py-3 px-2">GD</th>
-            <th className="text-center font-medium py-3 px-3">Pts</th>
+            <th className="text-start font-medium py-3 px-3">{t('standings.position')}</th>
+            <th className="text-start font-medium py-3 px-3">{t('standings.team')}</th>
+            <th className="text-center font-medium py-3 px-2">{t('standings.played')}</th>
+            <th className="text-center font-medium py-3 px-2">{t('standings.wins')}</th>
+            <th className="text-center font-medium py-3 px-2">{t('standings.draws')}</th>
+            <th className="text-center font-medium py-3 px-2">{t('standings.losses')}</th>
+            <th className="text-center font-medium py-3 px-2">{t('standings.goalDiff')}</th>
+            <th className="text-center font-medium py-3 px-3">{t('standings.points')}</th>
           </tr>
         </thead>
         <tbody>
@@ -24,6 +27,7 @@ export default function StandingsTable({ rows }) {
             const ga = Number(r?.ga ?? 0)
             const gd = gf - ga
             const position = i + 1
+            const name = getLocalizedName(r, language) || '—'
 
             return (
               <tr
@@ -53,7 +57,7 @@ export default function StandingsTable({ rows }) {
                         : null}
                       size={30}
                     />
-                    <span className="font-medium truncate">{r?.name ?? '—'}</span>
+                    <span className="font-medium truncate">{name}</span>
                   </div>
                 </td>
                 <td className="py-3 px-2 text-center font-mono">{r?.played ?? 0}</td>

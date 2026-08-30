@@ -1,7 +1,9 @@
 import { NavLink } from 'react-router-dom'
 import { navItems } from '@/utils/navigation'
+import { useLanguage } from '@/context/LanguageContext'
 
 export default function BottomNav() {
+  const { t } = useLanguage()
   return (
     <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40">
       {/* iOS-style translucent glass bar. Blur is applied via CSS only on
@@ -34,7 +36,7 @@ export default function BottomNav() {
                     color: isActive ? 'var(--color-emerald)' : 'var(--color-muted-dim)',
                   }}
                 >
-                  {item.label}
+                  {t(item.label)}
                 </span>
               </div>
             )}

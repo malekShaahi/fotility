@@ -4,9 +4,12 @@ import TeamLogo from '@/components/ui/TeamLogo'
 import LiveBadge from '@/components/ui/LiveBadge'
 import GoalCelebration from '@/components/animations/GoalCelebration'
 import { useGoalCelebration } from '@/hooks/useGoalCelebration'
+import { useLanguage } from '@/context/LanguageContext'
+import { getLocalizedName } from '@/utils/getLocalizedName'
 import { formatKickoffFull, sanitizeNumber } from '@/utils/formatters'
 
 export default function Scoreboard({ detail }) {
+  const { language, t } = useLanguage()
   const header = detail?.header ?? { home: {}, away: {}, status: {} }
   const general = detail?.general ?? {}
 
@@ -61,6 +64,7 @@ export default function Scoreboard({ detail }) {
             newScorer={scorePulseSide === 'home'}
             glowColor="var(--color-emerald)"
             redCards={header?.home?.redCards}
+            language={language}
           />
 
           {hasStarted ? (
@@ -84,10 +88,10 @@ export default function Scoreboard({ detail }) {
               className="flex flex-col items-center px-4 pt-2"
             >
               <span className="text-[10px] uppercase tracking-wide text-[var(--color-muted)] mb-1.5">
-                Kickoff
+                {t('match.kickoff')}
               </span>
               <span className="font-display text-lg lg:text-xl font-semibold tracking-tight text-center whitespace-nowrap">
-                {formatKickoffFull(general?.kickoff)}
+                {formatKickoffFull(general?.kickoff, language)}
               </span>
             </motion.div>
           )}
@@ -100,16 +104,17 @@ export default function Scoreboard({ detail }) {
             newScorer={scorePulseSide === 'away'}
             glowColor="var(--color-electric)"
             redCards={header?.away?.redCards}
+            language={language}
           />
         </div>
 
         {/* Venue info */}
         <div className="match-scoreboard-venue flex flex-wrap justify-center gap-x-5 gap-y-1.5 mt-7 text-[11px] font-mono text-[var(--color-muted)]">
           {general?.venue && <span>{general.venue}</span>}
-          {general?.referee && <span>Ref: {general.referee}</span>}
+          {general?.referee && <span>{t('match.referee')}: {general.referee}</span>}
           {general?.attendance != null && (
             <span>
-              {sanitizeNumber(general.attendance).toLocaleString()} attendance
+              {sanitizeNumber(general.attendance).toLocaleString()} {t('match.attendance')}
             </span>
           )}
         </div>
@@ -158,8 +163,8 @@ function TeamName({ name, redCards, fifaRank }) {
 }
 
 /* Team column with goal-glow, clickable team name + scorer list */
-function TeamCol({ team, scorers, side, highlight, newScorer, glowColor, redCards }) {
-  const name = team?.name ?? '—'
+function TeamCol({ team, scorers, side, highlight, newScorer, glowColor, redCards, language }) {
+  const name = getLocalizedName(team, language) || '—'
   const teamId = team?.id
   const fifaRank = team?.fifaRank
   const goals = Array.isArray(scorers) ? scorers : []
@@ -213,13 +218,13 @@ function TeamCol({ team, scorers, side, highlight, newScorer, glowColor, redCard
                   {g?.player || 'Unknown'}
                 </span>
                 {g?.type === 'own-goal' && (
-                  <span className="text-[var(--color-red)] ml-0.5">(OG)</span>
+                  <span className="text-[var(--color-red)] ms-0.5">(OG)</span>
                 )}
                 {g?.type === 'penalty-goal' && (
-                  <span className="text-[var(--color-cyan)] ml-0.5">(P)</span>
+                  <span className="text-[var(--color-cyan)] ms-0.5">(P)</span>
                 )}
                 {g?.minute && (
-                  <span className="font-mono text-[var(--color-muted-dim)] ml-0.5">
+                  <span className="font-mono text-[var(--color-muted-dim)] ms-0.5">
                     {g.minute}
                   </span>
                 )}

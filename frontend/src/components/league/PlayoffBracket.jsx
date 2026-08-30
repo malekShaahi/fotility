@@ -1,5 +1,7 @@
 import { Trophy } from 'lucide-react'
 import TeamLogo from '@/components/ui/TeamLogo'
+import { useLanguage } from '@/context/LanguageContext'
+import { getLocalizedName } from '@/utils/getLocalizedName'
 import { formatKickoffTime, formatKickoffDate } from '@/utils/formatters'
 
 /**
@@ -8,6 +10,7 @@ import { formatKickoffTime, formatKickoffDate } from '@/utils/formatters'
  * Shows kickoff date/time for upcoming matches.
  */
 function BracketMatch({ match, label }) {
+  const { language } = useLanguage()
   if (!match) {
     return (
       <div
@@ -35,18 +38,19 @@ function BracketMatch({ match, label }) {
       {/* Show kickoff info for upcoming matches */}
       {isUpcoming && match.kickoff && (
         <div className="flex flex-col items-center py-1.5 border-b border-white/5">
-          <span className="text-[9px] text-[var(--color-muted-dim)]">{formatKickoffDate(match.kickoff)}</span>
-          <span className="text-[10px] font-mono font-medium text-[var(--color-electric)]">{formatKickoffTime(match.kickoff)}</span>
+          <span className="text-[9px] text-[var(--color-muted-dim)]">{formatKickoffDate(match.kickoff, language)}</span>
+          <span className="text-[10px] font-mono font-medium text-[var(--color-electric)]">{formatKickoffTime(match.kickoff, language)}</span>
         </div>
       )}
-      <Row team={home} score={homeScore} won={homeWins} />
+      <Row team={home} score={homeScore} won={homeWins} language={language} />
       <div style={{ height: 1, background: 'rgba(255,255,255,0.05)' }} />
-      <Row team={away} score={awayScore} won={awayWins} />
+      <Row team={away} score={awayScore} won={awayWins} language={language} />
     </div>
   )
 }
 
-function Row({ team, score, won }) {
+function Row({ team, score, won, language }) {
+  const name = getLocalizedName(team, language) || 'TBD'
   return (
     <div className="flex items-center gap-2 px-2.5 py-1.5 min-w-0">
       <TeamLogo name={team?.name ?? 'TBD'} src={team?.logo} size={18} />
@@ -54,10 +58,10 @@ function Row({ team, score, won }) {
         className="text-[12px] truncate flex-1"
         style={{ fontWeight: won ? 600 : 400, color: won ? 'var(--color-white)' : 'var(--color-muted)' }}
       >
-        {team?.name ?? 'TBD'}
+        {name}
       </span>
       <span
-        className="font-mono text-[12px] tabular-nums w-5 text-right"
+        className="font-mono text-[12px] tabular-nums w-5 text-end"
         style={{ color: won ? 'var(--color-emerald)' : 'var(--color-muted)', fontWeight: 600 }}
       >
         {score != null ? score : ''}

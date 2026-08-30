@@ -7,14 +7,16 @@ import FeaturedLeagues from "@/components/sections/FeaturedLeagues";
 import TodaysMatches from "@/components/sections/TodaysMatches";
 import NewsSection from "@/components/sections/NewsSection";
 import useLiveMatchesSocket from "@/hooks/useLiveMatchesSocket";
+import { useLanguage } from "@/context/LanguageContext";
 
 // const LIVE_POLL_MS = 15000;
 
 export default function Home() {
+  const { t } = useLanguage();
   const [heroMatches, setHeroMatches] = useState([]);
   const [homeMatches, setHomeMatches] = useState([]);
   const [leagues, setLeagues] = useState([]);
-  const [homeSectionLabel, setHomeSectionLabel] = useState("Today's matches");
+  const [homeSectionLabelKey, setHomeSectionLabelKey] = useState("common.todaysMatches");
   const [loading, setLoading] = useState(true);
   const [hasLive, setHasLive] = useState(false);
   // const timerRef = useRef(null);
@@ -67,17 +69,17 @@ export default function Home() {
 
     const today = await getDay(0);
     if (today.length > 0) {
-      return { matches: today, label: "Today's matches" };
+      return { matches: today, labelKey: "common.todaysMatches" };
     }
 
     for (let offset = 1; offset <= 7; offset += 1) {
       const matches = await getDay(offset);
       if (matches.length > 0) {
-        return { matches, label: "Upcoming matches" };
+        return { matches, labelKey: "common.upcomingMatches" };
       }
     }
 
-    return { matches: [], label: "Today's matches" };
+    return { matches: [], labelKey: "common.todaysMatches" };
   }, []);
 
   /**
@@ -251,7 +253,7 @@ export default function Home() {
           const newFromInit = homeResult.matches.filter((m) => !existingIds.has(m.id));
           return newFromInit.length > 0 ? [...prev, ...newFromInit] : prev;
         });
-        setHomeSectionLabel(homeResult.label);
+        setHomeSectionLabelKey(homeResult.labelKey);
       }
 
       try {
@@ -312,7 +314,7 @@ export default function Home() {
     <div>
       <HeroBanner matches={heroMatches} loading={loading} />
       <FeaturedLeagues leagues={leagues} />
-      <TodaysMatches title={homeSectionLabel} matches={homeMatches} />
+      <TodaysMatches title={t(homeSectionLabelKey)} matches={homeMatches} />
       <NewsSection />
     </div>
   );

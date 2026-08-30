@@ -108,6 +108,7 @@ export function mapMatch(raw) {
     home: {
       id: homeTeam.id,
       name: homeTeam.name,
+      nameFa: homeTeam.nameFa ?? null,
       short: homeTeam.shortName ?? homeTeam.name,
       score: homeScore,
       logo: teams?.[0]?.imageUrl || teamLogoUrl(homeTeam.id),
@@ -116,6 +117,7 @@ export function mapMatch(raw) {
     away: {
       id: awayTeam.id,
       name: awayTeam.name,
+      nameFa: awayTeam.nameFa ?? null,
       short: awayTeam.shortName ?? awayTeam.name,
       score: awayScore,
       logo: teams?.[1]?.imageUrl || teamLogoUrl(awayTeam.id),
@@ -133,6 +135,7 @@ export function mapStandingRow(raw) {
   return {
     teamId: raw.teamId,
     name: raw.shortName ?? raw.name,
+    nameFa: raw.nameFa ?? null,
     played: raw.played ?? 0,
     wins: raw.wins ?? 0,
     draws: raw.draws ?? 0,

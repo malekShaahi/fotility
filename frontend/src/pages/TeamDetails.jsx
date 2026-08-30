@@ -11,6 +11,8 @@ import GlassCard from '@/components/ui/GlassCard'
 import TeamLogo from '@/components/ui/TeamLogo'
 import { api } from '@/services/api'
 import { useAuth } from '@/context/AuthContext'
+import { useLanguage } from '@/context/LanguageContext'
+import { getLocalizedName } from '@/utils/getLocalizedName'
 import useGamification from '@/hooks/useGamification'
 
 // ========== Helpers ==========
@@ -113,6 +115,7 @@ function StatTile({ icon: Icon, label, value, accent }) {
 
 // ========== Position History Chart (SVG) ==========
 function PositionHistoryChart({ ranks, accent, teamName }) {
+  const { t } = useLanguage()
   const containerRef = useRef(null)
   const [width, setWidth] = useState(600)
   const [hoveredIndex, setHoveredIndex] = useState(null)
@@ -154,7 +157,7 @@ function PositionHistoryChart({ ranks, accent, teamName }) {
   }
 
   if (sorted.length < 2) {
-    return <p className="text-sm text-[var(--color-muted)]">Not enough seasons for position chart.</p>
+    return <p className="text-sm text-[var(--color-muted)]">{t('team.notEnoughSeasons')}</p>
   }
 
   const linePath = sorted.map((r, i) => `${i === 0 ? 'M' : 'L'}${xOf(i).toFixed(2)},${yOf(r.position).toFixed(2)}`).join(' ')
@@ -246,7 +249,8 @@ function PositionHistoryChart({ ranks, accent, teamName }) {
 
 // ========== Season Stats Bar Chart ==========
 function SeasonStatsBars({ ranks, accent }) {
-  if (!ranks || ranks.length === 0) return <p className="text-sm text-[var(--color-muted)]">No season statistics available.</p>
+  const { t } = useLanguage()
+  if (!ranks || ranks.length === 0) return <p className="text-sm text-[var(--color-muted)]">{t('team.noSeasonStats')}</p>
   const sorted = [...ranks].sort((a, b) => (b.seasonName || '').localeCompare(a.seasonName || '')).slice(0, 8)
   const maxPts = Math.max(...sorted.map((r) => r.stats?.points || 0), 1)
   return (
@@ -261,17 +265,15 @@ function SeasonStatsBars({ ranks, accent }) {
           <div key={i} className="group">
             <div className="mb-1 flex items-center justify-between">
               <span className="text-[11px] font-medium text-[var(--color-muted)]">{r.seasonName || '—'}</span>
-              <span className="font-mono text-xs font-bold" style={{ color: accent }}>{pts} pts</span>
+              <span className="font-mono text-xs font-bold" style={{ color: accent }}>{pts} {t('team.pts')}</span>
             </div>
             <div className="flex h-3 w-full overflow-hidden rounded-full bg-white/[.06]">
-              <div className="transition-[width] duration-300" style={{ width: `${(w / (w + d + l || 1)) * pct}%`, background: accent, minWidth: w > 0 ? 3 : 0 }} title={`W: ${w}`} />
-
-              <div className="transition-[width] duration-300" style={{ width: `${(d / (w + d + l || 1)) * pct}%`, background: `${accent}66`, minWidth: d > 0 ? 2 : 0 }} title={`D: ${d}`} />
-
-              <div className="transition-[width] duration-300" style={{ width: `${(l / (w + d + l || 1)) * pct}%`, background: `var(--color-red)`, opacity: 0.6, minWidth: l > 0 ? 2 : 0 }} title={`L: ${l}`} />
+              <div className="transition-[width] duration-300" style={{ width: `${(w / (w + d + l || 1)) * pct}%`, background: accent, minWidth: w > 0 ? 3 : 0 }} title={`${t('team.w')}: ${w}`} />
+              <div className="transition-[width] duration-300" style={{ width: `${(d / (w + d + l || 1)) * pct}%`, background: `${accent}66`, minWidth: d > 0 ? 2 : 0 }} title={`${t('team.d')}: ${d}`} />
+              <div className="transition-[width] duration-300" style={{ width: `${(l / (w + d + l || 1)) * pct}%`, background: `var(--color-red)`, opacity: 0.6, minWidth: l > 0 ? 2 : 0 }} title={`${t('team.l')}: ${l}`} />
             </div>
             <div className="mt-0.5 flex gap-3 text-[9px] text-[var(--color-muted-dim)]">
-              <span>{w}W</span><span>{d}D</span><span>{l}L</span><span>Pos: {r.position}/{r.numberOfTeams}</span>
+              <span>{w}{t('team.w')}</span><span>{d}{t('team.d')}</span><span>{l}{t('team.l')}</span><span>{t('team.pos')}: {r.position}/{r.numberOfTeams}</span>
             </div>
           </div>
         )
@@ -282,11 +284,12 @@ function SeasonStatsBars({ ranks, accent }) {
 
 // ========== W/D/L Donut ==========
 function WDLDonut({ wins = 0, draws = 0, losses = 0, accent }) {
+  const { t } = useLanguage()
   const w = Number(wins) || 0
   const d = Number(draws) || 0
   const l = Number(losses) || 0
   const total = w + d + l
-  if (total === 0) return <p className="text-sm text-[var(--color-muted)]">No match data.</p>
+  if (total === 0) return <p className="text-sm text-[var(--color-muted)]">{t('team.noMatchData')}</p>
   const wPct = (w / total) * 100
   const dPct = (d / total) * 100
   const lPct = (l / total) * 100
@@ -307,23 +310,23 @@ function WDLDonut({ wins = 0, draws = 0, losses = 0, accent }) {
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="font-display text-2xl font-bold">{total}</span>
-          <span className="text-[10px] text-[var(--color-muted)]">Matches</span>
+          <span className="text-[10px] text-[var(--color-muted)]">{t('team.matches')}</span>
         </div>
       </div>
       <div className="grid grid-cols-3 gap-4 text-center">
         <div>
           <p className="font-display text-2xl font-bold" style={{ color: accent }}>{w}</p>
-          <p className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">Wins</p>
+          <p className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">{t('team.wins')}</p>
           <p className="text-[10px] text-[var(--color-muted-dim)]">{wPct.toFixed(0)}%</p>
         </div>
         <div>
           <p className="font-display text-2xl font-bold" style={{ color: `${accent}88` }}>{d}</p>
-          <p className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">Draws</p>
+          <p className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">{t('team.draws')}</p>
           <p className="text-[10px] text-[var(--color-muted-dim)]">{dPct.toFixed(0)}%</p>
         </div>
         <div>
           <p className="font-display text-2xl font-bold text-[var(--color-red)]">{l}</p>
-          <p className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">Losses</p>
+          <p className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">{t('team.losses')}</p>
           <p className="text-[10px] text-[var(--color-muted-dim)]">{lPct.toFixed(0)}%</p>
         </div>
       </div>
@@ -333,6 +336,7 @@ function WDLDonut({ wins = 0, draws = 0, losses = 0, accent }) {
 
 // ========== Recent Form ==========
 function RecentForm({ ranks, accent }) {
+  const { t } = useLanguage()
   if (!ranks || ranks.length === 0) return null
   const sorted = [...ranks].sort((a, b) => (b.seasonName || '').localeCompare(a.seasonName || ''))
   const latest = sorted[0]
@@ -345,32 +349,33 @@ function RecentForm({ ranks, accent }) {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-xs text-[var(--color-muted)]">Latest season: <span className="font-medium text-[var(--color-white)]">{latest.seasonName}</span></p>
-          <p className="text-xs text-[var(--color-muted-dim)]">{latest.tournamentName} · Pos: {latest.position}/{latest.numberOfTeams}</p>
+          <p className="text-xs text-[var(--color-muted)]">{t('team.latestSeason')} <span className="font-medium text-[var(--color-white)]">{latest.seasonName}</span></p>
+          <p className="text-xs text-[var(--color-muted-dim)]">{latest.tournamentName} · {t('team.pos')}: {latest.position}/{latest.numberOfTeams}</p>
         </div>
         <div className="text-right">
           <p className="font-display text-xl font-bold" style={{ color: accent }}>{pts}</p>
-          <p className="text-[10px] text-[var(--color-muted)]">Points</p>
+          <p className="text-[10px] text-[var(--color-muted)]">{t('team.points')}</p>
         </div>
       </div>
       <div className="flex h-2 w-full overflow-hidden rounded-full bg-white/[.06]">
         <div className="rounded-l-full transition-[width] duration-300" style={{ width: `${maxPts > 0 ? (pts / maxPts) * 100 : 0}%`, background: `linear-gradient(90deg, ${accent}, ${accent}88)` }} />
       </div>
-      <p className="text-[10px] text-[var(--color-muted-dim)]">{pts}/{maxPts} possible points ({maxPts > 0 ? ((pts / maxPts) * 100).toFixed(0) : 0}% efficiency)</p>
+      <p className="text-[10px] text-[var(--color-muted-dim)]">{t('team.possiblePoints', { pts, maxPts, pct: maxPts > 0 ? ((pts / maxPts) * 100).toFixed(0) : 0 })}</p>
     </div>
   )
 }
 
 // ========== Trophy List ==========
 function TrophyList({ trophies, accent }) {
-  if (!trophies || trophies.length === 0) return <p className="text-sm text-[var(--color-muted)]">No trophies won.</p>
+  const { t } = useLanguage()
+  if (!trophies || trophies.length === 0) return <p className="text-sm text-[var(--color-muted)]">{t('team.noTrophies')}</p>
   return (
     <div className="space-y-2">
-      {trophies.map((t, i) => {
-        const name = Array.isArray(t.name) ? t.name[0] : t.name
-        const won = Array.isArray(t.won) ? Number(t.won[0]) : Number(t.won || 0)
-        const runnerup = Array.isArray(t.runnerup) ? Number(t.runnerup[0]) : Number(t.runnerup || 0)
-        const area = Array.isArray(t.area) ? t.area[0] : t.area || ''
+      {trophies.map((tr, i) => {
+        const name = Array.isArray(tr.name) ? tr.name[0] : tr.name
+        const won = Array.isArray(tr.won) ? Number(tr.won[0]) : Number(tr.won || 0)
+        const runnerup = Array.isArray(tr.runnerup) ? Number(tr.runnerup[0]) : Number(tr.runnerup || 0)
+        const area = Array.isArray(tr.area) ? tr.area[0] : tr.area || ''
         return (
           <div key={i} className="flex items-center gap-3 rounded-xl bg-white/[.03] p-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-lg" style={{ background: `${accent}18`, color: accent }}>
@@ -381,8 +386,8 @@ function TrophyList({ trophies, accent }) {
               {area && <p className="text-xs text-[var(--color-muted)]">{area}</p>}
             </div>
             <div className="flex items-center gap-2 text-xs">
-              {won > 0 && <span className="rounded-full px-2 py-0.5 font-bold" style={{ background: `${accent}22`, color: accent }}>{won}x Won</span>}
-              {runnerup > 0 && <span className="rounded-full bg-white/5 px-2 py-0.5 text-[var(--color-muted)]">{runnerup}x RU</span>}
+              {won > 0 && <span className="rounded-full px-2 py-0.5 font-bold" style={{ background: `${accent}22`, color: accent }}>{t('team.wonTimes', { count: won })}</span>}
+              {runnerup > 0 && <span className="rounded-full bg-white/5 px-2 py-0.5 text-[var(--color-muted)]">{t('team.runnerUpTimes', { count: runnerup })}</span>}
             </div>
           </div>
         )
@@ -393,11 +398,13 @@ function TrophyList({ trophies, accent }) {
 
 // ========== Match Card ==========
 function MatchCard({ m, onClick, teamId, accent }) {
+  const { t, language } = useLanguage()
   const id = m?.id
   const home = m?.home || {}
   const away = m?.away || {}
   const isHome = Number(home.id) === Number(teamId)
   const opponent = isHome ? away : home
+  const opponentName = getLocalizedName(opponent, language)
   const opponentLogo = opponent.id ? `https://images.fotmob.com/image_resources/logo/teamlogo/${opponent.id}.png` : ''
   const date = readDate(m?.status?.utcTime)
   const finished = m?.status?.finished
@@ -422,31 +429,32 @@ function MatchCard({ m, onClick, teamId, accent }) {
         {opponentLogo ? <img src={opponentLogo} alt="" className="h-6 w-6 object-contain" onError={(e) => { e.currentTarget.style.display = 'none' }} /> : null}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{isHome ? 'vs' : '@'} {opponent.name || '—'}</p>
+        <p className="truncate text-sm font-medium">{isHome ? t('team.vs') : t('team.at')} {opponentName || '—'}</p>
         <p className="truncate text-xs text-[var(--color-muted)]">{m?.tournament?.name || ''}{date ? ` · ${formatDateTime(date)}` : ''}</p>
       </div>
       {finished && scoreStr && (
         <span className="shrink-0 rounded-md bg-white/5 px-2 py-1 font-mono text-xs font-semibold">{scoreStr}</span>
       )}
-      <ChevronRight className="h-3 w-3 shrink-0 text-[var(--color-muted-dim)]" style={{ color: accent }} />
+      <ChevronRight className="h-3 w-3 shrink-0 text-[var(--color-muted-dim)] rtl:-scale-x-100" style={{ color: accent }} />
     </button>
   )
 }
 
 // ========== Coach History Table ==========
 function CoachHistoryTable({ coaches, accent }) {
-  if (!coaches || coaches.length === 0) return <p className="text-sm text-[var(--color-muted)]">No coach history available.</p>
+  const { t } = useLanguage()
+  if (!coaches || coaches.length === 0) return <p className="text-sm text-[var(--color-muted)]">{t('team.noCoachHistory')}</p>
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="border-b border-white/5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">
-            <th className="py-2 pr-3 font-semibold">Coach</th>
-            <th className="px-3 py-2 font-semibold">Season</th>
-            <th className="px-3 py-2 text-right font-semibold">W</th>
-            <th className="px-3 py-2 text-right font-semibold">D</th>
-            <th className="px-3 py-2 text-right font-semibold">L</th>
-            <th className="px-3 py-2 text-right font-semibold">PPG</th>
+            <th className="py-2 pr-3 font-semibold">{t('team.coach')}</th>
+            <th className="px-3 py-2 font-semibold">{t('player.season')}</th>
+            <th className="px-3 py-2 text-right font-semibold">{t('team.w')}</th>
+            <th className="px-3 py-2 text-right font-semibold">{t('team.d')}</th>
+            <th className="px-3 py-2 text-right font-semibold">{t('team.l')}</th>
+            <th className="px-3 py-2 text-right font-semibold">{t('team.ppg')}</th>
           </tr>
         </thead>
         <tbody>
@@ -479,6 +487,7 @@ function ClubChip({ name, icon, strong, accent }) {
 }
 
 function TransferRow({ transfer, teamId, accent }) {
+  const { t } = useLanguage()
   const name = transfer?.name || '—'
   const pos = transfer?.position?.label || ''
   const value = transfer?.marketValue
@@ -498,7 +507,7 @@ function TransferRow({ transfer, teamId, accent }) {
         <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--color-muted)]">
           {pos && <span>{pos}</span>}
           {onLoan && (
-            <span className="rounded bg-[var(--color-amber)]/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[var(--color-amber)]">Loan</span>
+            <span className="rounded bg-[var(--color-amber)]/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[var(--color-amber)]">{t('team.loan')}</span>
           )}
           {type && <span className="capitalize">{type}</span>}
         </p>
@@ -534,6 +543,7 @@ function Skeleton() {
 
 // ========== MAIN COMPONENT ==========
 export default function TeamDetails() {
+  const { language, t } = useLanguage()
   const { id } = useParams()
   const { loggedIn, refresh, isTeamFollowed } = useAuth()
   const { reportActivity } = useGamification()
@@ -588,7 +598,7 @@ export default function TeamDetails() {
 
   // Team details
   const details = team?.details || {}
-  const name = details.name || team?.name || 'Unknown Team'
+  const name = getLocalizedName({ name: details.name || team?.name, nameFa: details.nameFa || team?.nameFa }, language) || 'Unknown Team'
   const logo = teamLogoFrom(team, id)
   const country = details.country || ''
   const leagueName = details.primaryLeagueName || ''
@@ -646,9 +656,9 @@ export default function TeamDetails() {
     return (
       <GlassCard className="p-10 text-center" tilt={false}>
         <Shield className="mx-auto mb-3 text-3xl text-[var(--color-muted)]" />
-        <p className="text-sm text-[var(--color-muted)]">{error || 'Team not found.'}</p>
+        <p className="text-sm text-[var(--color-muted)]">{error || t('team.notFound')}</p>
         <Link to="/search" className="mt-4 inline-block text-sm font-semibold text-[var(--color-emerald)] hover:underline">
-          Search teams
+          {t('team.searchTeams')}
         </Link>
       </GlassCard>
     )
@@ -668,7 +678,7 @@ export default function TeamDetails() {
         onClick={() => (window.history.length > 1 ? nav(-1) : nav('/search'))}
         className="inline-flex items-center gap-1 text-sm text-[var(--color-muted)] hover:text-white"
       >
-        <ArrowLeft /> Back
+        <ArrowLeft className="rtl:-scale-x-100" /> {t('common.back')}
       </button>
 
       {/* ============= HEADER ============= */}
@@ -707,7 +717,7 @@ export default function TeamDetails() {
                     className="text-[10px] font-bold uppercase tracking-[.18em]"
                     style={{ color: onPrimary === '#ffffff' ? 'rgba(255,255,255,.85)' : 'rgba(6,7,10,.7)' }}
                   >
-                    Team profile
+                    {t('team.profile')}
                   </p>
                 </div>
                 <h1
@@ -743,7 +753,7 @@ export default function TeamDetails() {
                   }}
                 >
                   {busy ? <Loader className="h-4 w-4 animate-spin" /> : following ? <UserX /> : <UserPlus />}
-                  {busy ? 'Saving...' : following ? 'Following' : 'Follow'}
+                  {busy ? t('common.savingEllipsis') : following ? t('common.following') : t('common.follow')}
                 </button>
               )}
             </div>
@@ -753,20 +763,20 @@ export default function TeamDetails() {
 
       {/* ============= QUICK STAT TILES ============= */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile icon={Grid3x3} label="League" value={leagueName || '—'} accent={primary} />
-        <StatTile icon={Calendar} label="Season" value={latestSeason || '—'} accent={primary} />
-        <StatTile icon={Flag} label="Country" value={country || '—'} accent={primary} />
-        <StatTile icon={Users} label="Seasons" value={ranks.length || '—'} accent={primary} />
+        <StatTile icon={Grid3x3} label={t('team.league')} value={leagueName || '—'} accent={primary} />
+        <StatTile icon={Calendar} label={t('team.season')} value={latestSeason || '—'} accent={primary} />
+        <StatTile icon={Flag} label={t('team.country')} value={country || '—'} accent={primary} />
+        <StatTile icon={Users} label={t('team.seasons')} value={ranks.length || '—'} accent={primary} />
       </div>
 
       {/* ============= TEAM INFORMATION ============= */}
-      <SectionCard icon={Info} title="Team Information" accent={primary}>
+      <SectionCard icon={Info} title={t('team.teamInformation')} accent={primary}>
         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            ['Team Name', name],
-            ['Country', country],
-            ['League', leagueName],
-            ['Season', latestSeason],
+            [t('team.teamName'), name],
+            [t('team.country'), country],
+            [t('team.league'), leagueName],
+            [t('team.season'), latestSeason],
           ]
             .filter(([, v]) => v !== '' && v != null && v !== '—')
             .map(([k, v]) => (
@@ -781,12 +791,12 @@ export default function TeamDetails() {
       {/* ============= NEXT & LAST MATCH ============= */}
       <div className="grid gap-5 lg:grid-cols-2">
         {nextMatch && (
-          <SectionCard icon={Calendar} title="Next Match" accent={primary}>
+          <SectionCard icon={Calendar} title={t('team.nextMatch')} accent={primary}>
             <MatchCard m={nextMatch} onClick={(mid) => nav(`/match/${mid}`)} teamId={id} accent={primary} />
           </SectionCard>
         )}
         {lastMatch && (
-          <SectionCard icon={Activity} title="Last Match" accent={primary}>
+          <SectionCard icon={Activity} title={t('team.lastMatch')} accent={primary}>
             <MatchCard m={lastMatch} onClick={(mid) => nav(`/match/${mid}`)} teamId={id} accent={primary} />
           </SectionCard>
         )}
@@ -796,7 +806,7 @@ export default function TeamDetails() {
       {sortedRanks.length > 0 && (
         <SectionCard
           icon={BarChart2}
-          title="Season Performance"
+          title={t('team.seasonPerformance')}
           accent={primary}
           action={latestSeason ? (
             <span className="rounded-lg bg-white/5 px-2.5 py-1 text-xs font-medium text-[var(--color-muted)]">{latestSeason}</span>
@@ -808,7 +818,7 @@ export default function TeamDetails() {
 
       {/* ============= WIN/DRAW/LOSS ============= */}
       {sortedRanks.length > 0 && latestStats && (
-        <SectionCard icon={Target} title="Latest Season Results" accent={primary}>
+        <SectionCard icon={Target} title={t('team.latestSeasonResults')} accent={primary}>
           <WDLDonut
             wins={latestStats.wins || 0}
             draws={latestStats.draws || 0}
@@ -822,9 +832,9 @@ export default function TeamDetails() {
       {ranks.length >= 2 && (
         <SectionCard
           icon={TrendingUp}
-          title="League Position History"
+          title={t('team.leaguePositionHistory')}
           accent={primary}
-          action={<span className="text-xs text-[var(--color-muted)]">{ranks.length} seasons</span>}
+          action={<span className="text-xs text-[var(--color-muted)]">{t('team.seasons', { count: ranks.length })}</span>}
         >
           <PositionHistoryChart ranks={ranks} accent={primary} teamName={name} />
         </SectionCard>
@@ -832,7 +842,7 @@ export default function TeamDetails() {
 
       {/* ============= SEASON STATS BARS ============= */}
       {ranks.length > 0 && (
-        <SectionCard icon={BarChart2} title="Season Statistics" accent={primary}>
+        <SectionCard icon={BarChart2} title={t('team.seasonStatistics')} accent={primary}>
           <SeasonStatsBars ranks={ranks} accent={primary} />
         </SectionCard>
       )}
@@ -841,9 +851,9 @@ export default function TeamDetails() {
       {allLastMatches.length > 0 && (
         <SectionCard
           icon={Activity}
-          title="Recent Matches"
+          title={t('team.recentMatches')}
           accent={primary}
-          action={<span className="text-xs text-[var(--color-muted)]">{allLastMatches.length} matches</span>}
+          action={<span className="text-xs text-[var(--color-muted)]">{t('common.matches', { count: allLastMatches.length })}</span>}
         >
           <div className="space-y-1.5">
             {allLastMatches.slice(0, 8).map((m, i) => (
@@ -857,27 +867,27 @@ export default function TeamDetails() {
       {totalTransfers > 0 && (
         <SectionCard
           icon={Repeat}
-          title="Transfers"
+          title={t('team.transfers')}
           accent={primary}
-          action={<span className="text-xs text-[var(--color-muted)]">{totalTransfers} transfer{totalTransfers === 1 ? '' : 's'}</span>}
+          action={<span className="text-xs text-[var(--color-muted)]">{totalTransfers === 1 ? t('team.transferCount', { count: totalTransfers }) : t('team.transferCountPlural', { count: totalTransfers })}</span>}
         >
           {outgoing.length > 0 && (
             <div className="mb-4">
               <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--color-muted)]">
-                Players out · {outgoing.length}
+                {t('team.playersOut', { count: outgoing.length })}
               </p>
               <div className="space-y-1.5">
-                {outgoing.map((t, i) => <TransferRow key={t?.playerId || i} transfer={t} teamId={id} accent={primary} />)}
+                {outgoing.map((tr, i) => <TransferRow key={tr?.playerId || i} transfer={tr} teamId={id} accent={primary} />)}
               </div>
             </div>
           )}
           {incoming.length > 0 && (
             <div>
               <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--color-muted)]">
-                Players in · {incoming.length}
+                {t('team.playersIn', { count: incoming.length })}
               </p>
               <div className="space-y-1.5">
-                {incoming.map((t, i) => <TransferRow key={t?.playerId || i} transfer={t} teamId={id} accent={primary} />)}
+                {incoming.map((tr, i) => <TransferRow key={tr?.playerId || i} transfer={tr} teamId={id} accent={primary} />)}
               </div>
             </div>
           )}
@@ -885,31 +895,31 @@ export default function TeamDetails() {
       )}
 
       {/* ============= TROPHIES ============= */}
-      <SectionCard icon={Award} title="Trophies" accent={primary}>
+      <SectionCard icon={Award} title={t('team.trophies')} accent={primary}>
         <TrophyList trophies={trophies} accent={primary} />
       </SectionCard>
 
       {/* ============= COACH HISTORY ============= */}
       {coaches.length > 0 && (
-        <SectionCard icon={Users} title="Coach History" accent={primary}>
+        <SectionCard icon={Users} title={t('team.coachHistory')} accent={primary}>
           <CoachHistoryTable coaches={coaches} accent={primary} />
         </SectionCard>
       )}
 
       {/* ============= POSITION DETAILS TABLE ============= */}
       {ranks.length > 0 && (
-        <SectionCard icon={Shield} title="League Position Details" accent={primary}>
+        <SectionCard icon={Shield} title={t('team.leaguePositionDetails')} accent={primary}>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-white/5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">
-                  <th className="py-2 pr-3 font-semibold">Season</th>
-                  <th className="px-3 py-2 font-semibold">League</th>
-                  <th className="px-3 py-2 text-right font-semibold">Pos</th>
-                  <th className="px-3 py-2 text-right font-semibold">W</th>
-                  <th className="px-3 py-2 text-right font-semibold">D</th>
-                  <th className="px-3 py-2 text-right font-semibold">L</th>
-                  <th className="px-3 py-2 text-right font-semibold">Pts</th>
+                  <th className="py-2 pr-3 font-semibold">{t('player.season')}</th>
+                  <th className="px-3 py-2 font-semibold">{t('team.league')}</th>
+                  <th className="px-3 py-2 text-right font-semibold">{t('team.pos')}</th>
+                  <th className="px-3 py-2 text-right font-semibold">{t('team.w')}</th>
+                  <th className="px-3 py-2 text-right font-semibold">{t('team.d')}</th>
+                  <th className="px-3 py-2 text-right font-semibold">{t('team.l')}</th>
+                  <th className="px-3 py-2 text-right font-semibold">{t('team.pts')}</th>
                 </tr>
               </thead>
               <tbody>

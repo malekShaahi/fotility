@@ -5,6 +5,7 @@ import { BrowserRouter } from "react-router-dom";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import SocketProvider from "@/context/SocketProvider";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { LanguageProvider } from "@/context/LanguageContext";
 import { CustomThemeProvider } from "@/context/CustomThemeContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { LevelUpProvider, useLevelUp } from "@/context/LevelUpContext";
@@ -36,19 +37,21 @@ function AppShell() {
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <ErrorBoundary>
-      <ThemeProvider>
-        <CustomThemeProvider>
-          <AuthProvider>
-            <SocketProvider>
-              <LevelUpProvider>
-                <BrowserRouter>
-                  <AppShell />
-                </BrowserRouter>
-              </LevelUpProvider>
-            </SocketProvider>
-          </AuthProvider>
-        </CustomThemeProvider>
-      </ThemeProvider>
+      <LanguageProvider>
+        <ThemeProvider>
+          <CustomThemeProvider>
+            <AuthProvider>
+              <SocketProvider>
+                <LevelUpProvider>
+                  <BrowserRouter>
+                    <AppShell />
+                  </BrowserRouter>
+                </LevelUpProvider>
+              </SocketProvider>
+            </AuthProvider>
+          </CustomThemeProvider>
+        </ThemeProvider>
+      </LanguageProvider>
     </ErrorBoundary>
   </StrictMode>,
 );

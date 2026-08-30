@@ -36,38 +36,48 @@ export function initials(name = '') {
     .toUpperCase()
 }
 
-export function formatKickoff(iso) {
+// Locale used for date/time formatting. Persian gets Persian month/weekday
+// names via the 'fa' locale, but keeps the Gregorian calendar and Latin
+// digits — kickoff times and dates read as normal numbers, which keeps
+// match info scannable instead of blindly converting every digit to
+// Persian numerals (scores, minutes and stats are never localized here).
+function localeFor(language) {
+  return language === 'fa' ? 'fa-u-ca-gregory-nu-latn' : undefined
+}
+
+export function formatKickoff(iso, language) {
   if (!iso) return ''
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return ''
-  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  return d.toLocaleTimeString(localeFor(language), { hour: '2-digit', minute: '2-digit' })
 }
 
 /** Full date + time for a kickoff, used when a match hasn't started yet
  *  and there's no score to show. */
-export function formatKickoffFull(iso) {
+export function formatKickoffFull(iso, language) {
   if (!iso) return ''
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return ''
-  const datePart = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })
-  const timePart = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  const locale = localeFor(language)
+  const datePart = d.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })
+  const timePart = d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
   return `${datePart} · ${timePart}`
 }
 
 /** Format just the date portion for display above match cards. */
-export function formatKickoffDate(iso) {
+export function formatKickoffDate(iso, language) {
   if (!iso) return ''
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return ''
-  return d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })
+  return d.toLocaleDateString(localeFor(language), { weekday: 'long', month: 'long', day: 'numeric' })
 }
 
 /** Format just the time portion for display above match cards. */
-export function formatKickoffTime(iso) {
+export function formatKickoffTime(iso, language) {
   if (!iso) return ''
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return ''
-  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  return d.toLocaleTimeString(localeFor(language), { hour: '2-digit', minute: '2-digit' })
 }
 
 export function formatStat(value, format) {

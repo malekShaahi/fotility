@@ -64,11 +64,11 @@ function CustomCalendar({ selectedDate, onDateChange, onClose }) {
     <div className="absolute right-0 top-full mt-2 z-50 w-72 overflow-hidden rounded-2xl border border-white/10 bg-[var(--color-surface)] p-3 shadow-2xl">
       <div className="mb-3 flex items-center justify-between">
         <button onClick={prevMonth} className="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-white/10">
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" />
         </button>
         <span className="text-sm font-semibold">{MONTHS[month]} {year}</span>
         <button onClick={nextMonth} className="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-white/10">
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
         </button>
       </div>
 
@@ -135,7 +135,7 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
           onClick={() => onDateChange(shiftDate(selectedDate, -1))}
           aria-label="Previous day"
         >
-          <ChevronLeft aria-hidden="true" className="text-xl" />
+          <ChevronLeft aria-hidden="true" className="text-xl rtl:-scale-x-100" />
         </button>
 
         <motion.div
@@ -188,7 +188,7 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
           onClick={() => onDateChange(shiftDate(selectedDate, 1))}
           aria-label="Next day"
         >
-          <ChevronRight aria-hidden="true" className="text-xl" />
+          <ChevronRight aria-hidden="true" className="text-xl rtl:-scale-x-100" />
         </button>
       </div>
     </div>

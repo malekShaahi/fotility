@@ -6,6 +6,8 @@ import {
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '@/services/api'
+import { useLanguage } from '@/context/LanguageContext'
+import { getLocalizedName } from '@/utils/getLocalizedName'
 import { sanitizeNumber, ratingColor } from '@/utils/formatters'
 
 const ORDER = { GK: 0, DF: 1, RB: 1, CB: 1, LB: 1, MF: 2, CM: 2, AM: 2, DM: 2, FW: 3, RW: 3, LW: 3, ST: 3 }
@@ -148,6 +150,7 @@ function StatChip({ label, value, accent }) {
    edge-clipping prevention, and visual consistency.
    ======================================================================== */
 function PlayerModal({ player, onClose }) {
+  const { language, t } = useLanguage()
   const id = key(player)
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -177,7 +180,10 @@ function PlayerModal({ player, onClose }) {
 
   if (!player) return null
 
-  const name = data?.name || data?.playerName || player?.name || 'Player'
+  const name = getLocalizedName(
+    { name: data?.name || data?.playerName || player?.name, nameFa: data?.nameFa || player?.nameFa },
+    language,
+  ) || 'Player'
   const teamName = data?.team || data?.teamName || player?.primaryTeamName || ''
   const position = data?.position?.label || player?.pos || ''
   const image = playerImageFrom(data)
@@ -224,9 +230,9 @@ function PlayerModal({ player, onClose }) {
           <div className="relative px-5 pt-5 pb-4">
             {/* Close button */}
             <button
-              aria-label="Close player profile"
+              aria-label={t('match.closePlayerProfile')}
               onClick={onClose}
-              className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-white/[.06] text-[var(--color-muted)] transition hover:bg-white/10 hover:text-white"
+              className="absolute end-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-white/[.06] text-[var(--color-muted)] transition hover:bg-white/10 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -304,22 +310,22 @@ function PlayerModal({ player, onClose }) {
               <>
                 {/* Quick stats grid - perfectly aligned */}
                 <div className="grid grid-cols-3 gap-2.5">
-                  <StatChip label="Age" value={data?.age ?? '\u2014'} accent={teamColor} />
-                  <StatChip label="Country" value={data?.country ?? '\u2014'} accent={teamColor} />
-                  <StatChip label="Height" value={data?.height ?? '\u2014'} accent={teamColor} />
+                  <StatChip label={t('match.age')} value={data?.age ?? '\u2014'} accent={teamColor} />
+                  <StatChip label={t('match.country')} value={data?.country ?? '\u2014'} accent={teamColor} />
+                  <StatChip label={t('match.height')} value={data?.height ?? '\u2014'} accent={teamColor} />
                 </div>
 
                 {/* Additional info rows */}
                 <div className="mt-3 space-y-2">
                   {data?.shirt != null && (
                     <div className="flex items-center justify-between rounded-xl bg-white/[.03] px-3.5 py-2.5">
-                      <span className="text-xs text-[var(--color-muted)]">Shirt number</span>
+                      <span className="text-xs text-[var(--color-muted)]">{t('match.shirtNumber')}</span>
                       <span className="font-mono text-sm font-bold" style={{ color: teamColor }}>#{data.shirt}</span>
                     </div>
                   )}
                   {data?.status && (
                     <div className="flex items-center justify-between rounded-xl bg-white/[.03] px-3.5 py-2.5">
-                      <span className="text-xs text-[var(--color-muted)]">Status</span>
+                      <span className="text-xs text-[var(--color-muted)]">{t('match.status')}</span>
                       <span className="text-xs font-semibold">{data.status}</span>
                     </div>
                   )}
@@ -346,8 +352,8 @@ function PlayerModal({ player, onClose }) {
                 boxShadow: `0 4px 16px -2px ${teamColor}40`,
               }}
             >
-              View Full Profile
-              <ArrowRight className="h-4 w-4" />
+              {t('match.viewFullProfile')}
+              <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
             </button>
           </div>
         </motion.div>
@@ -385,8 +391,10 @@ function SubBadge({ minute, dir }) {
    replacement is rendered right underneath by the Team component.
    ======================================================================== */
 function Dot({ player, rating, onOpen, offMinute, onMinute }) {
+  const { language } = useLanguage()
   const id = key(player)
   const r = sanitizeNumber(rating, null)
+  const displayName = getLocalizedName({ name: player?.name, nameFa: player?.nameFa }, language)
   return (
     <button
       type="button"
@@ -408,7 +416,7 @@ function Dot({ player, rating, onOpen, offMinute, onMinute }) {
         {player?.num != null && (
           <span className="font-semibold tabular-nums text-[var(--color-muted-dim)]">{player.num}</span>
         )}
-        <span className="truncate">{player?.name || ''}</span>
+        <span className="truncate">{displayName || ''}</span>
       </span>
     </button>
   )
@@ -443,8 +451,10 @@ function SubInIndicator({ subEvent, onOpen }) {
    their FotMob rating.
    ======================================================================== */
 function SubRow({ player, onOpen, rating, subEvent }) {
+  const { language, t } = useLanguage()
   const id = key(player)
   const r = sanitizeNumber(rating, null)
+  const displayName = getLocalizedName({ name: player?.fullName || player?.name, nameFa: player?.nameFa }, language)
   return (
     <button
       onClick={() => onOpen(player)}
@@ -453,13 +463,13 @@ function SubRow({ player, onOpen, rating, subEvent }) {
       <ProfileImage id={id} small size={28} />
       <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
         {player?.num != null && (
-          <span className="mr-1 font-semibold tabular-nums text-[11px] text-[var(--color-muted-dim)]">{player.num}</span>
+          <span className="me-1 font-semibold tabular-nums text-[11px] text-[var(--color-muted-dim)]">{player.num}</span>
         )}
-        {player?.fullName || player?.name || 'Substitute'}
+        {displayName || t('match.bench')}
       </span>
       {subEvent?.out?.surname ? (
         <span className="hidden shrink-0 text-[10px] text-[var(--color-muted-dim)] sm:inline">
-          for {subEvent.out.surname}
+          {t('match.for')} {subEvent.out.surname}
         </span>
       ) : null}
       {subEvent?.minute ? <SubBadge minute={subEvent.minute} dir="in" /> : null}
@@ -473,7 +483,7 @@ function SubRow({ player, onOpen, rating, subEvent }) {
       ) : (
         <span className="w-7 shrink-0" />
       )}
-      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--color-muted-dim)]" />
+      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--color-muted-dim)] rtl:-scale-x-100" />
     </button>
   )
 }
@@ -486,6 +496,7 @@ function SubRow({ player, onOpen, rating, subEvent }) {
    The bench is split into the substitutes that took part and the unused ones.
    ======================================================================== */
 function Team({ team, ratings, onOpen, flip }) {
+  const { t } = useLanguage()
   const starters = team?.startXI || []
   const subs = team?.subs || []
   const subsUsed = team?.subsUsed || []
@@ -558,13 +569,13 @@ function Team({ team, ratings, onOpen, flip }) {
             ))}
           </div>
         ) : (
-          <p className="py-8 text-center text-xs text-[var(--color-muted)]">No lineup data</p>
+          <p className="py-8 text-center text-xs text-[var(--color-muted)]">{t('match.noLineup')}</p>
         )}
       </div>
       {subs?.length ? (
         <div className="mt-3 space-y-1">
           <p className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--color-muted-dim)]">
-            Substitutes
+            {t('match.substitutes')}
           </p>
           {usedSubs.map((p, i) => (
             <SubRow
@@ -577,7 +588,7 @@ function Team({ team, ratings, onOpen, flip }) {
           ))}
           {usedSubs.length > 0 && benchSubs.length > 0 ? (
             <p className="mb-1.5 mt-3 px-1 text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--color-muted-dim)]">
-              Bench
+              {t('match.bench')}
             </p>
           ) : null}
           {benchSubs.map((p, i) => (

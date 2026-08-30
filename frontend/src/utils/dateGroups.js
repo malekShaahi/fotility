@@ -1,3 +1,5 @@
+import { translate } from '@/i18n'
+
 /**
  * Converts a Date (or anything `new Date()` accepts) into a YYYY-MM-DD key
  * using LOCAL calendar fields. This is the one function every "which day
@@ -28,19 +30,20 @@ function dayKey(iso) {
   return toLocalISODate(iso)
 }
 
-export function dayLabel(iso) {
+export function dayLabel(iso, language = 'en') {
   const target = startOfDay(iso)
   const today = startOfDay(new Date())
   const diff = Math.round((target - today) / 86400000)
-  if (diff === 0) return 'Today'
-  if (diff === 1) return 'Tomorrow'
-  if (diff === 2) return 'Day After Tomorrow'
-  if (diff === -1) return 'Yesterday'
-  return target.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+  if (diff === 0) return translate(language, 'common.today')
+  if (diff === 1) return translate(language, 'common.tomorrow')
+  if (diff === 2) return translate(language, 'common.dayAfterTomorrow')
+  if (diff === -1) return translate(language, 'common.yesterday')
+  const locale = language === 'fa' ? 'fa-u-ca-gregory-nu-latn' : 'en-US'
+  return target.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })
 }
 
 /** Groups matches by calendar day (using kickoff time), sorted earliest first. */
-export function groupMatchesByDay(matches) {
+export function groupMatchesByDay(matches, language = 'en') {
   const list = Array.isArray(matches) ? matches : []
   const map = new Map()
   list.forEach((m) => {
@@ -52,7 +55,7 @@ export function groupMatchesByDay(matches) {
   })
   return [...map.entries()]
     .sort(([a], [b]) => (a > b ? 1 : -1))
-    .map(([key, list]) => ({ key, label: dayLabel(list[0]?.kickoff), matches: list }))
+    .map(([key, list]) => ({ key, label: dayLabel(list[0]?.kickoff, language), matches: list }))
 }
 
 /** Upcoming (or in-progress) fixtures for a league within the next `days` days. */

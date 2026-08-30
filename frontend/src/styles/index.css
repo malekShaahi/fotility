@@ -8,9 +8,10 @@
    ========================================================================== */
 
 @theme {
-  --font-display: "Space Grotesk", "Inter", sans-serif;
-  --font-body: "Inter", sans-serif;
+  --font-display: "Space Grotesk", "Inter", "Vazirmatn", sans-serif;
+  --font-body: "Inter", "Vazirmatn", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
+  --font-fa: "Vazirmatn", "Inter", sans-serif;
 
   --color-void: #06070a;
   --color-surface: #0d1016;
@@ -202,6 +203,35 @@ body {
   min-height: 100dvh;
   position: relative;
 }
+
+/* ==========================================================================
+   RTL / LTR SUPPORT
+   The app renders with dir="ltr" or dir="rtl" on <html> (LanguageContext).
+   Layout follows Tailwind's logical-property utilities (ms-/me-/ps-/pe-,
+   start-/end-, rounded-s-/rounded-e-) and CSS flow-relative properties, so
+   most components mirror automatically. This block covers the handful of
+   cases that need an explicit rule: swapping to a Persian-friendly
+   typeface, and keeping numerals/scores/stats left-to-right regardless of
+   surrounding text direction (mixed-direction numbers are hard to read).
+   ========================================================================== */
+
+[dir="rtl"] body {
+  font-family: var(--font-fa);
+}
+
+/* Digits, scores, stats and timestamps stay LTR-isolated so "12 - 3" (or a
+   clock/date) never visually reorders inside an RTL sentence. */
+[dir="rtl"] .font-mono,
+[dir="rtl"] .tabular-nums,
+[dir="rtl"] time {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Icons that encode a real-world left/right meaning (prev/next, drill-down
+   chevrons, "back") are mirrored per-instance with Tailwind's rtl: variant
+   (e.g. `rtl:-scale-x-100`), which composes correctly with any other
+   transform utilities already on the same element. */
 
 /* Ambient mesh backdrop, sits behind all pages */
 body::before {

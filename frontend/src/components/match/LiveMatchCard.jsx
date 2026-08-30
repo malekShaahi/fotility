@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import FactCard from './FactCard'
 import FactsFeedItem from './FactsFeedItem'
 import GlassCard from '@/components/ui/GlassCard'
+import { useLanguage } from '@/context/LanguageContext'
 
 /**
  * Live Match card for the Stats tab.
@@ -14,6 +15,7 @@ import GlassCard from '@/components/ui/GlassCard'
  * change) and FactsFeedItem for the event feed (memoized per-row).
  */
 function LiveMatchCard({ facts, eventFeed, statusShort, isLive }) {
+  const { t } = useLanguage()
   const liveFacts = facts || []
   const feed = eventFeed || []
 
@@ -24,9 +26,10 @@ function LiveMatchCard({ facts, eventFeed, statusShort, isLive }) {
   const hasContent = liveFacts.length > 0 || feed.length > 0
   if (!isLive && !hasContent) return null
 
-  // Build a status fact from the statusShort
+  // Build a status fact from the statusShort. The status value (e.g. "LIVE",
+  // "HT", "45'") is rendered as-is; only the label "Match Status" is translated.
   const statusFact = isLive && statusShort
-    ? { id: 'live-status', kind: 'lastEvent', title: 'Match Status', value: statusShort }
+    ? { id: 'live-status', kind: 'lastEvent', title: t('match.matchStatus'), value: statusShort }
     : null
 
   const allFacts = statusFact ? [statusFact, ...liveFacts] : liveFacts
@@ -40,7 +43,7 @@ function LiveMatchCard({ facts, eventFeed, statusShort, isLive }) {
           className="w-2 h-2 rounded-full"
           style={{ background: isLive ? 'var(--color-emerald)' : 'var(--color-muted)' }}
         />
-        <h3 className="text-sm font-semibold">Live Match</h3>
+        <h3 className="text-sm font-semibold">{t('match.liveMatch')}</h3>
       </div>
 
       {/* Live fact items (added time, VAR, last event, live stats) */}
@@ -57,7 +60,7 @@ function LiveMatchCard({ facts, eventFeed, statusShort, isLive }) {
         <>
           <div className="border-t border-white/5 pt-3 mb-2">
             <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)] mb-2 px-0.5">
-              Live Events
+              {t('match.liveEvents')}
             </h4>
           </div>
           <div>

@@ -1,11 +1,20 @@
 import { motion } from 'framer-motion'
+import { useLanguage } from '@/context/LanguageContext'
 
-const TABS = ['Overview', 'Stats', 'Lineups', 'Timeline', 'Facts', 'H2H']
+const TAB_KEYS = [
+  ['Overview', 'match.tabOverview'],
+  ['Stats', 'match.tabStats'],
+  ['Lineups', 'match.tabLineups'],
+  ['Timeline', 'match.tabTimeline'],
+  ['Facts', 'match.tabFacts'],
+  ['H2H', 'match.tabH2H'],
+]
 
 export default function MatchTabs({ active, onChange }) {
+  const { t } = useLanguage()
   return (
     <div className="match-tabs flex gap-1 p-1 rounded-2xl glass mb-5 overflow-x-auto scrollbar-none sticky top-0 z-20">
-      {TABS.map((tab) => (
+      {TAB_KEYS.map(([tab, labelKey]) => (
         <button
           key={tab}
           onClick={() => onChange(tab)}
@@ -20,7 +29,7 @@ export default function MatchTabs({ active, onChange }) {
               transition={{ type: 'spring', stiffness: 400, damping: 32 }}
             />
           )}
-          <span className="relative z-10">{tab}</span>
+          <span className="relative z-10">{t(labelKey)}</span>
         </button>
       ))}
     </div>

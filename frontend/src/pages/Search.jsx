@@ -7,6 +7,8 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '@/services/api'
 import GlassCard from '@/components/ui/GlassCard'
+import { useLanguage } from '@/context/LanguageContext'
+import { getLocalizedName } from '@/utils/getLocalizedName'
 
 const idOf = (p) => p?.playerId ?? p?.id ?? p?._id
 // Player images are served from the playerIcon field. Some payloads omit the
@@ -33,15 +35,16 @@ const MIN_QUERY_LENGTH = 3
 const SEARCH_LIMIT = 10
 
 const FILTERS = [
-  { key: 'players', label: 'Players', icon: User },
-  { key: 'matches', label: 'Matches', icon: Calendar },
-  { key: 'leagues', label: 'Leagues', icon: Grid3x3 },
-  { key: 'teams', label: 'Teams', icon: Home },
+  { key: 'players', labelKey: 'search.players', icon: User },
+  { key: 'matches', labelKey: 'search.matches', icon: Calendar },
+  { key: 'leagues', labelKey: 'search.leagues', icon: Grid3x3 },
+  { key: 'teams', labelKey: 'search.teams', icon: Home },
 ]
 
 function PlayerRow({ p, onOpen }) {
+  const { language } = useLanguage()
   const id = idOf(p)
-  const name = p?.name || p?.playerName || 'Unknown player'
+  const name = getLocalizedName({ name: p?.name || p?.playerName, nameFa: p?.nameFa }, language) || 'Unknown player'
   const sub = p?.teamName || p?.team?.name || p?.position || p?.positionName || ''
   const img = imageOf(p)
   return (
@@ -73,15 +76,18 @@ function PlayerRow({ p, onOpen }) {
         <span className="block truncate text-sm font-medium">{name}</span>
         {sub && <span className="block truncate text-xs text-[var(--color-muted)]">{sub}</span>}
       </span>
-      <ChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)]" />
+      <ChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)] rtl:-scale-x-100" />
     </button>
   )
 }
 
 function MatchRow({ m, onOpen }) {
+  const { language } = useLanguage()
   const id = m?.matchId ?? m?.id
   const home = m?.homeTeam || m?.home || {}
   const away = m?.awayTeam || m?.away || {}
+  const homeName = getLocalizedName(home, language) || 'Home'
+  const awayName = getLocalizedName(away, language) || 'Away'
   const leagueName = m?.leagueName || m?.league?.name || ''
   const score = m?.scoreStr || (m?.homeScore != null && m?.awayScore != null ? `${m.homeScore}-${m.awayScore}` : '')
   const kickoff = m?.utcTime || m?.kickoff || m?.time?.utcTime
@@ -96,7 +102,7 @@ function MatchRow({ m, onOpen }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">
-          {home.name || 'Home'} <span className="text-[var(--color-muted)]">vs</span> {away.name || 'Away'}
+          {homeName} <span className="text-[var(--color-muted)]">vs</span> {awayName}
         </span>
         <span className="block truncate text-xs text-[var(--color-muted)]">
           {leagueName}{leagueName && kickoff ? ' · ' : ''}{kickoff ? new Date(kickoff).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : ''}
@@ -107,7 +113,7 @@ function MatchRow({ m, onOpen }) {
           {score}
         </span>
       )}
-      <ChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)]" />
+      <ChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)] rtl:-scale-x-100" />
     </button>
   )
 }
@@ -140,16 +146,17 @@ function LeagueRow({ l, onOpen }) {
         <span className="block truncate text-sm font-medium">{name}</span>
         {meta && <span className="block truncate text-xs text-[var(--color-muted)]">{meta}</span>}
       </span>
-      <ChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)]" />
+      <ChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)] rtl:-scale-x-100" />
     </button>
   )
 }
 
-function TeamRow({ t, onOpen }) {
-  const id = t?.id ?? t?.teamId
-  const name = t?.name || t?.teamName || 'Unknown Team'
-  const logo = teamLogoOf(t)
-  const sub = [t?.country, t?.primaryLeagueName].filter(Boolean).join(' · ')
+function TeamRow({ t: team, onOpen }) {
+  const { language } = useLanguage()
+  const id = team?.id ?? team?.teamId
+  const name = getLocalizedName({ name: team?.name || team?.teamName, nameFa: team?.nameFa }, language) || 'Unknown Team'
+  const logo = teamLogoOf(team)
+  const sub = [team?.country, team?.primaryLeagueName].filter(Boolean).join(' · ')
   return (
     <button
       disabled={!id}
@@ -178,7 +185,7 @@ function TeamRow({ t, onOpen }) {
         <span className="block truncate text-sm font-medium">{name}</span>
         {sub && <span className="block truncate text-xs text-[var(--color-muted)]">{sub}</span>}
       </span>
-      <ChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)]" />
+      <ChevronRight className="shrink-0 text-[var(--color-muted-dim)] transition group-hover:text-[var(--color-emerald)] rtl:-scale-x-100" />
     </button>
   )
 }
@@ -215,6 +222,7 @@ function SectionHeader({ icon: Icon, title, count }) {
 }
 
 export default function Search() {
+  const { t } = useLanguage()
   const [params, setParams] = useSearchParams()
   const [q, setQ] = useState(params.get('name') || '')
   const [results, setResults] = useState({ players: [], matches: [], leagues: [], teams: [] })
@@ -271,7 +279,7 @@ export default function Search() {
         onClick={() => nav(-1)}
         className="inline-flex items-center gap-1 text-sm text-[var(--color-muted)] hover:text-[var(--color-white)] mb-4 transition-colors"
       >
-        <ChevronLeft className="w-4 h-4" /> Back
+        <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> {t('common.back')}
       </button>
 
       <div className="mb-4">
@@ -290,7 +298,7 @@ export default function Search() {
           autoFocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search players, teams, matches, leagues…"
+          placeholder={t('search.placeholder')}
           className="flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--color-muted-dim)]"
         />
         {q && (
@@ -309,13 +317,13 @@ export default function Search() {
               active={active[f.key]}
               onClick={() => toggle(f.key)}
               icon={f.icon}
-              label={f.label}
+              label={t(f.labelKey)}
               count={counts[f.key]}
             />
           ))}
           {allOff && (
             <button onClick={enableAll} className="text-xs font-semibold text-[var(--color-emerald)] hover:underline">
-              Show all
+              {t('search.showAll')}
             </button>
           )}
         </div>
@@ -352,7 +360,7 @@ export default function Search() {
         <GlassCard className="p-10 text-center" tilt={false}>
           <SearchIcon className="mx-auto mb-3 text-2xl text-[var(--color-muted)]" />
           <p className="text-sm text-[var(--color-muted)]">
-            {allOff ? 'Enable a filter to see results.' : `No results found for "${q}".`}
+            {allOff ? t('search.enableFilter') : t('search.noResultsFor', { query: q })}
           </p>
           {allOff && (
             <button onClick={enableAll} className="mt-3 text-sm font-semibold text-[var(--color-emerald)] hover:underline">

@@ -1,8 +1,10 @@
 import { motion } from 'framer-motion'
 import { BarChart3, Sparkles } from 'lucide-react'
 import { sanitizeNumber } from '@/utils/formatters'
+import { useLanguage } from '@/context/LanguageContext'
 
 export default function PredictionWidget({ prediction, homeShort, awayShort }) {
+  const { t } = useLanguage()
   const raw = [
     Math.max(0, sanitizeNumber(prediction?.home, 0)),
     Math.max(0, sanitizeNumber(prediction?.draw, 0)),
@@ -11,7 +13,7 @@ export default function PredictionWidget({ prediction, homeShort, awayShort }) {
   const total = raw.reduce((sum, value) => sum + value, 0)
   const values = total > 0 ? raw.map((value) => (value / total) * 100) : [0, 0, 0]
   const [home, draw, away] = values
-  const labels = [homeShort || 'Home', 'Draw', awayShort || 'Away']
+  const labels = [homeShort || t('prediction.home'), t('prediction.draw'), awayShort || t('prediction.away')]
   const winner = values.indexOf(Math.max(...values))
   const winnerLabel = labels[winner]
 
@@ -23,8 +25,8 @@ export default function PredictionWidget({ prediction, homeShort, awayShort }) {
             <BarChart3 className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-semibold">Match prediction</p>
-            <p className="text-[11px] text-[var(--color-muted-dim)]">Estimated result probability</p>
+            <p className="text-sm font-semibold">{t('prediction.matchPrediction')}</p>
+            <p className="text-[11px] text-[var(--color-muted-dim)]">{t('prediction.estimatedProbability')}</p>
           </div>
         </div>
       </div>
@@ -82,13 +84,13 @@ export default function PredictionWidget({ prediction, homeShort, awayShort }) {
             <div className="mt-4 flex items-center gap-2 rounded-xl border border-white/[.06] bg-black/10 px-3 py-2.5">
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--color-emerald)]" />
               <p className="text-[11px] text-[var(--color-muted)]">
-                Highest probability: <span className="font-semibold text-[var(--color-white)]">{winnerLabel}</span>
+                {t('prediction.highestProbability')} <span className="font-semibold text-[var(--color-white)]">{winnerLabel}</span>
               </p>
             </div>
           </>
         ) : (
           <div className="py-5 text-center text-xs text-[var(--color-muted-dim)]">
-            Prediction data is not available yet.
+            {t('prediction.notAvailable')}
           </div>
         )}
       </div>

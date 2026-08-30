@@ -3,13 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import SectionHeader from '@/components/ui/SectionHeader'
 import GlassCard from '@/components/ui/GlassCard'
 import { getLeagueIcon } from '@/utils/leagueIcons'
+import { useLanguage } from '@/context/LanguageContext'
 
 function FeaturedLeagues({ leagues }) {
   const navigate = useNavigate()
+  const { t } = useLanguage()
   const list = Array.isArray(leagues) ? leagues : []
   return (
     <section className="mb-8">
-      <SectionHeader title="Featured leagues" to="/leagues" />
+      <SectionHeader title={t('common.featuredLeagues')} to="/leagues" />
       <div className="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4 lg:mx-0 lg:px-0 scrollbar-none">
         {list.map((l) => {
           const Icon = getLeagueIcon(l?.name)

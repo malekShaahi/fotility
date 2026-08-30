@@ -2,13 +2,19 @@ import { memo, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { usePrevious } from '@/hooks/usePrevious'
 import { getFactIcon } from '@/utils/factIcons'
+import { useLanguage } from '@/context/LanguageContext'
+import { factTitleKey } from '@/utils/localizedTitles'
 
 /**
  * A single compact fact card: icon, title, value, optional description.
  * When `fact.value` changes (live polling), the card briefly highlights
  * and scales up to draw attention — without re-rendering neighboring cards.
+ *
+ * The title is translated via `t(factTitleKey(fact))` when a known kind is
+ * available; otherwise the original backend title is shown.
  */
 function FactCard({ fact }) {
+  const { t } = useLanguage()
   const prevValue = usePrevious(fact.value)
   const [pulse, setPulse] = useState(false)
 
@@ -22,6 +28,8 @@ function FactCard({ fact }) {
   }, [fact.value])
 
   const { icon: Icon, color } = getFactIcon(fact.kind)
+  const titleKey = factTitleKey(fact)
+  const title = (titleKey && t(titleKey)) || fact.title
 
   return (
     <motion.div
@@ -50,7 +58,7 @@ function FactCard({ fact }) {
         <Icon className="w-4 h-4" style={{ color }} />
       </span>
       <div className="relative min-w-0 flex-1">
-        <p className="text-[11px] text-[var(--color-muted)] leading-tight truncate">{fact.title}</p>
+        <p className="text-[11px] text-[var(--color-muted)] leading-tight truncate">{title}</p>
         <p
           className="text-sm font-semibold leading-snug truncate transition-colors duration-300"
           style={{ color: pulse ? color : 'var(--color-white)' }}

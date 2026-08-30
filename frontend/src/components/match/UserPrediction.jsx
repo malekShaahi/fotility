@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Loader2, Lock, CheckCircle2, AlertCircle, LogIn } from 'lucide-react'
 import { api, errorMessage } from '@/services/api'
 import { useAuth } from '@/context/AuthContext'
+import { useLanguage } from '@/context/LanguageContext'
 import TeamLogo from '@/components/ui/TeamLogo'
 
 /**
@@ -17,6 +18,7 @@ import TeamLogo from '@/components/ui/TeamLogo'
  */
 export default function UserPrediction({ matchId, home, away, status }) {
   const { loggedIn, loading: authLoading } = useAuth()
+  const { t } = useLanguage()
 
   const hasStarted = !!status?.started
   const isCancelled = !!status?.cancelled
@@ -137,11 +139,11 @@ export default function UserPrediction({ matchId, home, away, status }) {
     const awayScore = parseScore(awayVal)
 
     if (homeScore === null || awayScore === null) {
-      setSubmitError('Enter valid scores (0 or more).')
+      setSubmitError(t('prediction.enterValidScores'))
       return
     }
     if (homeScore === undefined || awayScore === undefined) {
-      setSubmitError('Enter both scores to submit your prediction.')
+      setSubmitError(t('prediction.enterBothToSubmit'))
       return
     }
 
@@ -160,11 +162,11 @@ export default function UserPrediction({ matchId, home, away, status }) {
       // If backend says match has started, lock immediately
       if (msg.toLowerCase().includes('start') || msg.toLowerCase().includes('closed') || msg.toLowerCase().includes('lock')) {
         setLocked(true)
-        setSubmitError('Prediction closed — the match has already started.')
+        setSubmitError(t('prediction.matchStarted'))
       } else if (err.status === 401 || err.status === 403) {
-        setSubmitError('Please log in to submit a prediction.')
+        setSubmitError(t('prediction.pleaseLogin'))
       } else {
-        setSubmitError(msg || 'Failed to save prediction. Try again.')
+        setSubmitError(msg || t('prediction.failedToSave'))
       }
     } finally {
       if (mountedRef.current) setSubmitting(false)
@@ -200,7 +202,7 @@ export default function UserPrediction({ matchId, home, away, status }) {
           <LogIn className="w-5 h-5 text-[var(--color-emerald)]" />
         </div>
         <p className="text-sm text-[var(--color-muted)] mb-3">
-          Log in to predict the score
+          {t('prediction.loginToPredict')}
         </p>
         <Link
           to="/login"
@@ -212,7 +214,7 @@ export default function UserPrediction({ matchId, home, away, status }) {
           }}
         >
           <LogIn className="w-3.5 h-3.5" />
-          Log in
+          {t('prediction.login')}
         </Link>
       </div>
     )
@@ -255,8 +257,8 @@ export default function UserPrediction({ matchId, home, away, status }) {
         <div className="w-11 h-11 rounded-full flex items-center justify-center mb-3 bg-white/[.04]">
           <Lock className="w-5 h-5 text-[var(--color-muted-dim)]" />
         </div>
-        <p className="text-sm font-medium">Prediction closed</p>
-        <p className="text-xs text-[var(--color-muted-dim)] mt-1">Predictions are locked after kickoff.</p>
+        <p className="text-sm font-medium">{t('prediction.predictionClosed')}</p>
+        <p className="text-xs text-[var(--color-muted-dim)] mt-1">{t('prediction.lockedAfterKickoff')}</p>
       </div>
     )
   }
@@ -269,15 +271,15 @@ export default function UserPrediction({ matchId, home, away, status }) {
     <div className="rounded-2xl border border-white/[.07] bg-white/[.025] p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3 mb-5">
         <div>
-          <p className="text-sm font-semibold">Predict the final score</p>
+          <p className="text-sm font-semibold">{t('prediction.predictScore')}</p>
           <p className="mt-0.5 text-[11px] text-[var(--color-muted-dim)]">
-            Your prediction is locked when the match starts.
+            {t('prediction.lockedWhenStarts')}
           </p>
         </div>
         {prediction && (
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--color-primary-a20)] bg-[var(--color-primary-a08)] px-2.5 py-1 text-[10px] font-semibold text-[var(--color-emerald)]">
             <CheckCircle2 className="h-3 w-3" />
-            Saved
+            {t('prediction.saved')}
           </span>
         )}
       </div>
@@ -328,7 +330,7 @@ export default function UserPrediction({ matchId, home, away, status }) {
 
       <div className="mt-5 flex items-center justify-between gap-3">
         <span className="text-[10px] text-[var(--color-muted-dim)]">
-          {prediction ? (isDirty ? 'Changes not saved' : 'Prediction is up to date') : 'Enter both scores'}
+          {prediction ? (isDirty ? t('prediction.changesNotSaved') : t('prediction.upToDate')) : t('prediction.enterBothScores')}
         </span>
 
         <button
@@ -344,17 +346,17 @@ export default function UserPrediction({ matchId, home, away, status }) {
           {submitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Saving…
+              {t('prediction.saving')}
             </>
           ) : prediction ? (
             <>
               <CheckCircle2 className="h-4 w-4" />
-              {isDirty ? 'Update prediction' : 'Saved'}
+              {isDirty ? t('prediction.updatePrediction') : t('prediction.saved')}
             </>
           ) : (
             <>
               <CheckCircle2 className="h-4 w-4" />
-              Save prediction
+              {t('prediction.savePrediction')}
             </>
           )}
         </button>
@@ -380,6 +382,7 @@ function PredictionTeam({ name, logo, align = 'center' }) {
 
 /* ── Locked prediction display ── */
 function LockedPrediction({ homeScore, awayScore, homeName, awayName, homeLogo, awayLogo, evaluated }) {
+  const { t } = useLanguage()
   return (
     <div className="flex flex-col items-center py-4">
       <div className="flex items-center justify-center gap-4 sm:gap-6">
@@ -419,7 +422,7 @@ function LockedPrediction({ homeScore, awayScore, homeName, awayName, homeLogo, 
       {evaluated && (
         <p className="text-xs text-[var(--color-muted)] mt-3 flex items-center gap-1.5">
           <CheckCircle2 className="w-3.5 h-3.5 text-[var(--color-emerald)]" />
-          Evaluated
+          {t('prediction.evaluated')}
         </p>
       )}
     </div>

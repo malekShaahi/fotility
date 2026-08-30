@@ -5,6 +5,8 @@ import { ChevronLeft, Clock, ChevronRight, Loader2 } from "lucide-react";
 import { api } from "@/services/api";
 import useMatchSocket from "@/hooks/useMatchSocket";
 import { mapMatchDetail } from "@/services/matchDetailMapper";
+import { useLanguage } from "@/context/LanguageContext";
+import { getLocalizedName } from "@/utils/getLocalizedName";
 import Scoreboard from "@/components/match/Scoreboard";
 import MatchTabs from "@/components/match/MatchTabs";
 import StatBar from "@/components/match/StatBar";
@@ -113,6 +115,7 @@ export default function MatchDetails() {
   const matchId = Number(id);
   const { loggedIn } = useAuth();
   const { reportActivity } = useGamification();
+  const { language, t } = useLanguage();
   const [tab, setTab] = useState("Overview");
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -247,13 +250,13 @@ export default function MatchDetails() {
       <div className="py-20 text-center">
         <ChevronLeft className="w-5 h-5 mx-auto mb-4 text-[var(--color-muted)]" />
         <p className="text-sm text-[var(--color-muted)]">
-          Could not load this match's details.
+          {t('match.couldNotLoad')}
         </p>
         <Link
           to="/"
           className="text-sm text-[var(--color-emerald)] hover:underline mt-2 inline-block"
         >
-          Go home
+          {t('common.goHome')}
         </Link>
       </div>
     );
@@ -281,7 +284,7 @@ export default function MatchDetails() {
         to="/"
         className="match-details-back inline-flex items-center gap-1 text-sm text-[var(--color-muted)] hover:text-[var(--color-white)] mb-4 transition-colors"
       >
-        <ChevronLeft className="w-4 h-4" /> Back
+        <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> {t('common.back')}
       </Link>
 
       <Scoreboard detail={detail} />
@@ -309,7 +312,7 @@ export default function MatchDetails() {
 
               {momentum && momentum.length > 0 && (
                 <GlassCard tilt={false} className="p-5">
-                  <h3 className="text-sm font-semibold mb-4">Momentum</h3>
+                  <h3 className="text-sm font-semibold mb-4">{t('match.momentum')}</h3>
                   <MomentumChart
                     data={momentum}
                     homeShort={homeShort}
@@ -321,7 +324,7 @@ export default function MatchDetails() {
               {prediction && (
                 <GlassCard tilt={false} className="p-5">
                   <h3 className="text-sm font-semibold mb-4">
-                    Match Prediction
+                    {t('match.matchPrediction')}
                   </h3>
                   <PredictionWidget
                     prediction={prediction}
@@ -333,7 +336,7 @@ export default function MatchDetails() {
 
               <GlassCard tilt={false} className="p-5">
                 <h3 className="text-sm font-semibold mb-4">
-                  Your Prediction
+                  {t('match.yourPrediction')}
                 </h3>
                 <UserPrediction
                   matchId={id}
@@ -344,13 +347,13 @@ export default function MatchDetails() {
               </GlassCard>
 
               <GlassCard tilt={false} className="p-5">
-                <h3 className="text-sm font-semibold mb-4">Key Stats</h3>
+                <h3 className="text-sm font-semibold mb-4">{t('match.keyStats')}</h3>
                 {stats.length > 0 ? (
                   stats
                     .slice(0, 5)
                     .map((s, i) => <StatBar key={s?.key ?? i} stat={s} />)
                 ) : (
-                  <EmptyState message="No stats available for this match." />
+                  <EmptyState message={t('match.noStats')} />
                 )}
               </GlassCard>
             </div>
@@ -369,7 +372,7 @@ export default function MatchDetails() {
                 {stats.length ? (
                   stats.map((s, i) => <StatBar key={s?.key ?? i} stat={s} />)
                 ) : (
-                  <EmptyState message="No stats available for this match." />
+                  <EmptyState message={t('match.noStats')} />
                 )}
               </GlassCard>
             </div>
@@ -381,11 +384,11 @@ export default function MatchDetails() {
                 <Lineups
                   lineups={lineups}
                   ratings={playerRatings}
-                  homeName={header?.home?.name ?? "Home"}
-                  awayName={header?.away?.name ?? "Away"}
+                  homeName={getLocalizedName(header?.home, language) || "Home"}
+                  awayName={getLocalizedName(header?.away, language) || "Away"}
                 />
               ) : (
-                <EmptyState message="Lineups aren't available yet." />
+                <EmptyState message={t('match.lineupsNotAvailable')} />
               )}
             </GlassCard>
           )}
@@ -395,10 +398,10 @@ export default function MatchDetails() {
               {events.length ? (
                 <Timeline
                   events={events}
-                  homeName={header?.home?.name ?? "Home"}
+                  homeName={getLocalizedName(header?.home, language) || "Home"}
                 />
               ) : (
-                <EmptyState message="No events yet." />
+                <EmptyState message={t('match.noEvents')} />
               )}
             </GlassCard>
           )}
@@ -410,13 +413,13 @@ export default function MatchDetails() {
               {h2hLoading && h2hPage > 1 ? (
                 <div className="flex items-center justify-center py-10 text-[var(--color-muted)]">
                   <Loader2 className="w-5 h-5 animate-spin mr-2" />
-                  <span className="text-sm">Loading...</span>
+                  <span className="text-sm">{t('match.loadingH2H')}</span>
                 </div>
               ) : (
                 <HeadToHead
                   data={h2h}
-                  homeTeam={{ id: header?.home?.id, name: header?.home?.name }}
-                  awayTeam={{ id: header?.away?.id, name: header?.away?.name }}
+                  homeTeam={{ id: header?.home?.id, name: getLocalizedName(header?.home, language) }}
+                  awayTeam={{ id: header?.away?.id, name: getLocalizedName(header?.away, language) }}
                 />
               )}
               {/* H2H Pagination Controls */}
@@ -427,11 +430,11 @@ export default function MatchDetails() {
                     disabled={!h2hHasPrev || h2hLoading}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.04] px-3.5 py-2 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/[.08]"
                   >
-                    <ChevronLeft className="w-4 h-4" /> Previous
+                    <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> {t('common.previous')}
                   </button>
                   {h2hMeta && (
                     <span className="text-xs text-[var(--color-muted-dim)]">
-                      Page {h2hMeta.page ?? h2hPage}{h2hMeta.totalPages ? ` / ${h2hMeta.totalPages}` : ''}
+                      {t('match.pageXOfY', { page: h2hMeta.page ?? h2hPage, total: h2hMeta.totalPages ? ` / ${h2hMeta.totalPages}` : '' })}
                     </span>
                   )}
                   <button
@@ -439,7 +442,7 @@ export default function MatchDetails() {
                     disabled={!h2hHasNext || h2hLoading}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.04] px-3.5 py-2 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/[.08]"
                   >
-                    Next <ChevronRight className="w-4 h-4" />
+                    {t('common.next')} <ChevronRight className="w-4 h-4 rtl:-scale-x-100" />
                   </button>
                 </div>
               )}

@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import TeamLogo from '@/components/ui/TeamLogo'
+import { useLanguage } from '@/context/LanguageContext'
+import { getLocalizedName } from '@/utils/getLocalizedName'
 import {
   TrendingUp, Calendar, Target, BarChart2,
   Zap, Clock, ChevronRight
@@ -99,6 +101,7 @@ function Divider() {
 // ─── Main Component ───────────────────────────────────────────────
 
 export default function HeadToHead({ data, homeTeam, awayTeam }) {
+  const { language, t } = useLanguage()
   const matches = data?.matches
   const stats = data?.stats
   const formStrip = data?.formStrip
@@ -114,8 +117,8 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
         >
           <TrendingUp className="w-6 h-6" />
         </div>
-        <p className="text-sm font-medium mb-1">No previous meetings</p>
-        <p className="text-xs text-[var(--color-muted-dim)]">These two teams have never played each other.</p>
+        <p className="text-sm font-medium mb-1">{t('h2h.noPreviousMeetings')}</p>
+        <p className="text-xs text-[var(--color-muted-dim)]">{t('h2h.noPreviousMeetingsDesc')}</p>
       </div>
     )
   }
@@ -154,7 +157,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
             >
               {hw}
             </span>
-            <span className="text-[9px] text-[var(--color-muted-dim)] uppercase tracking-wider">Wins</span>
+            <span className="text-[9px] text-[var(--color-muted-dim)] uppercase tracking-wider">{t('h2h.wins')}</span>
           </Link>
 
           {/* Center: Draws + Total */}
@@ -165,7 +168,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
             >
               <span className="font-display text-lg font-bold tabular-nums text-[var(--color-muted)]">{dr}</span>
             </div>
-            <span className="text-[9px] text-[var(--color-muted-dim)]">Draws</span>
+            <span className="text-[9px] text-[var(--color-muted-dim)]">{t('h2h.draws')}</span>
           </div>
 
           {/* Away team */}
@@ -180,14 +183,14 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
             >
               {aw}
             </span>
-            <span className="text-[9px] text-[var(--color-muted-dim)] uppercase tracking-wider">Wins</span>
+            <span className="text-[9px] text-[var(--color-muted-dim)] uppercase tracking-wider">{t('h2h.wins')}</span>
           </Link>
         </div>
 
         {/* Total matches */}
         <div className="text-center mt-3 pt-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
           <span className="text-[10px] font-mono text-[var(--color-muted-dim)]">
-            {total} previous meeting{total !== 1 ? 's' : ''}
+            {total} {total !== 1 ? t('h2h.previousMeetings') : t('h2h.previousMeeting')}
           </span>
         </div>
       </motion.div>
@@ -203,7 +206,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
         >
           <div className="flex items-center gap-2 mb-3">
             <Zap className="w-3.5 h-3.5 text-[var(--color-muted)]" />
-            <span className="text-xs font-semibold">Recent Form</span>
+            <span className="text-xs font-semibold">{t('h2h.recentForm')}</span>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
             {formStrip.map((r, i) => (
@@ -254,7 +257,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
 
           <div className="flex items-center gap-2 mb-3">
             <Clock className="w-3.5 h-3.5 text-[var(--color-muted)]" />
-            <span className="text-xs font-semibold">Last Meeting</span>
+            <span className="text-xs font-semibold">{t('h2h.lastMeeting')}</span>
           </div>
 
           {/* Competition + Date */}
@@ -278,7 +281,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 flex-1 min-w-0">
               <TeamLogo name={lastMatch.home.name} src={logoUrl(lastMatch.home.id)} size={24} />
-              <span className="text-xs font-medium truncate">{lastMatch.home.name}</span>
+              <span className="text-xs font-medium truncate">{getLocalizedName(lastMatch.home, language) || lastMatch.home.name}</span>
             </div>
 
             <ScorePill
@@ -287,7 +290,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
             />
 
             <div className="flex items-center gap-2 flex-1 min-w-0 justify-end">
-              <span className="text-xs font-medium truncate text-right">{lastMatch.away.name}</span>
+              <span className="text-xs font-medium truncate text-end">{getLocalizedName(lastMatch.away, language) || lastMatch.away.name}</span>
               <TeamLogo name={lastMatch.away.name} src={logoUrl(lastMatch.away.id)} size={24} />
             </div>
           </div>
@@ -323,26 +326,26 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
       >
         <div className="flex items-center gap-2 mb-2">
           <BarChart2 className="w-3.5 h-3.5 text-[var(--color-muted)]" />
-          <span className="text-xs font-semibold">Statistics</span>
+          <span className="text-xs font-semibold">{t('h2h.statistics')}</span>
         </div>
         <div>
-          <StatRow icon={Target} label="Total Matches" value={total} />
+          <StatRow icon={Target} label={t('h2h.totalMatches')} value={total} />
           <Divider />
-          <StatRow icon={TrendingUp} label={`${homeName} Wins`} value={hw} />
+          <StatRow icon={TrendingUp} label={`${homeName} ${t('h2h.wins')}`} value={hw} />
           <Divider />
-          <StatRow icon={TrendingUp} label={`${awayName} Wins`} value={aw} />
+          <StatRow icon={TrendingUp} label={`${awayName} ${t('h2h.wins')}`} value={aw} />
           <Divider />
-          <StatRow icon={Clock} label="Draws" value={dr} />
+          <StatRow icon={Clock} label={t('h2h.draws')} value={dr} />
           <Divider />
           <StatRow icon={Zap} label={`${homeName} Goals`} value={stats?.homeGoals ?? 0} />
           <Divider />
           <StatRow icon={Zap} label={`${awayName} Goals`} value={stats?.awayGoals ?? 0} />
           <Divider />
-          <StatRow icon={BarChart2} label="Avg Goals/Match" value={stats?.avgGoals ?? '0.0'} />
+          <StatRow icon={BarChart2} label={t('h2h.avgGoalsPerMatch')} value={stats?.avgGoals ?? '0.0'} />
           <Divider />
           <StatRow
             icon={Target}
-            label="Biggest Win"
+            label={t('h2h.biggestWin')}
             value={
               stats?.biggestVictory
                 ? `${stats.biggestVictory.scoreStr}`
@@ -352,19 +355,19 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
           <Divider />
           <StatRow
             icon={Zap}
-            label={`${homeName} Longest Streak`}
+            label={`${homeName} ${t('h2h.longestStreak')}`}
             value={`${stats?.longestHomeWinStreak ?? 0}`}
           />
           <Divider />
           <StatRow
             icon={Zap}
-            label={`${awayName} Longest Streak`}
+            label={`${awayName} ${t('h2h.longestStreak')}`}
             value={`${stats?.longestAwayWinStreak ?? 0}`}
           />
           <Divider />
           <StatRow
             icon={Calendar}
-            label="Last Meeting"
+            label={t('h2h.lastMeeting')}
             value={stats?.lastMeetingDate ? fmtDateShort(stats.lastMeetingDate) : '—'}
           />
         </div>
@@ -378,7 +381,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
       >
         <div className="flex items-center gap-2 mb-3 px-1">
           <Calendar className="w-3.5 h-3.5 text-[var(--color-muted)]" />
-          <span className="text-xs font-semibold">All Previous Meetings</span>
+          <span className="text-xs font-semibold">{t('h2h.allPreviousMeetings')}</span>
           <span className="text-[10px] font-mono text-[var(--color-muted-dim)] ml-auto">
             {matches.length}
           </span>
@@ -422,7 +425,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
                 <div className="flex items-center gap-2.5">
                   <div className="flex items-center gap-1.5 flex-1 min-w-0">
                     <TeamLogo name={m.home.name} src={logoUrl(m.home.id)} size={18} />
-                    <span className="text-[11px] font-medium truncate">{m.home.name}</span>
+                    <span className="text-[11px] font-medium truncate">{getLocalizedName(m.home, language) || m.home.name}</span>
                   </div>
 
                   <ScorePill
@@ -431,7 +434,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
                   />
 
                   <div className="flex items-center gap-1.5 flex-1 min-w-0 justify-end">
-                    <span className="text-[11px] font-medium truncate text-right">{m.away.name}</span>
+                    <span className="text-[11px] font-medium truncate text-end">{getLocalizedName(m.away, language) || m.away.name}</span>
                     <TeamLogo name={m.away.name} src={logoUrl(m.away.id)} size={18} />
                   </div>
                 </div>

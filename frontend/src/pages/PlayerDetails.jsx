@@ -12,6 +12,8 @@ import TeamLogo from '@/components/ui/TeamLogo'
 import MarketValueChart from '@/components/player/MarketValueChart'
 import { api } from '@/services/api'
 import { useAuth } from '@/context/AuthContext'
+import { useLanguage } from '@/context/LanguageContext'
+import { getLocalizedName } from '@/utils/getLocalizedName'
 import useGamification from '@/hooks/useGamification'
 import { sanitizeNumber, ratingColor, formatKickoffFull } from '@/utils/formatters'
 
@@ -122,7 +124,8 @@ function SectionCard({ icon: Icon, title, action, children, accent }) {
 }
 
 function MiniBarChart({ data, accent }) {
-  if (!data || data.length === 0) return <p className="text-sm text-[var(--color-muted)]">No data available.</p>
+  const { t } = useLanguage()
+  if (!data || data.length === 0) return <p className="text-sm text-[var(--color-muted)]">{t('player.noData')}</p>
   const values = data.map((d) => (Number.isFinite(Number(d.value)) ? Number(d.value) : 0))
   const max = Math.max(...values, 1)
   return (
@@ -362,6 +365,7 @@ function PlayerStatsChart({ stats, accent }) {
 }
 
 function RecentMatchCard({ m, onClick, accent }) {
+  const { t } = useLanguage()
   const id = m?.id
   const date = readDate(m?.matchDate)
   const rating = sanitizeNumber(m?.ratingProps?.rating, null)
@@ -373,7 +377,7 @@ function RecentMatchCard({ m, onClick, accent }) {
       className="flex w-full items-center gap-3 rounded-xl bg-white/[.03] px-3 py-2.5 text-left transition hover:bg-white/[.06] disabled:opacity-60"
     >
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{m?.leagueName || 'Match'}</p>
+        <p className="truncate text-sm font-medium">{m?.leagueName || t('player.match')}</p>
         <p className="truncate text-xs text-[var(--color-muted)]">
           {date ? formatKickoffFull(date) : '—'}
           {m?.minutesPlayed != null ? ` · ${m.minutesPlayed}'` : ''}
@@ -391,31 +395,32 @@ function RecentMatchCard({ m, onClick, accent }) {
             {r.toFixed(1)}
           </span>
         )}
-        <ChevronRight className="h-3 w-3 text-[var(--color-muted-dim)]" style={{ color: accent }} />
+        <ChevronRight className="h-3 w-3 text-[var(--color-muted-dim)] rtl:-scale-x-100" style={{ color: accent }} />
       </div>
     </button>
   )
 }
 
 function CareerTable({ entries }) {
-  if (!entries || entries.length === 0) return <p className="text-sm text-[var(--color-muted)]">No career history available.</p>
+  const { t } = useLanguage()
+  if (!entries || entries.length === 0) return <p className="text-sm text-[var(--color-muted)]">{t('player.noCareerHistory')}</p>
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="border-b border-white/5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">
-            <th className="py-2 pr-3 font-semibold">Team</th>
-            <th className="px-3 py-2 font-semibold">Period</th>
-            <th className="px-3 py-2 text-right font-semibold">Apps</th>
-            <th className="px-3 py-2 text-right font-semibold">G</th>
-            <th className="px-3 py-2 text-right font-semibold">A</th>
+            <th className="py-2 pr-3 font-semibold">{t('player.team')}</th>
+            <th className="px-3 py-2 font-semibold">{t('player.period')}</th>
+            <th className="px-3 py-2 text-right font-semibold">{t('player.apps')}</th>
+            <th className="px-3 py-2 text-right font-semibold">{t('player.goals')}</th>
+            <th className="px-3 py-2 text-right font-semibold">{t('player.assists')}</th>
           </tr>
         </thead>
         <tbody>
           {entries.map((e, i) => {
             const start = readDate(e?.startDate)
-            const end = e?.active ? 'Present' : readDate(e?.endDate)
-            const period = [yearOf(start), end === 'Present' ? 'Present' : yearOf(end)]
+            const end = e?.active ? t('common.present') : readDate(e?.endDate)
+            const period = [yearOf(start), end === t('common.present') ? t('common.present') : yearOf(end)]
               .filter(Boolean).join('–')
             return (
               <tr key={i} className="border-b border-white/[.03] last:border-0">
@@ -424,7 +429,7 @@ function CareerTable({ entries }) {
                     <span className="truncate font-medium">{e?.team || '—'}</span>
                     {e?.active && (
                       <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[var(--color-emerald)]">
-                        Active
+                        {t('common.active')}
                       </span>
                     )}
                   </div>
@@ -443,6 +448,7 @@ function CareerTable({ entries }) {
 }
 
 export default function PlayerDetails() {
+  const { language, t } = useLanguage()
   const { id } = useParams()
   const { loggedIn, refresh, isPlayerFollowed } = useAuth()
   const { reportActivity } = useGamification()
@@ -500,7 +506,7 @@ export default function PlayerDetails() {
   const awayAlt = ensureHex(teamColors.colorAwayAlternate || alternate)
   const onPrimary = readableTextOn(primary)
 
-  const name = first(player, 'name', 'playerName', 'fullName') || 'Unknown player'
+  const name = getLocalizedName({ name: first(player, 'name', 'playerName', 'fullName'), nameFa: player?.nameFa }, language) || 'Unknown player'
   const image = playerImageFrom(player)
   // Follow state: optimistic override takes priority, otherwise check AuthContext
   const following = optimisticFollowing !== null ? optimisticFollowing : isPlayerFollowed(id)
@@ -550,9 +556,9 @@ export default function PlayerDetails() {
     return (
       <GlassCard className="p-10 text-center" tilt={false}>
         <User className="mx-auto mb-3 text-3xl text-[var(--color-muted)]" />
-        <p className="text-sm text-[var(--color-muted)]">{error || 'Player not found.'}</p>
+        <p className="text-sm text-[var(--color-muted)]">{error || t('player.notFound')}</p>
         <Link to="/search" className="mt-4 inline-block text-sm font-semibold text-[var(--color-emerald)] hover:underline">
-          Search players
+          {t('player.searchPlayers')}
         </Link>
       </GlassCard>
     )
@@ -573,7 +579,7 @@ export default function PlayerDetails() {
         onClick={() => (window.history.length > 1 ? nav(-1) : nav('/search'))}
         className="inline-flex items-center gap-1 text-sm text-[var(--color-muted)] hover:text-white"
       >
-        <ArrowLeft /> Back
+        <ArrowLeft className="rtl:-scale-x-100" /> {t('common.back')}
       </button>
 
       {/* ============= HEADER ============= */}
@@ -618,7 +624,7 @@ export default function PlayerDetails() {
                     className="text-[10px] font-bold uppercase tracking-[.18em]"
                     style={{ color: onPrimary === '#ffffff' ? 'rgba(255,255,255,.85)' : 'rgba(6,7,10,.7)' }}
                   >
-                    Player profile
+                    {t('player.profile')}
                   </p>
                   {player?.status && (
                     <span
@@ -642,7 +648,7 @@ export default function PlayerDetails() {
                   className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
                   style={{ color: onPrimary === '#ffffff' ? 'rgba(255,255,255,.85)' : 'rgba(6,7,10,.7)' }}
                 >
-                  {teamName && <span className="inline-flex items-center gap-1"><Home className="h-3.5 w-3.5" />{teamName}{onLoan && <em className="text-[10px] not-italic opacity-80">(on loan)</em>}</span>}
+                  {teamName && <span className="inline-flex items-center gap-1"><Home className="h-3.5 w-3.5" />{teamName}{onLoan && <em className="text-[10px] not-italic opacity-80">{t('player.onLoan')}</em>}</span>}
                   {primaryPosition && <span className="inline-flex items-center gap-1"><Grid3x3 className="h-3.5 w-3.5" />{primaryPosition}</span>}
                   {shirt != null && <span className="inline-flex items-center gap-1"><Award className="h-3.5 w-3.5" />#{shirt}</span>}
                 </p>
@@ -658,7 +664,7 @@ export default function PlayerDetails() {
                   }}
                 >
                   {busy ? <Loader className="h-4 w-4 animate-spin" /> : following ? <UserX /> : <UserPlus />}
-                  {busy ? 'Saving…' : following ? 'Following' : 'Follow'}
+                  {busy ? t('common.saving') : following ? t('common.following') : t('common.follow')}
                 </button>
               )}
             </div>
@@ -668,26 +674,26 @@ export default function PlayerDetails() {
 
       {/* ============= QUICK STAT TILES ============= */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile icon={Calendar} label="Age" value={age ?? '—'} accent={primary} />
-        <StatTile icon={Flag} label="Country" value={country ?? '—'} accent={primary} />
-        <StatTile icon={Activity} label="Height" value={height ?? '—'} accent={primary} />
-        <StatTile icon={Activity} label="Preferred foot" value={preferredFoot ?? '—'} accent={primary} />
+        <StatTile icon={Calendar} label={t('player.age')} value={age ?? '—'} accent={primary} />
+        <StatTile icon={Flag} label={t('player.country')} value={country ?? '—'} accent={primary} />
+        <StatTile icon={Activity} label={t('player.height')} value={height ?? '—'} accent={primary} />
+        <StatTile icon={Activity} label={t('player.preferredFoot')} value={preferredFoot ?? '—'} accent={primary} />
       </div>
 
       {/* ============= BASIC INFORMATION ============= */}
-      <SectionCard icon={Info} title="Basic Information" accent={primary}>
+      <SectionCard icon={Info} title={t('player.basicInfo')} accent={primary}>
         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            ['Full name', name],
-            ['Date of birth', birthDate ? formatDate(birthDate) : ''],
-            ['Age', age],
-            ['Country', country],
-            ['Height', height],
-            ['Preferred foot', preferredFoot],
-            ['Shirt number', shirt != null ? `#${shirt}` : ''],
-            ['Status', player?.status],
-            ['Captain', player?.isCaptain != null ? (player.isCaptain ? 'Yes' : 'No') : ''],
-            ['Coach', player?.isCoach != null ? (player.isCoach ? 'Yes' : 'No') : ''],
+            [t('player.fullName'), name],
+            [t('player.dateOfBirth'), birthDate ? formatDate(birthDate) : ''],
+            [t('player.age'), age],
+            [t('player.country'), country],
+            [t('player.height'), height],
+            [t('player.preferredFoot'), preferredFoot],
+            [t('player.shirtNumber'), shirt != null ? `#${shirt}` : ''],
+            [t('player.status'), player?.status],
+            [t('player.captain'), player?.isCaptain != null ? (player.isCaptain ? t('common.yes') : t('common.no')) : ''],
+            [t('player.coach'), player?.isCoach != null ? (player.isCoach ? t('common.yes') : t('common.no')) : ''],
           ]
             .filter(([, v]) => v !== '' && v != null && v !== '—')
             .map(([k, v]) => (
@@ -701,14 +707,14 @@ export default function PlayerDetails() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         {/* ============= CURRENT TEAM ============= */}
-        <SectionCard icon={Home} title="Current Team" accent={primary}>
+        <SectionCard icon={Home} title={t('player.currentTeam')} accent={primary}>
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <TeamLogo name={teamName} src={teamLogo} size={44} className="rounded-xl" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{teamName || '—'}</p>
                 <p className="text-xs text-[var(--color-muted)]">
-                  {onLoan ? 'On loan' : 'Permanent'}
+                  {onLoan ? t('player.onLoanLabel') : t('player.permanent')}
                   {mainLeague?.leagueName ? ` · ${mainLeague.leagueName}` : ''}
                   {mainLeague?.season ? ` · ${mainLeague.season}` : ''}
                 </p>
@@ -716,9 +722,9 @@ export default function PlayerDetails() {
             </div>
             <div className="flex flex-wrap gap-2">
               {[
-                ['Primary', teamColors.color],
-                ['Alternate', teamColors.colorAlternate],
-                ['Away Alt', teamColors.colorAwayAlternate],
+                [t('player.primary'), teamColors.color],
+                [t('player.alternate'), teamColors.colorAlternate],
+                [t('player.awayAlt'), teamColors.colorAwayAlternate],
               ].filter(([, c]) => c).map(([label, c]) => (
                 <span key={label} className="inline-flex items-center gap-1.5 rounded-full border border-white/5 bg-white/[.03] px-2.5 py-1 text-[10px]">
                   <span className="h-3 w-3 rounded-full ring-1 ring-white/10" style={{ background: ensureHex(c) }} />
@@ -730,15 +736,15 @@ export default function PlayerDetails() {
         </SectionCard>
 
         {/* ============= POSITION ============= */}
-        <SectionCard icon={Grid3x3} title="Position" accent={primary}>
+        <SectionCard icon={Grid3x3} title={t('player.position')} accent={primary}>
           <div className="space-y-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">Primary position</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">{t('player.primaryPosition')}</p>
               <p className="mt-0.5 text-sm font-semibold">{primaryPosition || '—'}</p>
             </div>
             {positions.length > 0 && (
               <div className="space-y-1.5">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">All positions</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">{t('player.allPositions')}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {positions.map((p, i) => (
                     <span
@@ -764,7 +770,7 @@ export default function PlayerDetails() {
       {/* ============= MARKET VALUE ============= */}
       <SectionCard
         icon={DollarSign}
-        title="Market Value"
+        title={t('player.marketValue')}
         accent={primary}
         action={marketValue ? (
           <span className="rounded-lg px-2.5 py-1 text-xs font-bold" style={{ background: `${primary}1a`, color: primary }}>
@@ -774,18 +780,18 @@ export default function PlayerDetails() {
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl bg-white/[.03] p-4">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">Current value</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">{t('player.currentValue')}</p>
             <p className="mt-1 font-display text-2xl font-bold" style={{ color: primary }}>
               {marketValue != null ? formatMoney(marketValue) : '—'}
             </p>
             {marketValues.length > 0 && (
               <p className="mt-1 text-xs text-[var(--color-muted)]">
-                Last updated {formatDate(readDate(marketValues[marketValues.length - 1].date))}
+                {t('player.lastUpdated', { date: formatDate(readDate(marketValues[marketValues.length - 1].date)) })}
               </p>
             )}
           </div>
           <div className="rounded-2xl bg-white/[.03] p-4">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">History range</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">{t('player.historyRange')}</p>
             <p className="mt-1 font-display text-2xl font-bold">
               {marketValues.length > 0 ? (
                 <>
@@ -795,20 +801,20 @@ export default function PlayerDetails() {
                 </>
               ) : '—'}
             </p>
-            <p className="mt-1 text-xs text-[var(--color-muted)]">{marketValues.length} historical entries</p>
+            <p className="mt-1 text-xs text-[var(--color-muted)]">{t('player.historicalEntries', { count: marketValues.length })}</p>
           </div>
         </div>
 
         {marketValues.length > 0 && (
           <div className="mt-4">
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">Value over time</p>
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">{t('player.valueOverTime')}</p>
             <MiniBarChart data={marketValues.map((m) => ({ date: m.date, value: m.value }))} accent={primary} />
           </div>
         )}
       </SectionCard>
 
       {/* ============= SEASON STATISTICS — FotMob-style chart ============= */}
-      <SectionCard icon={BarChart2} title="Season Statistics" accent={primary}
+      <SectionCard icon={BarChart2} title={t('player.seasonStatistics')} accent={primary}
         action={mainLeague?.season ? (
           <span className="rounded-lg bg-white/5 px-2.5 py-1 text-xs font-medium text-[var(--color-muted)]">
             {mainLeague.leagueName} · {mainLeague.season}
@@ -816,30 +822,30 @@ export default function PlayerDetails() {
         ) : null}
       >
         {mainLeagueStats.length > 0 ? <PlayerStatsChart stats={mainLeagueStats} accent={primary} /> : (
-          <p className="text-sm text-[var(--color-muted)]">No season statistics available.</p>
+          <p className="text-sm text-[var(--color-muted)]">{t('player.noSeasonStats')}</p>
         )}
       </SectionCard>
 
       {/* ============= TOURNAMENT STATISTICS (statSeasons) ============= */}
-      <SectionCard icon={Award} title="Tournament Statistics" accent={primary}>
+      <SectionCard icon={Award} title={t('player.tournamentStatistics')} accent={primary}>
         {statSeasons.length > 0 ? (
           <div className="space-y-3">
             {statSeasons.slice(0, 6).map((season, i) => (
               <div key={i} className="rounded-xl bg-white/[.03] p-3">
                 <p className="mb-2 text-xs font-semibold">{season?.seasonName || '—'}</p>
                 <div className="flex flex-wrap gap-2">
-                  {(season?.tournaments || []).map((t, j) => (
+                  {(season?.tournaments || []).map((tt, j) => (
                     <span
                       key={j}
                       className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px]"
                       style={{
-                        background: t.hasDeepStats ? `${primary}15` : 'rgba(255,255,255,.03)',
-                        borderColor: t.hasDeepStats ? `${primary}55` : 'rgba(255,255,255,.06)',
-                        color: t.hasDeepStats ? primary : 'var(--color-muted)',
+                        background: tt.hasDeepStats ? `${primary}15` : 'rgba(255,255,255,.03)',
+                        borderColor: tt.hasDeepStats ? `${primary}55` : 'rgba(255,255,255,.06)',
+                        color: tt.hasDeepStats ? primary : 'var(--color-muted)',
                       }}
                     >
                       <Award className="h-3 w-3" />
-                      {t?.name || '—'}
+                      {tt?.name || '—'}
                     </span>
                   ))}
                 </div>
@@ -847,23 +853,23 @@ export default function PlayerDetails() {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-[var(--color-muted)]">No tournament statistics available.</p>
+          <p className="text-sm text-[var(--color-muted)]">{t('player.noTournamentStats')}</p>
         )}
       </SectionCard>
 
       {/* ============= LEAGUE STATISTICS (career seasonEntries) ============= */}
-      <SectionCard icon={TrendingUp} title="League Statistics" accent={primary}>
+      <SectionCard icon={TrendingUp} title={t('player.leagueStatistics')} accent={primary}>
         {seniorSeasons.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-white/5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">
-                  <th className="py-2 pr-3 font-semibold">Season</th>
-                  <th className="px-3 py-2 font-semibold">Team</th>
-                  <th className="px-3 py-2 text-right font-semibold">Apps</th>
-                  <th className="px-3 py-2 text-right font-semibold">G</th>
-                  <th className="px-3 py-2 text-right font-semibold">A</th>
-                  <th className="px-3 py-2 text-right font-semibold">Rating</th>
+                  <th className="py-2 pr-3 font-semibold">{t('player.season')}</th>
+                  <th className="px-3 py-2 font-semibold">{t('player.team')}</th>
+                  <th className="px-3 py-2 text-right font-semibold">{t('player.apps')}</th>
+                  <th className="px-3 py-2 text-right font-semibold">{t('player.goals')}</th>
+                  <th className="px-3 py-2 text-right font-semibold">{t('player.assists')}</th>
+                  <th className="px-3 py-2 text-right font-semibold">{t('player.rating')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -883,17 +889,17 @@ export default function PlayerDetails() {
             </table>
           </div>
         ) : (
-          <p className="text-sm text-[var(--color-muted)]">No league statistics available.</p>
+          <p className="text-sm text-[var(--color-muted)]">{t('player.noLeagueStats')}</p>
         )}
       </SectionCard>
 
       {/* ============= CAREER HISTORY ============= */}
-      <SectionCard icon={Clock} title="Career History" accent={primary}>
-        <p className="mb-3 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">Senior career</p>
+      <SectionCard icon={Clock} title={t('player.careerHistory')} accent={primary}>
+        <p className="mb-3 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">{t('player.seniorCareer')}</p>
         <CareerTable entries={seniorTeamEntries} />
         {nationalTeamEntries.length > 0 && (
           <>
-            <p className="mb-3 mt-5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">National team</p>
+            <p className="mb-3 mt-5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">{t('player.nationalTeam')}</p>
             <CareerTable entries={nationalTeamEntries} />
           </>
         )}
@@ -902,10 +908,10 @@ export default function PlayerDetails() {
       {/* ============= RECENT MATCHES ============= */}
       <SectionCard
         icon={Activity}
-        title="Recent Matches"
+        title={t('player.recentMatches')}
         accent={primary}
         action={recentMatches.length > 0 ? (
-          <span className="text-xs text-[var(--color-muted)]">{recentMatches.length} matches</span>
+          <span className="text-xs text-[var(--color-muted)]">{t('common.matches', { count: recentMatches.length })}</span>
         ) : null}
       >
         {recentMatches.length > 0 ? (
@@ -915,14 +921,14 @@ export default function PlayerDetails() {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-[var(--color-muted)]">No recent matches available.</p>
+          <p className="text-sm text-[var(--color-muted)]">{t('player.noRecentMatches')}</p>
         )}
       </SectionCard>
 
       {/* ============= MARKET VALUE HISTORY ============= */}
       {marketValues.length > 0 && (
-        <SectionCard icon={TrendingUp} title="Market Value History" accent={primary}
-          action={<span className="text-xs text-[var(--color-muted)]">{marketValues.length} entries</span>}
+        <SectionCard icon={TrendingUp} title={t('player.marketValueHistory')} accent={primary}
+          action={<span className="text-xs text-[var(--color-muted)]">{t('common.entries', { count: marketValues.length })}</span>}
         >
           <MarketValueChart
             values={marketValues}
@@ -934,7 +940,7 @@ export default function PlayerDetails() {
 
       {/* ============= POSITION INFORMATION ============= */}
       {positions.length > 0 && (
-        <SectionCard icon={Shield} title="Position Information" accent={primary}>
+        <SectionCard icon={Shield} title={t('player.positionInformation')} accent={primary}>
           <div className="space-y-2">
             {positions.map((p, i) => (
               <div key={i} className="flex items-center justify-between rounded-xl bg-white/[.03] px-3 py-2.5">
@@ -947,10 +953,10 @@ export default function PlayerDetails() {
                   </span>
                   <div>
                     <p className="text-sm font-medium">{p.strPos?.label || '—'}</p>
-                    {p.isMainPosition && <p className="text-[10px] text-[var(--color-emerald)]">Main position</p>}
+                    {p.isMainPosition && <p className="text-[10px] text-[var(--color-emerald)]">{t('player.mainPosition')}</p>}
                   </div>
                 </div>
-                <p className="text-xs text-[var(--color-muted)]">{p.occurences ?? 0} occurrences</p>
+                <p className="text-xs text-[var(--color-muted)]">{t('common.occurrences', { count: p.occurences ?? 0 })}</p>
               </div>
             ))}
           </div>

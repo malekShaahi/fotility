@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState } from 'react'
 import MatchCard from '@/components/ui/MatchCard'
 import SectionHeader from '@/components/ui/SectionHeader'
 import { groupMatchesByDay, sortMatchesByPriority } from '@/utils/dateGroups'
+import { useLanguage } from '@/context/LanguageContext'
 
 export default function TodaysMatches({ matches, title = 'Matches' }) {
+  const { language } = useLanguage()
   const list = Array.isArray(matches) ? matches : []
-  const days = useMemo(() => groupMatchesByDay(list), [list])
+  const days = useMemo(() => groupMatchesByDay(list, language), [list, language])
   const [activeKey, setActiveKey] = useState(days[0]?.key)
 
   // Keep the selected tab valid when the data (and therefore the day groups) change

@@ -6,6 +6,8 @@ import LiveBadge from './LiveBadge'
 import GlassCard from './GlassCard'
 import GoalFlash from '@/components/animations/GoalFlash'
 import { useGoalFlash } from '@/hooks/useGoalFlash'
+import { useLanguage } from '@/context/LanguageContext'
+import { getLocalizedName } from '@/utils/getLocalizedName'
 import { isMatchLive, formatKickoffDate, formatKickoffTime, sanitizeNumber } from '@/utils/formatters'
 
 const RedCardDots = memo(function RedCardDots({ count }) {
@@ -27,13 +29,14 @@ const RedCardDots = memo(function RedCardDots({ count }) {
   )
 })
 
-const TeamRow = memo(function TeamRow({ team, score, isLive, isUpcoming, redCards }) {
+const TeamRow = memo(function TeamRow({ team, score, isLive, isUpcoming, redCards, language }) {
   const t = team ?? {}
+  const displayName = getLocalizedName(t, language) || '—'
   return (
     <div className="flex items-center justify-between py-1.5">
       <div className="flex items-center gap-2.5 min-w-0">
         <TeamLogo name={t?.name} src={t?.logo} size={24} />
-        <span className="text-sm font-medium truncate">{t?.name ?? '—'}</span>
+        <span className="text-sm font-medium truncate">{displayName}</span>
         <RedCardDots count={redCards} />
       </div>
       {!isUpcoming && (
@@ -53,6 +56,7 @@ const TeamRow = memo(function TeamRow({ team, score, isLive, isUpcoming, redCard
 
 function MatchCard({ match, compact = false }) {
   const navigate = useNavigate()
+  const { language } = useLanguage()
   const m = match ?? {}
   const isLive = isMatchLive(m)
   const isUpcoming = m?.status === 'UPCOMING'
@@ -72,8 +76,8 @@ function MatchCard({ match, compact = false }) {
         <div className="flex flex-col items-center pb-3 mb-1 border-b border-white/5">
           {m.kickoff && (
             <>
-              <span className="text-[10px] text-[var(--color-muted-dim)] mb-0.5">{formatKickoffDate(m.kickoff)}</span>
-              <span className="text-sm font-display font-semibold">{formatKickoffTime(m.kickoff)}</span>
+              <span className="text-[10px] text-[var(--color-muted-dim)] mb-0.5">{formatKickoffDate(m.kickoff, language)}</span>
+              <span className="text-sm font-display font-semibold">{formatKickoffTime(m.kickoff, language)}</span>
             </>
           )}
           {m.leagueName && (
@@ -99,6 +103,7 @@ function MatchCard({ match, compact = false }) {
           isLive={isLive}
           isUpcoming={isUpcoming}
           redCards={m?.home?.redCards}
+          language={language}
         />
         <TeamRow
           team={m?.away ?? {}}
@@ -106,6 +111,7 @@ function MatchCard({ match, compact = false }) {
           isLive={isLive}
           isUpcoming={isUpcoming}
           redCards={m?.away?.redCards}
+          language={language}
         />
       </div>
 

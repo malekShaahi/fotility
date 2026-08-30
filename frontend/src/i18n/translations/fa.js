@@ -1,0 +1,188 @@
+const fa = {
+  nav: {
+    home: 'خانه',
+    live: 'زنده',
+    matches: 'مسابقات',
+    leagues: 'لیگ‌ها',
+    challenges: 'چالش‌ها',
+    profile: 'پروفایل',
+  },
+
+  header: {
+    greeting: {
+      night: 'شب بخیر',
+      morning: 'صبح بخیر',
+      afternoon: 'ظهر بخیر',
+      evening: 'عصر بخیر',
+    },
+    subtitle: 'امروز در دنیای فوتبال چه می‌گذرد',
+    searchPlaceholder: 'جستجوی تیم‌ها، لیگ‌ها، مسابقات…',
+    notifications: 'اعلان‌ها',
+    keyboardShortcut: '⌘K',
+  },
+
+  common: {
+    back: 'بازگشت',
+    loading: 'در حال بارگذاری...',
+    error: 'خطایی رخ داد',
+    tryAgain: 'تلاش مجدد',
+    showAll: 'نمایش همه',
+    noResults: 'نتیجه‌ای برای "{{query}}" یافت نشد',
+    save: 'ذخیره',
+    cancel: 'انصراف',
+    close: 'بستن',
+    next: 'بعدی',
+    previous: 'قبلی',
+    page: 'صفحه',
+    of: 'از',
+    home: 'میزبان',
+    away: 'مهمان',
+    vs: 'در برابر',
+    wins: 'برد',
+    draws: 'مساوی',
+    losses: 'باخت',
+    goals: 'گل‌ها',
+    for: 'برای',
+    unknown: 'نامشخص',
+    unknownPlayer: 'بازیکن نامشخص',
+    unknownTeam: 'تیم نامشخص',
+  },
+
+  search: {
+    title: 'جستجو',
+    subtitle:
+      'بازیکنان، تیم‌ها، مسابقات و لیگ‌ها را در سراسر دنیای فوتبال جستجو کنید.',
+    placeholder: 'جستجوی بازیکنان، تیم‌ها، مسابقات، لیگ‌ها…',
+    players: 'بازیکنان',
+    teams: 'تیم‌ها',
+    matches: 'مسابقات',
+    leagues: 'لیگ‌ها',
+    clearSearch: 'پاک‌کردن جستجو',
+    showAll: 'نمایش همه',
+    showAllCategories: 'نمایش همه دسته‌بندی‌ها',
+    enableFilter: 'یک فیلتر را فعال کنید تا نتایج را ببینید.',
+  },
+
+  match: {
+    kickoff: 'شروع',
+    momentum: 'مومنتوم',
+    matchPrediction: 'پیش‌بینی مسابقه',
+    yourPrediction: 'پیش‌بینی شما',
+    keyStats: 'آمار کلیدی',
+    noStats: 'آماری برای این مسابقه موجود نیست.',
+    noEvents: 'رویدادی هنوز ثبت نشده است.',
+    lineupsNotAvailable: 'ترکیب‌ها هنوز موجود نیست.',
+    couldNotLoad: 'جزئیات این مسابقه بارگذاری نشد.',
+    goHome: 'بازگشت به خانه',
+    liveMatch: 'مسابقه زنده',
+    overview: 'نمای کلی',
+    stats: 'آمار',
+    lineupsTab: 'ترکیب',
+    timeline: 'خط زمانی',
+    facts: 'نکات',
+    h2h: 'رودررویی',
+    attendance: 'تماشاگر',
+    referee: 'داور:',
+  },
+
+  h2h: {
+    title: 'رودررویی',
+    noPreviousMeetings: 'ملاقات قبلی وجود ندارد',
+    neverPlayed: 'این دو تیم هرگز با هم بازی نکرده‌اند.',
+    recentForm: 'فرم اخیر',
+    statistics: 'آمار',
+    totalMatches: 'کل مسابقات',
+    avgGoalsMatch: 'میانگین گل/مسابقه',
+    biggestWin: 'بزرگ‌ترین برد',
+    longestStreak: 'طولانی‌ترین streak',
+    lastMeeting: 'آخرین ملاقات',
+    allPreviousMeetings: 'همه ملاقات قبلی',
+    won: 'برد',
+    draw: 'مساوی',
+  },
+
+  standings: {
+    team: 'تیم',
+    played: 'بازی',
+    win: 'ب',
+    draw: 'م',
+    loss: 'باخت',
+    gd: 'تفاضل',
+    pts: 'امتیاز',
+  },
+
+  playerRatings: {
+    noRatings: 'امتیاز بازیکنان موجود نیست.',
+    noRatingsYet: 'هنوز امتیازی ثبت نشده است.',
+    motm: 'بهترین',
+  },
+
+  prediction: {
+    loginToPredict: 'برای پیش‌بینی نتیجه وارد شوید',
+    login: 'ورود',
+    predictScore: 'نتیجه نهایی را پیش‌بینی کنید',
+    lockedWhenStarts: 'پیش‌بینی شما پس از شروع مسابقه قفل می‌شود.',
+    saved: 'ذخیره شد',
+    savePrediction: 'ذخیره پیش‌بینی',
+    updatePrediction: 'بروزرسانی پیش‌بینی',
+    changesNotSaved: 'تغییرات ذخیره نشده',
+    enterBothScores: 'هر دو امتیاز را وارد کنید',
+    saving: 'در حال ذخیره…',
+    evaluated: 'ارزیابی شد',
+    predictionClosed: 'پیش‌بینی بسته شد',
+    lockedAfterKickoff: 'پیش‌بینی‌ها پس از شروع مسابقه قفل می‌شوند.',
+    enterValidScores: 'امتیاز معتبر وارد کنید (۰ یا بیشتر).',
+    enterBothToSubmit: 'هر دو امتیاز را برای ثبت پیش‌بینی وارد کنید.',
+    matchStarted: 'پیش‌بینی بسته شد — مسابقه قبلاً شروع شده است.',
+    pleaseLogin: 'لطفاً برای ثبت پیش‌بینی وارد شوید.',
+    failedToSave: 'ذخیره پیش‌بینی ناموفق بود. دوباره تلاش کنید.',
+  },
+
+  lineup: {
+    noLineupData: 'اطلاعات ترکیب موجود نیست',
+    substitutes: 'تعویض‌ها',
+    bench: 'نیمکت',
+    viewFullProfile: 'مشاهده پروفایل کامل',
+    tapViewPlayer:
+      'برای آمار دقیق، تاریخچه حرفه‌ای و ارزش بازار، «مشاهده پروفایل» را لمس کنید.',
+    shirtNumber: 'شماره پیراهن',
+    status: 'وضعیت',
+    age: 'سن',
+    country: 'کشور',
+    height: 'قد',
+    for: 'به جای',
+  },
+
+  hero: {
+    noMatches: 'در حال حاضر مسابقه‌ای برنامه‌ریزی نشده است',
+    checkLater: 'بعداً برای مسابقات آینده مراجعه کنید',
+    previousMatch: 'مسابقه قبلی',
+    nextMatch: 'مسابقه بعدی',
+  },
+
+  auth: {
+    login: 'ورود',
+    register: 'ثبت‌نام',
+    forgotPassword: 'فراموشی رمز عبور',
+    resetPassword: 'بازنشانی رمز عبور',
+    verifyEmail: 'تایید ایمیل',
+    resendEmail: 'ارسال مجدد ایمیل',
+  },
+
+  profile: {
+    profile: 'پروفایل',
+  },
+
+  notFound: {
+    title: 'صفحه یافت نشد',
+    goHome: 'بازگشت به خانه',
+  },
+
+  languageSwitcher: {
+    en: 'English',
+    fa: 'فارسی',
+    label: 'زبان',
+  },
+};
+
+export default fa;

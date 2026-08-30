@@ -9,6 +9,8 @@ import GoalFlash from '@/components/animations/GoalFlash'
 import { useGoalFlash } from '@/hooks/useGoalFlash'
 import { isMatchLive, formatKickoffTime, sanitizeNumber } from '@/utils/formatters'
 import { dayLabel } from '@/utils/dateGroups'
+import { useLanguage } from '@/context/LanguageContext'
+import { getLocalizedName } from '@/utils/getLocalizedName'
 
 /**
  * Hero section for the home page.
@@ -25,6 +27,7 @@ import { dayLabel } from '@/utils/dateGroups'
  */
 export default function HeroBanner({ matches, loading }) {
   const navigate = useNavigate()
+  const { language, t } = useLanguage()
   const list = Array.isArray(matches) ? matches : []
   const [idx, setIdx] = useState(0)
   const timerRef = useRef(null)
@@ -81,8 +84,8 @@ export default function HeroBanner({ matches, loading }) {
         <div className="w-12 h-12 rounded-full flex items-center justify-center mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
           <SoccerBall className="w-6 h-6 text-[var(--color-muted)]" />
         </div>
-        <p className="text-sm text-[var(--color-muted)]">No matches scheduled right now</p>
-        <p className="text-xs text-[var(--color-muted-dim)] mt-1">Check back later for upcoming fixtures</p>
+        <p className="text-sm text-[var(--color-muted)]">{t('match.noMatchesScheduled')}</p>
+        <p className="text-xs text-[var(--color-muted-dim)] mt-1">{t('match.checkBackLater')}</p>
       </div>
     )
   }
@@ -100,7 +103,7 @@ export default function HeroBanner({ matches, loading }) {
         onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); match.id != null && navigate(`/match/${match.id}`) } }}
         role="button"
         tabIndex={match.id != null ? 0 : undefined}
-        aria-label={match.id != null ? `View ${match.home?.name ?? 'home'} versus ${match.away?.name ?? 'away'}` : undefined}
+        aria-label={match.id != null ? `View ${getLocalizedName(match.home, language) || 'home'} versus ${getLocalizedName(match.away, language) || 'away'}` : undefined}
         className="relative rounded-[28px] overflow-hidden cursor-pointer"
         style={{ border: '1px solid rgba(255,255,255,0.07)' }}
       >
@@ -143,8 +146,8 @@ export default function HeroBanner({ matches, loading }) {
           {/* Upcoming: day label + time + competition ABOVE the teams */}
           {isUpcoming && match.kickoff && (
             <div className="flex flex-col items-center mb-5">
-              <span className="text-xs font-medium text-[var(--color-emerald)] mb-0.5">{dayLabel(match.kickoff)}</span>
-              <span className="text-xl font-display font-semibold tracking-tight">{formatKickoffTime(match.kickoff)}</span>
+              <span className="text-xs font-medium text-[var(--color-emerald)] mb-0.5">{dayLabel(match.kickoff, language)}</span>
+              <span className="text-xl font-display font-semibold tracking-tight">{formatKickoffTime(match.kickoff, language)}</span>
               {match?.leagueName && (
                 <span className="text-xs text-[var(--color-muted)] mt-1">{match.leagueName}</span>
               )}
@@ -153,10 +156,10 @@ export default function HeroBanner({ matches, loading }) {
 
           {/* Teams + Score */}
           <div className="flex items-center justify-center gap-6 lg:gap-10 mx-auto max-w-xl">
-            <TeamBlock team={match?.home ?? {}} redCards={match?.home?.redCards} />
+            <TeamBlock team={match?.home ?? {}} redCards={match?.home?.redCards} language={language} />
             <div className="flex flex-col items-center gap-1 px-2">
               {isUpcoming ? (
-                <span className="font-display text-lg font-medium text-[var(--color-muted)] tracking-tight">vs</span>
+                <span className="font-display text-lg font-medium text-[var(--color-muted)] tracking-tight">{t('match.vs')}</span>
               ) : (
                 <div className="font-display text-4xl lg:text-5xl font-bold tabular-nums tracking-tight">
                   {match?.home?.score ?? '-'} <span className="text-[var(--color-muted-dim)]">-</span> {match?.away?.score ?? '-'}
@@ -166,7 +169,7 @@ export default function HeroBanner({ matches, loading }) {
                 <span className="text-[11px] font-mono text-[var(--color-muted)]">{match.venue}</span>
               )}
             </div>
-            <TeamBlock team={match?.away ?? {}} redCards={match?.away?.redCards} />
+            <TeamBlock team={match?.away ?? {}} redCards={match?.away?.redCards} language={language} />
           </div>
         </div>
 
@@ -178,11 +181,11 @@ export default function HeroBanner({ matches, loading }) {
         <div className="flex items-center justify-center gap-3 mt-4">
           <button
             onClick={(e) => { e.stopPropagation(); setIdx((i) => (i - 1 + list.length) % list.length); startTimer() }}
-            aria-label="Previous match"
+            aria-label={t('match.previousMatch')}
             className="w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-white/5"
             style={{ border: '1px solid rgba(255,255,255,0.08)' }}
           >
-            <ChevronLeft className="w-4 h-4 text-[var(--color-muted)]" />
+            <ChevronLeft className="w-4 h-4 text-[var(--color-muted)] rtl:-scale-x-100" />
           </button>
           <div className="flex gap-1.5">
             {list.map((m, i) => (
@@ -202,11 +205,11 @@ export default function HeroBanner({ matches, loading }) {
           </div>
           <button
             onClick={(e) => { e.stopPropagation(); setIdx((i) => (i + 1) % list.length); startTimer() }}
-            aria-label="Next match"
+            aria-label={t('match.nextMatch')}
             className="w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-white/5"
             style={{ border: '1px solid rgba(255,255,255,0.08)' }}
           >
-            <ChevronRight className="w-4 h-4 text-[var(--color-muted)]" />
+            <ChevronRight className="w-4 h-4 text-[var(--color-muted)] rtl:-scale-x-100" />
           </button>
         </div>
       )}
@@ -214,14 +217,15 @@ export default function HeroBanner({ matches, loading }) {
   )
 }
 
-function TeamBlock({ team, redCards, align = 'left' }) {
-  const t = team ?? {}
+function TeamBlock({ team, redCards, align = 'left', language }) {
+  const teamData = team ?? {}
+  const displayName = getLocalizedName(teamData, language)
   const redCardsCount = Math.min(Math.max(Math.round(sanitizeNumber(redCards, 0)), 0), 5)
   return (
     <div className={`flex flex-col items-center gap-2 w-24 ${align === 'right' ? 'items-center' : ''}`}>
-      <TeamLogo name={t.name} src={t.logo} size={44} />
+      <TeamLogo name={teamData.name} src={teamData.logo} size={44} />
       <div className="flex items-center gap-1 text-center leading-tight">
-        <span className="text-sm font-semibold max-w-[100px] truncate">{t.name ?? '—'}</span>
+        <span className="text-sm font-semibold max-w-[100px] truncate">{displayName || '—'}</span>
         {redCardsCount > 0 && (
           <span className="inline-flex items-center" aria-label={`${redCardsCount} red card${redCardsCount > 1 ? 's' : ''}`}>
             {Array.from({ length: redCardsCount }).map((_, i) => (

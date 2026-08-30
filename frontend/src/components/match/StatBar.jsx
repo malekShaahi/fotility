@@ -1,16 +1,23 @@
 import { motion } from 'framer-motion'
 import { safeStat, sanitizeNumber } from '@/utils/formatters'
+import { useLanguage } from '@/context/LanguageContext'
+import { statTitleKey } from '@/utils/localizedTitles'
 
 /**
  * Defensive StatBar.
  *
  * Never crashes — if `stat` is missing/invalid we render nothing.
  * All numeric values are sanitized before rendering.
+ *
+ * The stat title is translated via `t(statTitleKey(stat))` when a known
+ * stat key is available; otherwise the original backend title is shown.
  */
 export default function StatBar({ stat }) {
+  const { t } = useLanguage()
   if (!stat || typeof stat !== 'object') return null
 
-  const title = stat?.title ?? '—'
+  const titleKey = statTitleKey(stat)
+  const title = (titleKey && t(titleKey)) || stat?.title || '—'
   const format = stat?.format ?? null
   const home = sanitizeNumber(stat?.home, 0)
   const away = sanitizeNumber(stat?.away, 0)

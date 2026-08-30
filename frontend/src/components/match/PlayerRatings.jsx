@@ -1,7 +1,10 @@
 import { sanitizeNumber } from '@/utils/formatters'
 import { ratingColor } from '@/utils/formatters'
+import { useLanguage } from '@/context/LanguageContext'
+import { getLocalizedName } from '@/utils/getLocalizedName'
 
 export default function PlayerRatings({ ratings, homeName, awayName }) {
+  const { language, t } = useLanguage()
   // Mapper now returns ALL rated players (not just top 5).
   // Sort by rating descending and take top 5 for display.
   const home = [...(ratings?.home ?? [])].sort((a, b) => (b?.rating ?? 0) - (a?.rating ?? 0)).slice(0, 5)
@@ -13,7 +16,7 @@ export default function PlayerRatings({ ratings, homeName, awayName }) {
 
   if (home.length === 0 && away.length === 0) {
     return (
-      <p className="text-xs text-[var(--color-muted)] py-2 text-center">No player ratings available.</p>
+      <p className="text-xs text-[var(--color-muted)] py-2 text-center">{t('match.noRatings')}</p>
     )
   }
 
@@ -26,6 +29,7 @@ export default function PlayerRatings({ ratings, homeName, awayName }) {
             {group.list.length ? (
               group.list.map((p, i) => {
                 const rating = p?.rating != null ? sanitizeNumber(p.rating, null) : null
+                const displayName = getLocalizedName(p, language) || '—'
                 return (
                   <div
                     key={p?.name ?? i}
@@ -39,7 +43,7 @@ export default function PlayerRatings({ ratings, homeName, awayName }) {
                           MOTM
                         </span>
                       )}
-                      <span className="text-sm truncate">{p?.name ?? '—'}</span>
+                      <span className="text-sm truncate">{displayName}</span>
                     </div>
                     {rating != null ? (
                       <span
@@ -57,7 +61,7 @@ export default function PlayerRatings({ ratings, homeName, awayName }) {
                 )
               })
             ) : (
-              <p className="text-xs text-[var(--color-muted)] py-2">No ratings yet.</p>
+              <p className="text-xs text-[var(--color-muted)] py-2">{t('match.noRatingsYet')}</p>
             )}
           </div>
         </div>

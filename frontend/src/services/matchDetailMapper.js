@@ -193,6 +193,7 @@ function normalizePlayer(p, playerLookup) {
     return {
       id: pi.id ?? p.id ?? null,
       name: pi.name ?? p.name ?? null,
+      nameFa: pi.nameFa ?? p.nameFa ?? null,
       lastName: pi.lastName ?? null,
       shirtNumber: pi.shirtNumber ?? p.shirtNumber ?? null,
       positionId: pi.positionId ?? p.positionId ?? null,
@@ -213,6 +214,7 @@ function normalizePlayer(p, playerLookup) {
   return {
     id,
     name: p.name || (lookup?.name) || null,
+    nameFa: p.nameFa ?? null,
     lastName: p.lastName || (lookup?.lastName) || null,
     shirtNumber: p.shirtNumber ?? lookup?.shirtNumber ?? null,
     positionId: p.positionId ?? null,
@@ -256,6 +258,7 @@ function mapStartXI(starters = [], playerLookup = null, formation = null, shirtL
       num: norm?.shirtNumber ?? (norm?.id != null ? shirtLookup?.[String(norm.id)] : undefined) ?? null,
       name: norm?.lastName || toSurname(norm?.name) || null,
       fullName: norm?.name ?? null,
+      nameFa: norm?.nameFa ?? null,
       pos,
       x,
       y,
@@ -273,6 +276,7 @@ function mapSubs(subs = [], playerLookup = null, shirtLookup = null) {
       num: norm?.shirtNumber ?? (norm?.id != null ? shirtLookup?.[String(norm.id)] : undefined) ?? null,
       name: norm?.lastName || toSurname(norm?.name) || null,
       fullName: norm?.name ?? null,
+      nameFa: norm?.nameFa ?? null,
       pos: positionBucket(norm?.positionId),
       playerIcon: norm?.playerIcon ?? null,
     };
@@ -954,6 +958,7 @@ export function mapMatchDetail(raw) {
   const homeTeam = {
     id: hHome.id ?? gHome.id ?? null,
     name: hHome.name || gHomeName || "Home",
+    nameFa: hHome.nameFa ?? gHome.nameFa ?? null,
     score: hHome.score ?? gHome.score ?? null,
     fifaRank: hHome.fifaRank ?? gHome.fifaRank ?? null,
     imageUrl: hHome.imageUrl || gHome.teamLogo || gHome.imageUrl || null,
@@ -962,6 +967,7 @@ export function mapMatchDetail(raw) {
   const awayTeam = {
     id: hAway.id ?? gAway.id ?? null,
     name: hAway.name || gAwayName || "Away",
+    nameFa: hAway.nameFa ?? gAway.nameFa ?? null,
     score: hAway.score ?? gAway.score ?? null,
     fifaRank: hAway.fifaRank ?? gAway.fifaRank ?? null,
     imageUrl: hAway.imageUrl || gAway.teamLogo || gAway.imageUrl || null,
@@ -1084,8 +1090,8 @@ export function mapMatchDetail(raw) {
         short: statusShort, long: status?.reason?.long || null,
         finished: !!status?.finished, started: !!status?.started, cancelled: isCancelled,
       },
-      home: { id: homeId, name: homeName, short: homeName, score: homeTeam.score, fifaRank: homeTeam.fifaRank, logo: homeLogo, goalScorers: homeGoalScorers, redCards: homeRedCards },
-      away: { id: awayId, name: awayName, short: awayName, score: awayTeam.score, fifaRank: awayTeam.fifaRank, logo: awayLogo, goalScorers: awayGoalScorers, redCards: awayRedCards },
+      home: { id: homeId, name: homeName, nameFa: homeTeam.nameFa, short: homeName, score: homeTeam.score, fifaRank: homeTeam.fifaRank, logo: homeLogo, goalScorers: homeGoalScorers, redCards: homeRedCards },
+      away: { id: awayId, name: awayName, nameFa: awayTeam.nameFa, short: awayName, score: awayTeam.score, fifaRank: awayTeam.fifaRank, logo: awayLogo, goalScorers: awayGoalScorers, redCards: awayRedCards },
     },
     events: allEvents, h2h, stats: flatStats, facts,
     lineups: hasLineups

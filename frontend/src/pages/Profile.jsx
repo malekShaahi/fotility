@@ -9,6 +9,8 @@ import {
 import GlassCard from '@/components/ui/GlassCard'
 import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
+import { useLanguage } from '@/context/LanguageContext'
+import { getLocalizedName } from '@/utils/getLocalizedName'
 import { api } from '@/services/api'
 import { Field, Notice, Submit } from '@/components/auth/AuthLayout'
 import ConfirmModal from '@/components/ui/ConfirmModal'
@@ -68,7 +70,7 @@ function SettingsItem({ icon: Icon, label, description, onClick, right, danger }
         <p className={`text-sm font-medium ${danger ? 'text-red-300' : ''}`}>{label}</p>
         {description && <p className="truncate text-xs text-[var(--color-muted)]">{description}</p>}
       </div>
-      {right || <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-muted-dim)]" />}
+      {right || <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-muted-dim)] rtl:-scale-x-100" />}
     </button>
   )
 }
@@ -127,6 +129,7 @@ function StatBlock({ label, value }) {
 export default function Profile() {
   const { user, setUser, refresh, logout } = useAuth()
   const navigate = useNavigate()
+  const { language, t } = useLanguage()
 
   const [sessions, setSessions] = useState([])
   const [sessionsError, setSessionsError] = useState('')
@@ -288,22 +291,22 @@ export default function Profile() {
               <Users className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="font-display text-lg font-semibold">Followed players</h2>
-              <p className="text-xs text-[var(--color-muted)]">Players you follow for updates.</p>
+              <h2 className="font-display text-lg font-semibold">{t('profile.followedPlayers')}</h2>
+              <p className="text-xs text-[var(--color-muted)]">{t('profile.followedPlayersDesc')}</p>
             </div>
           </div>
           <button
             onClick={() => refresh().catch(() => {})}
             className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-2 text-sm text-[var(--color-emerald)] transition hover:bg-white/10"
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            <RefreshCw className="h-3.5 w-3.5" /> {t('common.refresh')}
           </button>
         </div>
         {Array.isArray(user?.players) && user.players.length > 0 ? (
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {user.players.map((player) => {
               const id = player?.id ?? player?.playerId ?? player?._id
-              const pName = player?.name || player?.playerName || `Player ${id}`
+              const pName = getLocalizedName({ name: player?.name || player?.playerName, nameFa: player?.nameFa }, language) || `Player ${id}`
               const icon = player?.playerIcon || player?.imageUrl || player?.image
               const teamName = player?.primaryTeam?.name || player?.teamName || ''
               return id ? (
@@ -327,7 +330,7 @@ export default function Profile() {
                     <p className="truncate text-sm font-medium group-hover:text-[var(--color-emerald)] transition-colors">{pName}</p>
                     {teamName && <p className="truncate text-xs text-[var(--color-muted)]">{teamName}</p>}
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-muted-dim)] transition-transform group-hover:translate-x-0.5" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-muted-dim)] transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />
                 </Link>
               ) : null
             })}
@@ -336,8 +339,8 @@ export default function Profile() {
           <div className="mt-4 flex flex-col items-center rounded-xl border border-dashed border-white/10 py-8 text-center">
             <Users className="mb-2 h-8 w-8 text-[var(--color-muted-dim)]" />
             <p className="text-sm text-[var(--color-muted)]">
-              You are not following any players yet.{' '}
-              <Link className="text-[var(--color-emerald)] hover:underline" to="/search">Find players</Link>
+              {t('profile.notFollowingPlayers')}{' '}
+              <Link className="text-[var(--color-emerald)] hover:underline" to="/search">{t('profile.findPlayers')}</Link>
             </p>
           </div>
         )}
@@ -351,8 +354,8 @@ export default function Profile() {
               <Home className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="font-display text-lg font-semibold">Followed teams</h2>
-              <p className="text-xs text-[var(--color-muted)]">Teams you follow for updates.</p>
+              <h2 className="font-display text-lg font-semibold">{t('profile.followedTeams')}</h2>
+              <p className="text-xs text-[var(--color-muted)]">{t('profile.followedTeamsDesc')}</p>
             </div>
           </div>
         </div>
@@ -360,7 +363,7 @@ export default function Profile() {
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {user.teams.map((team) => {
               const id = team?.id ?? team?.teamId ?? team?._id
-              const tName = team?.name || team?.teamName || `Team ${id}`
+              const tName = getLocalizedName({ name: team?.name || team?.teamName, nameFa: team?.nameFa }, language) || `Team ${id}`
               const logo = team?.teamLogo || team?.logo || (id ? `https://images.fotmob.com/image_resources/logo/teamlogo/${id}.png` : '')
               const leagueName = team?.primaryLeagueName || team?.leagueName || ''
               return id ? (
@@ -384,7 +387,7 @@ export default function Profile() {
                     <p className="truncate text-sm font-medium group-hover:text-[var(--color-electric)] transition-colors">{tName}</p>
                     {leagueName && <p className="truncate text-xs text-[var(--color-muted)]">{leagueName}</p>}
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-muted-dim)] transition-transform group-hover:translate-x-0.5" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-muted-dim)] transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />
                 </Link>
               ) : null
             })}
@@ -393,8 +396,8 @@ export default function Profile() {
           <div className="mt-4 flex flex-col items-center rounded-xl border border-dashed border-white/10 py-8 text-center">
             <Home className="mb-2 h-8 w-8 text-[var(--color-muted-dim)]" />
             <p className="text-sm text-[var(--color-muted)]">
-              You are not following any teams yet.{' '}
-              <Link className="text-[var(--color-electric)] hover:underline" to="/search">Find teams</Link>
+              {t('profile.notFollowingTeams')}{' '}
+              <Link className="text-[var(--color-electric)] hover:underline" to="/search">{t('profile.findTeams')}</Link>
             </p>
           </div>
         )}
@@ -414,7 +417,7 @@ export default function Profile() {
             label="Edit Username"
             description={userUsername(user) ? `Current: ${userUsername(user)}` : 'Set a unique username'}
             onClick={() => setActiveSection(activeSection === 'username' ? null : 'username')}
-            right={activeSection === 'username' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
+            right={activeSection === 'username' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)] rtl:-scale-x-100" />}
           />
           <AnimatePresence>
             {activeSection === 'username' && (
@@ -449,7 +452,7 @@ export default function Profile() {
             label="Change Email"
             description={user?.email ? `Current: ${user.email}` : 'Set your email address'}
             onClick={() => setActiveSection(activeSection === 'email' ? null : 'email')}
-            right={activeSection === 'email' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
+            right={activeSection === 'email' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)] rtl:-scale-x-100" />}
           />
           <AnimatePresence>
             {activeSection === 'email' && (
@@ -484,7 +487,7 @@ export default function Profile() {
             label="Change Password"
             description="Use a strong password you don't reuse elsewhere"
             onClick={() => setActiveSection(activeSection === 'password' ? null : 'password')}
-            right={activeSection === 'password' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
+            right={activeSection === 'password' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)] rtl:-scale-x-100" />}
           />
           <AnimatePresence>
             {activeSection === 'password' && (
@@ -523,7 +526,7 @@ export default function Profile() {
             label="Theme Selection"
             description="Light, Dark or follow your system"
             onClick={() => setActiveSection(activeSection === 'theme' ? null : 'theme')}
-            right={activeSection === 'theme' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
+            right={activeSection === 'theme' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)] rtl:-scale-x-100" />}
           />
           <AnimatePresence>
             {activeSection === 'theme' && (
@@ -554,7 +557,7 @@ export default function Profile() {
             label="Account Information"
             description="User ID, role, status and verification"
             onClick={() => setActiveSection(activeSection === 'info' ? null : 'info')}
-            right={activeSection === 'info' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)]" />}
+            right={activeSection === 'info' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)] rtl:-scale-x-100" />}
           />
           <AnimatePresence>
             {activeSection === 'info' && (
@@ -597,7 +600,7 @@ export default function Profile() {
             </div>
           </div>
           <button onClick={loadSessions} disabled={sessionsLoading} className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-2 text-sm text-[var(--color-emerald)] transition hover:bg-white/10 disabled:opacity-60 disabled:cursor-not-allowed">
-            <RefreshCw /> Refresh
+            <RefreshCw /> {t('common.refresh')}
           </button>
         </div>
         {sessionsError && <Notice error={sessionsError} />}

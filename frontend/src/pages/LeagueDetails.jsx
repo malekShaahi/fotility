@@ -8,6 +8,7 @@ import GlassCard from '@/components/ui/GlassCard'
 import MatchCard from '@/components/ui/MatchCard'
 import StandingsTable from '@/components/sections/StandingsTable'
 import PlayoffBracket from '@/components/league/PlayoffBracket'
+import { useLanguage } from '@/context/LanguageContext'
 
 // Knockout-stage round codes in bracket order. Group-stage matches use plain
 // numeric round codes ("1", "2", "3"...) and are excluded from the bracket.
@@ -24,6 +25,7 @@ const ROUND_LABELS = {
 }
 
 export default function LeagueDetails() {
+  const { t } = useLanguage()
   const { id } = useParams()
   const location = useLocation()
   const [data, setData] = useState(null)
@@ -128,7 +130,7 @@ export default function LeagueDetails() {
   return (
     <div>
       <Link to="/leagues" className="inline-flex items-center gap-1 mb-5 text-sm text-[var(--color-muted)] hover:text-[var(--color-white)] transition-colors">
-        <ChevronLeft className="w-4 h-4" /> Back
+        <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> {t('common.back')}
       </Link>
 
       <div className="mb-6">
@@ -182,7 +184,7 @@ export default function LeagueDetails() {
                   disabled={safePage <= 1}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/[.08]"
                 >
-                  <ChevronLeft className="w-4 h-4" /> Previous
+                  <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> {t('common.previous')}
                 </button>
                 <span className="text-xs text-[var(--color-muted-dim)]">
                   Page {safePage} / {totalPages}
@@ -192,7 +194,7 @@ export default function LeagueDetails() {
                   disabled={safePage >= totalPages}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/[.08]"
                 >
-                  Next <ChevronRight className="w-4 h-4" />
+                  {t('common.next')} <ChevronRight className="w-4 h-4 rtl:-scale-x-100" />
                 </button>
               </div>
             )}
