@@ -22,6 +22,8 @@ import seatchRoute from "./routers/search.router.js";
 import teamRoute from "./routers/team.route.js";
 import ChallengeRoute from "./routers/challenge.route.js";
 import themeRoute from "./routers/theme.route.js";
+import healthRoute from "./routers/health.route.js";
+
 import ApiError from "./utils/ApiError.js";
 import { errorConvert, errorHandeler } from "./middlewares/error.js";
 import logger from "./config/logger.js";
@@ -77,6 +79,7 @@ app.use("/api/v1/", seatchRoute);
 app.use("/api/v1/", teamRoute);
 app.use("/api/v1/", ChallengeRoute);
 app.use("/api/v1/", themeRoute);
+app.use("/api/", healthRoute);
 
 app.use((rea, res, next) => {
   next(new ApiError(404, "Not Found"));
