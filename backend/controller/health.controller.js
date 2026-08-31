@@ -18,6 +18,9 @@ export const checkHealth = catchAsync(async (req, res, next) => {
 
   if (process.env.API_KEY !== apiKey) throw new ApiError(403, "Unauthorized");
   const isDatabaseConnected = mongoose.connection.readyState === 1;
+  const availableMemoryMB = (process.availableMemory() / 1024 / 1024).toFixed(
+    2,
+  );
   let fotmobStatusApi = "Down";
 
   try {
@@ -44,7 +47,7 @@ export const checkHealth = catchAsync(async (req, res, next) => {
     },
     serverStatus: {
       cpu: process.cpuUsage(),
-      availableMemory: process.availableMemory(),
+      availableMemory: availableMemoryMB,
     },
     upTime: process.uptime(),
     timestamp: new Date().toISOString(),
