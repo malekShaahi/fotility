@@ -15,14 +15,7 @@ import { useLanguage } from '@/context/LanguageContext'
 const KNOCKOUT_ORDER = ['1/16', '1/8', '1/4', '1/2', 'bronze', 'final']
 
 // Display-friendly names for knockout rounds
-const ROUND_LABELS = {
-  '1/16': 'Round of 16',
-  '1/8': 'Quarter Finals',
-  '1/4': 'Semi Finals',
-  '1/2': 'Semi Finals',
-  bronze: 'Third Place',
-  final: 'Final',
-}
+
 
 export default function LeagueDetails() {
   const { t } = useLanguage()
@@ -104,7 +97,7 @@ export default function LeagueDetails() {
       if (!idxs.length) return null
       return {
         code,
-        stage: ROUND_LABELS[code] || rawMatches[idxs[0]]?.roundName || code,
+        stage: ({ '1/16': t('round.roundOf16'), '1/8': t('round.quarterFinals'), '1/4': t('round.semiFinals'), '1/2': t('round.semiFinals'), bronze: t('round.thirdPlace'), final: t('round.finalLabel') })[code] || rawMatches[idxs[0]]?.roundName || code,
         matches: idxs.map((i) => matches[i]),
       }
     })
@@ -118,7 +111,7 @@ export default function LeagueDetails() {
       const roundMatches = (round?.matchData || []).map(mapMatch).filter(Boolean)
       return {
         code: round?.roundCode || round?.round || '',
-        stage: ROUND_LABELS[round?.roundCode] || round?.roundName || round?.round || 'Playoff',
+        stage: (() => { const code = round?.roundCode; const labels = { '1/16': t('round.roundOf16'), '1/8': t('round.quarterFinals'), '1/4': t('round.semiFinals'), '1/2': t('round.semiFinals'), bronze: t('round.thirdPlace'), final: t('round.finalLabel') }; return labels[code] || round?.roundName || round?.round || t('round.playoff') })(),
         matches: roundMatches,
       }
     }).filter((r) => r.matches.length > 0)

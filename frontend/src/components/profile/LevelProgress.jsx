@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import { sanitizeNumber } from '@/utils/formatters'
+import { useLanguage } from '@/context/LanguageContext'
 
 const clampPercent = (value) => Math.min(100, Math.max(0, value))
 
@@ -25,10 +26,12 @@ function LevelProgress({ level, xp, nextLevelXp, progress }) {
   const xpLabel = safeXp.toLocaleString()
   const nextLabel = next != null ? next.toLocaleString() : null
 
+  const { t } = useLanguage()
+
   return (
     <div>
       <div className="flex items-end justify-between gap-3">
-        <p className="font-display text-2xl font-bold leading-none">Level {safeLevel}</p>
+        <p className="font-display text-2xl font-bold leading-none">{t('profile.levelLabel', { level: safeLevel })}</p>
         <p className="font-mono text-sm text-[var(--color-muted)]">{xpLabel} XP</p>
       </div>
 
@@ -38,7 +41,7 @@ function LevelProgress({ level, xp, nextLevelXp, progress }) {
             <span className="font-mono">
               {nextLabel != null ? `${xpLabel} / ${nextLabel} XP` : `${xpLabel} XP`}
             </span>
-            {remaining != null && <span>{remaining.toLocaleString()} XP left</span>}
+            {remaining != null && <span>{t('profile.xpLeft', { xp: remaining.toLocaleString() })}</span>}
           </div>
           <div
             className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/5"
@@ -46,7 +49,7 @@ function LevelProgress({ level, xp, nextLevelXp, progress }) {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(pct)}
-            aria-label={`Level ${safeLevel} progress`}
+            aria-label={t('profile.levelLabel', { level: safeLevel })}
           >
             <div
               className="h-full rounded-full bg-[var(--color-emerald)] transition-[width] duration-500 ease-out"
@@ -55,7 +58,7 @@ function LevelProgress({ level, xp, nextLevelXp, progress }) {
           </div>
         </>
       ) : (
-        <p className="mt-2 text-xs text-[var(--color-muted)]">Progress data pending</p>
+        <p className="mt-2 text-xs text-[var(--color-muted)]">{t('profile.progressPending')}</p>
       )}
     </div>
   )

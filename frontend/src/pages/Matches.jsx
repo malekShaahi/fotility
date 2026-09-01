@@ -5,12 +5,13 @@ import MatchCard from '@/components/ui/MatchCard'
 import GlassCard from '@/components/ui/GlassCard'
 import DateNavigation from '@/components/matches/DateNavigation'
 import useDateMatches from '@/hooks/useDateMatches'
+import { useLanguage } from '@/context/LanguageContext'
 import { toLocalISODate } from '@/utils/dateGroups'
 import { getLeagueIcon } from '@/utils/leagueIcons'
 
 function MatchSkeletons() {
   return (
-    <div className="space-y-3" aria-label="Loading matches" aria-busy="true">
+    <div className="space-y-3" {...{"aria-label": "Loading matches"}} aria-busy="true">
       {Array.from({ length: 4 }).map((_, index) => (
         <div key={index} className="skeleton h-28 rounded-3xl" />
       ))}
@@ -45,6 +46,7 @@ function LeagueLogo({ name, src }) {
 }
 
 function LeagueSection({ league, collapsed, onToggle }) {
+  const { t } = useLanguage()
   const contentId = `league-matches-${String(league.key).replace(/[^a-zA-Z0-9_-]/g, '-')}`
 
   return (
@@ -62,7 +64,7 @@ function LeagueSection({ league, collapsed, onToggle }) {
             {league.name}
           </span>
           <span className="block text-[10px] text-[var(--color-muted)]">
-            {league.matches.length} {league.matches.length === 1 ? 'match' : 'matches'}
+            {league.matches.length} {league.matches.length === 1 ? t('common.matchSingular') : t('common.matchPlural')}
           </span>
         </span>
         <motion.span
@@ -101,6 +103,7 @@ function LeagueSection({ league, collapsed, onToggle }) {
 }
 
 export default function Matches() {
+  const { t } = useLanguage()
   const today = useMemo(() => toLocalISODate(new Date()), [])
   const { selectedDate, selectDate, matches, isLoading, error, retry } = useDateMatches(today)
   const [collapsedLeagues, setCollapsedLeagues] = useState(() => new Set())
@@ -110,7 +113,7 @@ export default function Matches() {
     const grouped = new Map()
 
     matches.forEach((match) => {
-      const name = match?.leagueName?.trim() || 'Other matches'
+      const name = match?.leagueName?.trim() || t('common.otherMatches')
       const key = match?.leagueId != null
         ? `league-${match.leagueId}`
         : `league-name-${name.toLocaleLowerCase()}`

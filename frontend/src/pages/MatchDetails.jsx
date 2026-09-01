@@ -290,6 +290,7 @@ export default function MatchDetails() {
       <Scoreboard detail={detail} />
       <MatchTabs active={tab} onChange={setTab} />
 
+
       <AnimatePresence mode="wait">
         <motion.div
           className="match-details-content"

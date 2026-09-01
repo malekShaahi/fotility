@@ -183,7 +183,7 @@ function PlayerModal({ player, onClose }) {
   const name = getLocalizedName(
     { name: data?.name || data?.playerName || player?.name, nameFa: data?.nameFa || player?.nameFa },
     language,
-  ) || 'Player'
+  ) || t('lineups.player')
   const teamName = data?.team || data?.teamName || player?.primaryTeamName || ''
   const position = data?.position?.label || player?.pos || ''
   const image = playerImageFrom(data)
@@ -242,7 +242,7 @@ function PlayerModal({ player, onClose }) {
               <button
                 onClick={goToPlayer}
                 className="shrink-0 transition-transform duration-200 hover:scale-[1.04] active:scale-[0.97]"
-                aria-label="View full player profile"
+                {...{["aria-label"]: t("lineups.viewPlayer")}}
               >
                 <span
                   className="inline-grid place-items-center overflow-hidden rounded-2xl"
@@ -334,7 +334,7 @@ function PlayerModal({ player, onClose }) {
                 {/* CTA hint */}
                 <div className="mt-3 rounded-xl px-3 py-3 text-center">
                   <p className="text-[11px] leading-relaxed text-[var(--color-muted-dim)]">
-                    Tap "View Player" for detailed statistics, career history, and market value.
+                    {t('lineups.tapViewPlayer')}
                   </p>
                 </div>
               </>

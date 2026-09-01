@@ -20,6 +20,12 @@ function getStoredLanguage() {
  * Mirrors the ThemeProvider pattern: a single persisted preference, applied
  * to <html> as a side effect, exposed via a hook. RTL/LTR follows the
  * language directly — no separate "direction" setting to keep in sync.
+ *
+ * PWA fix: listens to the `storage` event so language changes made in one
+ * tab (or after a PWA navigation that re-serves the shell from cache) are
+ * immediately reflected without a full reload. Also re-reads on
+ * `visibilitychange` so returning to the PWA window after switching language
+ * in another context never leaves the UI stuck on the old language.
  */
 export function LanguageProvider({ children }) {
   const [language, setLanguageState] = useState(getStoredLanguage)
@@ -40,6 +46,28 @@ export function LanguageProvider({ children }) {
       // Private browsing or disabled storage should not prevent switching.
     }
   }, [language, dir])
+
+  // PWA / cross-tab sync: re-read language from storage whenever another
+  // context writes it (storage event) or the PWA regains focus after a
+  // navigation that served a fresh shell from cache (visibilitychange).
+  useEffect(() => {
+    const sync = () => {
+      const stored = getStoredLanguage()
+      setLanguageState((current) => (stored !== current ? stored : current))
+    }
+    const onStorage = (e) => {
+      if (e.key === STORAGE_KEY || e.key === null) sync()
+    }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') sync()
+    }
+    window.addEventListener('storage', onStorage)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.removeEventListener('storage', onStorage)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [])
 
   const setLanguage = useCallback((next) => {
     if (!SUPPORTED.has(next)) return

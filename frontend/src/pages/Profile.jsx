@@ -23,17 +23,13 @@ const userUsername = (user) => user?.username || user?.name || ''
 const isAdmin = (user) => ['admin', 'administrator'].includes(String(user?.role || '').toLowerCase())
 const accountStatus = (user) => ['active', 'banned', 'deleted'].includes(user?.status) ? user.status : 'active'
 const sessionsFrom = (response) => response?.userSessions || response?.sessions || response?.data?.userSessions || response?.data?.sessions || (Array.isArray(response?.data) ? response.data : Array.isArray(response) ? response : [])
-const sessionDetails = (session) => ({
-  browserName: session?.browser?.name || 'Unknown browser',
-  browserVersion: session?.browser?.version || 'Unknown version',
-  osName: session?.os?.name || 'Unknown OS',
-  deviceModel: session?.device?.model || 'Unknown device',
-})
+// sessionDetails inlined at call-site with t() for i18n
 
-function InlineForm({ title, description, children, onSubmit, button = 'Save changes', icon: Icon = Pencil }) {
+function InlineForm({ title, description, children, onSubmit, button, icon: Icon = Pencil }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const { t } = useLanguage()
   const submit = async (event) => {
     event.preventDefault(); setBusy(true); setError(''); setSuccess('')
     try { setSuccess((await onSubmit(new FormData(event.currentTarget))) || 'Saved.') } catch (error) { setError(error.message) } finally { setBusy(false) }
@@ -48,7 +44,7 @@ function InlineForm({ title, description, children, onSubmit, button = 'Save cha
       <form onSubmit={submit}>
         {children}
         <Notice error={error} success={success} />
-        <Submit disabled={busy}>{busy ? 'Saving…' : button}</Submit>
+        <Submit disabled={busy}>{busy ? t('common.saving') : (button || t('profile.saveChanges'))}</Submit>
       </form>
     </GlassCard>
   )
@@ -77,10 +73,11 @@ function SettingsItem({ icon: Icon, label, description, onClick, right, danger }
 
 function ThemeSelector() {
   const { mode, setMode } = useTheme()
+  const { t } = useLanguage()
   const options = [
-    { key: 'light', label: 'Light', icon: Sun },
-    { key: 'dark', label: 'Dark', icon: Moon },
-    { key: 'system', label: 'System', icon: Monitor },
+    { key: 'light', label: t('profile.themeLight'), icon: Sun },
+    { key: 'dark', label: t('profile.themeDark'), icon: Moon },
+    { key: 'system', label: t('profile.themeSystem'), icon: Monitor },
   ]
   return (
     <div className="grid grid-cols-3 gap-2">
@@ -183,9 +180,9 @@ export default function Profile() {
       {/* ===== HEADER ===== */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-medium uppercase tracking-[.18em] text-[var(--color-emerald)]">Account centre</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">Your profile</h1>
-          <p className="mt-1 text-sm text-[var(--color-muted)]">Manage your account, settings and signed-in devices.</p>
+          <p className="text-xs font-medium uppercase tracking-[.18em] text-[var(--color-emerald)]">{t('profile.accountCentre')}</p>
+          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">{t('profile.yourProfile')}</h1>
+          <p className="mt-1 text-sm text-[var(--color-muted)]">{t('profile.manageAccount')}</p>
         </div>
       </div>
 
@@ -215,7 +212,7 @@ export default function Profile() {
               to="/admin"
               className="absolute right-4 top-4 hidden items-center gap-1.5 rounded-full border border-white/25 bg-black/25 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-black/40 md:inline-flex"
             >
-              <Shield className="h-3.5 w-3.5" /> Admin panel
+              <Shield className="h-3.5 w-3.5" /> {t('profile.adminPanel')}
             </Link>
           )}
         </div>
@@ -233,20 +230,20 @@ export default function Profile() {
                 <h2 className="truncate font-display text-xl font-semibold sm:text-2xl">{userName(user)}</h2>
                 {isVerified && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-primary-a14)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-emerald)]">
-                    <Check className="h-3 w-3" /> Verified
+                    <Check className="h-3 w-3" /> {t('profile.verified')}
                   </span>
                 )}
               </div>
-              <p className="truncate text-sm text-[var(--color-muted)]">{user?.email || 'No email address available'}</p>
+              <p className="truncate text-sm text-[var(--color-muted)]">{user?.email || t('profile.noEmail')}</p>
               {user?.bio && (
                 <p className="mx-auto mt-1.5 max-w-xl text-sm leading-relaxed text-[var(--color-muted)] md:mx-0">
                   {user.bio}
                 </p>
               )}
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold capitalize md:justify-start">
-                <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">{user?.role || 'Member'}</span>
+                <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">{user?.role || t('profile.roleMember')}</span>
                 <span className={`rounded-full border px-3 py-1 ${status === 'active' ? 'border-[var(--color-primary-a25)] bg-[var(--color-primary-a10)] text-[var(--color-emerald)]' : status === 'banned' ? 'border-amber-500/25 bg-amber-500/10 text-amber-300' : 'border-red-500/25 bg-red-500/10 text-red-300'}`}>
-                  Status: {status}
+                  {t('profile.statusLabel', { status })}
                 </span>
               </div>
             </div>
@@ -258,7 +255,7 @@ export default function Profile() {
                   to="/admin"
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--color-primary-a32)] bg-[var(--color-primary-a10)] px-4 py-2.5 text-sm font-semibold text-[var(--color-emerald)] transition hover:bg-[var(--color-primary-a17)] md:hidden"
                 >
-                  <Shield className="h-4 w-4" /> Admin panel
+                  <Shield className="h-4 w-4" /> {t('profile.adminPanel')}
                 </Link>
               )}
               <button
@@ -266,16 +263,16 @@ export default function Profile() {
                 onClick={() => setLogoutOpen(true)}
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-red-300 transition hover:bg-red-500/10"
               >
-                <LogOut className="h-4 w-4" /> Log out
+                <LogOut className="h-4 w-4" /> {t('profile.logOut')}
               </button>
             </div>
           </div>
 
           {/* Stats row */}
           <div className="mt-5 grid grid-cols-3 gap-2.5 border-t border-white/5 pt-5 sm:gap-3 md:mt-6">
-            <StatBlock label="Players" value={playersCount} />
-            <StatBlock label="Teams" value={teamsCount} />
-            <StatBlock label="Member since" value={memberSince} />
+            <StatBlock label={t('profile.statPlayers')} value={playersCount} />
+            <StatBlock label={t('profile.statTeams')} value={teamsCount} />
+            <StatBlock label={t('profile.statMemberSince')} value={memberSince} />
           </div>
         </div>
       </GlassCard>
@@ -407,15 +404,15 @@ export default function Profile() {
       <GlassCard className="p-5 sm:p-6" tilt={false}>
         <div className="mb-4 flex items-center gap-2">
           <Settings className="text-[var(--color-emerald)]" />
-          <h2 className="font-display text-lg font-semibold">Settings</h2>
+          <h2 className="font-display text-lg font-semibold">{t('profile.settings')}</h2>
         </div>
-        <p className="mb-4 text-sm text-[var(--color-muted)]">Customize your account, appearance and security preferences.</p>
+        <p className="mb-4 text-sm text-[var(--color-muted)]">{t('profile.settingsDesc')}</p>
 
         <div className="space-y-2">
           <SettingsItem
             icon={User}
-            label="Edit Username"
-            description={userUsername(user) ? `Current: ${userUsername(user)}` : 'Set a unique username'}
+            label={t('profile.editUsername')}
+            description={userUsername(user) ? t('profile.editUsernameCurrentLabel', { username: userUsername(user) }) : t('profile.editUsernameEmpty')}
             onClick={() => setActiveSection(activeSection === 'username' ? null : 'username')}
             right={activeSection === 'username' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)] rtl:-scale-x-100" />}
           />
@@ -429,19 +426,19 @@ export default function Profile() {
                 className="overflow-hidden"
               >
                 <InlineForm
-                  title="Change username"
-                  description="Your username is how other fans find you."
+                  title={t('profile.changeUsername')}
+                  description={t('profile.changeUsernameDesc')}
                   icon={User}
-                  button="Update username"
+                  button={t('profile.updateUsername')}
                   onSubmit={async (form) => {
                     const next = form.get('username')?.trim()
-                    if (!next) throw Error('Username cannot be empty.')
+                    if (!next) throw Error(t('profile.usernameEmpty'))
                     const data = await api.updateMe({ username: next, name: next })
                     setUser(data?.user || data?.data?.user || data?.data || { ...user, username: next, name: next })
-                    return 'Username updated.'
+                    return t('profile.usernameUpdated')
                   }}
                 >
-                  <Field label="New username" name="username" defaultValue={userUsername(user)} />
+                  <Field label={t('profile.newUsername')} name="username" defaultValue={userUsername(user)} />
                 </InlineForm>
               </motion.div>
             )}
@@ -449,8 +446,8 @@ export default function Profile() {
 
           <SettingsItem
             icon={Mail}
-            label="Change Email"
-            description={user?.email ? `Current: ${user.email}` : 'Set your email address'}
+            label={t('profile.changeEmail')}
+            description={user?.email ? t('profile.changeEmailCurrentLabel', { email: user.email }) : t('profile.changeEmailEmpty')}
             onClick={() => setActiveSection(activeSection === 'email' ? null : 'email')}
             right={activeSection === 'email' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)] rtl:-scale-x-100" />}
           />
@@ -464,19 +461,19 @@ export default function Profile() {
                 className="overflow-hidden"
               >
                 <InlineForm
-                  title="Change email"
-                  description="We'll send a verification link to your new address."
+                  title={t('profile.changeEmailTitle')}
+                  description={t('profile.changeEmailDesc')}
                   icon={Mail}
-                  button="Update email"
+                  button={t('profile.updateEmail')}
                   onSubmit={async (form) => {
                     const next = form.get('email')?.trim()
-                    if (!next) throw Error('Email cannot be empty.')
+                    if (!next) throw Error(t('profile.emailEmpty'))
                     const data = await api.updateMe({ email: next })
                     setUser(data?.user || data?.data?.user || data?.data || { ...user, email: next })
-                    return 'Email updated.'
+                    return t('profile.emailUpdated')
                   }}
                 >
-                  <Field label="New email" name="email" type="email" defaultValue={user?.email || ''} />
+                  <Field label={t('profile.newEmail')} name="email" type="email" defaultValue={user?.email || ''} />
                 </InlineForm>
               </motion.div>
             )}
@@ -484,8 +481,8 @@ export default function Profile() {
 
           <SettingsItem
             icon={Lock}
-            label="Change Password"
-            description="Use a strong password you don't reuse elsewhere"
+            label={t('profile.changePassword')}
+            description={t('profile.changePasswordDesc')}
             onClick={() => setActiveSection(activeSection === 'password' ? null : 'password')}
             right={activeSection === 'password' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)] rtl:-scale-x-100" />}
           />
@@ -499,23 +496,23 @@ export default function Profile() {
                 className="overflow-hidden"
               >
                 <InlineForm
-                  title="Change password"
-                  description="Choose a strong, unique password."
+                  title={t('profile.changePasswordTitle')}
+                  description={t('profile.changePasswordSubDesc')}
                   icon={KeyRound}
-                  button="Update password"
+                  button={t('profile.updatePassword')}
                   onSubmit={async (form) => {
-                    if (form.get('newPassword') !== form.get('passwordConfrim')) throw Error('Passwords do not match.')
+                    if (form.get('newPassword') !== form.get('passwordConfrim')) throw Error(t('profile.passwordMismatch'))
                     await api.changePassword({
                       oldPassword: form.get('oldPassword'),
                       newPassword: form.get('newPassword'),
                       passwordConfrim: form.get('passwordConfrim'),
                     })
-                    return 'Password changed.'
+                    return t('profile.passwordChanged')
                   }}
                 >
-                  <Field label="Current password" name="oldPassword" type="password" required />
-                  <Field label="New password" name="newPassword" type="password" required />
-                  <Field label="Confirm new password" name="passwordConfrim" type="password" required />
+                  <Field label={t('profile.currentPassword')} name="oldPassword" type="password" required />
+                  <Field label={t('profile.newPassword')} name="newPassword" type="password" required />
+                  <Field label={t('profile.confirmNewPassword')} name="passwordConfrim" type="password" required />
                 </InlineForm>
               </motion.div>
             )}
@@ -523,8 +520,8 @@ export default function Profile() {
 
           <SettingsItem
             icon={SlidersHorizontal}
-            label="Theme Selection"
-            description="Light, Dark or follow your system"
+            label={t('profile.themeSelection')}
+            description={t('profile.themeSelectionDesc')}
             onClick={() => setActiveSection(activeSection === 'theme' ? null : 'theme')}
             right={activeSection === 'theme' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)] rtl:-scale-x-100" />}
           />
@@ -540,9 +537,9 @@ export default function Profile() {
                 <div className="rounded-2xl border border-white/5 bg-white/[.02] p-4">
                   <div className="mb-3 flex items-center gap-2">
                     <SlidersHorizontal className="text-[var(--color-emerald)]" />
-                    <h3 className="font-display text-sm font-semibold">Appearance</h3>
+                    <h3 className="font-display text-sm font-semibold">{t('profile.appearance')}</h3>
                   </div>
-                  <p className="mb-3 text-xs text-[var(--color-muted)]">Choose how Fotility looks to you. System will match your OS setting.</p>
+                  <p className="mb-3 text-xs text-[var(--color-muted)]">{t('profile.appearanceDesc')}</p>
                   <ThemeSelector />
                   <div className="mt-4 border-t border-white/5 pt-4">
                     <CustomThemeSelector />
@@ -554,8 +551,8 @@ export default function Profile() {
 
           <SettingsItem
             icon={Info}
-            label="Account Information"
-            description="User ID, role, status and verification"
+            label={t('profile.accountInformation')}
+            description={t('profile.accountInformationDesc')}
             onClick={() => setActiveSection(activeSection === 'info' ? null : 'info')}
             right={activeSection === 'info' ? <Check className="h-4 w-4 text-[var(--color-emerald)]" /> : <ChevronRight className="h-4 w-4 text-[var(--color-muted-dim)] rtl:-scale-x-100" />}
           />
@@ -571,15 +568,15 @@ export default function Profile() {
                 <div className="rounded-2xl border border-white/5 bg-white/[.02] p-4">
                   <div className="mb-2 flex items-center gap-2">
                     <Info className="text-[var(--color-emerald)]" />
-                    <h3 className="font-display text-sm font-semibold">Account details</h3>
+                    <h3 className="font-display text-sm font-semibold">{t('profile.accountDetails')}</h3>
                   </div>
-                  <InfoRow label="User ID" value={user?._id || user?.id || '—'} />
-                  <InfoRow label="Username" value={userUsername(user)} />
-                  <InfoRow label="Email" value={user?.email} />
-                  <InfoRow label="Role" value={user?.role || 'Member'} />
-                  <InfoRow label="Status" value={status} />
-                  <InfoRow label="Email verified" value={user?.isVerified || user?.emailVerified ? 'Yes' : 'No'} />
-                  <InfoRow label="Member since" value={user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : '—'} />
+                  <InfoRow label={t('profile.userId')} value={user?._id || user?.id || '—'} />
+                  <InfoRow label={t('profile.username')} value={userUsername(user)} />
+                  <InfoRow label={t('profile.email')} value={user?.email} />
+                  <InfoRow label={t('profile.role')} value={user?.role || t('profile.roleMember')} />
+                  <InfoRow label={t('profile.status')} value={status} />
+                  <InfoRow label={t('profile.emailVerified')} value={user?.isVerified || user?.emailVerified ? t('common.yes') : t('common.no')} />
+                  <InfoRow label={t('profile.memberSinceLabel')} value={user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : '—'} />
                 </div>
               </motion.div>
             )}
@@ -595,8 +592,8 @@ export default function Profile() {
               <Monitor />
             </span>
             <div>
-              <h2 className="font-display text-lg font-semibold">Active sessions</h2>
-              <p className="text-xs text-[var(--color-muted)]">Review devices that can access your account.</p>
+              <h2 className="font-display text-lg font-semibold">{t('profile.activeSessions')}</h2>
+              <p className="text-xs text-[var(--color-muted)]">{t('profile.activeSessionsDesc')}</p>
             </div>
           </div>
           <button onClick={loadSessions} disabled={sessionsLoading} className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-2 text-sm text-[var(--color-emerald)] transition hover:bg-white/10 disabled:opacity-60 disabled:cursor-not-allowed">
@@ -612,7 +609,12 @@ export default function Profile() {
           ) : sessions.length ? (
             sessions.map((session, index) => {
               const id = session?._id || session?.id || session?.sessionId
-              const details = sessionDetails(session)
+              const details = {
+                browserName: session?.browser?.name || t('profile.unknownBrowser'),
+                browserVersion: session?.browser?.version || '',
+                osName: session?.os?.name || t('profile.unknownOS'),
+                deviceModel: session?.device?.model || t('profile.unknownDevice'),
+              }
               return (
                 <div key={id || index} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[.035] p-3.5">
                   <div className="flex min-w-0 items-center gap-3">
@@ -620,12 +622,12 @@ export default function Profile() {
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{details.deviceModel}</p>
                       <p className="truncate text-xs text-[var(--color-muted)]">{details.browserName} {details.browserVersion} · {details.osName}</p>
-                      <p className="truncate text-xs text-[var(--color-muted)]">{session?.ip || session?.createdAt || 'Active session'}</p>
+                      <p className="truncate text-xs text-[var(--color-muted)]">{session?.ip || session?.createdAt || t('profile.activeSession')}</p>
                     </div>
                   </div>
                   {id && (
                     <button onClick={() => removeSession(id)} className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-red-300 transition hover:bg-red-500/10">
-                      Remove
+                      {t('profile.removeSession')}
                     </button>
                   )}
                 </div>
@@ -633,7 +635,7 @@ export default function Profile() {
             })
           ) : (
             <p className="rounded-xl border border-dashed border-white/10 py-6 text-center text-sm text-[var(--color-muted)]">
-              No sessions returned.
+              {t('profile.noSessions')}
             </p>
           )}
         </div>
@@ -642,21 +644,21 @@ export default function Profile() {
       {/* ===== ACCOUNT ACTIONS ===== */}
       <GlassCard className="border border-red-500/15 p-5 sm:p-6" tilt={false}>
         <div className="mb-4">
-          <h2 className="font-display text-lg font-semibold">Account actions</h2>
-          <p className="mt-1 text-sm text-[var(--color-muted)]">Sign out here, or permanently remove your account.</p>
+          <h2 className="font-display text-lg font-semibold">{t('profile.accountActions')}</h2>
+          <p className="mt-1 text-sm text-[var(--color-muted)]">{t('profile.accountActionsDesc')}</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
           <button onClick={() => setLogoutOpen(true)} className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold transition-colors hover:bg-white/10 sm:w-auto">
-            <LogOut className="h-4 w-4" /> Log out
+            <LogOut className="h-4 w-4" /> {t('profile.logOut')}
           </button>
           <button onClick={() => { setDeleteError(''); setDeleteOpen(true) }} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-red-500/12 px-4 py-3 text-sm font-medium text-red-300 transition-colors hover:bg-red-500/20 sm:w-auto">
-            <Trash2 className="h-4 w-4" /> Delete account
+            <Trash2 className="h-4 w-4" /> {t('profile.deleteAccount')}
           </button>
         </div>
       </GlassCard>
 
-      <ConfirmModal open={logoutOpen} title="Log out?" description="You will need to sign in again to access your profile." confirmLabel="Log out" busy={logoutBusy} onCancel={() => setLogoutOpen(false)} onConfirm={confirmLogout} />
-      <ConfirmModal open={deleteOpen} title="Delete your account?" description="This permanently removes your account and cannot be undone." confirmLabel="Delete account" danger busy={deleteBusy} error={deleteError} onCancel={() => setDeleteOpen(false)} onConfirm={deleteAccount} />
+      <ConfirmModal open={logoutOpen} title={t('profile.logOutConfirmTitle')} description={t('profile.logOutConfirmDesc')} confirmLabel={t('profile.logOut')} busy={logoutBusy} onCancel={() => setLogoutOpen(false)} onConfirm={confirmLogout} />
+      <ConfirmModal open={deleteOpen} title={t('profile.deleteConfirmTitle')} description={t('profile.deleteConfirmDesc')} confirmLabel={t('profile.deleteAccount')} danger busy={deleteBusy} error={deleteError} onCancel={() => setDeleteOpen(false)} onConfirm={deleteAccount} />
     </div>
   )
 }

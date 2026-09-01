@@ -506,7 +506,7 @@ export default function PlayerDetails() {
   const awayAlt = ensureHex(teamColors.colorAwayAlternate || alternate)
   const onPrimary = readableTextOn(primary)
 
-  const name = getLocalizedName({ name: first(player, 'name', 'playerName', 'fullName'), nameFa: player?.nameFa }, language) || 'Unknown player'
+  const name = getLocalizedName({ name: first(player, 'name', 'playerName', 'fullName'), nameFa: player?.nameFa }, language) || t('common.unknownPlayer', t('player.unknownPlayer', 'Unknown player'))
   const image = playerImageFrom(player)
   // Follow state: optimistic override takes priority, otherwise check AuthContext
   const following = optimisticFollowing !== null ? optimisticFollowing : isPlayerFollowed(id)

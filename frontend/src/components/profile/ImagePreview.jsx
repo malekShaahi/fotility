@@ -1,8 +1,10 @@
 import { motion } from 'framer-motion'
+import { useLanguage } from '@/context/LanguageContext'
 import { User, Check } from 'lucide-react'
 import { formatFileSize } from '@/services/user.service'
 
 function PreviewTile({ label, src, name, highlight = false }) {
+  const { t } = useLanguage()
   return (
     <figure className="flex flex-col items-center gap-2 text-center">
       <div
@@ -42,7 +44,7 @@ export default function ImagePreview({ currentSrc, newSrc, fileName, fileSize })
       className="flex flex-col items-center gap-4"
     >
       <div className="flex w-full items-center justify-center gap-6 sm:gap-10">
-        <PreviewTile label="Current" src={currentSrc} name="Current profile picture" />
+        <PreviewTile label={t('avatar.current')} src={currentSrc} name={t('avatar.currentPicture')} />
         <motion.div
           aria-hidden
           initial={{ opacity: 0, scale: 0.5 }}
@@ -52,7 +54,7 @@ export default function ImagePreview({ currentSrc, newSrc, fileName, fileSize })
         >
           <Check className="h-4 w-4 rotate-90" />
         </motion.div>
-        <PreviewTile label="New photo" src={newSrc} name="New profile picture" highlight />
+        <PreviewTile label={t('avatar.newPhoto')} src={newSrc} name={t('avatar.newPicture')} highlight />
       </div>
       <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs text-[var(--color-muted)]">
         <span className="max-w-[180px] truncate font-medium text-[var(--color-white)]">{fileName}</span>

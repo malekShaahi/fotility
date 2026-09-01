@@ -55,7 +55,7 @@ export default function Scoreboard({ detail }) {
         </div>
 
         {/* Teams + Score */}
-        <div className="match-scoreboard-grid flex items-start justify-center gap-6 lg:gap-10 mx-auto max-w-lg">
+        <div className="match-scoreboard-grid flex items-start justify-center gap-6 lg:gap-10 mx-auto max-w-lg" dir="ltr">
           <TeamCol
             team={header?.home ?? {}}
             scorers={header?.home?.goalScorers}
@@ -215,7 +215,7 @@ function TeamCol({ team, scorers, side, highlight, newScorer, glowColor, redCard
                 transition={{ duration: 0.4, ease: 'easeOut' }}
               >
                 <span className={g?.type === 'own-goal' ? 'text-[var(--color-red)]' : ''}>
-                  {g?.player || 'Unknown'}
+                  {g?.player || t('common.unknown', 'Unknown')}
                 </span>
                 {g?.type === 'own-goal' && (
                   <span className="text-[var(--color-red)] ms-0.5">(OG)</span>

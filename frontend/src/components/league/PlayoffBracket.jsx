@@ -94,6 +94,7 @@ function RoundColumn({ title, matches, side }) {
  * Renders the playoff bracket for a tournament.
  */
 export default function PlayoffBracket({ playoffs = [] }) {
+  const { t } = useLanguage()
   if (!Array.isArray(playoffs) || !playoffs.length) {
     return (
       <div
@@ -193,7 +194,7 @@ export default function PlayoffBracket({ playoffs = [] }) {
               boxShadow: '0 0 0 4px var(--color-primary-a4)',
             }}
           >
-            <BracketMatch match={finalMatch} label="Final" />
+            <BracketMatch match={finalMatch} label={t('round.finalLabel')} />
           </div>
 
           {bronzeMatch && (
@@ -201,7 +202,7 @@ export default function PlayoffBracket({ playoffs = [] }) {
               <div className="text-[10px] uppercase tracking-wider text-[var(--color-muted-dim)] font-mono text-center mt-1">
                 Bronze
               </div>
-              <BracketMatch match={bronzeMatch} label="Bronze" />
+              <BracketMatch match={bronzeMatch} label={t('round.thirdPlace')} />
             </>
           )}
         </div>

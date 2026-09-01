@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Calendar, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { toLocalISODate } from '@/utils/dateGroups'
+import { useLanguage } from '@/context/LanguageContext'
 
 function shiftDate(iso, offset) {
   const date = new Date(`${iso}T00:00:00`)
@@ -12,13 +13,14 @@ function shiftDate(iso, offset) {
 function dateLabel(iso) {
   const date = new Date(`${iso}T00:00:00`)
   const today = toLocalISODate(new Date())
-  const formatted = date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
-  if (iso === today) return `Today \u00b7 ${formatted}`
+  const locale = typeof document !== 'undefined' && document.documentElement.lang === 'fa' ? 'fa-IR' : 'en-US'
+  const formatted = date.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })
+  const todayLabel = locale === 'fa-IR' ? 'امروز' : 'Today'
+  if (iso === today) return `${todayLabel} \u00b7 ${formatted}`
   return formatted
 }
 
-const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December']
-const WEEKDAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+// Months and weekdays now generated via Intl for full locale support
 
 function CustomCalendar({ selectedDate, onDateChange, onClose }) {
   const [viewDate, setViewDate] = useState(() => new Date(`${selectedDate}T00:00:00`))
@@ -66,14 +68,16 @@ function CustomCalendar({ selectedDate, onDateChange, onClose }) {
         <button onClick={prevMonth} className="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-white/10">
           <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" />
         </button>
-        <span className="text-sm font-semibold">{MONTHS[month]} {year}</span>
+        <span className="text-sm font-semibold">{new Date(year, month, 1).toLocaleDateString(typeof document !== 'undefined' && document.documentElement.lang === 'fa' ? 'fa-IR' : 'en-US', { month: 'long', year: 'numeric' })}</span>
         <button onClick={nextMonth} className="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-white/10">
           <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
         </button>
       </div>
 
       <div className="mb-1 grid grid-cols-7 gap-0.5">
-        {WEEKDAYS.map((wd) => (
+        {(typeof document !== 'undefined' && document.documentElement.lang === 'fa'
+        ? ['ی','د','س','چ','پ','ج','ش']
+        : ['Su','Mo','Tu','We','Th','Fr','Sa']).map((wd) => (
           <div key={wd} className="py-1 text-center text-[10px] font-semibold uppercase tracking-wider text-[var(--color-muted-dim)]">
             {wd}
           </div>
@@ -104,7 +108,7 @@ function CustomCalendar({ selectedDate, onDateChange, onClose }) {
         onClick={goToday}
         className="mt-3 w-full rounded-xl bg-[var(--color-primary-a10)] py-2 text-xs font-semibold text-[var(--color-emerald)] transition hover:bg-[var(--color-primary-a18)]"
       >
-        Go to today
+        {typeof document !== 'undefined' && document.documentElement.lang === 'fa' ? 'برو به امروز' : 'Go to today'}
       </button>
     </div>
   )
@@ -133,7 +137,7 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
           type="button"
           className={controlClass}
           onClick={() => onDateChange(shiftDate(selectedDate, -1))}
-          aria-label="Previous day"
+          aria-label={typeof document !== 'undefined' && document.documentElement.lang === 'fa' ? 'روز قبل' : 'Previous day'}
         >
           <ChevronLeft aria-hidden="true" className="text-xl rtl:-scale-x-100" />
         </button>
@@ -151,7 +155,7 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
           }}
           aria-live="polite"
         >
-          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] opacity-75">Selected date</div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] opacity-75">{typeof document !== 'undefined' && document.documentElement.lang === 'fa' ? 'تاریخ انتخاب‌شده' : 'Selected date'}</div>
           <div className="truncate font-display text-sm font-semibold">{dateLabel(selectedDate)}</div>
         </motion.div>
 
@@ -160,7 +164,7 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
             type="button"
             className={controlClass}
             onClick={() => setCalendarOpen((o) => !o)}
-            aria-label="Choose a date"
+            aria-label={typeof document !== 'undefined' && document.documentElement.lang === 'fa' ? 'انتخاب تاریخ' : 'Choose a date'}
           >
             <Calendar aria-hidden="true" className="text-lg" />
           </button>
@@ -186,7 +190,7 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
           type="button"
           className={controlClass}
           onClick={() => onDateChange(shiftDate(selectedDate, 1))}
-          aria-label="Next day"
+          aria-label={typeof document !== 'undefined' && document.documentElement.lang === 'fa' ? 'روز بعد' : 'Next day'}
         >
           <ChevronRight aria-hidden="true" className="text-xl rtl:-scale-x-100" />
         </button>

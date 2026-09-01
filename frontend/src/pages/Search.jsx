@@ -44,7 +44,7 @@ const FILTERS = [
 function PlayerRow({ p, onOpen }) {
   const { language } = useLanguage()
   const id = idOf(p)
-  const name = getLocalizedName({ name: p?.name || p?.playerName, nameFa: p?.nameFa }, language) || 'Unknown player'
+  const name = getLocalizedName({ name: p?.name || p?.playerName, nameFa: p?.nameFa }, language) || t('common.unknownPlayer')
   const sub = p?.teamName || p?.team?.name || p?.position || p?.positionName || ''
   const img = imageOf(p)
   return (
@@ -86,8 +86,8 @@ function MatchRow({ m, onOpen }) {
   const id = m?.matchId ?? m?.id
   const home = m?.homeTeam || m?.home || {}
   const away = m?.awayTeam || m?.away || {}
-  const homeName = getLocalizedName(home, language) || 'Home'
-  const awayName = getLocalizedName(away, language) || 'Away'
+  const homeName = getLocalizedName(home, language) || t('common.home', 'Home')
+  const awayName = getLocalizedName(away, language) || t('common.away', 'Away')
   const leagueName = m?.leagueName || m?.league?.name || ''
   const score = m?.scoreStr || (m?.homeScore != null && m?.awayScore != null ? `${m.homeScore}-${m.awayScore}` : '')
   const kickoff = m?.utcTime || m?.kickoff || m?.time?.utcTime
@@ -120,7 +120,7 @@ function MatchRow({ m, onOpen }) {
 
 function LeagueRow({ l, onOpen }) {
   const id = l?.id ?? l?.leagueId
-  const name = l?.name || l?.leagueName || 'Unknown'
+  const name = l?.name || l?.leagueName || t('common.unknown')
   const meta = [l?.ccode, l?.shortName].filter(Boolean).join(' · ')
   const logo = id ? `https://images.fotmob.com/image_resources/logo/teamlogo/${id}_small.png` : ''
   return (
@@ -154,7 +154,7 @@ function LeagueRow({ l, onOpen }) {
 function TeamRow({ t: team, onOpen }) {
   const { language } = useLanguage()
   const id = team?.id ?? team?.teamId
-  const name = getLocalizedName({ name: team?.name || team?.teamName, nameFa: team?.nameFa }, language) || 'Unknown Team'
+  const name = getLocalizedName({ name: team?.name || team?.teamName, nameFa: team?.nameFa }, language) || t('common.unknownTeam')
   const logo = teamLogoOf(team)
   const sub = [team?.country, team?.primaryLeagueName].filter(Boolean).join(' · ')
   return (
@@ -384,7 +384,7 @@ export default function Search() {
             >
               {active.players && counts.players > 0 && (
                 <section>
-                  <SectionHeader icon={User} title="Players" count={counts.players} />
+                  <SectionHeader icon={User} title={t('common.playersSection')} count={counts.players} />
                   <div className="space-y-2">
                     {results.players.map((p, i) => <PlayerRow key={idOf(p) || i} p={p} onOpen={openPlayer} />)}
                   </div>
@@ -393,7 +393,7 @@ export default function Search() {
 
               {active.teams && counts.teams > 0 && (
                 <section>
-                  <SectionHeader icon={Home} title="Teams" count={counts.teams} />
+                  <SectionHeader icon={Home} title={t('common.teamsSection')} count={counts.teams} />
                   <div className="space-y-2">
                     {results.teams.map((t, i) => <TeamRow key={(t?.id || t?.teamId) || i} t={t} onOpen={openTeam} />)}
                   </div>
@@ -402,7 +402,7 @@ export default function Search() {
 
               {active.matches && counts.matches > 0 && (
                 <section>
-                  <SectionHeader icon={Calendar} title="Matches" count={counts.matches} />
+                  <SectionHeader icon={Calendar} title={t('common.matchesSection')} count={counts.matches} />
                   <div className="space-y-2">
                     {results.matches.map((m, i) => <MatchRow key={m?.matchId || m?.id || i} m={m} onOpen={openMatch} />)}
                   </div>
@@ -411,7 +411,7 @@ export default function Search() {
 
               {active.leagues && counts.leagues > 0 && (
                 <section>
-                  <SectionHeader icon={Grid3x3} title="Leagues" count={counts.leagues} />
+                  <SectionHeader icon={Grid3x3} title={t('common.leaguesSection')} count={counts.leagues} />
                   <div className="space-y-2">
                     {results.leagues.map((l, i) => <LeagueRow key={(l?.id || l?.leagueId) || i} l={l} onOpen={openLeague} />)}
                   </div>

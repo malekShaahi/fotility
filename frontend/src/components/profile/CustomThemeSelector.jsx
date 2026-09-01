@@ -4,6 +4,7 @@ import { Palette, RefreshCw, Check, X, Crown, RotateCcw } from 'lucide-react'
 import { api } from '@/services/api'
 import { useAuth } from '@/context/AuthContext'
 import { useCustomTheme } from '@/context/CustomThemeContext'
+import { useLanguage } from '@/context/LanguageContext'
 
 const themesFrom = (response) => response?.themes || response?.data?.themes || (Array.isArray(response?.data) ? response.data : [])
 const isPremium = (user) => ['admin', 'administrator', 'premium'].includes(String(user?.role || '').toLowerCase())
@@ -49,7 +50,8 @@ function ThemeCircleCard({ theme, isActive, busy, canActivate, onActivate, onSho
   const c3 = gradient.color3 || ''
   const deg = gradient.deg || '135'
   const colors = c3 ? `${c1}, ${c2}, ${c3}` : `${c1}, ${c2}`
-  const name = theme?.themeName || 'Unknown'
+  const { t } = useLanguage()
+  const name = theme?.themeName || t('theme.unknown')
 
   const handleActivate = () => {
     if (!canActivate) {
@@ -97,7 +99,7 @@ function ThemeCircleCard({ theme, isActive, busy, canActivate, onActivate, onSho
               : 'bg-amber-500/8 text-amber-300/70 hover:bg-amber-500/15 hover:text-amber-300'
         } disabled:opacity-60 disabled:cursor-not-allowed`}
       >
-        {isActive ? 'Active' : canActivate ? 'Activate' : 'Upgrade'}
+        {isActive ? t('theme.active') : canActivate ? t('theme.activate') : t('theme.upgrade')}
       </button>
     </div>
   )
@@ -174,7 +176,7 @@ export default function CustomThemeSelector() {
                 onClick={handleRemoveTheme}
                 disabled={removing}
                 className="inline-flex items-center gap-1 rounded-lg bg-red-500/8 px-2.5 py-1.5 text-xs text-red-300 transition hover:bg-red-500/15 disabled:opacity-60"
-                title="Remove active theme and return to default"
+                {...{title: t('theme.removeActive')}}
               >
                 <RotateCcw className={`h-3 w-3 ${removing ? 'animate-spin' : ''}`} />
                 <span className="hidden sm:inline">Reset</span>

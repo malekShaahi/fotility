@@ -5,6 +5,7 @@ import useGamification from '@/hooks/useGamification'
 import LevelProgress from './LevelProgress'
 import MissionsPreview from './MissionsPreview'
 import MissionsModal from './MissionsModal'
+import { useLanguage } from '@/context/LanguageContext'
 
 /** Skeleton sized close to the final content to avoid layout shift. */
 function SectionSkeleton() {
@@ -24,15 +25,16 @@ function SectionSkeleton() {
 
 /** Subtle retry state — the Profile itself keeps working if this fails. */
 function SectionError({ onRetry }) {
+  const { t } = useLanguage()
   return (
     <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[.03] px-4 py-4">
-      <p className="text-sm text-[var(--color-muted)]">Progress unavailable</p>
+      <p className="text-sm text-[var(--color-muted)]">{t('profile.progressUnavailable')}</p>
       <button
         type="button"
         onClick={onRetry}
         className="rounded-lg bg-white/5 px-3 py-1.5 text-xs font-medium text-[var(--color-emerald)] transition hover:bg-white/10"
       >
-        Try again
+        {t('profile.tryAgain')}
       </button>
     </div>
   )
@@ -45,6 +47,7 @@ function SectionError({ onRetry }) {
 export default function GamificationSection() {
   const { level, xp, nextLevelXp, progress, missions, loading, error, refetch } = useGamification()
   const [viewAllOpen, setViewAllOpen] = useState(false)
+  const { t } = useLanguage()
 
   return (
     <GlassCard className="p-5 sm:p-6" tilt={false}>
@@ -52,7 +55,7 @@ export default function GamificationSection() {
         <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--color-primary-a10)] text-[var(--color-emerald)]">
           <Trophy className="h-4 w-4" />
         </span>
-        <h2 className="font-display text-lg font-semibold">Progress</h2>
+        <h2 className="font-display text-lg font-semibold">{t('profile.progress')}</h2>
       </div>
 
       {loading ? (
@@ -66,9 +69,9 @@ export default function GamificationSection() {
             <MissionsPreview missions={missions} onViewAll={() => setViewAllOpen(true)} />
           ) : (
             <div className="mt-5 rounded-xl border border-dashed border-white/10 px-4 py-5 text-center">
-              <p className="text-sm text-[var(--color-muted)]">No active missions</p>
+              <p className="text-sm text-[var(--color-muted)]">{t('profile.noActiveMissions')}</p>
               <p className="mt-0.5 text-xs text-[var(--color-muted-dim)]">
-                Check back later for new challenges.
+                {t('profile.noActiveMissionsDesc')}
               </p>
             </div>
           )}

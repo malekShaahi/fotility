@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import { ChevronRight } from 'lucide-react'
 import MissionProgress from './MissionProgress'
+import { useLanguage } from '@/context/LanguageContext'
 
 const MAX_VISIBLE = 3
 
@@ -13,6 +14,7 @@ const MAX_VISIBLE = 3
  * missions" action opens the full list in a modal.
  */
 function MissionsPreview({ missions, onViewAll }) {
+  const { t } = useLanguage()
   const all = Array.isArray(missions) ? missions : []
   if (all.length === 0) return null
 
@@ -24,9 +26,9 @@ function MissionsPreview({ missions, onViewAll }) {
   return (
     <div className="mt-5">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="font-display text-sm font-semibold">Daily Missions</h3>
+        <h3 className="font-display text-sm font-semibold">{t('profile.dailyMissions')}</h3>
         {completedCount > 0 && (
-          <span className="font-mono text-xs text-[var(--color-muted)]">{completedCount} completed</span>
+          <span className="font-mono text-xs text-[var(--color-muted)]">{completedCount} {t('profile.completed')}</span>
         )}
       </div>
       <div className="mt-1 divide-y divide-white/[.04]">
@@ -40,7 +42,7 @@ function MissionsPreview({ missions, onViewAll }) {
           onClick={onViewAll}
           className="mt-2 inline-flex items-center gap-1 rounded-lg px-1 py-1 text-xs font-medium text-[var(--color-emerald)] transition-colors hover:bg-white/5"
         >
-          View all missions <ChevronRight className="h-3.5 w-3.5" />
+          {t('profile.viewAllMissions')} <ChevronRight className="h-3.5 w-3.5" />
         </button>
       )}
     </div>

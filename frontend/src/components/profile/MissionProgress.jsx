@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import { sanitizeNumber } from '@/utils/formatters'
+import { useLanguage } from '@/context/LanguageContext'
 
 /**
  * A single mission row: title, progress/target, reward and a progress bar.
@@ -11,7 +12,8 @@ import { sanitizeNumber } from '@/utils/formatters'
  * explicit icon + label — never color-only.
  */
 function MissionProgress({ title, progress, target, reward, completed }) {
-  const safeTitle = String(title || 'Mission')
+  const { t } = useLanguage()
+  const safeTitle = String(title || t('challenges.dailyMissions'))
   const targetValue = Math.max(0, sanitizeNumber(target, 0))
   const progressValue =
     targetValue > 0 ? Math.min(targetValue, Math.max(0, sanitizeNumber(progress, 0))) : 0
@@ -57,7 +59,7 @@ function MissionProgress({ title, progress, target, reward, completed }) {
           style={{ width: `${pctClamped}%` }}
         />
       </div>
-      {completed && <p className="mt-1 text-xs font-medium text-[var(--color-emerald)]">Completed</p>}
+      {completed && <p className="mt-1 text-xs font-medium text-[var(--color-emerald)]">{t('profile.missionCompleted')}</p>}
     </div>
   )
 }

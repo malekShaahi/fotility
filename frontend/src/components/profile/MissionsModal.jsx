@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { X, ExternalLink } from 'lucide-react'
 import MissionProgress from './MissionProgress'
+import { useLanguage } from '@/context/LanguageContext'
 
 /**
  * "View all missions" modal. Follows the same portal/dialog pattern as the
@@ -10,6 +11,7 @@ import MissionProgress from './MissionProgress'
  * Active missions are listed before completed ones.
  */
 export default function MissionsModal({ open, missions, onClose }) {
+  const { t } = useLanguage()
   useEffect(() => {
     if (!open) return undefined
     const previous = document.body.style.overflow
@@ -45,12 +47,12 @@ export default function MissionsModal({ open, missions, onClose }) {
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 id="missions-title" className="font-display text-xl font-semibold">Daily Missions</h2>
-            <p className="mt-1 text-sm text-[var(--color-muted)]">Complete missions to earn XP.</p>
+            <h2 id="missions-title" className="font-display text-xl font-semibold">{t('profile.dailyMissionsModal')}</h2>
+            <p className="mt-1 text-sm text-[var(--color-muted)]">{t('profile.earnXpDesc')}</p>
           </div>
           <button
             type="button"
-            aria-label="Close missions"
+            aria-label={t('common.close')}
             onClick={onClose}
             className="rounded-lg p-1.5 text-[var(--color-muted)] transition-colors hover:bg-white/10"
           >
@@ -60,14 +62,14 @@ export default function MissionsModal({ open, missions, onClose }) {
 
         {list.length === 0 ? (
           <p className="mt-5 rounded-xl border border-dashed border-white/10 py-6 text-center text-sm text-[var(--color-muted)]">
-            No active missions. Check back later.
+            {t('profile.noActiveMissionsModal')}
           </p>
         ) : (
           <div className="mt-4 max-h-[60vh] space-y-5 overflow-y-auto pr-1">
             {active.length > 0 && (
               <div>
                 <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">
-                  In progress
+                  {t('profile.inProgress')}
                 </h3>
                 <div className="divide-y divide-white/[.04]">
                   {active.map((mission, index) => (
@@ -79,7 +81,7 @@ export default function MissionsModal({ open, missions, onClose }) {
             {completed.length > 0 && (
               <div>
                 <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">
-                  Completed
+                  {t('profile.completedSection')}
                 </h3>
                 <div className="divide-y divide-white/[.04]">
                   {completed.map((mission, index) => (
@@ -98,7 +100,7 @@ export default function MissionsModal({ open, missions, onClose }) {
             onClick={onClose}
             className="flex items-center justify-center gap-1.5 rounded-xl border border-white/5 bg-white/[.03] px-4 py-2.5 text-sm font-medium text-[var(--color-emerald)] transition hover:bg-white/[.06]"
           >
-            View full challenges page
+            {t('profile.viewFullChallenges')}
             <ExternalLink className="h-3.5 w-3.5" />
           </Link>
         </div>

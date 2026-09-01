@@ -9,7 +9,7 @@
  *
  * Bump VERSION to invalidate every cache on deploy.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL_CACHE = `fotility-shell-${VERSION}`;
 const ASSET_CACHE = `fotility-assets-${VERSION}`;
 const IMAGE_CACHE = `fotility-images-${VERSION}`;

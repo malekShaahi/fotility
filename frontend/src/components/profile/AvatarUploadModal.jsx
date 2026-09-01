@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { TriangleAlert, Check, Image, Trash2, CloudUpload, X } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
+import { useLanguage } from '@/context/LanguageContext'
 import { applyAvatarToUser, uploadProfileImage, userAvatarUrl, validateProfileImage } from '@/services/user.service'
 import ImagePreview from '@/components/profile/ImagePreview'
 import UploadProgress from '@/components/profile/UploadProgress'
@@ -36,6 +37,7 @@ function SuccessState() {
 
 export default function AvatarUploadModal({ open, onClose }) {
   const { user, setUser } = useAuth()
+  const { t } = useLanguage()
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState('')
   const [error, setError] = useState('')
@@ -193,13 +195,13 @@ export default function AvatarUploadModal({ open, onClose }) {
                     </motion.span>
                     <div>
                       <p className="font-display text-base font-semibold">
-                        {dragOver ? 'Drop it right here' : 'Drag & drop your photo here'}
+                        {dragOver ? t('avatar.dropHere') : t('avatar.dragAndDrop')}
                       </p>
                       <p className="mt-1 text-sm text-[var(--color-muted)]">
-                        or <span className="font-medium text-[var(--color-emerald)] underline-offset-2 group-hover:underline">click to browse</span>
+                        {t('avatar.orClickToBrowse', 'or')} <span className="font-medium text-[var(--color-emerald)] underline-offset-2 group-hover:underline">{t('avatar.clickToBrowse', 'click to browse')}</span>
                       </p>
                     </div>
-                    <p className="text-xs text-[var(--color-muted-dim)]">JPG, PNG or WEBP · up to 8MB</p>
+                    <p className="text-xs text-[var(--color-muted-dim)]">{t('avatar.fileTypes', 'JPG, PNG or WEBP · up to 8MB')}</p>
                   </div>
                   <input
                     ref={inputRef}
