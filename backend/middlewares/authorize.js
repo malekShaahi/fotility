@@ -3,7 +3,7 @@ const authorize = (...roles) => {
     if (!roles.includes(req.user.role))
       return res
         .status(403)
-        .json({ status: "fail", message: "You do not have permission" });
+        .json({ status: "fail", message: "You do not have permission." });
 
     next();
   };
