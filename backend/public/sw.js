@@ -1,19 +1,31 @@
-/* Fotility service worker — makes repeat visits feel instant.
+/*
+ * Fotility service worker — makes repeat visits feel instant.
  *
- * Strategy (deliberately conservative so deploys propagate quickly):
- *   - /assets/*   → cache-first (Vite fingerprints them; immutable)
- *   - navigations → network-first, cached copy as offline fallback
- *   - fonts       → stale-while-revalidate (safe: display=swap)
- *   - team logos  → cache-first, capped so tiny phone storage isn't flooded
- *   - /api/* + websockets → never touched (always network)
+ * Strategy:
+ *   - /assets/*            → cache-first (Vite hashed bundles, safe forever)
+ *   - navigations          → network-first with shell fallback
+ *   - other same-origin    → stale-while-revalidate
+ *   - fonts.googleapis.com → DO NOT intercept (browser handles CORS correctly)
+ *   - fonts.gstatic.com    → DO NOT intercept (opaque responses break font loading)
+ *   - images.fotmob.com    → DO NOT intercept (server blocks SW fetches, 408s)
+ *   - /api/*               → never touched
+ *   - websockets           → never touched
+ *   - everything else      → pass through (no respondWith)
  *
- * Bump VERSION to invalidate every cache on deploy.
+ * Why we skip fonts & fotmob:
+ *   Google Fonts CSS uses CORS and the browser already has its own HTTP cache.
+ *   Intercepting it from a SW adds no value and risks returning undefined when
+ *   both the cache and the network miss.
+ *   FotMob's image CDN does not send CORS headers and actively blocks requests
+ *   that come from a Service Worker context (User-Agent / Referer mismatch),
+ *   so every SW-intercepted request returns a network error or 408.
+ *   The browser fetches these fine on its own — just don't touch them.
  */
-const VERSION = "v2";
+
+const VERSION = "v5";
+
 const SHELL_CACHE = `fotility-shell-${VERSION}`;
 const ASSET_CACHE = `fotility-assets-${VERSION}`;
-const IMAGE_CACHE = `fotility-images-${VERSION}`;
-const MAX_IMAGE_ENTRIES = 120;
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -22,10 +34,10 @@ self.addEventListener("install", () => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      const keep = new Set([SHELL_CACHE, ASSET_CACHE, IMAGE_CACHE]);
+      const keep = new Set([SHELL_CACHE, ASSET_CACHE]);
       const keys = await caches.keys();
       await Promise.all(
-        keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k)),
+        keys.filter((key) => !keep.has(key)).map((key) => caches.delete(key)),
       );
       await self.clients.claim();
     })(),
@@ -36,10 +48,10 @@ async function cacheFirst(request, cacheName) {
   const cache = await caches.open(cacheName);
   const hit = await cache.match(request);
   if (hit) return hit;
+
   const response = await fetch(request);
-  if (response && response.status === 200) {
-    cache.put(request, response.clone());
-    if (cacheName === IMAGE_CACHE) trimImageCache(cache);
+  if (response?.ok) {
+    await cache.put(request, response.clone());
   }
   return response;
 }
@@ -47,23 +59,29 @@ async function cacheFirst(request, cacheName) {
 async function staleWhileRevalidate(request, cacheName) {
   const cache = await caches.open(cacheName);
   const hit = await cache.match(request);
-  const network = fetch(request)
+
+  // Always kick off a network refresh in the background
+  const networkPromise = fetch(request)
     .then((response) => {
-      if (response && response.status === 200) {
+      if (response?.ok) {
         cache.put(request, response.clone());
       }
       return response;
     })
-    .catch(() => hit);
-  return hit || network;
+    .catch(() => null);
+
+  // Return cached immediately if we have it; otherwise wait for network
+  if (hit) return hit;
+  const response = await networkPromise;
+  return response ?? new Response("Network error", { status: 503 });
 }
 
 async function networkFirstPage(request) {
   const cache = await caches.open(SHELL_CACHE);
   try {
     const response = await fetch(request);
-    if (response && response.status === 200) {
-      cache.put(request, response.clone());
+    if (response?.ok) {
+      await cache.put(request, response.clone());
     }
     return response;
   } catch {
@@ -73,57 +91,67 @@ async function networkFirstPage(request) {
   }
 }
 
-/** Old phones have little storage — drop the oldest cached logos. */
-async function trimImageCache(cache) {
-  try {
-    const keys = await cache.keys();
-    if (keys.length <= MAX_IMAGE_ENTRIES) return;
-    for (const key of keys.slice(0, keys.length - MAX_IMAGE_ENTRIES)) {
-      await cache.delete(key);
-    }
-  } catch {
-    /* trimming is best-effort */
-  }
-}
-
 self.addEventListener("fetch", (event) => {
   const { request } = event;
+
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
 
-  // Live data and auth must never come from a cache.
-  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/socket.io/")) {
+  // ── Never intercept these — pass through silently ──────────────────────────
+
+  // API + WebSockets
+  if (
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/socket.io/")
+  ) {
     return;
   }
 
+  // Google Fonts (stylesheet + font files) — browser HTTP cache is sufficient;
+  // intercepting causes "non-Response undefined" errors when cache is cold.
+  if (
+    url.hostname === "fonts.googleapis.com" ||
+    url.hostname === "fonts.gstatic.com"
+  ) {
+    return;
+  }
+
+  // FotMob CDN — server blocks SW-originated fetches (no CORS headers,
+  // Referer/UA check), resulting in network errors and 408s.
+  // The browser fetches these correctly on its own.
+  if (url.hostname === "images.fotmob.com") {
+    return;
+  }
+
+  // ── Same-origin requests ───────────────────────────────────────────────────
+
   if (url.origin === self.location.origin) {
+    // React Router navigations
     if (request.mode === "navigate") {
       event.respondWith(networkFirstPage(request));
       return;
     }
+
+    // Vite assets have content-hash filenames — safe to cache forever
     if (url.pathname.startsWith("/assets/")) {
       event.respondWith(
         cacheFirst(request, ASSET_CACHE).catch(() => fetch(request)),
       );
       return;
     }
+
+    // sw.js itself — never cache (browser handles update checks)
+    if (url.pathname === "/sw.js") {
+      return;
+    }
+
+    // Everything else same-origin (icons, manifest, etc.)
     event.respondWith(
-      staleWhileRevalidate(request, SHELL_CACHE).catch(() => fetch(request)),
+      staleWhileRevalidate(request, SHELL_CACHE),
     );
     return;
   }
 
-  if (/^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
-    event.respondWith(
-      staleWhileRevalidate(request, SHELL_CACHE).catch(() => fetch(request)),
-    );
-    return;
-  }
-
-  if (request.destination === "image") {
-    event.respondWith(
-      cacheFirst(request, IMAGE_CACHE).catch(() => fetch(request)),
-    );
-  }
+  // ── All other external origins — do not intercept ─────────────────────────
 });

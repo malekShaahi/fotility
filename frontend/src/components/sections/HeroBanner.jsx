@@ -182,31 +182,28 @@ export default function HeroBanner({ matches, loading }) {
           <button
             onClick={(e) => { e.stopPropagation(); setIdx((i) => (i - 1 + list.length) % list.length); startTimer() }}
             aria-label={t('match.previousMatch')}
-            className="w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-white/5"
+            className="w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center transition-colors hover:bg-white/5"
             style={{ border: '1px solid rgba(255,255,255,0.08)' }}
           >
             <ChevronLeft className="w-4 h-4 text-[var(--color-muted)] rtl:-scale-x-100" />
           </button>
-          <div className="flex gap-1.5">
-            {list.map((m, i) => (
-              <button
-                key={m?.id ?? i}
-                onClick={(e) => { e.stopPropagation(); setIdx(i); startTimer() }}
-                aria-label={`Show match ${i + 1} of ${list.length}`}
-                aria-current={i === idx ? 'true' : undefined}
-                className="rounded-full transition-all duration-300"
-                style={{
-                  width: i === idx ? 20 : 6,
-                  height: 6,
-                  background: i === idx ? 'var(--color-emerald)' : 'rgba(255,255,255,0.15)',
-                }}
-              />
-            ))}
+
+          {/* Counter badge — no overflow, works with any number of matches */}
+          <div
+            className="flex items-center gap-1.5 px-3 py-1 rounded-full"
+            style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)' }}
+          >
+            <span className="text-xs font-semibold tabular-nums" style={{ color: 'var(--color-emerald)' }}>
+              {idx + 1}
+            </span>
+            <span className="text-xs text-[var(--color-muted-dim)]">/</span>
+            <span className="text-xs text-[var(--color-muted)]">{list.length}</span>
           </div>
+
           <button
             onClick={(e) => { e.stopPropagation(); setIdx((i) => (i + 1) % list.length); startTimer() }}
             aria-label={t('match.nextMatch')}
-            className="w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-white/5"
+            className="w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center transition-colors hover:bg-white/5"
             style={{ border: '1px solid rgba(255,255,255,0.08)' }}
           >
             <ChevronRight className="w-4 h-4 text-[var(--color-muted)] rtl:-scale-x-100" />
