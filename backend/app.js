@@ -8,6 +8,7 @@ import morgan from "morgan";
 import path from "path";
 import pinoHttp from "pino-http";
 import cookieParser from "cookie-parser";
+import { fileURLToPath } from "url";
 import dataBase from "./database/db.js";
 import startScheduler from "./scheduler/index.js";
 import { initSocket } from "./websocket/index.js";
@@ -23,10 +24,14 @@ import teamRoute from "./routers/team.route.js";
 import ChallengeRoute from "./routers/challenge.route.js";
 import themeRoute from "./routers/theme.route.js";
 import healthRoute from "./routers/health.route.js";
-
+// error handler
 import ApiError from "./utils/ApiError.js";
 import { errorConvert, errorHandeler } from "./middlewares/error.js";
+// logger
 import logger from "./config/logger.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 // call liberays
 dotenv.config({ path: ".env" });
 const app = express();
@@ -44,17 +49,28 @@ app.use(compression({ threshold: "5kb" }));
 
 if (process.env.NODE_APP === "development") app.use(morgan("dev"));
 
+// loger
 app.use(pinoHttp({ logger }));
+// suport json response
 app.use(express.json());
+// create cookie
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
+// use helmet for setup headers
 app.use(
   helmet({
     crossOriginResourcePolicy: {
       policy: "cross-origin",
     },
+    contentSecurityPolicy: {
+      directives: {
+        imgSrc: ["'self'", "data:", "https://images.fotmob.com"],
+      },
+    },
   }),
 );
+
+app.use(express.static(path.join(__dirname, "./public")));
 
 // CORS configuration
 const corsOptions = {
@@ -68,8 +84,8 @@ app.use(cors(corsOptions));
 
 // app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 app.use("/uploads", express.static("/uploads"));
-// Difine simple route
 
+// Difine simple route
 app.use("/api/v1/", leaguesRoute);
 app.use("/api/v1/", matchesRoute);
 app.use("/api/v1/", userRoute);
@@ -81,12 +97,17 @@ app.use("/api/v1/", ChallengeRoute);
 app.use("/api/v1/", themeRoute);
 app.use("/api/", healthRoute);
 
+// React fallback
+app.get("/{*splat}", (req, res) => {
+  res.sendFile(path.join(__dirname, "./public/index.html"));
+});
+
 app.use((rea, res, next) => {
   next(new ApiError(404, "Not Found"));
 });
 
+// Handled Errors
 app.use(errorConvert);
-
 app.use(errorHandeler);
 // create server
 const startServer = async function () {
