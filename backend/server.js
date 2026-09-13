@@ -1,6 +1,7 @@
 import http from "http";
 import { app } from "./app.js";
 import { initSocket } from "./websocket/index.js";
+import { registerEvents } from "./websocket/events.js";
 import startScheduler from "./scheduler/index.js";
 import dataBase from "./database/db.js";
 import logger from "./config/logger.js";
