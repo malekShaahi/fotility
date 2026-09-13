@@ -1,14 +1,10 @@
 import express from "express";
-import compression from "compression";
-import dotenv from "dotenv";
-import cors from "cors";
 import http from "http";
-import helmet from "helmet";
-import morgan from "morgan";
-import path from "path";
-import pinoHttp from "pino-http";
-import cookieParser from "cookie-parser";
 import { fileURLToPath } from "url";
+import path from "path";
+import dotenv from "dotenv";
+import { Routes } from "./routers/index.js";
+
 import dataBase from "./database/db.js";
 import startScheduler from "./scheduler/index.js";
 import { initSocket } from "./websocket/index.js";
@@ -45,40 +41,8 @@ const io = initSocket(server);
 registerEvents(io);
 
 // middelware setup
-app.use(compression({ threshold: "5kb" }));
 
-if (process.env.NODE_APP === "development") app.use(morgan("dev"));
-
-// loger
-app.use(pinoHttp({ logger }));
-// suport json response
-app.use(express.json());
-// create cookie
-app.use(cookieParser());
-app.use(express.urlencoded({ extended: true }));
-// use helmet for setup headers
-app.use(
-  helmet({
-    crossOriginResourcePolicy: {
-      policy: "cross-origin",
-    },
-    contentSecurityPolicy: {
-      directives: {
-        imgSrc: ["'self'", "data:", "https://images.fotmob.com"],
-      },
-    },
-  }),
-);
-
-app.use(express.static(path.join(__dirname, "./public")));
-
-// CORS configuration
-const corsOptions = {
-  // origin: ["http://localhost:5174", "http://localhost:5173"],
-  origin: "http://fotility.ir",
-  credentials: true,
-};
-app.use(cors(corsOptions));
+Routes.init(app);
 
 // upload images
 
