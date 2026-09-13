@@ -1,0 +1,50 @@
+# fotility.ir — robots.txt
+# https://fotility.ir/sitemap.xml
+
+User-agent: *
+
+# ── Public pages ────────────────────────────────────────────────
+Allow: /$
+Allow: /live$
+Allow: /matches$
+Allow: /leagues$
+Allow: /leagues/
+Allow: /match/
+Allow: /team/
+Allow: /player/
+Allow: /search$
+Allow: /login$
+Allow: /register$
+
+# ── Protected / private ─────────────────────────────────────────
+Disallow: /profile
+Disallow: /challenges
+Disallow: /admin
+
+# ── Auth flows (token-bearing URLs, useless to crawlers) ────────
+Disallow: /verify-email/
+Disallow: /reset-password/
+Disallow: /forgot-password
+Disallow: /resend-email
+
+# ── API (never crawl) ───────────────────────────────────────────
+Disallow: /api/
+
+# ── Googlebot: no crawl delay needed, site is fast ──────────────
+User-agent: Googlebot
+Allow: /
+
+# ── Common bots that ignore Disallow — block entirely ───────────
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+Sitemap: https://fotility.ir/sitemap.xml
