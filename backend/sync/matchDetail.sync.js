@@ -4,9 +4,9 @@ import MatchDitail from "../models/MatchDetail.js";
 import getMatchDetail from "../services/matchDetail.service.js";
 import { getIO } from "../websocket/index.js";
 import { extractMatchDetail } from "../mappers/matchMappers.js";
-import { acquire, release } from "../utils/lockManager.js";
-import { hashData } from "../utils/chackUpdated.js";
-import MatchDataEnricher from "../utils/MatchDataEnricher.js";
+import { acquire, release } from "../core/utils/lockManager.js";
+import { hashData } from "../core/utils/chackUpdated.js";
+import MatchDataEnricher from "../core/utils/MatchDataEnricher.js";
 import logger from "../config/logger.js";
 
 const updateMatchDitail = async (mId) => {

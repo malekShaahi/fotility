@@ -4,15 +4,14 @@ import LeagueDetail from "../models/LeagueDetail.js";
 import Table from "../models/Table.js";
 import Match from "../models/Match.js";
 import PlayOffs from "../models/Playoff.js";
-import MatchDataEnricher from "../utils/MatchDataEnricher.js";
-import ApiError from "../utils/ApiError.js";
-import catchAsync from "../utils/catchAsync.js";
+import MatchDataEnricher from "../core/utils/MatchDataEnricher.js";
+import ApiError from "../core/errors/ApiError.js";
+import catchAsync from "../core/utils/catchAsync.js";
 
 export const getLeagues = catchAsync(async (req, res) => {
   const leagueData = await League.find().select("-_id -__v").lean();
 
-  if (leagueData.length === 0)
-    throw new ApiError(404, "not found any league");
+  if (leagueData.length === 0) throw new ApiError(404, "not found any league");
 
   return res.status(200).json({ status: "success", leagueData });
 });

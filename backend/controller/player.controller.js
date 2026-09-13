@@ -3,8 +3,8 @@ import PlayerInfo from "../models/PlayerInfo.js";
 import User from "../models/User.js";
 import getPlayer from "../services/player.service.js";
 import { playerInfoMapper } from "../mappers/playerInfoMappers.js";
-import ApiError from "../utils/ApiError.js";
-import catchAsync from "../utils/catchAsync.js";
+import ApiError from "../core/errors/ApiError.js";
+import catchAsync from "../core/utils/catchAsync.js";
 
 // follow player
 export const followPlayer = catchAsync(async (req, res) => {
@@ -27,9 +27,7 @@ export const followPlayer = catchAsync(async (req, res) => {
     // exists player create player on data base
     await Player.create(getPlayerFromFotmob);
 
-    playerDoc = await PlayerInfo.create(
-      playerInfoMapper(getPlayerFromFotmob),
-    );
+    playerDoc = await PlayerInfo.create(playerInfoMapper(getPlayerFromFotmob));
   }
 
   await Promise.all([
@@ -91,8 +89,7 @@ export const getPlayerWithId = catchAsync(async (req, res) => {
   if (!player) {
     const getPlayerFromFotmob = await getPlayer(id);
 
-    if (!getPlayerFromFotmob)
-      throw new ApiError(404, "not found this player");
+    if (!getPlayerFromFotmob) throw new ApiError(404, "not found this player");
 
     await PlayerInfo.create(playerInfoMapper(getPlayerFromFotmob));
     player = await Player.create(getPlayerFromFotmob);

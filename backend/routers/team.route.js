@@ -1,6 +1,6 @@
 import express from "express";
 import * as teamController from "../controller/team.controller.js";
-import isAuthicated from "../middlewares/isAuthicated.js";
+import isAuthicated from "../core/middlewares/isAuthicated.js";
 
 const route = express.Router();
 

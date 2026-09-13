@@ -5,9 +5,9 @@ import User from "../models/User.js";
 import { sendEmail } from "../services/mail.service.js";
 import { resetPasswordTemplate } from "../templates/resetPasswordTemplate.js";
 import verifyEmailTemplate from "../templates/verifyEmailTemplate.js";
-import createHash from "../utils/crateHash.js";
-import ApiError from "../utils/ApiError.js";
-import catchAsync from "../utils/catchAsync.js";
+import createHash from "../core/utils/crateHash.js";
+import ApiError from "../core/errors/ApiError.js";
+import catchAsync from "../core/utils/catchAsync.js";
 
 // create jwt
 const signToken = (userId) =>

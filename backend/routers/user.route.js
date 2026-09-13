@@ -2,9 +2,9 @@ import express from "express";
 import { rateLimit } from "express-rate-limit";
 import * as userController from "../controller/user.controller.js";
 import * as authController from "../controller/auth.controller.js";
-import isAuthicated from "../middlewares/isAuthicated.js";
-import authorize from "../middlewares/authorize.js";
-import upload from "../middlewares/multer.middleware.js";
+import isAuthicated from "../core/middlewares/isAuthicated.js";
+import authorize from "../core/middlewares/authorize.js";
+import upload from "../core/middlewares/multer.middleware.js";
 const route = express.Router();
 
 const loginRateLimit = rateLimit({

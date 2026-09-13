@@ -1,7 +1,7 @@
 import dotenv from "dotenv";
 import League from "../models/League.js";
 import getLeagues from "../services/leagues.service.js";
-import { acquire, release } from "../utils/lockManager.js";
+import { acquire, release } from "../core/utils/lockManager.js";
 import logger from "../config/logger.js";
 
 const updateLeagues = async () => {

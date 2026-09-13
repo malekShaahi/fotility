@@ -4,8 +4,8 @@ import Match from "../models/Match.js";
 import League from "../models/League.js";
 import TeamInfo from "../models/TeamInfo.js";
 import seatchAll from "../services/search.service.js";
-import MatchDataEnricher from "../utils/MatchDataEnricher.js";
-import catchAsync from "../utils/catchAsync.js";
+import MatchDataEnricher from "../core/utils/MatchDataEnricher.js";
+import catchAsync from "../core/utils/catchAsync.js";
 
 // search
 export const search = catchAsync(async (req, res) => {

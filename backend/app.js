@@ -16,8 +16,8 @@ import ChallengeRoute from "./routers/challenge.route.js";
 import themeRoute from "./routers/theme.route.js";
 import healthRoute from "./routers/health.route.js";
 // error handler
-import ApiError from "./utils/ApiError.js";
-import { errorConvert, errorHandeler } from "./middlewares/error.js";
+import ApiError from "./core/errors/ApiError.js";
+import { errorConvert, errorHandeler } from "./core/errors/error.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

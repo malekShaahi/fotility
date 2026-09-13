@@ -1,6 +1,6 @@
 import express from "express";
-import isAuthicated from "../middlewares/isAuthicated.js";
-import authorize from "../middlewares/authorize.js";
+import isAuthicated from "../core/middlewares/isAuthicated.js";
+import authorize from "../core/middlewares/authorize.js";
 import * as themeController from "../controller/theme.controller.js";
 
 const route = express.Router();

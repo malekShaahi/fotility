@@ -5,7 +5,7 @@ import Table from "../models/Table.js";
 import Match from "../models/Match.js";
 import Playoff from "../models/Playoff.js";
 import League from "../models/League.js";
-import { acquire, release } from "../utils/lockManager.js";
+import { acquire, release } from "../core/utils/lockManager.js";
 import {
   extractDetail,
   extractTable,
@@ -13,7 +13,7 @@ import {
   extractPlayoff,
 } from "../mappers/leagueMappers.js";
 import { getIO } from "../websocket/index.js";
-import MatchDataEnricher from "../utils/MatchDataEnricher.js";
+import MatchDataEnricher from "../core/utils/MatchDataEnricher.js";
 import logger from "../config/logger.js";
 
 const updateLeagueDetail = async (leagueId) => {

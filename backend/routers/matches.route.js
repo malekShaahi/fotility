@@ -1,6 +1,6 @@
 import express from "express";
 import * as matchController from "../controller/matches.controller.js";
-import isAuthicated from "../middlewares/isAuthicated.js";
+import isAuthicated from "../core/middlewares/isAuthicated.js";
 
 const route = express.Router();
 

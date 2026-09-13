@@ -1,4 +1,4 @@
-import { hashData } from "../utils/chackUpdated.js";
+import { hashData } from "../core/utils/chackUpdated.js";
 
 export const extractMatchDetail = (apiData) => {
   const matchDetails = Array.isArray(apiData) ? apiData : [];

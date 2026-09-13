@@ -1,4 +1,4 @@
-import { hashData } from "../utils/chackUpdated.js";
+import { hashData } from "../core/utils/chackUpdated.js";
 
 const mapStanding = (t) => ({
   teamId: t.id,

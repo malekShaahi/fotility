@@ -1,6 +1,6 @@
 import Theme from "../models/Theme.js";
-import ApiError from "../utils/ApiError.js";
-import catchAsync from "../utils/catchAsync.js";
+import ApiError from "../core/errors/ApiError.js";
+import catchAsync from "../core/utils/catchAsync.js";
 
 export const addTheme = catchAsync(async (req, res) => {
   const allowedFields = [

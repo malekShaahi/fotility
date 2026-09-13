@@ -8,7 +8,7 @@ import {
   updateMatches20D,
   updateMatchDitail,
 } from "../sync/matchDetail.sync.js";
-import catchAsync from "../utils/catchAsync.js";
+import catchAsync from "../core/utils/catchAsync.js";
 
 // 1) update all leagues
 export const updateAllLeagues = catchAsync(async (req, res) => {

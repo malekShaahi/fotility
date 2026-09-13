@@ -4,8 +4,8 @@ import Player from "../models/Player.js";
 import UserChallenege from "../models/UserChallenege.js";
 import { getTodayChallenges } from "../services/challeange.service.js";
 import { recordActivity } from "../services/activity.service.js";
-import ApiError from "../utils/ApiError.js";
-import catchAsync from "../utils/catchAsync.js";
+import ApiError from "../core/errors/ApiError.js";
+import catchAsync from "../core/utils/catchAsync.js";
 
 const targetResolveerts = {
   team_view: (id) => Team.exists({ "details.id": id }),

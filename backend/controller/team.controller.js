@@ -3,7 +3,7 @@ import Team from "../models/Team.js";
 import User from "../models/User.js";
 import getTeamData from "../services/teams.service.js";
 import { teamInfoMapper } from "../mappers/teamMappers.js";
-import catchAsync from "../utils/catchAsync.js";
+import catchAsync from "../core/utils/catchAsync.js";
 
 export const followTeam = catchAsync(async (req, res) => {
   const { teamId } = req.params;

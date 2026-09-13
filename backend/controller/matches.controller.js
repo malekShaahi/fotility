@@ -1,9 +1,9 @@
 import Match from "../models/Match.js";
 import MatchDetail from "../models/MatchDetail.js";
 import Prediction from "../models/Prediction.js";
-import MatchDataEnricher from "../utils/MatchDataEnricher.js";
-import ApiError from "../utils/ApiError.js";
-import catchAsync from "../utils/catchAsync.js";
+import MatchDataEnricher from "../core/utils/MatchDataEnricher.js";
+import ApiError from "../core/errors/ApiError.js";
+import catchAsync from "../core/utils/catchAsync.js";
 
 export const getAllTodayMatch = catchAsync(async (req, res) => {
   const startOfDay = new Date();
@@ -45,9 +45,7 @@ export const getMatchDetail = catchAsync(async (req, res) => {
   const matches = await enricher.attachTeamsToMatch(MatchDetailData);
   const players = await enricher.attachPlayersToTeam(matches);
 
-  return res
-    .status(200)
-    .json({ status: "success", MatchDetailData: players });
+  return res.status(200).json({ status: "success", MatchDetailData: players });
 });
 
 export const getMatchWithDate = catchAsync(async (req, res) => {

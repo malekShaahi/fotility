@@ -1,12 +1,12 @@
+import crypto from "crypto";
+import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 import Match from "../models/Match.js";
 import Prediction from "../models/Prediction.js";
 import Theme from "../models/Theme.js";
-import crypto from "crypto";
-import bcrypt from "bcryptjs";
 import { processAvatar } from "../services/image.service.js";
-import ApiError from "../utils/ApiError.js";
-import catchAsync from "../utils/catchAsync.js";
+import ApiError from "../core/errors/ApiError.js";
+import catchAsync from "../core/utils/catchAsync.js";
 // Get Me
 export const getMe = catchAsync(async (req, res) => {
   const userId = req.user;
@@ -100,8 +100,7 @@ export const getUser = catchAsync(async (req, res) => {
     conditions.push({ name });
   }
 
-  if (!conditions.length)
-    throw new ApiError(400, "Please provide id or name");
+  if (!conditions.length) throw new ApiError(400, "Please provide id or name");
 
   const user = await User.findOne({
     $or: conditions,

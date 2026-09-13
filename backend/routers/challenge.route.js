@@ -1,5 +1,5 @@
 import express from "express";
-import isAuthicated from "../middlewares/isAuthicated.js";
+import isAuthicated from "../core/middlewares/isAuthicated.js";
 import * as challenegeController from "../controller/challenge.controller.js";
 
 const route = express.Router();

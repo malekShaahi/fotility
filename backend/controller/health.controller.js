@@ -2,8 +2,8 @@ import mongoose, { version } from "mongoose";
 import axios from "axios";
 
 import league from "../services/leagues.service.js";
-import catchAsync from "../utils/catchAsync.js";
-import ApiError from "../utils/ApiError.js";
+import catchAsync from "../core/utils/catchAsync.js";
+import ApiError from "../core/errors/ApiError.js";
 
 export const health = (req, res) => {
   return res.status(200).json({
