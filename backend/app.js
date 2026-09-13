@@ -1,14 +1,9 @@
 import express from "express";
-import http from "http";
 import { fileURLToPath } from "url";
 import path from "path";
 import dotenv from "dotenv";
 import { Routes } from "./routers/index.js";
 
-import dataBase from "./database/db.js";
-import startScheduler from "./scheduler/index.js";
-import { initSocket } from "./websocket/index.js";
-import { registerEvents } from "./websocket/events.js";
 // Routers
 import leaguesRoute from "./routers/leagues.route.js";
 import matchesRoute from "./routers/matches.route.js";
@@ -23,22 +18,12 @@ import healthRoute from "./routers/health.route.js";
 // error handler
 import ApiError from "./utils/ApiError.js";
 import { errorConvert, errorHandeler } from "./middlewares/error.js";
-// logger
-import logger from "./config/logger.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 // call liberays
 dotenv.config({ path: ".env" });
 const app = express();
-// create http server
-const server = http.createServer(app);
-
-// crate Socket server
-const io = initSocket(server);
-
-// regiseter events for websocket
-registerEvents(io);
 
 // middelware setup
 
@@ -74,13 +59,5 @@ app.use((rea, res, next) => {
 // Handled Errors
 app.use(errorConvert);
 app.use(errorHandeler);
-// create server
-const startServer = async function () {
-  await dataBase();
-  startScheduler();
 
-  server.listen(process.env.PORT, () => {
-    logger.info(`Server started on port ${process.env.PORT}`);
-  });
-};
-startServer();
+export { app };
