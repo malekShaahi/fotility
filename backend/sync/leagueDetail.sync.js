@@ -1,4 +1,3 @@
-import dotenv from "dotenv";
 import { performance } from "node:perf_hooks";
 import getLeagueDetail from "../services/leagueDetail.service.js";
 import LeagueDetail from "../models/LeagueDetail.js";
@@ -6,7 +5,6 @@ import Table from "../models/Table.js";
 import Match from "../models/Match.js";
 import Playoff from "../models/Playoff.js";
 import League from "../models/League.js";
-import dataBase from "../database/db.js";
 import { acquire, release } from "../utils/lockManager.js";
 import {
   extractDetail,
@@ -17,8 +15,6 @@ import {
 import { getIO } from "../websocket/index.js";
 import MatchDataEnricher from "../utils/MatchDataEnricher.js";
 import logger from "../config/logger.js";
-
-// dotenv.config();
 
 const updateLeagueDetail = async (leagueId) => {
   try {

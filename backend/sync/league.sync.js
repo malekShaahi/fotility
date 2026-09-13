@@ -1,11 +1,8 @@
 import dotenv from "dotenv";
 import League from "../models/League.js";
 import getLeagues from "../services/leagues.service.js";
-import dataBase from "../database/db.js";
 import { acquire, release } from "../utils/lockManager.js";
 import logger from "../config/logger.js";
-
-// dotenv.config();
 
 const updateLeagues = async () => {
   if (!acquire("league-sync")) return;

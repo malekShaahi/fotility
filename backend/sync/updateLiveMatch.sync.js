@@ -32,9 +32,6 @@ export const updateLiveMatches = async () => {
     await Promise.all(
       finishedMatches.map((match) => evaluateMatchPredictions(match.matchId)),
     );
-
-    // update mathces
-    // await Promise.all();
   } catch (error) {
     logger.error(error, "Error in live update");
   } finally {

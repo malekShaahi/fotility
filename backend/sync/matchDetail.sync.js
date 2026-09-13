@@ -1,6 +1,4 @@
-import dotenv from "dotenv";
 import { performance } from "node:perf_hooks";
-import dataBase from "../database/db.js";
 import Match from "../models/Match.js";
 import MatchDitail from "../models/MatchDetail.js";
 import getMatchDetail from "../services/matchDetail.service.js";

@@ -1,8 +1,6 @@
 import Prediction from "../models/Prediction.js";
 import Match from "../models/Match.js";
 import { addXp } from "./xp.service.js";
-import dataBase from "../database/db.js";
-import dotenv from "dotenv";
 
 const chcekWiner = (homeScore, awayScore) => {
   if (homeScore > awayScore) return "home";

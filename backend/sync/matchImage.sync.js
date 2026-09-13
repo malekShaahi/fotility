@@ -1,8 +1,6 @@
 import Match from "../models/Match.js";
 import MatchDetail from "../models/MatchDetail.js";
 
-// dotenv.config();
-
 const updateLogo = async () => {
   try {
     const matches = await MatchDetail.find(
