@@ -1,7 +1,6 @@
 import { registerLeagueJob } from "./leagues/ leagues.job.js";
 import { registerLeagueDetailJob } from "./leagues/leagueDetails.job.js";
 import { registerMatchDetailJob } from "./matches/matchDetails.job.js";
-import { registerMatchLogoJob } from "./matches/matchlogo.job.js";
 import { registerLiveMatchJob } from "./matches/live/findLive.job.js";
 import { updateLiveMatchJob } from "./matches/live/updateLiveMatch.job.js";
 import { translateTeams } from "./teams/translateTeam.job.js";

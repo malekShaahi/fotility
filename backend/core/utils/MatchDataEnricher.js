@@ -1,5 +1,5 @@
-import TeamInfo from "../../models/TeamInfo.js";
-import PlayerInfo from "../../models/PlayerInfo.js";
+import TeamInfo from "../../modules/teams/models/TeamInfo.js";
+import PlayerInfo from "../../modules/players/models/PlayerInfo.js";
 
 class MatchDataEnricher {
   async getTeams(teamId) {

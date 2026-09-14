@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
-import User from "../../models/User.js";
+import User from "../../modules/user/models/User.js";
 import logger from "../../config/logger.js";
 
 const isAuthicated = async (req, res, next) => {
