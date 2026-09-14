@@ -1,0 +1,128 @@
+import { performance } from "node:perf_hooks";
+import getLeagueDetail from "../../../services/leagueDetail.service.js";
+import LeagueDetail from "../models/LeagueDetail.js";
+import Table from "../../matches/models/Table.js";
+import Match from "../../matches/models/Match.js";
+import Playoff from "../../matches/models/Playoff.js";
+import League from "../models/League.js";
+import { acquire, release } from "../../../core/utils/lockManager.js";
+import {
+  extractDetail,
+  extractTable,
+  extractMatches,
+  extractPlayoff,
+} from "../mappers/leagueMappers.js";
+import { getIO } from "../../../websocket/index.js";
+import MatchDataEnricher from "../../../core/utils/MatchDataEnricher.js";
+import logger from "../../../config/logger.js";
+
+const updateLeagueDetail = async (leagueId) => {
+  try {
+    console.log("================================");
+    let start = performance.now();
+    const apiData = await getLeagueDetail(leagueId);
+    logger.info(`api data: ${(performance.now() - start).toFixed(2)}ms`);
+
+    start = performance.now();
+    const detail = extractDetail(apiData, leagueId);
+    await LeagueDetail.findOneAndUpdate({ leagueId }, detail, {
+      upsert: true,
+      returnDocument: "after",
+    });
+    logger.info(`detail: ${(performance.now() - start).toFixed(2)}ms`);
+
+    start = performance.now();
+    const table = extractTable(apiData, leagueId);
+    if (table) {
+      await Table.findOneAndUpdate({ leagueId }, table, {
+        upsert: true,
+        returnDocument: "after",
+      });
+    }
+    logger.info(`table: ${(performance.now() - start).toFixed(2)}ms`);
+
+    start = performance.now();
+    const matches = extractMatches(apiData, leagueId);
+    logger.info(`extractMatches: ${(performance.now() - start).toFixed(2)}ms`);
+
+    if (matches.length) {
+      start = performance.now();
+
+      const bulkOps = matches.map((match) => ({
+        updateOne: {
+          filter: { leagueId: match.leagueId, matchId: match.matchId }, // ترکیبی
+          update: { $set: match },
+          upsert: true,
+        },
+      }));
+      logger.info(`bulkOps: ${(performance.now() - start).toFixed(2)}ms`);
+
+      try {
+        start = performance.now();
+        await Match.bulkWrite(bulkOps, { ordered: false });
+        logger.info(
+          `write data on db: ${(performance.now() - start).toFixed(2)}ms`,
+        );
+      } catch (err) {
+        logger.error(err, `Some matches failed for league ${leagueId}:`);
+      }
+    }
+    const io = getIO();
+    start = performance.now();
+    const liveMatches = await Match.find({
+      started: true,
+      finished: false,
+      cancelled: false,
+    }).lean();
+    logger.info(
+      `find live matches: ${(performance.now() - start).toFixed(2)}ms`,
+    );
+
+    const enricher = new MatchDataEnricher();
+    const matchesEnricher = await enricher.attachTeams(liveMatches);
+
+    start = performance.now();
+    io.to("home-live").emit("live-match-update", matchesEnricher);
+    logger.info(`Get Teams: ${(performance.now() - start).toFixed(2)}ms`);
+
+    start = performance.now();
+
+    const playoff = extractPlayoff(apiData, leagueId);
+    if (playoff) {
+      await Playoff.findOneAndUpdate({ leagueId }, playoff, {
+        upsert: true,
+        returnDocument: "after",
+      });
+    }
+
+    logger.info(`playoffs: ${(performance.now() - start).toFixed(2)}ms`);
+
+    logger.info(`League ${leagueId} (${apiData.details?.name}) updated`);
+
+    console.log("================================");
+  } catch (error) {
+    logger.err(error, `update league ditail error`);
+  }
+};
+
+const updateAllLeaguesDetails = async () => {
+  if (!acquire("all-league-detail-sync")) return;
+  try {
+    const leagues = await League.find().lean();
+
+    for (const league of leagues) {
+      try {
+        await updateLeagueDetail(league.id);
+      } catch (err) {
+        logger.error(err, `Failed to update league ${league.id}`);
+      }
+    }
+    logger.info("Done.");
+  } catch (error) {
+    logger.error(error, `error all league detail update`);
+  } finally {
+    release("all-league-detail-sync");
+  }
+};
+
+export { updateLeagueDetail, updateAllLeaguesDetails };
