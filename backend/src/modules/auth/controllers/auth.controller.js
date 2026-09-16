@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import { UAParser } from "ua-parser-js";
 import crypto from "crypto";
 import User from "../../user/models/User.js";
+import config from "../../../config/config.js";
 import { sendEmail } from "../../../services/mail.service.js";
 import { resetPasswordTemplate } from "../../../templates/resetPasswordTemplate.js";
 import verifyEmailTemplate from "../../../templates/verifyEmailTemplate.js";
@@ -11,8 +12,8 @@ import catchAsync from "../../../core/utils/catchAsync.js";
 
 // create jwt
 const signToken = (userId) =>
-  jwt.sign({ userId }, process.env.SECRET_KEY, {
-    expiresIn: process.env.EXPIRES,
+  jwt.sign({ userId }, config.jwt.secret, {
+    expiresIn: config.jwt.EXPIRES,
   });
 
 // get user ip from header
@@ -56,7 +57,7 @@ export const register = catchAsync(async (req, res) => {
   });
 
   // create link for verify token
-  const link = `${process.env.CLIENT_URL}verify-email/${emailToken}`;
+  const link = `${config.client.url}verify-email/${emailToken}`;
   // send link on email
   await sendEmail({
     to: email,
@@ -89,7 +90,7 @@ export const login = catchAsync(async (req, res) => {
     throw new ApiError(404, "This user was not found please try again.");
 
   // just access to craete 4 sessions
-  const MAX_SESSIONS = Number(process.env.MAX_SESSIONS);
+  const MAX_SESSIONS = Number(config.sessions.max);
 
   if (user.sessions.length >= MAX_SESSIONS)
     throw new ApiError(400, "Maximum session limit reached");
@@ -223,7 +224,7 @@ export const forgotPassword = catchAsync(async (req, res) => {
 
   await user.save({ validateBeforeSave: false });
 
-  const link = `${process.env.CLIENT_URL}reset-password/${resetToken}`;
+  const link = `${config.client.url}reset-password/${resetToken}`;
   await sendEmail({
     to: email,
     subject: `Reset Password`,
@@ -357,7 +358,7 @@ export const resendEmail = catchAsync(async (req, res) => {
   // save data
   await user.save({ validateBeforeSave: false });
   // create link
-  const link = `${process.env.CLIENT_URL}verify-email/${token}`;
+  const link = `${config.client.url}verify-email/${token}`;
 
   await sendEmail({
     to: email,

@@ -1,5 +1,6 @@
 import http from "http";
 import { app } from "./app.js";
+import config from "./src/config/config.js";
 import { initSocket } from "./src/websocket/index.js";
 import { registerEvents } from "./src/websocket/events.js";
 import startScheduler from "./src/jobs/index.js";
@@ -20,8 +21,8 @@ const startServer = async function () {
   await dataBase();
   startScheduler();
 
-  server.listen(process.env.PORT, () => {
-    logger.info(`Server started on port ${process.env.PORT}`);
+  server.listen(config.port, () => {
+    logger.info(`Server started on port ${config.port}`);
   });
 };
 startServer();

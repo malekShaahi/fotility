@@ -1,7 +1,6 @@
 import express from "express";
 import { fileURLToPath } from "url";
 import path from "path";
-import dotenv from "dotenv";
 import { Routes } from "./src/routers/index.js";
 
 // Routers
@@ -23,7 +22,7 @@ import { errorConvert, errorHandeler } from "./src/core/errors/error.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 // call liberays
-dotenv.config({ path: ".env" });
+
 const app = express();
 
 // middelware setup

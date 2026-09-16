@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import httpStatus from "http-status";
 import ApiError from "./ApiError.js";
 import logger from "../../config/logger.js";
+import config from "../../config/config.js";
 
 const errorConvert = (err, req, res, next) => {
   let error = err;
@@ -21,7 +22,7 @@ const errorConvert = (err, req, res, next) => {
 const errorHandeler = (err, req, res, next) => {
   let { statusCode, message } = err;
 
-  if (process.env.NODE_APP === "production" && !err.isOperational) {
+  if (config.env === "production" && !err.isOperational) {
     statusCode = httpStatus.INTERNAL_SERVER_ERROR;
     message = httpStatus[httpStatus.INTERNAL_SERVER_ERROR];
   }
@@ -31,10 +32,10 @@ const errorHandeler = (err, req, res, next) => {
   const response = {
     code: statusCode,
     message,
-    ...(process.env.NODE_APP === "development" && { stack: err.stack }),
+    ...(config.env === "development" && { stack: err.stack }),
   };
 
-  if (process.env.NODE_APP === "development") {
+  if (config.env === "development") {
     logger.error(err);
   }
 

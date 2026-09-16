@@ -9,6 +9,7 @@ import cookieParser from "cookie-parser";
 import { fileURLToPath } from "url";
 
 import logger from "../config/logger.js";
+import config from "../config/config.js";
 
 class Routes {
   static init(app) {
@@ -20,7 +21,7 @@ class Routes {
     app.use(compression({ threshold: "5kb" }));
 
     // Log HTTP requests in development
-    if (process.env.NODE_APP === "development") app.use(morgan("dev"));
+    if (config.env === "development") app.use(morgan("dev"));
 
     // Add structured HTTP request logging
     app.use(pinoHttp({ logger }));

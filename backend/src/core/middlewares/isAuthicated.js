@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import User from "../../modules/user/models/User.js";
 import logger from "../../config/logger.js";
+import config from "../../config/config.js";
 
 const isAuthicated = async (req, res, next) => {
   try {
@@ -19,7 +20,7 @@ const isAuthicated = async (req, res, next) => {
     if (!token)
       return res.status(401).json({ status: "fail", message: "Unauthorized" });
 
-    const decode = jwt.verify(token, process.env.SECRET_KEY);
+    const decode = jwt.verify(token, config.jwt.secret);
 
     if (!decode)
       return res

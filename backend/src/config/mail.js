@@ -1,15 +1,16 @@
 import nodemailer from "nodemailer";
 import dotenv from "dotenv";
+import config from "../config/config.js";
 
 dotenv.config();
 
 const transporter = nodemailer.createTransport({
-  host: process.env.MAIL_HOST,
-  port: Number(process.env.MAIL_PORT),
+  host: config.email.smtp.host,
+  port: Number(config.email.smtp.port),
   secure: false,
   auth: {
-    user: process.env.MAIL_USER,
-    pass: process.env.MAIL_PASS,
+    user: config.email.smtp.user,
+    pass: config.email.smtp.pass,
   },
 });
 

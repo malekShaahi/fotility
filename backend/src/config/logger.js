@@ -1,6 +1,7 @@
 import pino from "pino";
+import config from "../config/config.js";
 
-const isProduction = process.env.NODE_APP === "production";
+const isProduction = config.env === "production";
 
 const logger = pino({
   level: isProduction ? "info" : "debug",
