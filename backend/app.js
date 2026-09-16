@@ -32,7 +32,7 @@ Routes.init(app);
 // upload images
 
 // app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
-app.use(express.static(path.join(__dirname, "./public")));
+app.use(express.static(path.join(__dirname, "../public")));
 app.use("/uploads", express.static("/uploads"));
 
 // Difine simple route
@@ -50,7 +50,7 @@ app.use("/api/", healthRoute);
 
 // React fallback
 app.get("/{*splat}", (req, res) => {
-  res.sendFile(path.join(__dirname, "./public/index.html"));
+  res.sendFile(path.join(__dirname, "../public/index.html"));
 });
 
 app.use((rea, res, next) => {

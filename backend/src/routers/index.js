@@ -50,7 +50,7 @@ class Routes {
     );
 
     // Serve static files from public
-    app.use(express.static(path.join(__dirname, "./public")));
+    app.use(express.static(path.join(__dirname, "../public")));
 
     // Configure allowed origins and credentials
     const corsOptions = {
