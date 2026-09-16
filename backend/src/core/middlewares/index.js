@@ -8,8 +8,8 @@ import pinoHttp from "pino-http";
 import cookieParser from "cookie-parser";
 import { fileURLToPath } from "url";
 
-import logger from "../config/logger.js";
-import config from "../config/config.js";
+import logger from "../../config/logger.js";
+import config from "../../config/config.js";
 
 class InitMiddleware {
   static init(app) {
