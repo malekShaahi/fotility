@@ -1,7 +1,7 @@
 import express from "express";
 import { fileURLToPath } from "url";
 import path from "path";
-import { Routes } from "./src/routers/index.js";
+import { InitMiddleware } from "./src/core/middlewares/index.js";
 
 // Routers
 import leaguesRoute from "./src/modules/leagues/leagues.route.js";
@@ -27,7 +27,7 @@ const app = express();
 
 // middelware setup
 
-Routes.init(app);
+InitMiddleware.init();
 
 // upload images
 
