@@ -2,23 +2,23 @@ import express from "express";
 import { fileURLToPath } from "url";
 import path from "path";
 import dotenv from "dotenv";
-import { Routes } from "./routers/index.js";
+import { Routes } from "./src/routers/index.js";
 
 // Routers
-import leaguesRoute from "./modules/leagues/leagues.route.js";
-import matchesRoute from "./modules/matches/matches.route.js";
-import userRoute from "./modules/user/user.route.js";
-import authRoute from "./modules/auth/auth.route.js";
-import syncRoute from "./modules/matches/sync/sync.route.js";
-import playerRoute from "./modules/players/player.route.js";
-import searchRoute from "./modules/search/search.router.js";
-import teamRoute from "./modules/teams/team.route.js";
-import ChallengeRoute from "./modules/gamification/challenge.route.js";
-import themeRoute from "./modules/theme/theme.route.js";
-import healthRoute from "./modules/health/health.route.js";
+import leaguesRoute from "./src/modules/leagues/leagues.route.js";
+import matchesRoute from "./src/modules/matches/matches.route.js";
+import userRoute from "./src/modules/user/user.route.js";
+import authRoute from "./src/modules/auth/auth.route.js";
+import syncRoute from "./src/modules/matches/sync/sync.route.js";
+import playerRoute from "./src/modules/players/player.route.js";
+import searchRoute from "./src/modules/search/search.router.js";
+import teamRoute from "./src/modules/teams/team.route.js";
+import ChallengeRoute from "./src/modules/gamification/challenge.route.js";
+import themeRoute from "./src/modules/theme/theme.route.js";
+import healthRoute from "./src/modules/health/health.route.js";
 // error handler
-import ApiError from "./core/errors/ApiError.js";
-import { errorConvert, errorHandeler } from "./core/errors/error.js";
+import ApiError from "./src/core/errors/ApiError.js";
+import { errorConvert, errorHandeler } from "./src/core/errors/error.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

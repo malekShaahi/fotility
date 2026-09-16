@@ -1,10 +1,10 @@
 import http from "http";
 import { app } from "./app.js";
-import { initSocket } from "./websocket/index.js";
-import { registerEvents } from "./websocket/events.js";
-import startScheduler from "./jobs/index.js";
-import dataBase from "./config/db.js";
-import logger from "./config/logger.js";
+import { initSocket } from "./src/websocket/index.js";
+import { registerEvents } from "./src/websocket/events.js";
+import startScheduler from "./src/jobs/index.js";
+import dataBase from "./src/config/db.js";
+import logger from "./src/config/logger.js";
 
 // create http server
 const server = http.createServer(app);
