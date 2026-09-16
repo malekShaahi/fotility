@@ -5,10 +5,10 @@ import isAuthicated from "../../core/middlewares/isAuthicated.js";
 const route = express.Router();
 
 route
-  .route("/team/:teamId/follow")
+  .route("/:teamId/follow")
   .post(isAuthicated, teamController.followTeam)
   .delete(isAuthicated, teamController.unFollowTeam);
 
-route.get("/team/:id", teamController.getTeamWithId);
+route.get("/:id", teamController.getTeamWithId);
 
 export default route;

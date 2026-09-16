@@ -25,19 +25,15 @@ route
   );
 
 // get user Sessions
-route.get("/users/sessions", isAuthicated, userController.getAllSessions);
-route.patch(
-  "/users/session/:session",
-  isAuthicated,
-  userController.removeSession,
-);
+route.get("/sessions", isAuthicated, userController.getAllSessions);
+route.patch("/session/:session", isAuthicated, userController.removeSession);
 
 // set active theme
 
-route.delete("/user/theme/remove", isAuthicated, userController.deleteTheme);
+route.delete("/theme/remove", isAuthicated, userController.deleteTheme);
 
 route.patch(
-  "/user/theme/:name/active",
+  "/theme/:name/active",
   isAuthicated,
   authorize("admin", "premium"),
   userController.setActiveTheme,
@@ -46,17 +42,17 @@ route.patch(
 // admin routes
 
 route
-  .route("/users")
+  .route("/")
   .post(isAuthicated, authorize("admin"), userController.getUser)
   .get(isAuthicated, authorize("admin"), userController.getAllUser);
 
 route
-  .route("/users/:id")
+  .route("/:id")
   .patch(isAuthicated, authorize("admin"), userController.updateUserWithId);
 
 // Ban User
 route.patch(
-  "/users/:id/ban",
+  "/:id/ban",
   isAuthicated,
   authorize("admin"),
   userController.banUser,
@@ -65,7 +61,7 @@ route.patch(
 // upload profile
 
 route.patch(
-  "/users/upload/profile",
+  "/me/upload/profile",
   isAuthicated,
   upload.single("avatar"),
   userController.uploadImageProfile,

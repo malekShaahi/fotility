@@ -6,15 +6,15 @@ import * as themeController from "./controllers/theme.controller.js";
 const route = express.Router();
 
 route.post(
-  "/theme/create",
+  "/create",
   isAuthicated,
   authorize("admin"),
   themeController.addTheme,
 );
-route.get("/themes", isAuthicated, themeController.getAllThems);
+route.get("/", isAuthicated, themeController.getAllThems);
 
 route.delete(
-  "/themes/:name/delete",
+  "/:name/delete",
   isAuthicated,
   authorize("admin"),
   themeController.deleteTheme,
