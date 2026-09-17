@@ -1,5 +1,7 @@
 import jwt from "jsonwebtoken";
 import { UAParser } from "ua-parser-js";
+import httpStatus from "http-status";
+import { login } from "../services/auth.service.js";
 import crypto from "crypto";
 import User from "../../user/models/User.js";
 import config from "../../../config/config.js";
@@ -10,21 +12,6 @@ import createHash from "../../../core/utils/crateHash.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
 
-// create jwt
-const signToken = (userId) =>
-  jwt.sign({ userId }, config.jwt.secret, {
-    expiresIn: config.jwt.EXPIRES,
-  });
-
-// get user ip from header
-const getIp = (req) => {
-  const forwardIp = req.headers["x-forwarded-for"];
-  let ip = "";
-
-  if (forwardIp) ip = forwardIp.split(",")[0].trim();
-
-  return ip;
-};
 // register user controller
 export const register = catchAsync(async (req, res) => {
   const { username, email, password, passwordConfrim } = req.body;
@@ -72,63 +59,17 @@ export const register = catchAsync(async (req, res) => {
 
 // login logic
 
-export const login = catchAsync(async (req, res) => {
+export const loginController = catchAsync(async (req, res) => {
   const { identifier, password } = req.body;
 
   if (!identifier || !password)
-    throw new ApiError(400, "please enter all required feildes");
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Please enter all required fields",
+    );
 
-  // find a user with username/password
-  const user = await User.findOne({
-    $or: [
-      { name: identifier.toLowerCase() },
-      { email: identifier.toLowerCase() },
-    ],
-  }).select("+password");
+  const { user, token } = await login({ identifier, password }, req);
 
-  if (!user)
-    throw new ApiError(404, "This user was not found please try again.");
-
-  // just access to craete 4 sessions
-  const MAX_SESSIONS = Number(config.sessions.max);
-
-  if (user.sessions.length >= MAX_SESSIONS)
-    throw new ApiError(400, "Maximum session limit reached");
-
-  // cheack user exists and hashed password is correct
-  if (!user || !(await user.correctPassword(password, user.password)))
-    throw new ApiError(401, "Invalid username/email or password");
-
-  if (user.status === "banned") throw new ApiError(403, "Account banned");
-
-  // chcek user verfied email
-  if (!user.isEmailVerified)
-    throw new ApiError(403, "Please verify your email");
-
-  // get user data
-  const userData = UAParser(req.headers["user-agent"]);
-  // send jwt token
-  const token = signToken(user._id);
-  // hash token
-  const hashedToken = await createHash(token);
-  // create sesssion data
-  const sessionData = {
-    tokenHash: hashedToken,
-    browser: {
-      name: userData.browser.name,
-      version: userData.browser.version,
-    },
-    os: {
-      name: userData.os.name,
-    },
-    device: {
-      model: userData.device.type || "PC",
-    },
-    ip: getIp(req),
-  };
-  await User.findByIdAndUpdate(user._id, {
-    $push: { sessions: sessionData },
-  });
   // send token to cookie
   return res
     .cookie("token", token, {

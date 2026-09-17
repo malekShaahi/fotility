@@ -18,7 +18,7 @@ const loginRateLimit = rateLimit({
 
 // auth routes
 route.post("/register", loginRateLimit, authController.register);
-route.post("/login", loginRateLimit, authController.login);
+route.post("/login", loginRateLimit, authController.loginController);
 route.get("/logout", isAuthicated, authController.logout);
 route.post("/change-password", isAuthicated, authController.changePassword);
 route.post("/forgot-password", authController.forgotPassword);
