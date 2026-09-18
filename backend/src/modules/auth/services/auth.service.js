@@ -1,9 +1,11 @@
 import httpStatus from "http-status";
-import { signToken } from "./token.service.js";
+import { signToken, generateToken, hashToken } from "./token.service.js";
 import { createSession } from "./session.service.js";
 import User from "../../user/models/User.js";
 import config from "../../../config/config.js";
 import ApiError from "../../../core/errors/ApiError.js";
+import { sendEmail } from "./mail.service.js";
+import verifyEmailTemplate from "../../../templates/verifyEmailTemplate.js";
 
 export const login = async ({ identifier, password }, req) => {
   // 1 => find user
@@ -51,4 +53,50 @@ export const login = async ({ identifier, password }, req) => {
     user,
     token,
   };
+};
+
+export const register = async ({
+  username,
+  email,
+  password,
+  passwordConfrim,
+}) => {
+  // 1 => Checking for user existence
+  const userExists = await User.findOne({
+    $or: [{ name: username }, { email }],
+  });
+
+  if (userExists)
+    throw new ApiError(
+      httpStatus.CONFLICT,
+      "The username or email already exists; please enter valid information.",
+    );
+  // 2 => Generating a verification token
+  const verificationToken = generateToken();
+  // 3 => Hashing the token
+  const hashedToken = await hashToken(createToken);
+  const tokenDate = Date.now() + 15 * 60 * 1000;
+
+  // 4 => Create User
+  await User.create({
+    name: username,
+    email: email,
+    password,
+    passwordConfrim,
+    isEmailVerified: false,
+    isEmailVerifiedExpires: tokenDate,
+    isEmailVerifiedToken: hashedToken,
+  });
+  // 5 => Generating a verification link
+  const link = `${config.client.url}verify-email/${verificationToken}`;
+  // 6 => Send email
+  await sendEmail({
+    to: email,
+    subject: `Verify email`,
+    html: verifyEmailTemplate(link),
+  });
+
+  // 7 => retrun result
+
+  return "The email was sent successfully; please click the link provided.";
 };

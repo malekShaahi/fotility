@@ -1,11 +1,11 @@
 import jwt from "jsonwebtoken";
 import { UAParser } from "ua-parser-js";
 import httpStatus from "http-status";
-import { login } from "../services/auth.service.js";
+import { login, register } from "../services/auth.service.js";
 import crypto from "crypto";
 import User from "../../user/models/User.js";
 import config from "../../../config/config.js";
-import { sendEmail } from "../../../services/mail.service.js";
+import { sendEmail } from "../services/mail.service.js";
 import { resetPasswordTemplate } from "../../../templates/resetPasswordTemplate.js";
 import verifyEmailTemplate from "../../../templates/verifyEmailTemplate.js";
 import createHash from "../../../core/utils/crateHash.js";
@@ -13,44 +13,13 @@ import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
 
 // register user controller
-export const register = catchAsync(async (req, res) => {
+export const registerController = catchAsync(async (req, res) => {
   const { username, email, password, passwordConfrim } = req.body;
 
   if (!username || !email || !password || !passwordConfrim)
     throw new ApiError(400, "please enter all required filedes");
 
-  // cheack user exists?
-  const exists = await User.findOne({
-    $or: [{ name: username }, { email }],
-  });
-
-  if (exists) throw new ApiError(409, "this username or email already exists");
-
-  // create token for verfied a user
-  const emailToken = crypto.randomBytes(32).toString("hex");
-  // hash token for save in database
-  const hashedTokenEmail = await createHash(emailToken);
-  // time for use token
-  const tokenDate = Date.now() + 15 * 60 * 1000;
-
-  const createUser = await User.create({
-    name: username,
-    email,
-    password,
-    passwordConfrim,
-    isEmailVerified: false,
-    isEmailVerifiedExpires: tokenDate,
-    isEmailVerifiedToken: hashedTokenEmail,
-  });
-
-  // create link for verify token
-  const link = `${config.client.url}verify-email/${emailToken}`;
-  // send link on email
-  await sendEmail({
-    to: email,
-    subject: `verify email`,
-    html: verifyEmailTemplate(link),
-  });
+  await register({ username, email, password, passwordConfrim });
 
   return res
     .status(201)
