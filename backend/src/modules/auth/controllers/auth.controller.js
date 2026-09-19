@@ -7,6 +7,7 @@ import {
   logout,
   changePassword,
   forgotPassword,
+  resetPassword,
 } from "../services/auth.service.js";
 import crypto from "crypto";
 import User from "../../user/models/User.js";
@@ -23,7 +24,10 @@ export const registerController = catchAsync(async (req, res) => {
   const { username, email, password, passwordConfrim } = req.body;
 
   if (!username || !email || !password || !passwordConfrim)
-    throw new ApiError(400, "please enter all required filedes");
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "please enter all required filedes",
+    );
 
   await register({ username, email, password, passwordConfrim });
 
@@ -72,15 +76,18 @@ export const changePasswordController = catchAsync(async (req, res) => {
 
   // chack all feilds used
   if (!oldPassword || !newPassword || !passwordConfrim)
-    throw new ApiError(400, "All fields are required");
+    throw new ApiError(httpStatus.BAD_REQUEST, "All fields are required");
 
   // chack newPassword === confrimPassword
   if (newPassword !== passwordConfrim)
-    throw new ApiError(400, "Passwords do not match");
+    throw new ApiError(httpStatus.BAD_REQUEST, "Passwords do not match");
 
   // oldPassword !== newPassword
   if (oldPassword === newPassword)
-    throw new ApiError(400, "New password must be different");
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "New password must be different",
+    );
 
   const user = await User.findById(req.user._id).select("+password");
 
@@ -99,12 +106,12 @@ export const changePasswordController = catchAsync(async (req, res) => {
 export const forgotPasswordController = catchAsync(async (req, res) => {
   const { email } = req.body;
 
-  if (!email) throw new ApiError(400, "email is required");
+  if (!email) throw new ApiError(httpStatus.BAD_REQUEST, "email is required");
 
   const user = await User.findOne({ email });
 
   if (!user || user.status === "deleted")
-    throw new ApiError(400, "not found this user");
+    throw new ApiError(httpStatus.BAD_REQUEST, "not found this user");
 
   // check user id banned
   if (user.isBan) throw new ApiError(httpStatus.FORBIDDEN, "Account banned");
@@ -118,34 +125,18 @@ export const forgotPasswordController = catchAsync(async (req, res) => {
 });
 
 // Rest password logic
-export const resetPassword = catchAsync(async (req, res) => {
+export const resetPasswordController = catchAsync(async (req, res) => {
   const { password, passwordConfrim } = req.body;
 
   if (!password || !passwordConfrim)
-    throw new ApiError(400, "All fields are required");
+    throw new ApiError(httpStatus.BAD_REQUEST, "All fields are required");
 
   const { token } = req.params;
 
-  if (!token) throw new ApiError(400, "please enter valid link");
+  if (!token)
+    throw new ApiError(httpStatus.BAD_REQUEST, "please enter valid link");
 
-  // hash the token
-  const hahsedToken = await createHash(token);
-
-  const user = await User.findOne({
-    passwordResetToken: hahsedToken,
-    passwordResetExpires: { $gt: Date.now() },
-  });
-
-  if (!user) throw new ApiError(401, "expired link");
-
-  user.password = password;
-  user.passwordConfrim = passwordConfrim;
-  // remove password token feilds
-  user.passwordResetExpires = undefined;
-  user.passwordResetToken = undefined;
-  user.sessions = [];
-
-  await user.save();
+  await resetPassword({ password, passwordConfrim }, token);
 
   return res
     .status(200)
@@ -165,7 +156,8 @@ export const verifyEmail = catchAsync(async (req, res) => {
     isEmailVerifiedExpires: { $gt: Date.now() },
   });
 
-  if (!user) throw new ApiError(400, "invalid or expired token");
+  if (!user)
+    throw new ApiError(httpStatus.BAD_REQUEST, "invalid or expired token");
 
   // create token for login
   const loginToken = signToken(user._id);
@@ -224,7 +216,7 @@ export const resendEmail = catchAsync(async (req, res) => {
   }
 
   if (user.isEmailVerified) {
-    throw new ApiError(400, "Email is already verified");
+    throw new ApiError(httpStatus.BAD_REQUEST, "Email is already verified");
   }
 
   // create token

@@ -159,3 +159,23 @@ export const forgotPassword = async (user) => {
     html: resetPasswordTemplate(link),
   });
 };
+
+export const resetPassword = async ({ password, passwordConfrim }, token) => {
+  // 1 => create hash for token
+  const hashedToken = await hashToken(token);
+  // 2 => find user with token
+  const user = await User.findOne({
+    passwordResetToken: hahsedToken,
+    passwordResetExpires: { $gt: Date.now() },
+  });
+  // 3 => checl token exists or valid
+  if (!user) throw new ApiError(httpStatus.UNAUTHORIZED, "expired link");
+  // 4 => update user document
+  user.password = password;
+  user.passwordConfrim = passwordConfrim;
+  user.passwordResetExpires = undefined;
+  user.passwordResetToken = undefined;
+  user.sessions = [];
+  // 5 => save change
+  await user.save();
+};
