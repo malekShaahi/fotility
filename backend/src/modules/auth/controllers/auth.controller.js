@@ -8,6 +8,7 @@ import {
   changePassword,
   forgotPassword,
   resetPassword,
+  verifyEmail,
 } from "../services/auth.service.js";
 import crypto from "crypto";
 import User from "../../user/models/User.js";
@@ -144,51 +145,12 @@ export const resetPasswordController = catchAsync(async (req, res) => {
 });
 
 // verify-email
-export const verifyEmail = catchAsync(async (req, res) => {
+export const verifyEmailController = catchAsync(async (req, res) => {
   const { token } = req.params;
 
-  // get user data
-  const userData = UAParser(req.headers["user-agent"]);
-  // craete hash for find token in db
-  const hahsedTokenEmail = await createHash(token);
-  const user = await User.findOne({
-    isEmailVerifiedToken: hahsedTokenEmail,
-    isEmailVerifiedExpires: { $gt: Date.now() },
-  });
+  const { user, loginToken } = await verifyEmail(token, req);
 
-  if (!user)
-    throw new ApiError(httpStatus.BAD_REQUEST, "invalid or expired token");
-
-  // create token for login
-  const loginToken = signToken(user._id);
-
-  // Create session
-  // hash token for login
-  const hashedToken = await createHash(loginToken);
-
-  // create sessions model
-  user.sessions.push({
-    tokenHash: hashedToken,
-    browser: {
-      name: userData.browser.name,
-      version: userData.browser.version,
-    },
-    os: {
-      name: userData.os.name,
-    },
-    device: {
-      model: userData.device.type || "PC",
-    },
-    ip: getIp(req),
-  });
-
-  user.isEmailVerified = true;
-  user.isEmailVerifiedExpires = undefined;
-  user.isEmailVerifiedToken = undefined;
-
-  await user.save({ validateBeforeSave: false });
-
-  // remove sessionToken field
+  // remove sessionToken from response
 
   const userObj = user.toObject();
 
@@ -203,7 +165,7 @@ export const verifyEmail = catchAsync(async (req, res) => {
       maxAge: 80 * 24 * 60 * 60 * 1000,
     })
     .status(200)
-    .json({ status: "success", message: "Welcome", userObj, loginToken });
+    .json({ status: "success", message: "Welcome", userObj });
 });
 
 // resend verify-email

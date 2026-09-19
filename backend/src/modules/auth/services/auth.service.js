@@ -179,3 +179,31 @@ export const resetPassword = async ({ password, passwordConfrim }, token) => {
   // 5 => save change
   await user.save();
 };
+
+export const verifyEmail = async (token, req) => {
+  // 1 => find user
+  const user = await User.findOne({
+    isEmailVerifiedToken: hahsedTokenEmail,
+    isEmailVerifiedExpires: { $gt: Date.now() },
+  });
+
+  if (!user)
+    throw new ApiError(httpStatus.BAD_REQUEST, "invalid or expired token");
+  // 2 => verify email
+  user.isEmailVerified = true;
+  user.isEmailVerifiedExpires = undefined;
+  user.isEmailVerifiedToken = undefined;
+  // 3 => create login token
+  const loginToken = signToken(token);
+  // 4 => create session
+  const session = await createSession(user, loginToken, req, false);
+  // 5 => push sessions
+  user.sessions = user.sessions.push(session);
+  // 6 => save user
+  await user.save();
+  // 7 => return response
+  return {
+    user,
+    loginToken,
+  };
+};

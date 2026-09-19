@@ -10,7 +10,7 @@ const getIp = (req) => {
   return forwardIp.split(",")[0].trim();
 };
 
-export const createSession = async (user, token, req) => {
+export const createSession = async (user, token, req, shouldSave = true) => {
   const userData = UAParser(req.headers["user-agent"]);
 
   const tokenHash = await hashToken(token);
@@ -30,11 +30,13 @@ export const createSession = async (user, token, req) => {
     ip: getIp(req),
   };
 
-  await User.findByIdAndUpdate(user._id, {
-    $push: {
-      sessions: session,
-    },
-  });
+  if (save) {
+    await User.findByIdAndUpdate(user._id, {
+      $push: {
+        sessions: session,
+      },
+    });
+  }
 
   return session;
 };
