@@ -26,8 +26,12 @@ route.post(
   authController.changePasswordController,
 );
 route.post("/forgot-password", authController.forgotPasswordController);
-route.patch("/reset-password/:token", authController.resetPassword);
-route.get("/verify-email/:token", authController.verifyEmail);
-route.post("/resend-email", loginRateLimit, authController.resendEmail);
+route.patch("/reset-password/:token", authController.resetPasswordController);
+route.get("/verify-email/:token", authController.verifyEmailController);
+route.post(
+  "/resend-email",
+  loginRateLimit,
+  authController.resendEmailController,
+);
 
 export default route;

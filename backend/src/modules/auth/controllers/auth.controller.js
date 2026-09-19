@@ -9,6 +9,7 @@ import {
   forgotPassword,
   resetPassword,
   verifyEmail,
+  resendEmail,
 } from "../services/auth.service.js";
 import crypto from "crypto";
 import User from "../../user/models/User.js";
@@ -169,8 +170,9 @@ export const verifyEmailController = catchAsync(async (req, res) => {
 });
 
 // resend verify-email
-export const resendEmail = catchAsync(async (req, res) => {
+export const resendEmailController = catchAsync(async (req, res) => {
   const { email } = req.body;
+
   const user = await User.findOne({ email });
 
   if (!user) {
@@ -181,24 +183,7 @@ export const resendEmail = catchAsync(async (req, res) => {
     throw new ApiError(httpStatus.BAD_REQUEST, "Email is already verified");
   }
 
-  // create token
-  const token = crypto.randomBytes(32).toString("hex");
-  // hash token
-  const hashedToken = await createHash(token);
-  // save data to db
-  user.isEmailVerifiedToken = hashedToken;
-  user.isEmailVerifiedExpires = Date.now() + 15 * 60 * 1000;
-
-  // save data
-  await user.save({ validateBeforeSave: false });
-  // create link
-  const link = `${config.client.url}verify-email/${token}`;
-
-  await sendEmail({
-    to: email,
-    subject: `verify email`,
-    html: verifyEmailTemplate(link),
-  });
+  await resendEmail(user);
 
   return res
     .status(200)

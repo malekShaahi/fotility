@@ -5,8 +5,8 @@ import User from "../../user/models/User.js";
 import config from "../../../config/config.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import { sendEmail } from "./mail.service.js";
+import { resetPasswordTemplate } from "../../../templates/resetPasswordTemplate.js";
 import verifyEmailTemplate from "../../../templates/verifyEmailTemplate.js";
-import resetPasswordTemplate from "../../../templates/resetPasswordTemplate.js";
 
 export const login = async ({ identifier, password }, req) => {
   // 1 => find user
@@ -206,4 +206,24 @@ export const verifyEmail = async (token, req) => {
     user,
     loginToken,
   };
+};
+
+export const resendEmail = async (user) => {
+  // 1 => create token
+  const token = generateToken();
+  // 2 => hash token
+  const hashedToken = await hashToken(token);
+  // 3 => set new token and exp time
+  user.isEmailVerifiedToken = hashedToken;
+  user.isEmailVerifiedExpires = Date.now() + 15 * 60 * 1000;
+  // 4 => save user
+  await user.save();
+  // 5 => craete link
+  const link = `${config.client.url}verify-email/${token}`;
+  // 6 => send email
+  await sendEmail({
+    to: user.email,
+    subject: `verify email`,
+    html: verifyEmailTemplate(link),
+  });
 };
