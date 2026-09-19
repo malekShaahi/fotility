@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import { UAParser } from "ua-parser-js";
 import httpStatus from "http-status";
-import { login, register } from "../services/auth.service.js";
+import { login, register, logout } from "../services/auth.service.js";
 import crypto from "crypto";
 import User from "../../user/models/User.js";
 import config from "../../../config/config.js";
@@ -50,25 +50,15 @@ export const loginController = catchAsync(async (req, res) => {
     .json({ status: "success", message: `Welcome Back ${user.name}`, token });
 });
 
-export const logout = catchAsync(async (req, res) => {
+export const logoutController = catchAsync(async (req, res) => {
   const token = req.cookies.token || req.headers.authorization.split(" ")[1];
+  await logout(req.user._id, token);
 
-  // hash token
-  const hashedToken = await createHash(token);
-
-  // find user
-  await User.findByIdAndUpdate(req.user._id, {
-    $pull: {
-      sessions: {
-        tokenHash: hashedToken,
-      },
-    },
-  });
   res.clearCookie("token");
 
   return res.status(200).json({
     status: "success",
-    message: "Logged out successfully",
+    message: "You have successfully logged out of your account.",
   });
 });
 
@@ -86,9 +76,6 @@ export const changePassword = catchAsync(async (req, res) => {
   // oldPassword !== newPassword
   if (oldPassword === newPassword)
     throw new ApiError(400, "New password must be different");
-
-  // req include user Object
-  if (!req.user) throw new ApiError(400, "this user not found");
 
   const user = await User.findById(req.user._id).select("+password");
 

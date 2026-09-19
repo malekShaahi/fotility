@@ -100,3 +100,16 @@ export const register = async ({
 
   return "The email was sent successfully; please click the link provided.";
 };
+
+export const logout = async (user, token) => {
+  // 1 => Hashing the token
+  const hashedToken = await hashToken(token);
+  // 2 => Find user by ID and remove the seesion
+  await User.findByIdAndUpdate(user._id, {
+    $pull: {
+      sessions: {
+        tokenHash: hashedToken,
+      },
+    },
+  });
+};
