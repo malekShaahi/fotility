@@ -113,3 +113,30 @@ export const logout = async (user, token) => {
     },
   });
 };
+
+export const changePassword = async (
+  { oldPassword, newPassword, passwordConfrim },
+  user,
+  token,
+) => {
+  const isMatch = await user.correctPassword(oldPassword, user.password);
+  // curent Password === hashed Password
+  if (!isMatch)
+    throw new ApiError(
+      httpStatus.UNAUTHORIZED,
+      "Current password is incorrect",
+    );
+
+  // create hash for token
+  const currentTokenHash = await hashToken(token);
+
+  // Set new Password
+  user.password = newPassword;
+  user.passwordConfrim = passwordConfrim;
+  user.sessions = user.sessions.filter(
+    (session) => session.tokenHash === currentTokenHash,
+  );
+
+  // save user object
+  await user.save();
+};

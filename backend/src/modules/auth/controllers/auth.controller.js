@@ -1,7 +1,12 @@
 import jwt from "jsonwebtoken";
 import { UAParser } from "ua-parser-js";
 import httpStatus from "http-status";
-import { login, register, logout } from "../services/auth.service.js";
+import {
+  login,
+  register,
+  logout,
+  changePassword,
+} from "../services/auth.service.js";
 import crypto from "crypto";
 import User from "../../user/models/User.js";
 import config from "../../../config/config.js";
@@ -62,8 +67,10 @@ export const logoutController = catchAsync(async (req, res) => {
   });
 });
 
-export const changePassword = catchAsync(async (req, res) => {
+export const changePasswordController = catchAsync(async (req, res) => {
   const { oldPassword, newPassword, passwordConfrim } = req.body;
+
+  const token = req.cookies.token || req.headers.authorization.split(" ")[1];
 
   // chack all feilds used
   if (!oldPassword || !newPassword || !passwordConfrim)
@@ -79,17 +86,11 @@ export const changePassword = catchAsync(async (req, res) => {
 
   const user = await User.findById(req.user._id).select("+password");
 
-  const isMatch = await user.correctPassword(oldPassword, user.password);
-  // curent Password === hashed Password
-  if (!isMatch) throw new ApiError(401, "Current password is incorrect");
-
-  // Set new Password
-  user.password = newPassword;
-  user.passwordConfrim = passwordConfrim;
-  user.sessions = [];
-
-  // save user object
-  await user.save();
+  await changePassword(
+    { oldPassword, newPassword, passwordConfrim },
+    user,
+    token,
+  );
 
   return res
     .status(200)
