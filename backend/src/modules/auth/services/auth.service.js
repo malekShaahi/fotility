@@ -6,6 +6,7 @@ import config from "../../../config/config.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import { sendEmail } from "./mail.service.js";
 import verifyEmailTemplate from "../../../templates/verifyEmailTemplate.js";
+import resetPasswordTemplate from "../../../templates/resetPasswordTemplate.js";
 
 export const login = async ({ identifier, password }, req) => {
   // 1 => find user
@@ -139,4 +140,22 @@ export const changePassword = async (
 
   // save user object
   await user.save();
+};
+
+export const forgotPassword = async (user) => {
+  const resetToken = generateToken();
+  const hahsedToken = await hashToken(resetToken);
+
+  // save hashedToken to db
+  user.passwordResetToken = hahsedToken;
+  user.passwordResetExpires = Date.now() + 15 * 60 * 1000;
+  await user.save({ validateBeforeSave: false });
+
+  const link = `${config.client.url}reset-password/${resetToken}`;
+
+  await sendEmail({
+    to: email,
+    subject: `Reset Password`,
+    html: resetPasswordTemplate(link),
+  });
 };

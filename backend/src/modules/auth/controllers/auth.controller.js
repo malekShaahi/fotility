@@ -6,6 +6,7 @@ import {
   register,
   logout,
   changePassword,
+  forgotPassword,
 } from "../services/auth.service.js";
 import crypto from "crypto";
 import User from "../../user/models/User.js";
@@ -61,10 +62,7 @@ export const logoutController = catchAsync(async (req, res) => {
 
   res.clearCookie("token");
 
-  return res.status(200).json({
-    status: "success",
-    message: "You have successfully logged out of your account.",
-  });
+  return res.status(httpStatus.NO_CONTENT).send();
 });
 
 export const changePasswordController = catchAsync(async (req, res) => {
@@ -98,15 +96,10 @@ export const changePasswordController = catchAsync(async (req, res) => {
 });
 
 // Forgot password logic
-export const forgotPassword = catchAsync(async (req, res) => {
+export const forgotPasswordController = catchAsync(async (req, res) => {
   const { email } = req.body;
 
-  if (!email) throw new ApiError(400, "email  is required");
-
-  // Send This to email
-  const resetToken = await crypto.randomBytes(32).toString("hex");
-
-  const hahsedToken = await createHash(resetToken);
+  if (!email) throw new ApiError(400, "email is required");
 
   const user = await User.findOne({ email });
 
@@ -114,20 +107,9 @@ export const forgotPassword = catchAsync(async (req, res) => {
     throw new ApiError(400, "not found this user");
 
   // check user id banned
-  if (user.isBan) throw new ApiError(403, "Account banned");
+  if (user.isBan) throw new ApiError(httpStatus.FORBIDDEN, "Account banned");
 
-  // save hashedToken to db
-  user.passwordResetToken = hahsedToken;
-  user.passwordResetExpires = Date.now() + 15 * 60 * 1000;
-
-  await user.save({ validateBeforeSave: false });
-
-  const link = `${config.client.url}reset-password/${resetToken}`;
-  await sendEmail({
-    to: email,
-    subject: `Reset Password`,
-    html: resetPasswordTemplate(link),
-  });
+  await forgotPassword(user);
 
   res.status(200).json({
     status: "success",

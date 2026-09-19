@@ -25,7 +25,7 @@ route.post(
   isAuthicated,
   authController.changePasswordController,
 );
-route.post("/forgot-password", authController.forgotPassword);
+route.post("/forgot-password", authController.forgotPasswordController);
 route.patch("/reset-password/:token", authController.resetPassword);
 route.get("/verify-email/:token", authController.verifyEmail);
 route.post("/resend-email", loginRateLimit, authController.resendEmail);
