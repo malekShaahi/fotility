@@ -30,7 +30,7 @@ export const createSession = async (user, token, req, shouldSave = true) => {
     ip: getIp(req),
   };
 
-  if (save) {
+  if (shouldSave) {
     await User.findByIdAndUpdate(user._id, {
       $push: {
         sessions: session,

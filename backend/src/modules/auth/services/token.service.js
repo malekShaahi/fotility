@@ -8,7 +8,7 @@ export const signToken = (
   expires = config.jwt.EXPIRES,
   secret = config.jwt.secret,
 ) => {
-  return jwt.sign(userId, secret, {
+  return jwt.sign({ userId }, secret, {
     expiresIn: expires,
   });
 };
