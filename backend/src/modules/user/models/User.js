@@ -132,4 +132,10 @@ userSchema.methods.correctPassword = async function (
   return await bcrypt.compare(candidatePasswoed, userPassword);
 };
 
+userSchema.statics.isEmailTaken = async function (email, excludeUserId) {
+  const user = await this.findOne({ email, _id: { $ne: excludeUserId } });
+
+  return !!user;
+};
+
 export default mongoose.model("User", userSchema);

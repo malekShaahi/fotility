@@ -5,6 +5,7 @@ import Match from "../../matches/models/Match.js";
 import Prediction from "../../matches/models/Prediction.js";
 import Theme from "../../theme/models/Theme.js";
 import { processAvatar } from "../services/profile.service.js";
+import { getUserById, updateUserById } from "../services/user.service.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
 // Get Me
@@ -14,13 +15,23 @@ export const getMe = catchAsync(async (req, res) => {
   if (!userId) throw new ApiError(401, "User not loged in");
 
   // find the user
-  const user = await User.findById(userId._id)
-    .select("email name players role status teams userPic xp level createdAt")
-    .populate("players", "name playerIcon id")
-    .populate("teams", "name primaryLeagueName id")
-    .populate("theme", "-_id -__v");
-
-  if (!user) throw new ApiError(400, "not found this user");
+  const user = await getUserById(userId, {
+    select: "email name players role status teams userPic xp level createdAt",
+    populate: [
+      {
+        path: "players",
+        select: "name playerIcon id",
+      },
+      {
+        path: "teams",
+        select: "name primaryLeagueName id",
+      },
+      {
+        path: "theme",
+        select: "-_id -__v",
+      },
+    ],
+  });
 
   return res.status(200).json({ status: "success", user });
 });
@@ -30,18 +41,15 @@ export const updateMe = catchAsync(async (req, res) => {
   const userObject = req.user;
   if (!userObject) throw new ApiError(400, "not found this user");
 
-  const { email, name } = req.body || {};
+  const allowedFields = ["email", "name"];
 
-  const updateUser = await User.findByIdAndUpdate(
-    userObject._id,
-    {
-      name,
-      email,
-    },
-    { returnDocument: "after" },
+  const updateBody = Object.fromEntries(
+    Object.entries(req.body).filter(
+      ([key, value]) => allowedFields.includes(key) && value !== undefined,
+    ),
   );
 
-  if (!updateUser) throw new ApiError(400, "update error");
+  const updateUser = await updateUserById(userObject._id, updateBody);
 
   return res.status(200).json({ status: "success", updateUser });
 });
