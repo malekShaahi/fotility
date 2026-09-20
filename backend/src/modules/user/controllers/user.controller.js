@@ -5,7 +5,11 @@ import Match from "../../matches/models/Match.js";
 import Prediction from "../../matches/models/Prediction.js";
 import Theme from "../../theme/models/Theme.js";
 import { processAvatar } from "../services/profile.service.js";
-import { getUserById, updateUserById } from "../services/user.service.js";
+import {
+  getUserById,
+  updateUserById,
+  deleteUserById,
+} from "../services/user.service.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
 // Get Me
@@ -58,16 +62,9 @@ export const updateMe = catchAsync(async (req, res) => {
 
 export const deleteMe = catchAsync(async (req, res) => {
   const userObject = req.user;
-  if (!userObject) throw new ApiError(400, "not found this user");
+  if (!userObject) throw new ApiError(401, "User not logged in");
 
-  const findUser = await User.findByIdAndUpdate(userObject._id, {
-    name: `deleted_${Date.now()}`,
-    email: `deleted_${crypto.randomUUID()}@gmail.com`,
-    password: await bcrypt.hash(crypto.randomUUID(), 12),
-    userPic: "deleted-pic.png",
-    status: "deleted",
-  });
-  if (!findUser) throw new ApiError(400, "error in delete user");
+  await deleteUserById(userObject._id);
 
   res.clearCookie("token", {
     httpOnly: true,
@@ -75,7 +72,7 @@ export const deleteMe = catchAsync(async (req, res) => {
     sameSite: "strict",
   });
 
-  return res.status(204).json({ status: "success", message: "User deleted" });
+  return res.status(200).json({ status: "success", message: "User deleted" });
 });
 
 // Admin access logic
