@@ -1,5 +1,3 @@
-import jwt from "jsonwebtoken";
-import { UAParser } from "ua-parser-js";
 import httpStatus from "http-status";
 import {
   login,
@@ -11,13 +9,7 @@ import {
   verifyEmail,
   resendEmail,
 } from "../services/auth.service.js";
-import crypto from "crypto";
 import User from "../../user/models/User.js";
-import config from "../../../config/config.js";
-import { sendEmail } from "../services/mail.service.js";
-import { resetPasswordTemplate } from "../../../templates/resetPasswordTemplate.js";
-import verifyEmailTemplate from "../../../templates/verifyEmailTemplate.js";
-import createHash from "../../../core/utils/crateHash.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
 
