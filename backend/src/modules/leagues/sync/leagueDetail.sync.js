@@ -101,7 +101,7 @@ const updateLeagueDetail = async (leagueId) => {
 
     console.log("================================");
   } catch (error) {
-    logger.err(error, `update league ditail error`);
+    logger.error(error, `update league ditail error`);
   }
 };
 
