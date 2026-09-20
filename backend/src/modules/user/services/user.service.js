@@ -17,7 +17,9 @@ export const getUserById = async (user, options = {}) => {
 };
 
 export const updateUserById = async (userId, updateBody) => {
-  const user = await getUserById(userId);
+  const user = await getUserById(userId, {
+    select: "name email role userPic status",
+  });
 
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "not found this user");
 
