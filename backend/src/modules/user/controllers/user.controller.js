@@ -114,18 +114,9 @@ export const banUser = catchAsync(async (req, res) => {
 // update user
 export const updateUserWithId = catchAsync(async (req, res) => {
   const { id } = req.params;
-  const { name, email, role, ban } = req.body || {};
+  const { name, email, role } = req.body || {};
 
-  const user = await User.findByIdAndUpdate(
-    id,
-    {
-      name,
-      email,
-      role,
-      isBan: ban,
-    },
-    { returnDocument: "after" },
-  );
+  const user = await updateUserById(id, { name, email, role });
 
   if (!user) throw new ApiError(400, "Error in update user");
 
