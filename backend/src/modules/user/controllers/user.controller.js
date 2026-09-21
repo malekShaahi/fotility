@@ -12,6 +12,7 @@ import {
   getAllUsers,
   findByIdOrName,
   toggleUserBan,
+  getUserSessions,
 } from "../services/user.service.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
@@ -130,13 +131,7 @@ export const updateUserWithId = catchAsync(async (req, res) => {
 export const getAllSessions = catchAsync(async (req, res) => {
   const { id } = req.user;
 
-  const user = await getUserById(id, {
-    select: "-sessions.createdAt",
-  });
-
-  if (!user) throw new ApiError(404, "User not found");
-
-  const userSessions = user.sessions;
+  const userSessions = await getUserSessions(id);
 
   return res.status(200).json({ status: "success", userSessions });
 });
