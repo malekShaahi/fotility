@@ -13,6 +13,7 @@ import {
   findByIdOrName,
   toggleUserBan,
   getUserSessions,
+  removeUserSession,
 } from "../services/user.service.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
@@ -139,16 +140,9 @@ export const getAllSessions = catchAsync(async (req, res) => {
 // Remove Session with id
 export const removeSession = catchAsync(async (req, res) => {
   const { session } = req.params;
-  const user = await User.findOneAndUpdate(
-    { "sessions._id": session },
-    {
-      $pull: {
-        sessions: {
-          _id: session,
-        },
-      },
-    },
-  );
+  const user = req.user;
+
+  const user = await removeUserSession(session, user._id);
 
   if (!user) throw new ApiError(400, "Remove session field");
 
