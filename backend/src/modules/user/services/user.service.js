@@ -2,6 +2,7 @@ import httpStatus from "http-status";
 import crypto from "crypto";
 import ApiError from "../../../core/errors/ApiError.js";
 import User from "../models/User.js";
+import Theme from "../../theme/models/Theme.js";
 
 export const getUserById = async (user, options = {}) => {
   let query = User.findById(user._id);
@@ -134,4 +135,28 @@ export const updateUserFields = async (userId, data) => {
   return await User.findByIdAndUpdate(userId, data, {
     returnDocument: "after",
   });
+};
+
+export const activeTheme = async (themeName, userId) => {
+  const theme = await Theme.findOne({ themeName });
+
+  if (!theme)
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      "The requested theme name was not found.",
+    );
+
+  const user = await updateUserFields(userId, {
+    $set: {
+      theme: theme._id,
+    },
+  });
+
+  if (!user)
+    throw new ApiError(
+      httpStatus.UNAUTHORIZED,
+      "There was a problem retrieving the user.",
+    );
+
+  return user;
 };

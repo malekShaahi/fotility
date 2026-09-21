@@ -15,6 +15,7 @@ import {
   getUserSessions,
   removeUserSession,
   updateUserFields,
+  activeTheme,
 } from "../services/user.service.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
@@ -175,26 +176,11 @@ export const uploadImageProfile = catchAsync(async (req, res) => {
 // change theme
 export const setActiveTheme = catchAsync(async (req, res) => {
   // 1 => get user body
-  const userId = req.user;
+  const user = req.user;
   // 2 => get name of theme
   const { name } = req.params;
-  // 3 => find the theme with name
-  const theme = await Theme.findOne({ themeName: name }).lean();
 
-  if (!theme) throw new ApiError(404, "Theme not found");
-
-  // 4 => Removeing the pervious theme AND  5 => set to active new theme
-  const user = await User.findByIdAndUpdate(
-    userId._id,
-    {
-      $set: {
-        theme: theme._id,
-      },
-    },
-    { returnDocument: "after" },
-  );
-
-  if (!user) throw new ApiError(400, "error to update user");
+  await activeTheme(name, user._id);
 
   // 6 => send response
   return res
@@ -206,15 +192,15 @@ export const setActiveTheme = catchAsync(async (req, res) => {
 export const deleteTheme = catchAsync(async (req, res) => {
   const userObj = req.user;
 
-  const user = await User.findByIdAndUpdate(userObj._id, {
+  const user = await updateUserFields(userObj._id, {
     $set: {
       theme: null,
     },
   });
 
-  if (!user) throw new ApiError(400, "error to update user");
+  if (!user) throw new ApiError(404, "User not found");
 
   return res
     .status(200)
-    .json({ status: "success", message: "successful removed theme" });
+    .json({ status: "success", message: "Theme removed successfully" });
 });
