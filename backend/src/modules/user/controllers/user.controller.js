@@ -14,6 +14,7 @@ import {
   toggleUserBan,
   getUserSessions,
   removeUserSession,
+  updateUserFields,
 } from "../services/user.service.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
@@ -153,17 +154,17 @@ export const removeSession = catchAsync(async (req, res) => {
 
 // upload file
 export const uploadImageProfile = catchAsync(async (req, res) => {
-  const userId = req.user;
+  const user = req.user;
 
   const file = req.file;
 
   if (!file) throw new ApiError(400, "please upload file");
 
-  const avatar = await processAvatar(file, userId._id);
+  const avatar = await processAvatar(file, user._id);
 
   if (!avatar) throw new ApiError(400, "error in process image");
 
-  await updateUserById(userId._id, { userPic: avatar.filename });
+  await updateUserFields(user._id, { userPic: avatar.filename });
   return res.status(200).json({
     status: "success",
     message: "successful update profile",

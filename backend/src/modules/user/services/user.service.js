@@ -129,3 +129,9 @@ export const removeUserSession = async (sessionId, userId) => {
     },
   );
 };
+
+export const updateUserFields = async (userId, data) => {
+  return await User.findByIdAndUpdate(userId, data, {
+    returnDocument: "after",
+  });
+};
