@@ -61,3 +61,27 @@ export const getAllUsers = async ({ page, limit }) => {
     .limit(limit)
     .lean();
 };
+
+export const findByIdOrName = async ({ id, name }) => {
+  const conditions = [];
+
+  if (id) {
+    conditions.push({ _id: id });
+  }
+
+  if (name) {
+    conditions.push({ name });
+  }
+
+  if (!conditions.length) throw new ApiError(400, "Please provide id or name");
+
+  const user = await User.findOne({
+    $or: conditions,
+  })
+    .select("name email sessions")
+    .lean();
+
+  if (!user) throw new ApiError(404, "Not found any user with this id");
+
+  return user;
+};

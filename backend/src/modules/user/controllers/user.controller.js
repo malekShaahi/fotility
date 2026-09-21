@@ -10,6 +10,7 @@ import {
   updateUserById,
   deleteUserById,
   getAllUsers,
+  findByIdOrName,
 } from "../services/user.service.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
@@ -92,25 +93,7 @@ export const getAllUser = catchAsync(async (req, res) => {
 export const getUser = catchAsync(async (req, res) => {
   const { id, name } = req.body;
 
-  const conditions = [];
-
-  if (id) {
-    conditions.push({ _id: id });
-  }
-
-  if (name) {
-    conditions.push({ name });
-  }
-
-  if (!conditions.length) throw new ApiError(400, "Please provide id or name");
-
-  const user = await User.findOne({
-    $or: conditions,
-  })
-    .select("name email sessions")
-    .lean();
-
-  if (!user) throw new ApiError(400, "Not found any user with this id");
+  const user = await findByIdOrName({ id, name });
 
   return res.status(200).json({ status: "success", user });
 });
