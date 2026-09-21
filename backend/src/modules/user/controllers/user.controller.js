@@ -129,10 +129,12 @@ export const updateUserWithId = catchAsync(async (req, res) => {
 // get all sessions
 export const getAllSessions = catchAsync(async (req, res) => {
   const { id } = req.user;
-  if (!id) throw new ApiError(403, "Unauthorized");
 
-  const user = await User.findById(id).select("-sessions.createdAt");
-  if (!user) throw new ApiError(400, "User not found");
+  const user = await getUserById(id, {
+    select: "-sessions.createdAt",
+  });
+
+  if (!user) throw new ApiError(404, "User not found");
 
   const userSessions = user.sessions;
 
