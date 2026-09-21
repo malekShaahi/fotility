@@ -81,7 +81,8 @@ export const findByIdOrName = async ({ id, name }) => {
     .select("name email sessions")
     .lean();
 
-  if (!user) throw new ApiError(404, "Not found any user with this id");
+  if (!user)
+    throw new ApiError(httpStatus.NOT_FOUND, "Not found any user with this id");
 
   return user;
 };
@@ -89,7 +90,7 @@ export const findByIdOrName = async ({ id, name }) => {
 export const toggleUserBan = async (id) => {
   const user = await getUserById(id);
 
-  if (!user) throw new ApiError(404, "User not found");
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
 
   user.status =
     user.status === "banned"
@@ -101,4 +102,14 @@ export const toggleUserBan = async (id) => {
   await user.save({ validateBeforeSave: false });
 
   return message;
+};
+
+export const getUserSessions = async (id) => {
+  const user = await getUserById(id, {
+    select: "-sessions.createdAt",
+  });
+
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+
+  return user.sessions;
 };
