@@ -163,10 +163,7 @@ export const uploadImageProfile = catchAsync(async (req, res) => {
 
   if (!avatar) throw new ApiError(400, "error in process image");
 
-  await User.findByIdAndUpdate(userId._id, {
-    userPic: avatar.filename,
-  });
-
+  await updateUserById(userId._id, { userPic: avatar.filename });
   return res.status(200).json({
     status: "success",
     message: "successful update profile",
