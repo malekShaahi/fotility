@@ -51,3 +51,13 @@ export const deleteUserById = async (userId) => {
 
   await user.save({ validateBeforeSave: false });
 };
+
+export const getAllUsers = async ({ page, limit }) => {
+  return await User.find({
+    status: { $in: ["active", "banned"] },
+  })
+    .select("-userPic -createdAt -updatedAt -__v -isDeleted")
+    .skip((page - 1) * limit)
+    .limit(limit)
+    .lean();
+};

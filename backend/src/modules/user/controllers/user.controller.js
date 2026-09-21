@@ -9,6 +9,7 @@ import {
   getUserById,
   updateUserById,
   deleteUserById,
+  getAllUsers,
 } from "../services/user.service.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
@@ -79,18 +80,14 @@ export const deleteMe = catchAsync(async (req, res) => {
 
 // Get All Users
 export const getAllUser = catchAsync(async (req, res) => {
-  const { page, limit } = req.query;
-  const user = await User.find({
-    status: { $in: ["active", "banned"] },
-  })
-    .select("-userPic -createdAt -updatedAt -__v -isDeleted")
-    .skip((page - 1) * limit)
-    .limit(limit)
-    .lean();
-  if (user.length === 0) throw new ApiError(400, "not found user ");
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+
+  await getAllUsers({ page, limit });
 
   return res.status(200).json({ status: "success", user });
 });
+
 // Get Users With Id And Name
 export const getUser = catchAsync(async (req, res) => {
   const { id, name } = req.body;
