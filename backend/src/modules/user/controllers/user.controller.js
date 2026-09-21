@@ -11,6 +11,7 @@ import {
   deleteUserById,
   getAllUsers,
   findByIdOrName,
+  toggleUserBan,
 } from "../services/user.service.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
@@ -101,20 +102,12 @@ export const getUser = catchAsync(async (req, res) => {
 // Ban user
 export const banUser = catchAsync(async (req, res) => {
   const { id } = req.params;
-  const user = await User.findById(id);
 
-  user.status === "banned"
-    ? (user.status = "active")
-    : (user.status = "banned");
-
-  const msg = user.status === "banned" ? "banned" : "unbanned";
-
-  await user.save({ validateBeforeSave: false });
-  if (!user) throw new ApiError(400, "Error in banned user");
+  const banMessage = await toggleUserBan(id);
 
   return res.status(200).json({
     status: "success",
-    message: `User ${msg} successfully`,
+    message: `User ${banMessage} successfully`,
   });
 });
 

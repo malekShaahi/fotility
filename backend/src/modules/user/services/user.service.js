@@ -85,3 +85,20 @@ export const findByIdOrName = async ({ id, name }) => {
 
   return user;
 };
+
+export const toggleUserBan = async (id) => {
+  const user = await getUserById(id);
+
+  if (!user) throw new ApiError(404, "User not found");
+
+  user.status =
+    user.status === "banned"
+      ? (user.status = "active")
+      : (user.status = "banned");
+
+  const message = user.status === "banned" ? "banned" : "unbanned";
+
+  await user.save({ validateBeforeSave: false });
+
+  return message;
+};
