@@ -1,9 +1,3 @@
-import crypto from "crypto";
-import bcrypt from "bcryptjs";
-import User from "../models/User.js";
-import Match from "../../matches/models/Match.js";
-import Prediction from "../../matches/models/Prediction.js";
-import Theme from "../../theme/models/Theme.js";
 import { processAvatar } from "../services/profile.service.js";
 import {
   getUserById,
@@ -144,9 +138,9 @@ export const removeSession = catchAsync(async (req, res) => {
   const { session } = req.params;
   const user = req.user;
 
-  const user = await removeUserSession(session, user._id);
+  const userDoc = await removeUserSession(session, user._id);
 
-  if (!user) throw new ApiError(400, "Remove session field");
+  if (!userDoc) throw new ApiError(400, "Remove session field");
 
   return res
     .status(200)
