@@ -1,4 +1,9 @@
 import httpStatus from "http-status";
+import {
+  getUserByIdentifier,
+  isUserIdentifierTaken,
+  updateUserFields,
+} from "../../user/services/user.service.js";
 import { signToken, generateToken, hashToken } from "./token.service.js";
 import { createSession } from "./session.service.js";
 import User from "../../user/models/User.js";
@@ -10,12 +15,7 @@ import verifyEmailTemplate from "../../../templates/verifyEmailTemplate.js";
 
 export const login = async ({ identifier, password }, req) => {
   // 1 => find user
-  const user = await User.findOne({
-    $or: [
-      { name: identifier.toLowerCase() },
-      { email: identifier.toLowerCase() },
-    ],
-  }).select("+password");
+  const user = await getUserByIdentifier(identifier, { select: "+password" });
 
   if (!user)
     throw new ApiError(httpStatus.NOT_FOUND, "This user was not found.");
@@ -63,9 +63,7 @@ export const register = async ({
   passwordConfrim,
 }) => {
   // 1 => Checking for user existence
-  const userExists = await User.findOne({
-    $or: [{ name: username }, { email }],
-  });
+  const userExists = await isUserIdentifierTaken({ name: username, email });
 
   if (userExists)
     throw new ApiError(
@@ -106,7 +104,7 @@ export const logout = async (user, token) => {
   // 1 => Hashing the token
   const hashedToken = await hashToken(token);
   // 2 => Find user by ID and remove the seesion
-  await User.findByIdAndUpdate(user._id, {
+  await updateUserFields(user, {
     $pull: {
       sessions: {
         tokenHash: hashedToken,

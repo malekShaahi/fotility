@@ -18,6 +18,33 @@ export const getUserById = async (user, options = {}) => {
   return await query;
 };
 
+export const getUserByIdentifier = async (identifier, options = {}) => {
+  let query = User.findOne({
+    $or: [{ name: identifier }, { email: identifier }],
+  });
+
+  if (query.select) query = query.select(options.select);
+
+  if (query.populate) query = query.populate(options.populate);
+
+  return await query;
+};
+
+export const isUserIdentifierTaken = async ({ name, email }) => {
+  const emailTaken = await User.isEmailTaken(email);
+  const nameTaken = await User.isNameTaken(name);
+
+  return emailTaken || nameTaken;
+};
+
+export const createUser = async (body = {}) => {
+  return await User.create;
+};
+
+export const getUserByEmail = async (email) => {
+  return User.findOne({ email });
+};
+
 export const updateUserById = async (userId, updateBody) => {
   const user = await getUserById(userId, {
     select: "name email role userPic status",

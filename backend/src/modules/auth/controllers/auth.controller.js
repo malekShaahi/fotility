@@ -9,6 +9,10 @@ import {
   verifyEmail,
   resendEmail,
 } from "../services/auth.service.js";
+import {
+  getUserById,
+  getUserByEmail,
+} from "../../user/services/user.service.js";
 import User from "../../user/models/User.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
@@ -83,7 +87,7 @@ export const changePasswordController = catchAsync(async (req, res) => {
       "New password must be different",
     );
 
-  const user = await User.findById(req.user._id).select("+password");
+  const user = await getUserById(req.user._id, { select: "+password" });
 
   await changePassword(
     { oldPassword, newPassword, passwordConfrim },
@@ -102,7 +106,7 @@ export const forgotPasswordController = catchAsync(async (req, res) => {
 
   if (!email) throw new ApiError(httpStatus.BAD_REQUEST, "email is required");
 
-  const user = await User.findOne({ email });
+  const user = await getUserByEmail(email);
 
   if (!user || user.status === "deleted")
     throw new ApiError(httpStatus.BAD_REQUEST, "not found this user");
@@ -165,7 +169,7 @@ export const verifyEmailController = catchAsync(async (req, res) => {
 export const resendEmailController = catchAsync(async (req, res) => {
   const { email } = req.body;
 
-  const user = await User.findOne({ email });
+  const user = await getUserByEmail(email);
 
   if (!user) {
     throw new ApiError(404, "User not found");
