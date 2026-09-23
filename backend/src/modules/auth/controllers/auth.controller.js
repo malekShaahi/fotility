@@ -33,12 +33,6 @@ export const registerController = catchAsync(async (req, res) => {
 export const loginController = catchAsync(async (req, res) => {
   const { identifier, password } = req.body;
 
-  if (!identifier || !password)
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "Please enter all required fields",
-    );
-
   const { user, token } = await login({ identifier, password }, req);
 
   // send token to cookie
@@ -66,21 +60,6 @@ export const changePasswordController = catchAsync(async (req, res) => {
 
   const token = req.cookies.token || req.headers.authorization.split(" ")[1];
 
-  // chack all feilds used
-  if (!oldPassword || !newPassword || !passwordConfrim)
-    throw new ApiError(httpStatus.BAD_REQUEST, "All fields are required");
-
-  // chack newPassword === confrimPassword
-  if (newPassword !== passwordConfrim)
-    throw new ApiError(httpStatus.BAD_REQUEST, "Passwords do not match");
-
-  // oldPassword !== newPassword
-  if (oldPassword === newPassword)
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "New password must be different",
-    );
-
   const user = await getUserById(req.user._id, { select: "+password" });
 
   await changePassword(
@@ -98,8 +77,6 @@ export const changePasswordController = catchAsync(async (req, res) => {
 export const forgotPasswordController = catchAsync(async (req, res) => {
   const { email } = req.body;
 
-  if (!email) throw new ApiError(httpStatus.BAD_REQUEST, "email is required");
-
   const user = await getUserByEmail(email);
 
   if (!user || user.status === "deleted")
@@ -108,7 +85,7 @@ export const forgotPasswordController = catchAsync(async (req, res) => {
   // check user id banned
   if (user.isBan) throw new ApiError(httpStatus.FORBIDDEN, "Account banned");
 
-  await forgotPassword(user);
+  await forgotPassword(user, email);
 
   res.status(200).json({
     status: "success",
@@ -120,13 +97,7 @@ export const forgotPasswordController = catchAsync(async (req, res) => {
 export const resetPasswordController = catchAsync(async (req, res) => {
   const { password, passwordConfrim } = req.body;
 
-  if (!password || !passwordConfrim)
-    throw new ApiError(httpStatus.BAD_REQUEST, "All fields are required");
-
   const { token } = req.params;
-
-  if (!token)
-    throw new ApiError(httpStatus.BAD_REQUEST, "please enter valid link");
 
   await resetPassword({ password, passwordConfrim }, token);
 

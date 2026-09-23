@@ -134,7 +134,7 @@ export const changePassword = async (
   await user.save();
 };
 
-export const forgotPassword = async (user) => {
+export const forgotPassword = async (user, email) => {
   const resetToken = generateToken();
   const hahsedToken = await hashToken(resetToken);
 
@@ -157,7 +157,7 @@ export const resetPassword = async ({ password, passwordConfrim }, token) => {
   const hashedToken = await hashToken(token);
   // 2 => find user with token
   const user = await User.findOne({
-    passwordResetToken: hahsedToken,
+    passwordResetToken: hashedToken,
     passwordResetExpires: { $gt: Date.now() },
   });
   // 3 => checl token exists or valid
@@ -175,7 +175,7 @@ export const resetPassword = async ({ password, passwordConfrim }, token) => {
 export const verifyEmail = async (token, req) => {
   // 1 => find user
   const user = await User.findOne({
-    isEmailVerifiedToken: hahsedTokenEmail,
+    isEmailVerifiedToken: token,
     isEmailVerifiedExpires: { $gt: Date.now() },
   });
 

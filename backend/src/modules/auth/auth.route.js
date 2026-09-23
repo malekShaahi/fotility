@@ -1,7 +1,14 @@
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 import validate from "../../core/middlewares/validate.js";
-import { register } from "../auth/validations/auth.validation.js";
+import {
+  register,
+  login,
+  changePassword,
+  emailRequest,
+  resetPassword,
+  verifyEmail,
+} from "../auth/validations/auth.validation.js";
 import * as authController from "./controllers/auth.controller.js";
 import isAuthicated from "../../core/middlewares/isAuthicated.js";
 
@@ -25,18 +32,37 @@ route.post(
   validate(register),
   authController.registerController,
 );
-route.post("/login", loginRateLimit, authController.loginController);
+route.post(
+  "/login",
+  loginRateLimit,
+  validate(login),
+  authController.loginController,
+);
 route.get("/logout", isAuthicated, authController.logoutController);
 route.post(
   "/change-password",
   isAuthicated,
+  validate(changePassword),
   authController.changePasswordController,
 );
-route.post("/forgot-password", authController.forgotPasswordController);
-route.patch("/reset-password/:token", authController.resetPasswordController);
-route.get("/verify-email/:token", authController.verifyEmailController);
+route.post(
+  "/forgot-password",
+  validate(emailRequest),
+  authController.forgotPasswordController,
+);
+route.patch(
+  "/reset-password/:token",
+  validate(resetPassword),
+  authController.resetPasswordController,
+);
+route.post(
+  "/verify-email/:token",
+  validate(verifyEmail),
+  authController.verifyEmailController,
+);
 route.post(
   "/resend-email",
+  validate(emailRequest),
   loginRateLimit,
   authController.resendEmailController,
 );
