@@ -1,5 +1,7 @@
 import express from "express";
 import { rateLimit } from "express-rate-limit";
+import validate from "../../core/middlewares/validate.js";
+import { register } from "../auth/validations/auth.validation.js";
 import * as authController from "./controllers/auth.controller.js";
 import isAuthicated from "../../core/middlewares/isAuthicated.js";
 
@@ -17,7 +19,12 @@ const loginRateLimit = rateLimit({
 });
 
 // auth routes
-route.post("/register", loginRateLimit, authController.registerController);
+route.post(
+  "/register",
+  loginRateLimit,
+  validate(register),
+  authController.registerController,
+);
 route.post("/login", loginRateLimit, authController.loginController);
 route.get("/logout", isAuthicated, authController.logoutController);
 route.post(

@@ -19,15 +19,9 @@ import catchAsync from "../../../core/utils/catchAsync.js";
 
 // register user controller
 export const registerController = catchAsync(async (req, res) => {
-  const { username, email, password, passwordConfrim } = req.body;
+  const { name, email, password, passwordConfrim } = req.body;
 
-  if (!username || !email || !password || !passwordConfrim)
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "please enter all required filedes",
-    );
-
-  await register({ username, email, password, passwordConfrim });
+  await register({ name, email, password, passwordConfrim });
 
   return res
     .status(201)

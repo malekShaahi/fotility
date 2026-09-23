@@ -103,23 +103,6 @@ const userSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-userSchema
-  .virtual("passwordConfrim")
-  .set(function (value) {
-    this._passwordConfrim = value;
-  })
-  .get(function () {
-    return this._passwordConfrim;
-  });
-
-userSchema.pre("validate", function () {
-  if (this.password !== this._passwordConfrim)
-    this.invalidate(
-      "passwordConfrim",
-      "The password does not match the confirmation.",
-    );
-});
-
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 12);

@@ -56,32 +56,26 @@ export const login = async ({ identifier, password }, req) => {
   };
 };
 
-export const register = async ({
-  username,
-  email,
-  password,
-  passwordConfrim,
-}) => {
+export const register = async ({ name, email, password, passwordConfrim }) => {
   // 1 => Checking for user existence
-  const userExists = await isUserIdentifierTaken({ name: username, email });
+  const userExists = await isUserIdentifierTaken({ name: name, email });
 
   if (userExists)
     throw new ApiError(
       httpStatus.CONFLICT,
-      "The username or email already exists; please enter valid information.",
+      "The name or email already exists; please enter valid information.",
     );
   // 2 => Generating a verification token
   const verificationToken = generateToken();
   // 3 => Hashing the token
-  const hashedToken = await hashToken(createToken);
+  const hashedToken = await hashToken(verificationToken);
   const tokenDate = Date.now() + 15 * 60 * 1000;
 
   // 4 => Create User
   await User.create({
-    name: username,
+    name: name,
     email: email,
     password,
-    passwordConfrim,
     isEmailVerified: false,
     isEmailVerifiedExpires: tokenDate,
     isEmailVerifiedToken: hashedToken,
