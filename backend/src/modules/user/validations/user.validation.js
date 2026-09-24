@@ -1,9 +1,41 @@
 import Joi from "joi";
-import { objectId } from "../validations/custom.validation.js";
 
 export const updateUser = {
   body: Joi.object().keys({
     name: Joi.string().required(),
     email: Joi.string().required().email(),
   }),
+};
+
+export const validQuery = {
+  query: Joi.object().keys({
+    limit: Joi.number().required().max(22),
+    page: Joi.number().required().min(0),
+  }),
+};
+
+export const getUser = {
+  body: Joi.object()
+    .keys({
+      name: Joi.string(),
+      id: Joi.string(),
+    })
+    .xor("name", "id"),
+};
+
+export const banUser = {
+  params: {
+    id: Joi.string().required(),
+  },
+};
+
+export const updateUserByAdmin = {
+  body: {
+    name: Joi.string(),
+    email: Joi.string().email(),
+    role: Joi.string().valid("admin", "user", "premium"),
+  }.or("name", "email", "role"),
+  params: {
+    id: Joi.string().required(),
+  },
 };

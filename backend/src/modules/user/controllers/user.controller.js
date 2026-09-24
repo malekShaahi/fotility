@@ -18,7 +18,7 @@ export const getMe = catchAsync(async (req, res) => {
   const userId = req.user;
 
   // find the user
-  const user = await getUserById(userId, {
+  const user = await getUserById(userId._id, {
     select: "email name players role status teams userPic xp level createdAt",
     populate: [
       {
@@ -60,7 +60,6 @@ export const updateMe = catchAsync(async (req, res) => {
 
 export const deleteMe = catchAsync(async (req, res) => {
   const userObject = req.user;
-  if (!userObject) throw new ApiError(401, "User not logged in");
 
   await deleteUserById(userObject._id);
 
@@ -80,7 +79,7 @@ export const getAllUser = catchAsync(async (req, res) => {
   const page = Number(req.query.page) || 1;
   const limit = Number(req.query.limit) || 10;
 
-  await getAllUsers({ page, limit });
+  const user = await getAllUsers({ page, limit });
 
   return res.status(200).json({ status: "success", user });
 });

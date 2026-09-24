@@ -5,7 +5,7 @@ import User from "../models/User.js";
 import Theme from "../../theme/models/Theme.js";
 
 export const getUserById = async (user, options = {}) => {
-  let query = User.findById(user._id);
+  let query = User.findById(user);
 
   if (options.select) {
     query = query.select(options.select);

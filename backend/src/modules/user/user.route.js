@@ -1,7 +1,13 @@
 import express from "express";
 import * as userController from "./controllers/user.controller.js";
 import validate from "../../core/middlewares/validate.js";
-import { updateUser } from "./validations/user.validation.js";
+import {
+  updateUser,
+  validQuery,
+  getUser,
+  banUser,
+  updateUserByAdmin,
+} from "./validations/user.validation.js";
 import isAuthicated from "../../core/middlewares/isAuthicated.js";
 import authorize from "../../core/middlewares/authorize.js";
 import upload from "../../core/middlewares/multer.middleware.js";
@@ -46,18 +52,34 @@ route.patch(
 
 route
   .route("/")
-  .post(isAuthicated, authorize("admin"), userController.getUser)
-  .get(isAuthicated, authorize("admin"), userController.getAllUser);
+  .post(
+    isAuthicated,
+    authorize("admin"),
+    validate(getUser),
+    userController.getUser,
+  )
+  .get(
+    isAuthicated,
+    authorize("admin"),
+    validate(validQuery),
+    userController.getAllUser,
+  );
 
 route
   .route("/:id")
-  .patch(isAuthicated, authorize("admin"), userController.updateUserWithId);
+  .patch(
+    isAuthicated,
+    authorize("admin"),
+    validate(updateUserByAdmin),
+    userController.updateUserWithId,
+  );
 
 // Ban User
 route.patch(
   "/:id/ban",
   isAuthicated,
   authorize("admin"),
+  validate(banUser),
   userController.banUser,
 );
 
