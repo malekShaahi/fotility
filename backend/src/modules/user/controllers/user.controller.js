@@ -17,8 +17,6 @@ import catchAsync from "../../../core/utils/catchAsync.js";
 export const getMe = catchAsync(async (req, res) => {
   const userId = req.user;
 
-  if (!userId) throw new ApiError(401, "User not loged in");
-
   // find the user
   const user = await getUserById(userId, {
     select: "email name players role status teams userPic xp level createdAt",
@@ -44,7 +42,6 @@ export const getMe = catchAsync(async (req, res) => {
 // Update Me
 export const updateMe = catchAsync(async (req, res) => {
   const userObject = req.user;
-  if (!userObject) throw new ApiError(400, "not found this user");
 
   const allowedFields = ["email", "name"];
 
