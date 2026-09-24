@@ -1,5 +1,5 @@
 import { performance } from "node:perf_hooks";
-import getLeagueDetail from "../../../services/leagueDetail.service.js";
+import getLeagueDetail from "../../../integrations/fotmob/services/leagueDetail.service.js";
 import LeagueDetail from "../models/LeagueDetail.js";
 import Table from "../../matches/models/Table.js";
 import Match from "../../matches/models/Match.js";

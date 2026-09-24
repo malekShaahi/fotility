@@ -1,7 +1,5 @@
-import {
-  translateWord,
-  bingTranslateWord,
-} from "../../../services/translate.service.js";
+import { bingTranslateWord } from "../../../integrations/translation/bing.js";
+import { abadisTranslateWord } from "../../../integrations/translation/abadis.js";
 import TeamInfo from "../models/TeamInfo.js";
 import logger from "../../../config/logger.js";
 
@@ -21,7 +19,7 @@ const processInBatches = async (items, batchSize, delay) => {
           "1788006445954",
         );
 
-        if (!toPersain) toPersain = await translateWord(item.name);
+        if (!toPersain) toPersain = await abadisTranslateWord(item.name);
 
         translatedNames.push({
           name: item.name,

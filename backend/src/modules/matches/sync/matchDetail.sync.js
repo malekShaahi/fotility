@@ -1,7 +1,7 @@
 import { performance } from "node:perf_hooks";
 import Match from "../models/Match.js";
 import MatchDitail from "../models/MatchDetail.js";
-import getMatchDetail from "../../../services/matchDetail.service.js";
+import getMatchDetail from "../../../integrations/fotmob/services/matchDetail.service.js";
 import { getIO } from "../../../websocket/index.js";
 import { extractMatchDetail } from "../mappers/matchMappers.js";
 import { acquire, release } from "../../../core/utils/lockManager.js";

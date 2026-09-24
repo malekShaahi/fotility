@@ -1,7 +1,7 @@
 import Player from "../models/Player.js";
 import PlayerInfo from "../models/PlayerInfo.js";
 import User from "../../user/models/User.js";
-import getPlayer from "../../../services/player.service.js";
+import getPlayer from "../../../integrations/fotmob/services/player.service.js";
 import { playerInfoMapper } from "../mapper/playerInfoMappers.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";

@@ -1,7 +1,7 @@
 import mongoose, { version } from "mongoose";
 import axios from "axios";
 
-import league from "../../../services/leagues.service.js";
+import league from "../../../integrations/fotmob/services/leagues.service.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
 import ApiError from "../../../core/errors/ApiError.js";
 

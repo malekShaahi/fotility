@@ -3,7 +3,7 @@ import PlayerInfo from "../../players/models/PlayerInfo.js";
 import Match from "../../matches/models/Match.js";
 import League from "../../leagues/models/League.js";
 import TeamInfo from "../../teams/models/TeamInfo.js";
-import seatchAll from "../../../services/search.service.js";
+import seatchAll from "../../../integrations/fotmob/services/search.service.js";
 import MatchDataEnricher from "../../../core/utils/MatchDataEnricher.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
 

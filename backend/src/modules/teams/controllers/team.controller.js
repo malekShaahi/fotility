@@ -1,7 +1,7 @@
 import TeamInfo from "../models/TeamInfo.js";
 import Team from "../models/Team.js";
 import User from "../../user/models/User.js";
-import getTeamData from "../../../services/teams.service.js";
+import getTeamData from "../../../integrations/fotmob/services/teams.service.js";
 import { teamInfoMapper } from "../mappers/teamMappers.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
 

@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const api = axios.create({
+const fotmobClient = axios.create({
   baseURL: "https://www.fotmob.com/api",
   timeout: 50000,
   headers: {
@@ -11,13 +11,4 @@ const api = axios.create({
   responseType: "json",
 });
 
-const getMatchDetail = async (matchId) => {
-  const { data } = await api.get(`/data/matchDetails`, {
-    params: {
-      matchId,
-    },
-  });
-  return [data];
-};
-
-export default getMatchDetail;
+export default fotmobClient;

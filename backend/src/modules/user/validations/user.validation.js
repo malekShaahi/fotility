@@ -24,18 +24,21 @@ export const getUser = {
 };
 
 export const banUser = {
-  params: {
+  params: Joi.object().keys({
     id: Joi.string().required(),
-  },
+  }),
 };
 
 export const updateUserByAdmin = {
-  body: {
-    name: Joi.string(),
-    email: Joi.string().email(),
-    role: Joi.string().valid("admin", "user", "premium"),
-  }.or("name", "email", "role"),
-  params: {
+  body: Joi.object()
+    .keys({
+      name: Joi.string(),
+      email: Joi.string().email(),
+      role: Joi.string().valid("admin", "user", "premium"),
+    })
+    .or("name", "email", "role"),
+
+  params: Joi.object().keys({
     id: Joi.string().required(),
-  },
+  }),
 };
