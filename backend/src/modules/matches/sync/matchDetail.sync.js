@@ -173,5 +173,5 @@ const updateMatches20D = async () => {
     release("all-match-detail-sync");
   }
 };
-updateAllMatchDitail();
+
 export { updateAllMatchDitail, updateMatchDitail, updateMatches20D };
