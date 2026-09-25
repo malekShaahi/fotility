@@ -133,6 +133,4 @@ const updateAllLeaguesDetails = async () => {
   }
 };
 
-updateAllLeaguesDetails();
-
 export { updateLeagueDetail, updateAllLeaguesDetails };
