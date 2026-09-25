@@ -34,7 +34,12 @@ app.get("/{*splat}", (req, res) => {
 });
 
 app.use((rea, res, next) => {
-  next(new ApiError(404, "Not Found"));
+  next(
+    new ApiError(
+      404,
+      `Not Found this ${req.originalUrl} with this method ${req.method}`,
+    ),
+  );
 });
 
 // Handled Errors
