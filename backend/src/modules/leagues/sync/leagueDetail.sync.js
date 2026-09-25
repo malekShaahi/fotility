@@ -1,4 +1,5 @@
 import { performance } from "node:perf_hooks";
+import pLimit from "p-limit";
 import getLeagueDetail from "../../../integrations/fotmob/services/leagueDetail.service.js";
 import LeagueDetail from "../models/LeagueDetail.js";
 import Table from "../../matches/models/Table.js";
@@ -15,6 +16,18 @@ import {
 import { getIO } from "../../../websocket/index.js";
 import MatchDataEnricher from "../../../core/utils/MatchDataEnricher.js";
 import logger from "../../../config/logger.js";
+
+const limit = pLimit(8);
+
+const processleagues = async (cursor) => {
+  const lists = [];
+
+  for await (const league of cursor) {
+    lists.push(limit(() => updateLeagueDetail(league.id)));
+  }
+
+  await Promise.all(lists);
+};
 
 const updateLeagueDetail = async (leagueId) => {
   try {
@@ -108,15 +121,10 @@ const updateLeagueDetail = async (leagueId) => {
 const updateAllLeaguesDetails = async () => {
   if (!acquire("all-league-detail-sync")) return;
   try {
-    const leagues = await League.find().lean();
-
-    for (const league of leagues) {
-      try {
-        await updateLeagueDetail(league.id);
-      } catch (err) {
-        logger.error(err, `Failed to update league ${league.id}`);
-      }
-    }
+    const cursor = await League.find().lean().cursor();
+    let start = performance.now();
+    await processleagues(cursor);
+    logger.info(`update league: ${(performance.now() - start).toFixed(2)}ms`);
     logger.info("Done.");
   } catch (error) {
     logger.error(error, `error all league detail update`);
@@ -124,5 +132,7 @@ const updateAllLeaguesDetails = async () => {
     release("all-league-detail-sync");
   }
 };
+
+updateAllLeaguesDetails();
 
 export { updateLeagueDetail, updateAllLeaguesDetails };
