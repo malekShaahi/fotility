@@ -8,7 +8,7 @@ const getTeamData = async (teamId) => {
     },
   });
 
-  return data;
+  return [data];
 };
 
 export default getTeamData;
