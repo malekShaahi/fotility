@@ -5,6 +5,7 @@ import { registerLiveMatchJob } from "./matches/live/findLive.job.js";
 import { updateLiveMatchJob } from "./matches/live/updateLiveMatch.job.js";
 import { translateTeams } from "./teams/translateTeam.job.js";
 import { translatePlayers } from "./players/translatePlayer.job.js";
+import { registerTeamDetailJob } from "./teams/teamDetails.job.js";
 import logger from "../config/logger.js";
 
 export default function startScheduler() {
@@ -15,6 +16,8 @@ export default function startScheduler() {
   updateLiveMatchJob();
   translateTeams();
   translatePlayers();
+  // teams
+  registerTeamDetailJob();
 
   logger.info("✅ Scheduler started");
 }
