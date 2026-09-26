@@ -176,6 +176,7 @@ const transfersStructure = new mongoose.Schema(
 );
 
 const TeamSchema = new mongoose.Schema({
+  hash: String,
   details: {
     country: String,
     gender: String,
@@ -219,5 +220,7 @@ const TeamSchema = new mongoose.Schema({
     },
   },
 });
+
+TeamSchema.index({ "details.id": 1, hash: 1 });
 
 export default mongoose.model("Teams", TeamSchema);
