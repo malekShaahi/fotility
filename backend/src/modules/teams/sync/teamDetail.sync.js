@@ -10,7 +10,7 @@ import getTeam from "../../../integrations/fotmob/services/teams.service.js";
 
 dotenv.config({});
 
-const limit = pLimit(15);
+const limit = pLimit(20);
 
 const processTeam = async (cursor) => {
   const tasks = [];
@@ -42,7 +42,7 @@ const updateTeamDetails = async (teamId) => {
 
   // check old hash with new
   if (oldHash?.hash === createHash) {
-    logger.info(`Tema ${teamId} unchanged`);
+    logger.info(`Team ${teamId} unchanged`);
     return null;
   }
   // if data have update save data to dataBase
