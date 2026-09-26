@@ -1,14 +1,10 @@
 import pLimit from "p-limit";
 import { performance } from "node:perf_hooks";
-import dotenv from "dotenv";
-import dataBase from "../../../config/db.js";
 import Team from "../models/Team.js";
 import { hashData } from "../../../core/utils/chackUpdated.js";
 import { acquire, release } from "../../../core/utils/lockManager.js";
 import logger from "../../../config/logger.js";
 import getTeam from "../../../integrations/fotmob/services/teams.service.js";
-
-dotenv.config({});
 
 const limit = pLimit(20);
 
@@ -70,8 +66,6 @@ const updateTeamDetails = async (teamId) => {
 };
 
 const updateAllTeamDetails = async () => {
-  await dataBase();
-
   if (!acquire("all-team-detail-sync")) return;
   try {
     let start = performance.now();
