@@ -85,6 +85,4 @@ const updateAllPlayerDetails = async () => {
   }
 };
 
-updateAllPlayerDetails();
-
 export { updateAllPlayerDetails, updatePlayerDetails };
