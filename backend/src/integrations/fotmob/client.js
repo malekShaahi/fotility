@@ -2,7 +2,7 @@ import axios from "axios";
 
 const fotmobClient = axios.create({
   baseURL: "https://www.fotmob.com/api",
-  timeout: 50000,
+  timeout: 10000,
   headers: {
     Accept: "application/json",
     "Accept-Encoding": "gzip, deflate, br",
