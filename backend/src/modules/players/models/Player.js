@@ -148,6 +148,7 @@ const statSeasonsStructure = new mongoose.Schema({
 const playerSchema = new mongoose.Schema(
   {
     id: Number,
+    etagFotmob: String,
     followUser: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -156,9 +157,6 @@ const playerSchema = new mongoose.Schema(
     ],
     playerIcon: {
       type: String,
-      default: function () {
-        return `https://images.fotmob.com/image_resources/playerimages/${this.id}.png`;
-      },
     },
     gender: String,
     isCaptain: Boolean,
@@ -224,4 +222,5 @@ const playerSchema = new mongoose.Schema(
   { _id: true },
 );
 
+playerSchema.index({ id: 1, hash: 1 });
 export default mongoose.model("Player", playerSchema);
