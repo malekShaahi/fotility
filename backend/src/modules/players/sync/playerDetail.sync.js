@@ -5,10 +5,6 @@ import { hashData } from "../../../core/utils/chackUpdated.js";
 import { acquire, release } from "../../../core/utils/lockManager.js";
 import logger from "../../../config/logger.js";
 import getPlayer from "../../../integrations/fotmob/services/player.service.js";
-import dotenv from "dotenv";
-import dataBase from "../../../config/db.js";
-
-dotenv.config({});
 
 const CONCURRENCY = 20;
 const limit = pLimit(CONCURRENCY);
@@ -62,7 +58,6 @@ const updatePlayerDetails = async (playerId, oldEtag) => {
 };
 
 const updateAllPlayerDetails = async () => {
-  await dataBase();
   if (!acquire("all-player-detail-sync")) return;
   try {
     let start = performance.now();
