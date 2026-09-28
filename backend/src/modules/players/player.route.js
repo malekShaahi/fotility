@@ -6,8 +6,8 @@ const route = express.Router();
 
 route
   .route("/:player/follow")
-  .post(isAuthicated, playerController.followPlayer)
-  .delete(isAuthicated, playerController.unfollowPlayer);
+  .post(isAuthicated, playerController.followPlayerController)
+  .delete(isAuthicated, playerController.unfollowPlayerController);
 
 route.get("/:id", playerController.getPlayerWithId);
 route.get("/profile/:id", playerController.getPlayerProfile);
