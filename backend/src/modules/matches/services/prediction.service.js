@@ -9,7 +9,6 @@ const chcekWiner = (homeScore, awayScore) => {
 };
 
 export const evaluateMatchPredictions = async (matchId) => {
-  await dataBase();
   // 1 => See who won.
   const match = await Match.findOne({ matchId });
   if (!match) throw new Error("not found this match");
