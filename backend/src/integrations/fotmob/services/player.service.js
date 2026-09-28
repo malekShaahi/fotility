@@ -1,7 +1,7 @@
 import axios from "axios";
 import fotmobClient from "../client.js";
 
-const getPlayer = async (playerId, etag) => {
+const getPlayer = async (playerId, etag = "12ew") => {
   const response = await fotmobClient.get("/data/playerData", {
     params: {
       id: playerId,
