@@ -33,7 +33,7 @@ app.get("/{*splat}", (req, res) => {
   res.sendFile(path.join(__dirname, "./public/index.html"));
 });
 
-app.use((rea, res, next) => {
+app.use((req, res, next) => {
   next(
     new ApiError(
       404,
