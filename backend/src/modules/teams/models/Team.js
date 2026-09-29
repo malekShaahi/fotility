@@ -177,6 +177,10 @@ const transfersStructure = new mongoose.Schema(
 
 const TeamSchema = new mongoose.Schema({
   hash: String,
+  followUser: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+  },
   details: {
     country: String,
     gender: String,
