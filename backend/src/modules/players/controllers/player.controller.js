@@ -1,5 +1,10 @@
 import Player from "../models/Player.js";
-import { followPlayer, unfollowPlayer } from "../services/player.service.js";
+import {
+  followPlayer,
+  unfollowPlayer,
+  getPlayerById,
+  getPlayerProfileById,
+} from "../services/player.service.js";
 import PlayerInfo from "../models/PlayerInfo.js";
 import User from "../../user/models/User.js";
 import getPlayer from "../../../integrations/fotmob/services/player.service.js";
@@ -39,16 +44,7 @@ export const unfollowPlayerController = catchAsync(async (req, res) => {
 export const getPlayerWithId = catchAsync(async (req, res) => {
   const { id } = req.params;
 
-  let player = await Player.findOne({ id }).lean();
-
-  if (!player) {
-    const getPlayerFromFotmob = await getPlayer(id);
-
-    if (!getPlayerFromFotmob) throw new ApiError(404, "not found this player");
-
-    await PlayerInfo.create(playerInfoMapper(getPlayerFromFotmob));
-    player = await Player.create(getPlayerFromFotmob);
-  }
+  const player = await getPlayerById(id);
 
   return res.status(200).json({ status: "success", player });
 });
@@ -58,9 +54,7 @@ export const getPlayerWithId = catchAsync(async (req, res) => {
 export const getPlayerProfile = catchAsync(async (req, res) => {
   const { id } = req.params;
 
-  const player = await PlayerInfo.findOne({ id })
-    .select("age country id name playerIcon position status team -_id")
-    .lean();
+  const player = await getPlayerProfileById(id);
 
   return res.status(200).json({ status: "success", player });
 });

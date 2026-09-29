@@ -1,4 +1,4 @@
-import mongoose, { Mongoose } from "mongoose";
+import mongoose from "mongoose";
 import Player from "../models/Player.js";
 import PlayerInfo from "../models/PlayerInfo.js";
 import User from "../../user/models/User.js";
@@ -17,7 +17,29 @@ export const getPlayerById = async (playerId) => {
       throw new ApiError(404, "The requested player was not found.");
 
     await Player.create(getPlayerFromFotmob);
-    playerDoc = await PlayerInfo.create(playerInfoMapper(getPlayerFromFotmob));
+    playerDoc = await PlayerInfo.create(
+      playerInfoMapper(getPlayerFromFotmob.data[0]),
+    );
+  }
+
+  return playerDoc;
+};
+
+export const getPlayerProfileById = async (playerId) => {
+  let playerDoc = await PlayerInfo.findOne({ id: playerId })
+    .select("age country id name playerIcon position status team -_id")
+    .lean();
+
+  if (!playerDoc) {
+    const getPlayerFromFotmob = await getPlayer(playerId);
+
+    if (!getPlayerFromFotmob)
+      throw new ApiError(404, "The requested player was not found.");
+
+    await Player.create(getPlayerFromFotmob);
+    playerDoc = await PlayerInfo.create(
+      playerInfoMapper(getPlayerFromFotmob.data[0]),
+    );
   }
 
   return playerDoc;
