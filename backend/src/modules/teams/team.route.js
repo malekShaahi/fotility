@@ -6,8 +6,8 @@ const route = express.Router();
 
 route
   .route("/:teamId/follow")
-  .post(isAuthicated, teamController.followTeam)
-  .delete(isAuthicated, teamController.unFollowTeam);
+  .post(isAuthicated, teamController.followTeamController)
+  .delete(isAuthicated, teamController.unFollowTeamController);
 
 route.get("/:id", teamController.getTeamWithId);
 
