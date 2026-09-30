@@ -16,7 +16,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{URL}}/api/v1/leagues/32",
+              "raw": "{{URL}}/api/v1/leagues/",
               "host": [
                 "{{URL}}"
               ],
@@ -24,7 +24,7 @@
                 "api",
                 "v1",
                 "leagues",
-                "32"
+                ""
               ]
             }
           },
@@ -106,132 +106,12 @@
           ]
         },
         {
-          "name": "Search Leagues",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{URL}}/api/v1/leagues/search?q=dsafda?q=dsafda",
-              "host": [
-                "{{URL}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "leagues",
-                "search"
-              ],
-              "query": [
-                {
-                  "key": "q",
-                  "value": "dsafda"
-                }
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "Success",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{URL}}/api/v1/leagues/search?q=world?q=world",
-                  "host": [
-                    "{{URL}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "leagues",
-                    "search"
-                  ],
-                  "query": [
-                    {
-                      "key": "q",
-                      "value": "world"
-                    }
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"success\",\"resualt\":{\"tableData\":{\"season\":\"2026\",\"leagueId\":77,\"groups\":[{\"groupName\":\"Grp. A\",\"groupLeagueId\":894790,\"standings\":[{\"teamId\":6710,\"name\":\"Mexico\",\"shortName\":\"Mexico\",\"played\":3,\"wins\":3,\"draws\":0,\"losses\":0,\"scoresStr\":\"6-0\",\"goalConDiff\":6,\"pts\":9,\"idx\":1,\"qualColor\":\"#2AD572\"},{\"teamId\":6316,\"name\":\"South Africa\",\"shortName\":\"South Africa\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"2-3\",\"goalConDiff\":-1,\"pts\":4,\"idx\":2,\"qualColor\":\"#2AD572\"},{\"teamId\":7804,\"name\":\"South Korea\",\"shortName\":\"South Korea\",\"played\":3,\"wins\":1,\"draws\":0,\"losses\":2,\"scoresStr\":\"2-3\",\"goalConDiff\":-1,\"pts\":3,\"idx\":3,\"qualColor\":\"#FFD908\"},{\"teamId\":8496,\"name\":\"Czechia\",\"shortName\":\"Czechia\",\"played\":3,\"wins\":0,\"draws\":1,\"losses\":2,\"scoresStr\":\"2-6\",\"goalConDiff\":-4,\"pts\":1,\"idx\":4,\"qualColor\":null}]},{\"groupName\":\"Grp. B\",\"groupLeagueId\":894791,\"standings\":[{\"teamId\":6717,\"name\":\"Switzerland\",\"shortName\":\"Switzerland\",\"played\":3,\"wins\":2,\"draws\":1,\"losses\":0,\"scoresStr\":\"7-3\",\"goalConDiff\":4,\"pts\":7,\"idx\":1,\"qualColor\":\"#2AD572\"},{\"teamId\":5810,\"name\":\"Canada\",\"shortName\":\"Canada\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"8-3\",\"goalConDiff\":5,\"pts\":4,\"idx\":2,\"qualColor\":\"#2AD572\"},{\"teamId\":10106,\"name\":\"Bosnia and Herzegovina\",\"shortName\":\"Bosnia and Herzegovina\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"5-6\",\"goalConDiff\":-1,\"pts\":4,\"idx\":3,\"qualColor\":\"#FFD908\"},{\"teamId\":5902,\"name\":\"Qatar\",\"shortName\":\"Qatar\",\"played\":3,\"wins\":0,\"draws\":1,\"losses\":2,\"scoresStr\":\"2-10\",\"goalConDiff\":-8,\"pts\":1,\"idx\":4,\"qualColor\":null}]},{\"groupName\":\"Grp. C\",\"groupLeagueId\":894792,\"standings\":[{\"teamId\":8256,\"name\":\"Brazil\",\"shortName\":\"Brazil\",\"played\":3,\"wins\":2,\"draws\":1,\"losses\":0,\"scoresStr\":\"7-1\",\"goalConDiff\":6,\"pts\":7,\"idx\":1,\"qualColor\":\"#2AD572\"},{\"teamId\":6262,\"name\":\"Morocco\",\"shortName\":\"Morocco\",\"played\":3,\"wins\":2,\"draws\":1,\"losses\":0,\"scoresStr\":\"6-3\",\"goalConDiff\":3,\"pts\":7,\"idx\":2,\"qualColor\":\"#2AD572\"},{\"teamId\":8498,\"name\":\"Scotland\",\"shortName\":\"Scotland\",\"played\":3,\"wins\":1,\"draws\":0,\"losses\":2,\"scoresStr\":\"1-4\",\"goalConDiff\":-3,\"pts\":3,\"idx\":3,\"qualColor\":\"#FFD908\"},{\"teamId\":5934,\"name\":\"Haiti\",\"shortName\":\"Haiti\",\"played\":3,\"wins\":0,\"draws\":0,\"losses\":3,\"scoresStr\":\"2-8\",\"goalConDiff\":-6,\"pts\":0,\"idx\":4,\"qualColor\":null}]},{\"groupName\":\"Grp. D\",\"groupLeagueId\":894793,\"standings\":[{\"teamId\":6713,\"name\":\"USA\",\"shortName\":\"USA\",\"played\":3,\"wins\":2,\"draws\":0,\"losses\":1,\"scoresStr\":\"8-4\",\"goalConDiff\":4,\"pts\":6,\"idx\":1,\"qualColor\":\"#2AD572\"},{\"teamId\":6716,\"name\":\"Australia\",\"shortName\":\"Australia\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"2-2\",\"goalConDiff\":0,\"pts\":4,\"idx\":2,\"qualColor\":\"#2AD572\"},{\"teamId\":6724,\"name\":\"Paraguay\",\"shortName\":\"Paraguay\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"2-4\",\"goalConDiff\":-2,\"pts\":4,\"idx\":3,\"qualColor\":\"#FFD908\"},{\"teamId\":6595,\"name\":\"Turkiye\",\"shortName\":\"Turkiye\",\"played\":3,\"wins\":1,\"draws\":0,\"losses\":2,\"scoresStr\":\"3-5\",\"goalConDiff\":-2,\"pts\":3,\"idx\":4,\"qualColor\":null}]},{\"groupName\":\"Grp. E\",\"groupLeagueId\":894794,\"standings\":[{\"teamId\":8570,\"name\":\"Germany\",\"shortName\":\"Germany\",\"played\":3,\"wins\":2,\"draws\":0,\"losses\":1,\"scoresStr\":\"10-4\",\"goalConDiff\":6,\"pts\":6,\"idx\":1,\"qualColor\":\"#2AD572\"},{\"teamId\":6709,\"name\":\"Ivory Coast\",\"shortName\":\"Ivory Coast\",\"played\":3,\"wins\":2,\"draws\":0,\"losses\":1,\"scoresStr\":\"4-2\",\"goalConDiff\":2,\"pts\":6,\"idx\":2,\"qualColor\":\"#2AD572\"},{\"teamId\":6707,\"name\":\"Ecuador\",\"shortName\":\"Ecuador\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"2-2\",\"goalConDiff\":0,\"pts\":4,\"idx\":3,\"qualColor\":\"#FFD908\"},{\"teamId\":287981,\"name\":\"Curacao\",\"shortName\":\"Curacao\",\"played\":3,\"wins\":0,\"draws\":1,\"losses\":2,\"scoresStr\":\"1-9\",\"goalConDiff\":-8,\"pts\":1,\"idx\":4,\"qualColor\":null}]},{\"groupName\":\"Grp. F\",\"groupLeagueId\":894795,\"standings\":[{\"teamId\":6708,\"name\":\"Netherlands\",\"shortName\":\"Netherlands\",\"played\":3,\"wins\":2,\"draws\":1,\"losses\":0,\"scoresStr\":\"10-4\",\"goalConDiff\":6,\"pts\":7,\"idx\":1,\"qualColor\":\"#2AD572\"},{\"teamId\":6715,\"name\":\"Japan\",\"shortName\":\"Japan\",\"played\":3,\"wins\":1,\"draws\":2,\"losses\":0,\"scoresStr\":\"7-3\",\"goalConDiff\":4,\"pts\":5,\"idx\":2,\"qualColor\":\"#2AD572\"},{\"teamId\":8520,\"name\":\"Sweden\",\"shortName\":\"Sweden\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"7-7\",\"goalConDiff\":0,\"pts\":4,\"idx\":3,\"qualColor\":\"#FFD908\"},{\"teamId\":6719,\"name\":\"Tunisia\",\"shortName\":\"Tunisia\",\"played\":3,\"wins\":0,\"draws\":0,\"losses\":3,\"scoresStr\":\"2-12\",\"goalConDiff\":-10,\"pts\":0,\"idx\":4,\"qualColor\":null}]},{\"groupName\":\"Grp. G\",\"groupLeagueId\":894796,\"standings\":[{\"teamId\":8263,\"name\":\"Belgium\",\"shortName\":\"Belgium\",\"played\":3,\"wins\":1,\"draws\":2,\"losses\":0,\"scoresStr\":\"6-2\",\"goalConDiff\":4,\"pts\":5,\"idx\":1,\"qualColor\":\"#2AD572\"},{\"teamId\":10255,\"name\":\"Egypt\",\"shortName\":\"Egypt\",\"played\":3,\"wins\":1,\"draws\":2,\"losses\":0,\"scoresStr\":\"5-3\",\"goalConDiff\":2,\"pts\":5,\"idx\":2,\"qualColor\":\"#2AD572\"},{\"teamId\":6711,\"name\":\"Iran\",\"shortName\":\"Iran\",\"played\":3,\"wins\":0,\"draws\":3,\"losses\":0,\"scoresStr\":\"3-3\",\"goalConDiff\":0,\"pts\":3,\"idx\":3,\"qualColor\":\"#FFD908\"},{\"teamId\":5820,\"name\":\"New Zealand\",\"shortName\":\"New Zealand\",\"played\":3,\"wins\":0,\"draws\":1,\"losses\":2,\"scoresStr\":\"4-10\",\"goalConDiff\":-6,\"pts\":1,\"idx\":4,\"qualColor\":null}]},{\"groupName\":\"Grp. H\",\"groupLeagueId\":894797,\"standings\":[{\"teamId\":6720,\"name\":\"Spain\",\"shortName\":\"Spain\",\"played\":3,\"wins\":2,\"draws\":1,\"losses\":0,\"scoresStr\":\"5-0\",\"goalConDiff\":5,\"pts\":7,\"idx\":1,\"qualColor\":\"#2AD572\"},{\"teamId\":5888,\"name\":\"Cape Verde\",\"shortName\":\"Cape Verde\",\"played\":3,\"wins\":0,\"draws\":3,\"losses\":0,\"scoresStr\":\"2-2\",\"goalConDiff\":0,\"pts\":3,\"idx\":2,\"qualColor\":\"#2AD572\"},{\"teamId\":5796,\"name\":\"Uruguay\",\"shortName\":\"Uruguay\",\"played\":3,\"wins\":0,\"draws\":2,\"losses\":1,\"scoresStr\":\"3-4\",\"goalConDiff\":-1,\"pts\":2,\"idx\":3,\"qualColor\":\"#FFD908\"},{\"teamId\":7795,\"name\":\"Saudi Arabia\",\"shortName\":\"Saudi Arabia\",\"played\":3,\"wins\":0,\"draws\":2,\"losses\":1,\"scoresStr\":\"1-5\",\"goalConDiff\":-4,\"pts\":2,\"idx\":4,\"qualColor\":null}]},{\"groupName\":\"Grp. I\",\"groupLeagueId\":894798,\"standings\":[{\"teamId\":6723,\"name\":\"France\",\"shortName\":\"France\",\"played\":3,\"wins\":3,\"draws\":0,\"losses\":0,\"scoresStr\":\"10-2\",\"goalConDiff\":8,\"pts\":9,\"idx\":1,\"qualColor\":\"#2AD572\"},{\"teamId\":8492,\"name\":\"Norway\",\"shortName\":\"Norway\",\"played\":3,\"wins\":2,\"draws\":0,\"losses\":1,\"scoresStr\":\"8-7\",\"goalConDiff\":1,\"pts\":6,\"idx\":2,\"qualColor\":\"#2AD572\"},{\"teamId\":6395,\"name\":\"Senegal\",\"shortName\":\"Senegal\",\"played\":3,\"wins\":1,\"draws\":0,\"losses\":2,\"scoresStr\":\"8-6\",\"goalConDiff\":2,\"pts\":3,\"idx\":3,\"qualColor\":\"#FFD908\"},{\"teamId\":5819,\"name\":\"Iraq\",\"shortName\":\"Iraq\",\"played\":3,\"wins\":0,\"draws\":0,\"losses\":3,\"scoresStr\":\"1-12\",\"goalConDiff\":-11,\"pts\":0,\"idx\":4,\"qualColor\":null}]},{\"groupName\":\"Grp. J\",\"groupLeagueId\":894799,\"standings\":[{\"teamId\":6706,\"name\":\"Argentina\",\"shortName\":\"Argentina\",\"played\":3,\"wins\":3,\"draws\":0,\"losses\":0,\"scoresStr\":\"8-1\",\"goalConDiff\":7,\"pts\":9,\"idx\":1,\"qualColor\":\"#2AD572\"},{\"teamId\":8255,\"name\":\"Austria\",\"shortName\":\"Austria\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"6-6\",\"goalConDiff\":0,\"pts\":4,\"idx\":2,\"qualColor\":\"#2AD572\"},{\"teamId\":6317,\"name\":\"Algeria\",\"shortName\":\"Algeria\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"5-7\",\"goalConDiff\":-2,\"pts\":4,\"idx\":3,\"qualColor\":\"#FFD908\"},{\"teamId\":5816,\"name\":\"Jordan\",\"shortName\":\"Jordan\",\"played\":3,\"wins\":0,\"draws\":0,\"losses\":3,\"scoresStr\":\"3-8\",\"goalConDiff\":-5,\"pts\":0,\"idx\":4,\"qualColor\":null}]},{\"groupName\":\"Grp. K\",\"groupLeagueId\":894800,\"standings\":[{\"teamId\":8258,\"name\":\"Colombia\",\"shortName\":\"Colombia\",\"played\":3,\"wins\":2,\"draws\":1,\"losses\":0,\"scoresStr\":\"4-1\",\"goalConDiff\":3,\"pts\":7,\"idx\":1,\"qualColor\":\"#2AD572\"},{\"teamId\":8361,\"name\":\"Portugal\",\"shortName\":\"Portugal\",\"played\":3,\"wins\":1,\"draws\":2,\"losses\":0,\"scoresStr\":\"6-1\",\"goalConDiff\":5,\"pts\":5,\"idx\":2,\"qualColor\":\"#2AD572\"},{\"teamId\":6321,\"name\":\"DR Congo\",\"shortName\":\"DR Congo\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"4-3\",\"goalConDiff\":1,\"pts\":4,\"idx\":3,\"qualColor\":\"#FFD908\"},{\"teamId\":8700,\"name\":\"Uzbekistan\",\"shortName\":\"Uzbekistan\",\"played\":3,\"wins\":0,\"draws\":0,\"losses\":3,\"scoresStr\":\"2-11\",\"goalConDiff\":-9,\"pts\":0,\"idx\":4,\"qualColor\":null}]},{\"groupName\":\"Grp. L\",\"groupLeagueId\":894801,\"standings\":[{\"teamId\":8491,\"name\":\"England\",\"shortName\":\"England\",\"played\":3,\"wins\":2,\"draws\":1,\"losses\":0,\"scoresStr\":\"6-2\",\"goalConDiff\":4,\"pts\":7,\"idx\":1,\"qualColor\":\"#2AD572\"},{\"teamId\":10155,\"name\":\"Croatia\",\"shortName\":\"Croatia\",\"played\":3,\"wins\":2,\"draws\":0,\"losses\":1,\"scoresStr\":\"5-5\",\"goalConDiff\":0,\"pts\":6,\"idx\":2,\"qualColor\":\"#2AD572\"},{\"teamId\":6714,\"name\":\"Ghana\",\"shortName\":\"Ghana\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"2-2\",\"goalConDiff\":0,\"pts\":4,\"idx\":3,\"qualColor\":\"#FFD908\"},{\"teamId\":5922,\"name\":\"Panama\",\"shortName\":\"Panama\",\"played\":3,\"wins\":0,\"draws\":0,\"losses\":3,\"scoresStr\":\"0-4\",\"goalConDiff\":-4,\"pts\":0,\"idx\":4,\"qualColor\":null}]},{\"groupName\":\"Best 3rd placed teams\",\"groupLeagueId\":1,\"standings\":[{\"teamId\":6321,\"name\":\"DR Congo\",\"shortName\":\"DR Congo\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"4-3\",\"goalConDiff\":1,\"pts\":4,\"idx\":1,\"qualColor\":\"#2AD572\"},{\"teamId\":8520,\"name\":\"Sweden\",\"shortName\":\"Sweden\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"7-7\",\"goalConDiff\":0,\"pts\":4,\"idx\":2,\"qualColor\":\"#2AD572\"},{\"teamId\":6714,\"name\":\"Ghana\",\"shortName\":\"Ghana\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"2-2\",\"goalConDiff\":0,\"pts\":4,\"idx\":3,\"qualColor\":\"#2AD572\"},{\"teamId\":6707,\"name\":\"Ecuador\",\"shortName\":\"Ecuador\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"2-2\",\"goalConDiff\":0,\"pts\":4,\"idx\":4,\"qualColor\":\"#2AD572\"},{\"teamId\":10106,\"name\":\"Bosnia and Herzegovina\",\"shortName\":\"Bosnia and Herzegovina\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"5-6\",\"goalConDiff\":-1,\"pts\":4,\"idx\":5,\"qualColor\":\"#2AD572\"},{\"teamId\":6317,\"name\":\"Algeria\",\"shortName\":\"Algeria\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"5-7\",\"goalConDiff\":-2,\"pts\":4,\"idx\":6,\"qualColor\":\"#2AD572\"},{\"teamId\":6724,\"name\":\"Paraguay\",\"shortName\":\"Paraguay\",\"played\":3,\"wins\":1,\"draws\":1,\"losses\":1,\"scoresStr\":\"2-4\",\"goalConDiff\":-2,\"pts\":4,\"idx\":7,\"qualColor\":\"#2AD572\"},{\"teamId\":6395,\"name\":\"Senegal\",\"shortName\":\"Senegal\",\"played\":3,\"wins\":1,\"draws\":0,\"losses\":2,\"scoresStr\":\"8-6\",\"goalConDiff\":2,\"pts\":3,\"idx\":8,\"qualColor\":\"#2AD572\"},{\"teamId\":6711,\"name\":\"Iran\",\"shortName\":\"Iran\",\"played\":3,\"wins\":0,\"draws\":3,\"losses\":0,\"scoresStr\":\"3-3\",\"goalConDiff\":0,\"pts\":3,\"idx\":9,\"qualColor\":null},{\"teamId\":7804,\"name\":\"South Korea\",\"shortName\":\"South Korea\",\"played\":3,\"wins\":1,\"draws\":0,\"losses\":2,\"scoresStr\":\"2-3\",\"goalConDiff\":-1,\"pts\":3,\"idx\":10,\"qualColor\":null},{\"teamId\":8498,\"name\":\"Scotland\",\"shortName\":\"Scotland\",\"played\":3,\"wins\":1,\"draws\":0,\"losses\":2,\"scoresStr\":\"1-4\",\"goalConDiff\":-3,\"pts\":3,\"idx\":11,\"qualColor\":null},{\"teamId\":5796,\"name\":\"Uruguay\",\"shortName\":\"Uruguay\",\"played\":3,\"wins\":0,\"draws\":2,\"losses\":1,\"scoresStr\":\"3-4\",\"goalConDiff\":-1,\"pts\":2,\"idx\":12,\"qualColor\":null}]}],\"updatedAt\":\"2026-07-02T12:38:05.706Z\"},\"leagueDetailData\":{\"leagueId\":77,\"season\":\"2026\",\"country\":\"INT\",\"gender\":\"male\",\"latestSeason\":\"2026\",\"leagueColor\":\"#06062D\",\"name\":\"World Cup\",\"seopath\":\"world-cup\",\"shortName\":\"World Cup\",\"topScorer\":{\"playerId\":701154,\"name\":\"Kylian Mbappé\",\"teamId\":6723,\"teamName\":\"France\",\"goals\":10},\"updatedAt\":\"2026-07-02T12:38:05.695Z\"}}}"
-            },
-            {
-              "name": "UnSuccess",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{URL}}/api/v1/leagues/search?q=dsafda?q=dsafda",
-                  "host": [
-                    "{{URL}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "leagues",
-                    "search"
-                  ],
-                  "query": [
-                    {
-                      "key": "q",
-                      "value": "dsafda"
-                    }
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"success\",\"resualt\":{\"tableData\":null,\"leagueDetailData\":null}}"
-            },
-            {
-              "name": "Search Leagues — 200",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{URL}}/api/v1/leagues/search?q=dsafda?q=dsafda",
-                  "host": [
-                    "{{URL}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "leagues",
-                    "search"
-                  ],
-                  "query": [
-                    {
-                      "key": "q",
-                      "value": "dsafda"
-                    }
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"success\",\"resualt\":{\"tableData\":null,\"leagueDetailData\":null}}"
-            }
-          ]
-        },
-        {
           "name": "League Detail",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{URL}}/api/v1/leagues/772",
+              "raw": "{{URL}}/api/v1/leagues/9487?page=1&limit=10",
               "host": [
                 "{{URL}}"
               ],
@@ -239,7 +119,17 @@
                 "api",
                 "v1",
                 "leagues",
-                "772"
+                "9487"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
               ]
             }
           },
@@ -398,7 +288,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{URL}}/api/v1/matches/4653849",
+              "raw": "{{URL}}/api/v1/matches/1000018851",
               "host": [
                 "{{URL}}"
               ],
@@ -406,7 +296,7 @@
                 "api",
                 "v1",
                 "matches",
-                "4653849"
+                "1000018851"
               ]
             }
           },
@@ -680,12 +570,51 @@
           ]
         },
         {
-          "name": "Matches",
+          "name": "Prediction match",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"homeScore\": 0,\n    \"awayScore\": 2,\n    \"matchId\": \"5795472\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL}}/api/v1/matches/prediction",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matches",
+                "prediction"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Prediction match",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": ""
+              "raw": "{{URL}}/api/v1/matches/5795472/prediction",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matches",
+                "5795472",
+                "prediction"
+              ]
             }
           },
           "response": []
@@ -707,44 +636,45 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{URL}}/api/v1/users",
+                  "raw": "{{URL}}/api/v1/user",
                   "host": [
                     "{{URL}}"
                   ],
                   "path": [
                     "api",
                     "v1",
-                    "users"
+                    "user"
                   ]
                 }
               },
               "response": []
             },
             {
-              "name": "Get User By Id",
+              "name": "Search user with id or name",
               "request": {
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 },
-                "method": "GET",
+                "method": "POST",
                 "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"id\" : \"6a6cc688b03734f93d4f3d92\",\n    \"name\": \"themamad\"\n\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
-                  "raw": "{{URL}}/api/v1/users/6a622cc5c27a6ccae7120647",
+                  "raw": "{{URL}}/api/v1/user",
                   "host": [
                     "{{URL}}"
                   ],
                   "path": [
                     "api",
                     "v1",
-                    "users",
-                    "6a622cc5c27a6ccae7120647"
+                    "user"
                   ]
                 }
               },
@@ -754,27 +684,20 @@
               "name": "Ban User",
               "request": {
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 },
                 "method": "PATCH",
                 "header": [],
                 "url": {
-                  "raw": "{{URL}}/api/v1/users/6a6444b7dd1919d4a027bc09/ban",
+                  "raw": "{{URL}}/api/v1/user/6a6cc688b03734f93d4f3d92/ban",
                   "host": [
                     "{{URL}}"
                   ],
                   "path": [
                     "api",
                     "v1",
-                    "users",
-                    "6a6444b7dd1919d4a027bc09",
+                    "user",
+                    "6a6cc688b03734f93d4f3d92",
                     "ban"
                   ]
                 }
@@ -785,14 +708,7 @@
               "name": "Update User",
               "request": {
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 },
                 "method": "PATCH",
                 "header": [],
@@ -806,14 +722,14 @@
                   }
                 },
                 "url": {
-                  "raw": "{{URL}}/api/v1/users/6a6444b7dd1919d4a027bc09",
+                  "raw": "{{URL}}/api/v1/user/6a6444b7dd1919d4a027bc09",
                   "host": [
                     "{{URL}}"
                   ],
                   "path": [
                     "api",
                     "v1",
-                    "users",
+                    "user",
                     "6a6444b7dd1919d4a027bc09"
                   ]
                 }
@@ -907,40 +823,150 @@
           ]
         },
         {
-          "name": "Regester",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"username\":\"theartnos\",\"email\":\"amee3090@gmail.com\",\"password\":\"test1234\",\"passwordConfrim\":\"test1234\"}",
-              "options": {
-                "raw": {
-                  "language": "json"
+          "name": "auth",
+          "item": [
+            {
+              "name": "Login",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"identifier\":\"wow\", \"password\":\"test1234\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{URL}}/api/v1/auth/login",
+                  "host": [
+                    "{{URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
                 }
-              }
-            },
-            "url": {
-              "raw": "{{URL}}/api/v1/register",
-              "host": [
-                "{{URL}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "register"
+              },
+              "response": [
+                {
+                  "name": "invalid password/email/username",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"identifier\":\"mamad@gmail.com\",\"password\":\"test\"}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{URL}}/api/v1/login",
+                      "host": [
+                        "{{URL}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "login"
+                      ]
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "Text",
+                  "header": [],
+                  "cookie": [],
+                  "body": "{\"status\":\"fail\",\"message\":\"Invalid username\\/email or password\"}"
+                },
+                {
+                  "name": "Login With Email",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"identifier\":\"MAMAD@GMAIL.COM\",\"password\":\"test1234\"}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{URL}}/api/v1/login",
+                      "host": [
+                        "{{URL}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "login"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "Text",
+                  "header": [],
+                  "cookie": [],
+                  "body": "{\"status\":\"success\",\"messgae\":\"welcome back mamad\",\"token\":\"{{supabase_service_role_api_key_17ks}}\"}"
+                },
+                {
+                  "name": "Login With UserName",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"identifier\":\"Mamad\",\"password\":\"test1234\"}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{URL}}/api/v1/login",
+                      "host": [
+                        "{{URL}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "login"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "Text",
+                  "header": [],
+                  "cookie": [],
+                  "body": "{\"status\":\"success\",\"messgae\":\"welcome back mamad\",\"token\":\"{{supabase_service_role_api_key_17ks}}\"}"
+                }
               ]
-            }
-          },
-          "response": [
+            },
             {
-              "name": "Success",
-              "originalRequest": {
+              "name": "Regester",
+              "request": {
                 "method": "POST",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\"username\":\"Mamad\",\"email\":\"mamad@gmail.com\",\"password\":\"test1234\",\"passwordConfrim\":\"test1234\"}",
+                  "raw": "{\"name\":\"theartnos34\",\"email\":\"amee30903@gmail.com\",\"password\":\"test1234\", \"passwordConfirm\": \"test1234\"}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -948,265 +974,266 @@
                   }
                 },
                 "url": {
-                  "raw": "{{URL}}/api/v1/register",
+                  "raw": "{{URL}}/api/v1/auth/register",
                   "host": [
                     "{{URL}}"
                   ],
                   "path": [
                     "api",
                     "v1",
+                    "auth",
                     "register"
                   ]
                 }
               },
-              "status": "Created",
-              "code": 201,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"success\",\"message\":\"Welcome\",\"createUser\":{\"name\":\"mamad\",\"password\":\"test1234\",\"email\":\"mamad@gmail.com\",\"role\":\"user\",\"userPic\":\"defualt-logo.png\",\"_id\":\"6a61ecb79572bbecba4c4c1e\",\"createdAt\":\"2026-07-23T10:28:08.001Z\",\"updatedAt\":\"2026-07-23T10:28:08.001Z\",\"__v\":0},\"token\":\"{{supabase_service_role_api_key_0fzs}}\"}"
-            },
-            {
-              "name": "Exists User",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\"username\":\"Mamad\",\"email\":\"mamad@gmail.com\",\"password\":\"test1234\",\"passwordConfrim\":\"test1234\"}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
+              "response": [
+                {
+                  "name": "Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"username\":\"Mamad\",\"email\":\"mamad@gmail.com\",\"password\":\"test1234\",\"passwordConfrim\":\"test1234\"}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{URL}}/api/v1/register",
+                      "host": [
+                        "{{URL}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "register"
+                      ]
                     }
-                  }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "Text",
+                  "header": [],
+                  "cookie": [],
+                  "body": "{\"status\":\"success\",\"message\":\"Welcome\",\"createUser\":{\"name\":\"mamad\",\"password\":\"test1234\",\"email\":\"mamad@gmail.com\",\"role\":\"user\",\"userPic\":\"defualt-logo.png\",\"_id\":\"6a61ecb79572bbecba4c4c1e\",\"createdAt\":\"2026-07-23T10:28:08.001Z\",\"updatedAt\":\"2026-07-23T10:28:08.001Z\",\"__v\":0},\"token\":\"{{supabase_service_role_api_key_0fzs}}\"}"
                 },
-                "url": {
-                  "raw": "{{URL}}/api/v1/register",
-                  "host": [
-                    "{{URL}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "register"
-                  ]
-                }
-              },
-              "status": "Conflict",
-              "code": 409,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"fail\",\"message\":\"this username or email already exists\"}"
-            },
-            {
-              "name": "Confirmation Error",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\"username\":\"Mamad1\",\"email\":\"mamad1@gmail.com\",\"password\":\"test1234\",\"passwordConfrim\":\"test134\"}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
+                {
+                  "name": "Exists User",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"username\":\"Mamad\",\"email\":\"mamad@gmail.com\",\"password\":\"test1234\",\"passwordConfrim\":\"test1234\"}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{URL}}/api/v1/register",
+                      "host": [
+                        "{{URL}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "register"
+                      ]
                     }
-                  }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "Text",
+                  "header": [],
+                  "cookie": [],
+                  "body": "{\"status\":\"fail\",\"message\":\"this username or email already exists\"}"
                 },
-                "url": {
-                  "raw": "{{URL}}/api/v1/register",
-                  "host": [
-                    "{{URL}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "register"
-                  ]
-                }
-              },
-              "status": "Internal Server Error",
-              "code": 500,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"error\",\"message\":\"User validation failed: passwordConfrim: The password does not match the confirmation.\"}"
-            },
-            {
-              "name": "Not exists all required fields",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\"username\":\"Mamad1\",\"password\":\"test1234\",\"passwordConfrim\":\"test1234\"}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
+                {
+                  "name": "Confirmation Error",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"username\":\"Mamad1\",\"email\":\"mamad1@gmail.com\",\"password\":\"test1234\",\"passwordConfrim\":\"test134\"}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{URL}}/api/v1/register",
+                      "host": [
+                        "{{URL}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "register"
+                      ]
                     }
-                  }
+                  },
+                  "status": "Internal Server Error",
+                  "code": 500,
+                  "_postman_previewlanguage": "Text",
+                  "header": [],
+                  "cookie": [],
+                  "body": "{\"status\":\"error\",\"message\":\"User validation failed: passwordConfrim: The password does not match the confirmation.\"}"
                 },
-                "url": {
-                  "raw": "{{URL}}/api/v1/register",
-                  "host": [
-                    "{{URL}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "register"
-                  ]
-                }
-              },
-              "status": "Bad Request",
-              "code": 400,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"fail\",\"message\":\"please enter all required filedes\"}"
-            },
-            {
-              "name": "invalid email",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\"username\":\"Mamad1\",\"email\":\"mamad@\",\"password\":\"test1234\",\"passwordConfrim\":\"test1234\"}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
+                {
+                  "name": "Not exists all required fields",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"username\":\"Mamad1\",\"password\":\"test1234\",\"passwordConfrim\":\"test1234\"}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{URL}}/api/v1/register",
+                      "host": [
+                        "{{URL}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "register"
+                      ]
                     }
-                  }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "Text",
+                  "header": [],
+                  "cookie": [],
+                  "body": "{\"status\":\"fail\",\"message\":\"please enter all required filedes\"}"
                 },
-                "url": {
-                  "raw": "{{URL}}/api/v1/register",
-                  "host": [
-                    "{{URL}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "register"
-                  ]
+                {
+                  "name": "invalid email",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"username\":\"Mamad1\",\"email\":\"mamad@\",\"password\":\"test1234\",\"passwordConfrim\":\"test1234\"}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{URL}}/api/v1/register",
+                      "host": [
+                        "{{URL}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "register"
+                      ]
+                    }
+                  },
+                  "status": "Internal Server Error",
+                  "code": 500,
+                  "_postman_previewlanguage": "Text",
+                  "header": [],
+                  "cookie": [],
+                  "body": "{\"status\":\"error\",\"message\":\"User validation failed: email: invalid Email\"}"
                 }
-              },
-              "status": "Internal Server Error",
-              "code": 500,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"error\",\"message\":\"User validation failed: email: invalid Email\"}"
-            }
-          ]
-        },
-        {
-          "name": "Login",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "User-Agent",
-                "value": "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"identifier\":\"wow\",\"password\":\"test1234\"}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{URL}}/api/v1/login",
-              "host": [
-                "{{URL}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "login"
               ]
-            }
-          },
-          "response": [
-            {
-              "name": "invalid password/email/username",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\"identifier\":\"mamad@gmail.com\",\"password\":\"test\"}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{URL}}/api/v1/login",
-                  "host": [
-                    "{{URL}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "login"
-                  ]
-                }
-              },
-              "status": "Unauthorized",
-              "code": 401,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"fail\",\"message\":\"Invalid username\\/email or password\"}"
             },
             {
-              "name": "Login With Email",
-              "originalRequest": {
-                "method": "POST",
+              "name": "Logout",
+              "request": {
+                "method": "GET",
                 "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\"identifier\":\"MAMAD@GMAIL.COM\",\"password\":\"test1234\"}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
                 "url": {
-                  "raw": "{{URL}}/api/v1/login",
+                  "raw": "{{URL}}/api/v1/auth/logout",
                   "host": [
                     "{{URL}}"
                   ],
                   "path": [
                     "api",
                     "v1",
-                    "login"
+                    "auth",
+                    "logout"
                   ]
                 }
               },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"success\",\"messgae\":\"welcome back mamad\",\"token\":\"{{supabase_service_role_api_key_17ks}}\"}"
+              "response": [
+                {
+                  "name": "Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{URL}}/api/v1/logout",
+                      "host": [
+                        "{{URL}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "logout"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "Text",
+                  "header": [],
+                  "cookie": [],
+                  "body": "{\"status\":\"success\",\"message\":\"Logged out successfully\"}"
+                },
+                {
+                  "name": "Not login user",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{URL}}/api/v1/logout",
+                      "host": [
+                        "{{URL}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "logout"
+                      ]
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "Text",
+                  "header": [],
+                  "cookie": [],
+                  "body": "{\"status\":\"fail\",\"message\":\"Unauthorized\"}"
+                }
+              ]
             },
             {
-              "name": "Login With UserName",
-              "originalRequest": {
+              "name": "Change Password",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
                 "method": "POST",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\"identifier\":\"Mamad\",\"password\":\"test1234\"}",
+                  "raw": "{\"oldPassword\":\"pass1234\",\"newPassword\":\"test1234\",\"passwordConfirm\":\"test1234\"}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1214,23 +1241,194 @@
                   }
                 },
                 "url": {
-                  "raw": "{{URL}}/api/v1/login",
+                  "raw": "{{URL}}/api/v1/auth/change-password",
                   "host": [
                     "{{URL}}"
                   ],
                   "path": [
                     "api",
                     "v1",
-                    "login"
+                    "auth",
+                    "change-password"
                   ]
                 }
               },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"success\",\"messgae\":\"welcome back mamad\",\"token\":\"{{supabase_service_role_api_key_17ks}}\"}"
+              "response": [
+                {
+                  "name": "if user not found",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"oldPassword\":\"pass1234\",\"newPassword\":\"test1234\",\"passwordConfrim\":\"test1234\"}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{URL}}/api/v1/change-password",
+                      "host": [
+                        "{{URL}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "change-password"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "Text",
+                  "header": [],
+                  "cookie": [],
+                  "body": "{\"status\":\"fail\",\"message\":\"this user not found\"}"
+                }
+              ]
+            },
+            {
+              "name": "Forgot Password",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\":\"ysudjdjd@gmail.com\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{URL}}/api/v1/auth/forgot-password",
+                  "host": [
+                    "{{URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "forgot-password"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Reset Password",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"password\": \"test1234\",\n  \"passwordConfrim\": \"test1234\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{URL}}/api/v1/auth/reset-password/4d5e0b0c17a46d538a4e7e6d24bc711ea9cb9f45e2a8850b1a2cf7a610e48e5a",
+                  "host": [
+                    "{{URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "reset-password",
+                    "4d5e0b0c17a46d538a4e7e6d24bc711ea9cb9f45e2a8850b1a2cf7a610e48e5a"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Change Password",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"oldPassword\":\"pass1234\",\"newPassword\":\"test1234\",\"passwordConfirm\":\"test1234\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{URL}}/api/v1/auth/change-password",
+                  "host": [
+                    "{{URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "change-password"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "resend verify email",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\" : \"amee3090@gmail.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{URL}}/api/v1/auth/resend-email",
+                  "host": [
+                    "{{URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "resend-email"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "verify email",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{URL}}/api/v1/auth/verify-email/10a92658e91036bd81165920704fa3e7532540b99b44668c4fbbbbebb7516cfd",
+                  "host": [
+                    "{{URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "verify-email",
+                    "10a92658e91036bd81165920704fa3e7532540b99b44668c4fbbbbebb7516cfd"
+                  ]
+                }
+              },
+              "response": []
             }
           ]
         },
@@ -1243,13 +1441,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{URL}}/api/v1/me",
+              "raw": "{{URL}}/api/v1/user/me",
               "host": [
                 "{{URL}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "user",
                 "me"
               ]
             }
@@ -1306,220 +1505,16 @@
           ]
         },
         {
-          "name": "Logout",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{URL}}/api/v1/logout",
-              "host": [
-                "{{URL}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "logout"
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "Success",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{URL}}/api/v1/logout",
-                  "host": [
-                    "{{URL}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "logout"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"success\",\"message\":\"Logged out successfully\"}"
-            },
-            {
-              "name": "Not login user",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{URL}}/api/v1/logout",
-                  "host": [
-                    "{{URL}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "logout"
-                  ]
-                }
-              },
-              "status": "Unauthorized",
-              "code": 401,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"fail\",\"message\":\"Unauthorized\"}"
-            }
-          ]
-        },
-        {
-          "name": "Change Password",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"oldPassword\":\"pass1234\",\"newPassword\":\"test1234\",\"passwordConfrim\":\"test1234\"}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{URL}}/api/v1/change-password",
-              "host": [
-                "{{URL}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "change-password"
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "if user not found",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\"oldPassword\":\"pass1234\",\"newPassword\":\"test1234\",\"passwordConfrim\":\"test1234\"}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{URL}}/api/v1/change-password",
-                  "host": [
-                    "{{URL}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "change-password"
-                  ]
-                }
-              },
-              "status": "Bad Request",
-              "code": 400,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"fail\",\"message\":\"this user not found\"}"
-            }
-          ]
-        },
-        {
-          "name": "Forgot Password",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"email\":\"mamad@gmail.com\"}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{URL}}/api/v1/forgot-password",
-              "host": [
-                "{{URL}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "forgot-password"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Reset Password",
-          "request": {
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"password\":\"test1234\",\"passwordConfrim\":\"test1234\"}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{URL}}/api/v1/reset-password/4d5e0b0c17a46d538a4e7e6d24bc711ea9cb9f45e2a8850b1a2cf7a610e48e5a",
-              "host": [
-                "{{URL}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "reset-password",
-                "4d5e0b0c17a46d538a4e7e6d24bc711ea9cb9f45e2a8850b1a2cf7a610e48e5a"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
           "name": "Me",
           "request": {
             "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
+              "type": "noauth"
             },
             "method": "PATCH",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\"name\":\"mamad\"}",
+              "raw": "{\n  \"email\": \"ysudjdjd@gmail.com\",\n  \"name\": \"wow\"\n  \n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1527,13 +1522,14 @@
               }
             },
             "url": {
-              "raw": "{{URL}}/api/v1/me",
+              "raw": "{{URL}}/api/v1/user/me",
               "host": [
                 "{{URL}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "user",
                 "me"
               ]
             }
@@ -1613,165 +1609,6 @@
           ]
         },
         {
-          "name": "Login",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"identifier\":\"mamad\",\"password\":\"test1234\"}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{URL}}/api/v1/login",
-              "host": [
-                "{{URL}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "login"
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "invalid password/email/username",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\"identifier\":\"mamad@gmail.com\",\"password\":\"test\"}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{URL}}/api/v1/login",
-                  "host": [
-                    "{{URL}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "login"
-                  ]
-                }
-              },
-              "status": "Unauthorized",
-              "code": 401,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"fail\",\"message\":\"Invalid username\\/email or password\"}"
-            },
-            {
-              "name": "Login With Email",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\"identifier\":\"MAMAD@GMAIL.COM\",\"password\":\"test1234\"}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{URL}}/api/v1/login",
-                  "host": [
-                    "{{URL}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "login"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"success\",\"messgae\":\"welcome back mamad\",\"token\":\"{{supabase_service_role_api_key_17ks}}\"}"
-            },
-            {
-              "name": "Login With UserName",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\"identifier\":\"Mamad\",\"password\":\"test1234\"}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{URL}}/api/v1/login",
-                  "host": [
-                    "{{URL}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "login"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "Text",
-              "header": [],
-              "cookie": [],
-              "body": "{\"status\":\"success\",\"messgae\":\"welcome back mamad\",\"token\":\"{{supabase_service_role_api_key_17ks}}\"}"
-            }
-          ]
-        },
-        {
-          "name": "Change Password",
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"oldPassword\":\"pass1234\",\"newPassword\":\"test1234\",\"passwordConfrim\":\"test1234\"}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{URL}}/api/v1/change-password",
-              "host": [
-                "{{URL}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "change-password"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
           "name": "Get Sessions",
           "request": {
             "method": "GET",
@@ -1779,19 +1616,18 @@
               {
                 "key": "User-Agent",
                 "value": "",
-                "type": "text",
                 "disabled": true
               }
             ],
             "url": {
-              "raw": "{{URL}}/api/v1/users/sessions",
+              "raw": "{{URL}}/api/v1/user/sessions",
               "host": [
                 "{{URL}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "users",
+                "user",
                 "sessions"
               ]
             }
@@ -1804,64 +1640,16 @@
             "method": "PATCH",
             "header": [],
             "url": {
-              "raw": "{{URL}}/api/v1/users/session/6a650cbfed0bc84f6681cdcb",
+              "raw": "{{URL}}/api/v1/user/session/6aa525f26706717090b98741",
               "host": [
                 "{{URL}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "users",
+                "user",
                 "session",
-                "6a650cbfed0bc84f6681cdcb"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "verify email",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{URL}}/api/v1/verify-email/10a92658e91036bd81165920704fa3e7532540b99b44668c4fbbbbebb7516cfd",
-              "host": [
-                "{{URL}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "verify-email",
-                "10a92658e91036bd81165920704fa3e7532540b99b44668c4fbbbbebb7516cfd"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "resend verify email",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"email\" : \"amee3090@gmail.com\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{URL}}/api/v1/resend-email",
-              "host": [
-                "{{URL}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "resend-email"
+                "6aa525f26706717090b98741"
               ]
             }
           },
@@ -1878,20 +1666,20 @@
                 {
                   "key": "avatar",
                   "type": "file",
-                  "uuid": "1b604162-43a9-4ee1-b772-711a13122862",
                   "src": "postman-cloud:///1f1131b5-c1a0-4590-8607-56846b9e72ee"
                 }
               ]
             },
             "url": {
-              "raw": "{{URL}}/api/v1/users/upload/profile",
+              "raw": "{{URL}}/api/v1/user/me/upload/profile",
               "host": [
                 "{{URL}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "users",
+                "user",
+                "me",
                 "upload",
                 "profile"
               ]
@@ -1931,7 +1719,7 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{URL}}/api/v1/player/1339423/follow",
+              "raw": "{{URL}}/api/v1/player/1398532/follow",
               "host": [
                 "{{URL}}"
               ],
@@ -1939,7 +1727,7 @@
                 "api",
                 "v1",
                 "player",
-                "1339423",
+                "1398532",
                 "follow"
               ]
             }
@@ -1952,7 +1740,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{URL}}/api/v1/player/1339423",
+              "raw": "{{URL}}/api/v1/player/1398532",
               "host": [
                 "{{URL}}"
               ],
@@ -1960,7 +1748,7 @@
                 "api",
                 "v1",
                 "player",
-                "1339423"
+                "1398532"
               ]
             }
           },
@@ -2068,7 +1856,19 @@
           "name": "get team with id",
           "request": {
             "method": "GET",
-            "header": []
+            "header": [],
+            "url": {
+              "raw": "{{URL}}/api/v1/team/8689",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "team",
+                "8689"
+              ]
+            }
           },
           "response": []
         }
@@ -2083,14 +1883,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{URL}}/api/v1/challenges",
+              "raw": "{{URL}}/api/v1/challenge",
               "host": [
                 "{{URL}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "challenges"
+                "challenge"
               ]
             }
           },
@@ -2103,7 +1903,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"type\": \"player_view\",\n    \"targetId\" : 940010\n}",
+              "raw": "{\n    \"type\": \"player_view\",\n    \"targetId\" : 616179\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2111,13 +1911,14 @@
               }
             },
             "url": {
-              "raw": "{{URL}}/api/v1/activity",
+              "raw": "{{URL}}/api/v1/challenge/activity",
               "host": [
                 "{{URL}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "challenge",
                 "activity"
               ]
             }
@@ -2130,15 +1931,185 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{URL}}/api/v1/me/challenges",
+              "raw": "{{URL}}/api/v1/challenge/me",
               "host": [
                 "{{URL}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "me",
-                "challenges"
+                "challenge",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "theme",
+      "item": [
+        {
+          "name": "user",
+          "item": [
+            {
+              "name": "clear active theme",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{URL}}/api/v1/user/theme/remove",
+                  "host": [
+                    "{{URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "user",
+                    "theme",
+                    "remove"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "set theme to active",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{URL}}/api/v1/user/theme/Inferno/active",
+                  "host": [
+                    "{{URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "user",
+                    "theme",
+                    "Inferno",
+                    "active"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "craete theme",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"themeName\": \"Inferno\",\n  \"background\": \"#0A0707\",\n  \"surface\": \"#120C0C\",\n  \"surface2\": \"#1A1010\",\n  \"elevated\": \"#211414\",\n  \"border\" : \"#352020\",\n  \"primary\": \"#FF4D4D\",\n  \"secondary\": \"#FF7A18\",\n  \"accent\": \"#FFD166\",\n  \"highlight\": \"#FFB703\",\n  \"danger\": \"#FFB703\",\n  \"warning\": \"#FFB703\",\n  \"gradient\": {\n    \"deg\": \"135\",\n    \"color1\": \"#FF4D4D\",\n    \"color2\": \"#FF7A18\",\n    \"color3\": \"#FFD166\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL}}/api/v1/themes/create",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "themes",
+                "create"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all thems",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL}}/api/v1/themes",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "themes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete thems",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{URL}}/api/v1/themes/Inferno2/delete",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "themes",
+                "Inferno2",
+                "delete"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "health",
+      "item": [
+        {
+          "name": "health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{PROD}}/api/health",
+              "host": [
+                "{{PROD}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Live",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "rZtieEFDmrHBrzBGvuNIcoqqqxvdNwaFRdcZDtAQXssTc",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{PROD}}/api/health/live",
+              "host": [
+                "{{PROD}}"
+              ],
+              "path": [
+                "api",
+                "health",
+                "live"
               ]
             }
           },
