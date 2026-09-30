@@ -146,12 +146,12 @@ export const removeUserSession = async (sessionId, userId) => {
   return await User.findOneAndUpdate(
     {
       _id: userId,
-      "sessions.id": sessionId,
+      "sessions._id": sessionId,
     },
     {
       $pull: {
         sessions: {
-          _id: session,
+          _id: sessionId,
         },
       },
     },
