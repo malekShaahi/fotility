@@ -6,13 +6,22 @@ import config from "../../config/config.js";
 
 const errorConvert = (err, req, res, next) => {
   let error = err;
-  if (!(error instanceof ApiError)) {
-    const statusCode =
-      error.statusCode instanceof mongoose.Error
-        ? httpStatus.BAD_REQUEST
-        : httpStatus.INTERNAL_SERVER_ERROR;
 
-    const message = error.message || httpStatus[statusCode];
+  if (!(error instanceof ApiError)) {
+    let statusCode = httpStatus.INTERNAL_SERVER_ERROR;
+    let message = "Internal server error.";
+
+    if (err.code === 11000) {
+      statusCode = httpStatus.CONFLICT;
+      message = "A resource with this value already exists.";
+    } else if (err instanceof mongoose.Error.ValidationError) {
+      statusCode = httpStatus.BAD_REQUEST;
+      message = "Invalid request data.";
+    } else if (err instanceof mongoose.Error.CastError) {
+      statusCode = httpStatus.BAD_REQUEST;
+      message = "Invalid request parameter.";
+    }
+
     error = new ApiError(statusCode, message, false, err.stack);
   }
 
