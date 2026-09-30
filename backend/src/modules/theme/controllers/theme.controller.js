@@ -30,7 +30,8 @@ export const deleteTheme = catchAsync(async (req, res) => {
 
   const deleteTheme = await deleteThemeByName(name);
 
-  if (!deleteTheme) throw new ApiError(400, "error in deleteing");
+  if (!deleteTheme)
+    throw new ApiError(400, "No theme with this name was found.");
 
   return res.status(204).json({ status: "success" });
 });
