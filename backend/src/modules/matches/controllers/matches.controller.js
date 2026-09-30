@@ -15,7 +15,7 @@ import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
 
 export const getAllTodayMatch = catchAsync(async (req, res) => {
-  const todayMatches = getAllTodayMatch();
+  const todayMatches = await getTodayMatche();
 
   if (!todayMatches.length)
     return res
