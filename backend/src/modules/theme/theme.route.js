@@ -1,4 +1,6 @@
 import express from "express";
+import validate from "../../core/middlewares/validate.js";
+import { validationTheme } from "./validations/theme.validation.js";
 import isAuthicated from "../../core/middlewares/isAuthicated.js";
 import authorize from "../../core/middlewares/authorize.js";
 import * as themeController from "./controllers/theme.controller.js";
@@ -9,6 +11,7 @@ route.post(
   "/create",
   isAuthicated,
   authorize("admin"),
+  validate(validationTheme),
   themeController.addTheme,
 );
 route.get("/", isAuthicated, themeController.getAllThems);
