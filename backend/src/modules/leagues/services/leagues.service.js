@@ -28,8 +28,8 @@ export const getMatchWithLeagueId = async (
     $or: [{ season: season.withNextYear }, { season: season.fullYear }],
   })
     .select("-_id -__v -pageUrl")
-    .skip((options.page - 1 || 1 - 1) * options.limit || 10)
-    .limit(options.limit || 10)
+    .skip((options.page - 1) * options.limit)
+    .limit(options.limit)
     .lean();
 };
 
