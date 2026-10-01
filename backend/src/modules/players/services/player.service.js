@@ -16,7 +16,7 @@ export const getPlayerById = async (playerId) => {
     if (!getPlayerFromFotmob)
       throw new ApiError(404, "The requested player was not found.");
 
-    await Player.create(getPlayerFromFotmob);
+    await Player.create(getPlayerFromFotmob.data[0]);
     playerDoc = await PlayerInfo.create(
       playerInfoMapper(getPlayerFromFotmob.data[0]),
     );
@@ -35,7 +35,7 @@ export const getPlayerDetailById = async (playerId) => {
       throw new ApiError(404, "The requested player was not found.");
 
     await PlayerInfo.create(playerInfoMapper(getPlayerFromFotmob.data[0]));
-    playerDoc = await Player.create(getPlayerFromFotmob);
+    playerDoc = await Player.create(getPlayerFromFotmob.data[0]);
   }
 
   return playerDoc;
