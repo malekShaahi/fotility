@@ -19,7 +19,8 @@ export const getMe = catchAsync(async (req, res) => {
 
   // find the user
   const user = await getUserById(userId._id, {
-    select: "email name players role status teams userPic xp level createdAt",
+    select:
+      "email name players role status teams userPic xp level createdAt isEmailVerified",
     populate: [
       {
         path: "players",
