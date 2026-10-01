@@ -69,7 +69,7 @@ export default function LoadingScreen({ onDone }) {
               style={{ background: 'linear-gradient(90deg, var(--color-emerald), var(--color-cyan))', width: `${progress}%` }}
             />
           </div>
-          <div className="mt-2 font-mono text-[11px] text-[var(--color-muted)]">{progress}%</div>
+          <div className="mt-2 font-mono text-xs text-[var(--color-muted)]">{progress}%</div>
         </motion.div>
       )}
     </AnimatePresence>

@@ -1,111 +1,76 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Palette, RefreshCw, Check, X, Crown, RotateCcw } from 'lucide-react'
+import { Check, Crown, Palette, RefreshCw, RotateCcw, X } from 'lucide-react'
 import { api } from '@/services/api'
 import { useAuth } from '@/context/AuthContext'
 import { useCustomTheme } from '@/context/CustomThemeContext'
 import { useLanguage } from '@/context/LanguageContext'
+import { friendlyMessage } from '@/utils/friendlyError'
 
 const themesFrom = (response) => response?.themes || response?.data?.themes || (Array.isArray(response?.data) ? response.data : [])
 const isPremium = (user) => ['admin', 'administrator', 'premium'].includes(String(user?.role || '').toLowerCase())
+const gradientCss = (gradient) => {
+  const g = gradient || {}
+  const stops = [g.color1 || '#30d158', g.color2 || '#0a84ff', g.color3].filter(Boolean)
+  return `linear-gradient(${g.deg || '135'}deg, ${stops.join(', ')})`
+}
 
-function PremiumModal({ open, onClose }) {
+function PremiumSheet({ open, onClose }) {
+  const { t } = useLanguage()
   if (!open) return null
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/65 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
-      <div role="dialog" aria-modal="true" className="my-auto w-full max-w-sm rounded-2xl border border-white/10 bg-[var(--color-surface,#11131a)] p-5 shadow-2xl sm:p-6">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-500/10 text-amber-300">
-              <Crown className="h-5 w-5" />
-            </span>
-            <div>
-              <h2 className="font-display text-lg font-semibold">Premium Feature</h2>
-              <p className="mt-1 text-sm text-[var(--color-muted)]">Custom themes are only available for premium users.</p>
-            </div>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/60 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <div role="dialog" aria-modal="true" className="list-group my-auto w-full max-w-sm p-5 shadow-2xl sm:p-6">
+        <div className="flex items-start gap-3">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl" style={{ background: '#ff9500' }}>
+            <Crown className="h-5 w-5 text-[#ffffff]" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-lg font-semibold">{t('theme.premiumTitle')}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--color-muted)]">{t('theme.premiumBody')}</p>
           </div>
-          <button type="button" aria-label="Close" onClick={onClose} className="rounded-lg p-1.5 text-[var(--color-muted)] hover:bg-white/10">
-            <X className="h-4 w-4" />
+          <button type="button" aria-label={t('theme.close')} onClick={onClose} className="-m-1.5 grid h-9 w-9 shrink-0 place-items-center rounded-full text-[var(--color-muted)] hover:bg-white/10">
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <div className="mt-5 flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-white/10"
-          >
-            Close
-          </button>
-        </div>
+        <button type="button" onClick={onClose} className="admin-btn admin-btn-solid mt-5 w-full">{t('theme.close')}</button>
       </div>
     </div>,
     document.body,
   )
 }
 
-function ThemeCircleCard({ theme, isActive, busy, canActivate, onActivate, onShowPremium }) {
-  const gradient = theme?.gradient || {}
-  const c1 = gradient.color1 || '#12e29a'
-  const c2 = gradient.color2 || '#3e7bfa'
-  const c3 = gradient.color3 || ''
-  const deg = gradient.deg || '135'
-  const colors = c3 ? `${c1}, ${c2}, ${c3}` : `${c1}, ${c2}`
+function ThemeSwatch({ theme, isActive, busy, canActivate, onActivate, onShowPremium }) {
   const { t } = useLanguage()
   const name = theme?.themeName || t('theme.unknown')
-
-  const handleActivate = () => {
-    if (!canActivate) {
-      onShowPremium()
-      return
-    }
-    onActivate(name)
-  }
-
+  const handleClick = () => (canActivate ? onActivate(name) : onShowPremium())
   return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="relative">
-        <button
-          onClick={handleActivate}
-          disabled={busy}
-          className={`group relative h-20 w-20 rounded-full border-2 transition-all duration-200 sm:h-24 sm:w-24 ${
-            isActive
-              ? 'border-[var(--color-emerald)] shadow-[0_0_20px_var(--color-primary-a25)]'
-              : 'border-white/10 hover:border-white/25 hover:scale-105'
-          }`}
-          style={{ background: `linear-gradient(${deg}deg, ${colors})` }}
-          title={name}
-        >
-          {isActive && (
-            <span className="absolute -right-0.5 -top-0.5 grid h-6 w-6 place-items-center rounded-full bg-[var(--color-emerald)] text-[#06070a]">
-              <Check className="h-3.5 w-3.5" />
-            </span>
-          )}
-          {busy && (
-            <span className="absolute inset-0 grid place-items-center rounded-full bg-black/40">
-              <RefreshCw className="h-5 w-5 animate-spin text-white" />
-            </span>
-          )}
-        </button>
-      </div>
-      <p className="max-w-[96px] truncate text-center text-xs font-medium sm:max-w-[112px]">{name}</p>
-      <button
-        onClick={handleActivate}
-        disabled={busy || isActive}
-        className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold transition ${
-          isActive
-            ? 'bg-[var(--color-primary-a12)] text-[var(--color-emerald)]'
-            : canActivate
-              ? 'bg-white/5 text-[var(--color-muted)] hover:bg-white/10 hover:text-[var(--color-white)]'
-              : 'bg-amber-500/8 text-amber-300/70 hover:bg-amber-500/15 hover:text-amber-300'
-        } disabled:opacity-60 disabled:cursor-not-allowed`}
+    <button
+      type="button"
+      onClick={handleClick}
+      disabled={busy}
+      aria-pressed={isActive}
+      className="flex w-20 shrink-0 flex-col items-center gap-1.5 disabled:opacity-70"
+    >
+      <span
+        className="relative grid h-16 w-16 place-items-center rounded-full ring-2 transition-transform active:scale-95"
+        style={{ background: gradientCss(theme?.gradient), '--tw-ring-color': isActive ? 'var(--color-emerald)' : 'transparent' }}
       >
-        {isActive ? t('theme.active') : canActivate ? t('theme.activate') : t('theme.upgrade')}
-      </button>
-    </div>
+        {busy ? (
+          <RefreshCw className="h-5 w-5 animate-spin text-[#ffffff]" aria-hidden="true" />
+        ) : isActive ? (
+          <span className="grid h-6 w-6 place-items-center rounded-full bg-[#ffffff]"><Check className="h-3.5 w-3.5 text-[#06070a]" aria-hidden="true" /></span>
+        ) : !canActivate ? (
+          <Crown className="h-4 w-4 text-[#ffffff] drop-shadow" aria-hidden="true" />
+        ) : null}
+      </span>
+      <span className="max-w-full truncate text-center text-xs font-medium">{name}</span>
+    </button>
   )
 }
 
 export default function CustomThemeSelector() {
+  const { t } = useLanguage()
   const { user, refresh } = useAuth()
   const { activeThemeName, activateTheme, applyTheme, removeActiveTheme } = useCustomTheme()
 
@@ -114,124 +79,90 @@ export default function CustomThemeSelector() {
   const [busy, setBusy] = useState('')
   const [removing, setRemoving] = useState(false)
   const [error, setError] = useState('')
-  const [premiumModalOpen, setPremiumModalOpen] = useState(false)
+  const [premiumOpen, setPremiumOpen] = useState(false)
 
   const premium = isPremium(user)
 
   const loadThemes = useCallback(async () => {
-    setLoading(true)
-    setError('')
-    try {
-      const response = await api.getThemes()
-      setThemes(themesFrom(response))
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
+    setLoading(true); setError('')
+    try { setThemes(themesFrom(await api.getThemes())) }
+    catch (err) { setError(friendlyMessage(err)) }
+    finally { setLoading(false) }
   }, [])
 
   useEffect(() => { loadThemes() }, [loadThemes])
 
   const handleActivate = async (themeName) => {
-    setBusy(themeName)
-    setError('')
+    setBusy(themeName); setError('')
     try {
       const fullTheme = await activateTheme(themeName)
-      if (fullTheme) {
-        applyTheme(fullTheme)
-      }
+      if (fullTheme) applyTheme(fullTheme)
       await refresh()
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy('')
-    }
+    } catch (err) { setError(friendlyMessage(err)) }
+    finally { setBusy('') }
   }
 
-  const handleRemoveTheme = async () => {
-    setRemoving(true)
-    setError('')
-    try {
-      await removeActiveTheme()
-      await refresh()
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setRemoving(false)
-    }
+  const handleRemove = async () => {
+    setRemoving(true); setError('')
+    try { await removeActiveTheme(); await refresh() }
+    catch (err) { setError(friendlyMessage(err)) }
+    finally { setRemoving(false) }
   }
 
   return (
     <>
-      <div className="rounded-2xl border border-white/5 bg-white/[.02] p-4">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Palette className="text-[var(--color-violet)]" />
-            <h3 className="font-display text-sm font-semibold">Custom Themes</h3>
-          </div>
-          <div className="flex items-center gap-2">
-            {activeThemeName && (
-              <button
-                onClick={handleRemoveTheme}
-                disabled={removing}
-                className="inline-flex items-center gap-1 rounded-lg bg-red-500/8 px-2.5 py-1.5 text-xs text-red-300 transition hover:bg-red-500/15 disabled:opacity-60"
-                {...{title: t('theme.removeActive')}}
-              >
-                <RotateCcw className={`h-3 w-3 ${removing ? 'animate-spin' : ''}`} />
-                <span className="hidden sm:inline">Reset</span>
-              </button>
-            )}
-            <button
-              onClick={loadThemes}
-              disabled={loading}
-              className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2.5 py-1.5 text-xs text-[var(--color-muted)] transition hover:bg-white/10 disabled:opacity-60"
-            >
-              <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
-            </button>
+      <div className="mb-3 flex items-start justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl" style={{ background: '#af52de' }}>
+            <Palette className="h-[18px] w-[18px] text-[#ffffff]" aria-hidden="true" />
+          </span>
+          <div>
+            <h3 className="font-display text-[0.9375rem] font-semibold">{t('theme.customThemes')}</h3>
+            <p className="text-xs text-[var(--color-muted)]">{premium ? t('theme.chooseTheme') : t('theme.premiumUpsell')}</p>
           </div>
         </div>
-        <p className="mb-4 text-xs text-[var(--color-muted)]">
-          {premium
-            ? 'Choose a custom theme to personalize your experience.'
-            : 'Upgrade to premium to unlock custom themes.'}
-        </p>
-
-        {error && <p className="mb-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{error}</p>}
-
-        {loading ? (
-          <div className="flex flex-wrap justify-center gap-4">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="flex flex-col items-center gap-2">
-                <div className="skeleton h-20 w-20 rounded-full sm:h-24 sm:w-24" />
-                <div className="skeleton h-3 w-16 rounded" />
-                <div className="skeleton h-6 w-16 rounded-lg" />
-              </div>
-            ))}
-          </div>
-        ) : themes.length > 0 ? (
-          <div className="flex flex-wrap justify-center gap-4 sm:gap-5">
-            {themes.map((theme) => (
-              <ThemeCircleCard
-                key={theme?.themeName || Math.random()}
-                theme={theme}
-                isActive={activeThemeName === theme?.themeName}
-                busy={busy === theme?.themeName}
-                canActivate={premium}
-                onActivate={handleActivate}
-                onShowPremium={() => setPremiumModalOpen(true)}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center rounded-xl border border-dashed border-white/10 py-6 text-center">
-            <Palette className="mb-2 h-6 w-6 text-[var(--color-muted-dim)]" />
-            <p className="text-xs text-[var(--color-muted)]">No custom themes available.</p>
-          </div>
-        )}
+        <div className="flex shrink-0 items-center gap-1">
+          {activeThemeName && (
+            <button type="button" onClick={handleRemove} disabled={removing} aria-label={t('theme.reset')} className="grid h-9 w-9 place-items-center rounded-full text-[var(--color-red)] transition hover:bg-red-500/10 disabled:opacity-60">
+              <RotateCcw className={`h-4 w-4 ${removing ? 'animate-spin' : ''}`} aria-hidden="true" />
+            </button>
+          )}
+          <button type="button" onClick={loadThemes} disabled={loading} aria-label={t('common.refresh')} className="grid h-9 w-9 place-items-center rounded-full text-[var(--color-muted)] transition hover:bg-white/10 disabled:opacity-60">
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
-      <PremiumModal open={premiumModalOpen} onClose={() => setPremiumModalOpen(false)} />
+      {error && <p role="alert" className="mb-3 rounded-xl bg-red-500/10 p-3 text-xs text-[var(--color-red)]">{error}</p>}
+
+      {loading ? (
+        <div className="flex flex-wrap gap-4">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="flex w-20 flex-col items-center gap-1.5">
+              <div className="skeleton h-16 w-16 rounded-full" />
+              <div className="skeleton h-3 w-12 rounded" />
+            </div>
+          ))}
+        </div>
+      ) : themes.length > 0 ? (
+        <div className="flex flex-wrap gap-4">
+          {themes.map((theme) => (
+            <ThemeSwatch
+              key={theme?.themeName || Math.random()}
+              theme={theme}
+              isActive={activeThemeName === theme?.themeName}
+              busy={busy === theme?.themeName}
+              canActivate={premium}
+              onActivate={handleActivate}
+              onShowPremium={() => setPremiumOpen(true)}
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="py-4 text-center text-xs text-[var(--color-muted)]">{t('theme.empty')}</p>
+      )}
+
+      <PremiumSheet open={premiumOpen} onClose={() => setPremiumOpen(false)} />
     </>
   )
 }

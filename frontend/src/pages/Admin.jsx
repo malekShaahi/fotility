@@ -1,9 +1,15 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft, ChevronRight, Database, Pencil, RefreshCw, Search, Shield, Users, X } from 'lucide-react'
-import GlassCard from '@/components/ui/GlassCard'
+import { ChevronLeft, ChevronRight, Database, Palette as Palette2, Pencil, RefreshCw, Search, Shield, Users } from 'lucide-react'
 import { api } from '@/services/api'
-import { Notice } from '@/components/auth/AuthLayout'
+import { useLanguage } from '@/context/LanguageContext'
+import { useToast } from '@/context/ToastContext'
+import { friendlyMessage } from '@/utils/friendlyError'
+import { Field, Notice, Submit } from '@/components/auth/AuthLayout'
+import Section from '@/components/ui/Section'
+import BackButton from '@/components/ui/BackButton'
+import StickyTabs from '@/components/ui/StickyTabs'
+import { ListGroup, ListRow } from '@/components/profile/ListGroup'
 import ThemeManagement from '@/components/admin/ThemeManagement'
 
 const usersFrom = (response) => {
@@ -14,20 +20,16 @@ const paginationFrom = (response) => response?.pagination || response?.meta || r
 const isUserBanned = (user) => user?.status === 'banned'
 const accountStatus = (user) => ['active', 'banned', 'deleted'].includes(user?.status) ? user.status : 'active'
 const userFrom = (response) => response?.user || response?.data?.user || response?.data || response
-const sessionDetails = (session) => ({
-  browserName: session?.browser?.name || 'Unknown browser',
-  browserVersion: session?.browser?.version || 'Unknown version',
-  osName: session?.os?.name || 'Unknown OS',
-  deviceModel: session?.device?.model || 'Unknown device',
-})
+const sessionSummary = (session) => [session?.device?.model, session?.browser?.name, session?.os?.name].filter(Boolean).join(' · ')
 
 function EditUserModal({ user, busy, onCancel, onSave }) {
+  const { t } = useLanguage()
   const [name, setName] = useState(user?.name || '')
   const [email, setEmail] = useState(user?.email || '')
   const [role, setRole] = useState(['admin', 'premium', 'user'].includes(String(user?.role || '').toLowerCase()) ? String(user.role).toLowerCase() : 'user')
+
   useEffect(() => {
-    setName(user?.name || '')
-    setEmail(user?.email || '')
+    setName(user?.name || ''); setEmail(user?.email || '')
     setRole(['admin', 'premium', 'user'].includes(String(user?.role || '').toLowerCase()) ? String(user.role).toLowerCase() : 'user')
   }, [user])
   useEffect(() => {
@@ -35,56 +37,117 @@ function EditUserModal({ user, busy, onCancel, onSave }) {
     window.addEventListener('keydown', closeOnEscape)
     return () => window.removeEventListener('keydown', closeOnEscape)
   }, [busy, onCancel])
-  return createPortal(<div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/60 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onCancel() }}>
-    <div role="dialog" aria-modal="true" aria-labelledby="edit-user-title" className="w-full max-w-md rounded-2xl border border-white/10 bg-[var(--color-surface,#11131a)] p-5 shadow-2xl sm:p-6">
-      <div className="flex items-start justify-between gap-3"><div><h2 id="edit-user-title" className="font-display text-xl font-semibold">Edit user</h2><p className="mt-1 text-sm text-[var(--color-muted)]">Update this account's details.</p></div><button type="button" aria-label="Close edit user dialog" onClick={onCancel} disabled={busy} className="rounded-lg p-1.5 text-[var(--color-muted)] hover:bg-white/10"><X/></button></div>
-      <form className="mt-5 space-y-3" onSubmit={(event) => { event.preventDefault(); onSave({ name: name.trim(), email: email.trim(), role }) }}><div><label htmlFor="edit-user-name" className="mb-1 block text-sm font-medium">Name</label><input id="edit-user-name" value={name} onChange={(event) => setName(event.target.value)} className="admin-input w-full" required/></div><div><label htmlFor="edit-user-email" className="mb-1 block text-sm font-medium">Email</label><input id="edit-user-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="admin-input w-full" required/></div><div><label htmlFor="edit-user-role" className="mb-1 block text-sm font-medium">Role</label><select id="edit-user-role" value={role} onChange={(event) => setRole(event.target.value)} className="admin-input w-full"><option value="admin">Admin</option><option value="premium">Premium</option><option value="user">User</option></select><p className="mt-1 text-xs text-[var(--color-muted)]">Choose the account access level.</p></div><div className="flex justify-end gap-2 pt-2"><button type="button" onClick={onCancel} disabled={busy} className="rounded-xl bg-white/7 px-3.5 py-2.5 text-sm font-medium hover:bg-white/10">Cancel</button><button type="submit" disabled={busy} className="rounded-xl bg-[var(--color-primary-a12)] px-3.5 py-2.5 text-sm font-medium text-[var(--color-emerald)] hover:bg-[var(--color-primary-a18)]">{busy ? 'Saving…' : 'Save changes'}</button></div></form>
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/60 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onCancel() }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="edit-user-title" className="list-group w-full max-w-md p-5 shadow-2xl sm:p-6">
+        <h2 id="edit-user-title" className="font-display text-xl font-semibold">{t('adminx.editUser')}</h2>
+        <p className="mt-1 text-sm text-[var(--color-muted)]">{t('adminx.editUserDesc')}</p>
+        <form className="mt-2" onSubmit={(event) => { event.preventDefault(); onSave({ name: name.trim(), email: email.trim(), role }) }}>
+          <Field label={t('adminx.name')} value={name} onChange={(e) => setName(e.target.value)} required />
+          <Field label={t('adminx.email')} type="email" value={email} onChange={(e) => setEmail(e.target.value)} dir="ltr" required />
+          <label className="mt-4 block text-sm">
+            <span className="font-medium text-[var(--color-white)]">{t('adminx.role')}</span>
+            <select value={role} onChange={(e) => setRole(e.target.value)} className="admin-input mt-1.5">
+              <option value="admin">{t('adminx.roleAdmin')}</option>
+              <option value="premium">{t('adminx.rolePremium')}</option>
+              <option value="user">{t('adminx.roleUser')}</option>
+            </select>
+            <span className="mt-1.5 block text-xs text-[var(--color-muted)]">{t('adminx.roleHint')}</span>
+          </label>
+          <div className="mt-5 flex justify-end gap-2">
+            <button type="button" onClick={onCancel} disabled={busy} className="admin-btn">{t('dialog.cancel')}</button>
+            <Submit disabled={busy}>{busy ? t('common.saving') : t('profile.saveChanges')}</Submit>
+          </div>
+        </form>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
+function UserRow({ user, busy, onToggleBan, onEdit }) {
+  const { t } = useLanguage()
+  const id = user?._id || user?.id
+  const status = accountStatus(user)
+  const sessions = Array.isArray(user?.sessions) ? user.sessions : []
+  const statusColor = status === 'banned' ? 'var(--color-amber)' : status === 'deleted' ? 'var(--color-red)' : 'var(--color-emerald)'
+  return (
+    <div className="list-row flex-col items-stretch gap-2 sm:flex-row sm:items-center !py-3">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[0.9375rem] font-semibold">{user?.name || user?.username || t('adminx.unnamedUser')}</p>
+        <p className="truncate text-[0.8125rem] text-[var(--color-muted)]">
+          {user?.email || t('adminx.noEmail')} · <span className="capitalize">{user?.role || 'user'}</span> ·{' '}
+          <span className="capitalize" style={{ color: statusColor }}>{status}</span>
+        </p>
+        {sessions.length > 0 && (
+          <p className="mt-0.5 truncate text-xs text-[var(--color-muted-dim)]">
+            {sessions.length === 1 ? t('adminx.sessionsCount', { count: 1 }) : t('adminx.sessionsCountPlural', { count: sessions.length })} · {sessionSummary(sessions[0])}
+          </p>
+        )}
+      </div>
+      {id && (
+        <div className="flex shrink-0 gap-2">
+          {status !== 'deleted' && (
+            <button type="button" onClick={() => onToggleBan(user)} className={`admin-action ${isUserBanned(user) ? 'text-[var(--color-emerald)]' : 'text-[var(--color-amber)]'}`}>
+              {busy === `ban-${id}` ? <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
+              {isUserBanned(user) ? t('adminx.unban') : t('adminx.ban')}
+            </button>
+          )}
+          <button type="button" onClick={() => onEdit(user)} className="admin-action gap-1 text-[var(--color-emerald)]">
+            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />{t('common.edit')}
+          </button>
+        </div>
+      )}
     </div>
-  </div>, document.body)
+  )
 }
 
 export default function Admin() {
-  const [users, setUsers] = useState([]), [message, setMessage] = useState(''), [error, setError] = useState(''), [leagueId, setLeagueId] = useState(''), [busy, setBusy] = useState(''), [editingUser, setEditingUser] = useState(null)
-  // Admin search now posts { name, id } — only one is required.
+  const { t } = useLanguage()
+  const toast = useToast()
+  const [tab, setTab] = useState('overview')
+  const [users, setUsers] = useState([])
+  const [error, setError] = useState('')
+  const [leagueId, setLeagueId] = useState('')
+  const [busy, setBusy] = useState('')
+  const [editingUser, setEditingUser] = useState(null)
   const [searchName, setSearchName] = useState('')
   const [searchId, setSearchId] = useState('')
   const [userPage, setUserPage] = useState(1)
   const [userMeta, setUserMeta] = useState(null)
-  // Track whether the currently displayed list came from a search (no pagination) or from browsing.
   const [searchMode, setSearchMode] = useState(false)
+  const [themeCount, setThemeCount] = useState(null)
 
-  const call = async (key, action, success) => { setError(''); setMessage(''); setBusy(key); try { const data = await action(); setMessage(success); return data } catch (error) { setError(error.message) } finally { setBusy('') } }
+  useEffect(() => {
+    api.getThemes().then((res) => setThemeCount((res?.themes || res?.data?.themes || []).length)).catch(() => {})
+  }, [])
+
+  const call = async (key, action, success) => {
+    setError(''); setBusy(key)
+    try { const data = await action(); if (success) toast.success(success); return data }
+    catch (err) { setError(friendlyMessage(err)) }
+    finally { setBusy('') }
+  }
 
   const loadUsers = useCallback(async (page = 1) => {
-    setUserPage(page)
-    setSearchMode(false)
+    setUserPage(page); setSearchMode(false)
     const response = await api.getUsers({ page, limit: 10 })
-    setUsers(usersFrom(response))
-    setUserMeta(paginationFrom(response))
+    setUsers(usersFrom(response)); setUserMeta(paginationFrom(response))
     return response
   }, [])
 
-  const load = () => call('users', () => loadUsers(1), 'Users loaded.')
-  const refreshPage = () => call('users', () => loadUsers(userPage), 'Users refreshed.')
-
-  // POST /users with { name, id } — at least one of the two fields must be filled.
+  const load = () => call('users', () => loadUsers(1), t('adminx.usersLoaded'))
   const searchUsers = () => {
-    const name = searchName.trim()
-    const id = searchId.trim()
+    const name = searchName.trim(); const id = searchId.trim()
     if (!name && !id) return
     call('lookup', async () => {
-      const payload = {}
-      if (name) payload.name = name
-      if (id) payload.id = id
+      const payload = {}; if (name) payload.name = name; if (id) payload.id = id
       const response = await api.searchUsers(payload)
-      setSearchMode(true)
-      setUserMeta(null)
-      setUsers(usersFrom(response))
+      setSearchMode(true); setUserMeta(null); setUsers(usersFrom(response))
       return response
-    }, 'Search complete.')
+    }, t('adminx.searchComplete'))
   }
-
-  const button = (key, label, action, extra = '', disabled = false) => <button disabled={!!busy || disabled} onClick={action} className={`admin-btn ${extra}`}>{busy === key ? <RefreshCw className="animate-spin"/> : null}{label}</button>
 
   const hasPrev = userMeta ? (userMeta.hasPrevPage ?? userPage > 1) : userPage > 1
   const hasNext = userMeta ? (userMeta.hasNextPage ?? (userMeta.page < (userMeta.totalPages || Infinity))) : users.length >= 10
@@ -102,7 +165,7 @@ export default function Admin() {
         return { ...entry, status: wasBanned ? 'active' : 'banned' }
       }))
       return response
-    }, wasBanned ? 'User unbanned.' : 'User banned.')
+    }, wasBanned ? t('adminx.userUnbanned') : t('adminx.userBanned'))
   }
   const saveUser = (payload) => {
     const id = editingUser?._id || editingUser?.id
@@ -113,35 +176,121 @@ export default function Admin() {
       setUsers((current) => current.map((user) => (user?._id || user?.id) === id ? { ...user, ...payload, ...(updatedUser && typeof updatedUser === 'object' ? updatedUser : {}) } : user))
       setEditingUser(null)
       return response
-    }, 'User updated.')
+    }, t('adminx.userUpdated'))
   }
-  return <div className="mx-auto max-w-5xl space-y-4 sm:space-y-5"><div><p className="text-xs font-medium uppercase tracking-[.18em] text-[var(--color-emerald)]">Restricted area</p><h1 className="mt-1 flex items-center gap-2 font-display text-3xl font-semibold"><Shield className="text-[var(--color-emerald)]"/>Admin panel</h1><p className="mt-1 text-sm text-[var(--color-muted)]">Manage data synchronization and user access.</p></div><Notice error={error} success={message}/>
-    <div className="grid gap-4 lg:grid-cols-5"><GlassCard className="p-5 sm:p-6 lg:col-span-2" tilt={false}><div className="flex items-center gap-2"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--color-secondary-a13)] text-[var(--color-electric)]"><Database/></span><div><h2 className="font-display text-lg font-semibold">Data synchronization</h2><p className="text-xs text-[var(--color-muted)]">Run backend imports on demand.</p></div></div><div className="mt-5 grid gap-2">{button('leagues', 'Sync leagues', () => call('leagues', api.syncLeagues, 'League sync started.'))}{button('details', 'Sync all league details', () => call('details', api.syncLeagueDetails, 'League-detail sync started.'))}{button('matches', 'Sync match details', () => call('matches', api.syncMatchDetails, 'Match-detail sync started.'))}<div className="mt-2 flex gap-2"><input value={leagueId} onChange={(event) => setLeagueId(event.target.value)} placeholder="League ID" className="admin-input flex-1"/>{button('league', 'Sync', () => call('league', () => api.syncLeagueDetail(leagueId), 'League detail sync started.'), 'shrink-0', !leagueId)}</div></div></GlassCard>
-      <GlassCard className="p-5 sm:p-6 lg:col-span-3" tilt={false}><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--color-primary-a12)] text-[var(--color-emerald)]"><Users/></span><div><h2 className="font-display text-lg font-semibold">User directory</h2><p className="text-xs text-[var(--color-muted)]">Search an account or browse users.</p></div></div>{button('users', 'Load users', load)}</div><div className="mt-5 space-y-2"><div className="flex flex-col gap-2 sm:flex-row"><input value={searchName} onChange={(event) => setSearchName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && (searchName.trim() || searchId.trim())) { event.preventDefault(); searchUsers() } }} placeholder="Search by name (e.g. wow)" className="admin-input max-w-none flex-1"/><input value={searchId} onChange={(event) => setSearchId(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && (searchName.trim() || searchId.trim())) { event.preventDefault(); searchUsers() } }} placeholder="or by user ID" className="admin-input max-w-none flex-1"/>{button('lookup', 'Search', searchUsers, 'shrink-0', !searchName.trim() && !searchId.trim())}</div><p className="text-xs text-[var(--color-muted)]">Fill in either name or ID — only one field is required.</p></div><div className="mt-4 space-y-2">{users.length ? users.map((user, index) => { const id = user?._id || user?.id; const activeSessions = Array.isArray(user?.sessions) ? user.sessions : []; return <div key={id || index} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[.035] p-3.5"><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{user?.name || user?.username || 'Unnamed user'}</p><p className="truncate text-xs text-[var(--color-muted)]">{user?.email || 'No email address'} · <span className="capitalize">{user?.role || 'user'}</span> · <span className={`capitalize ${accountStatus(user) === 'banned' ? 'text-amber-300' : accountStatus(user) === 'deleted' ? 'text-red-300' : 'text-[var(--color-emerald)]'}`}>{accountStatus(user)}</span></p>{activeSessions.length > 0 && <div className="mt-1 text-xs text-[var(--color-muted)]">{activeSessions.map((session, sessionIndex) => { const details = sessionDetails(session); return <p key={session?._id || session?.id || sessionIndex} className="truncate">{details.deviceModel} · {details.browserName} {details.browserVersion} · {details.osName}</p> })}</div>}</div>{id && <div className="flex gap-2">{accountStatus(user) !== 'deleted' && <button onClick={() => toggleBan(user)} className={`admin-action ${isUserBanned(user) ? 'text-[var(--color-emerald)]' : 'text-amber-300'}`}>{busy === `ban-${id}` ? <RefreshCw className="animate-spin"/> : null}{isUserBanned(user) ? 'Unban' : 'Ban'}</button>}<button onClick={() => setEditingUser(user)} className="admin-action text-[var(--color-emerald)]"><Pencil/>Edit</button></div>}</div> }) : <div className="rounded-xl border border-dashed border-white/10 py-10 text-center"><Search className="mx-auto mb-2 text-xl text-[var(--color-muted-dim)]"/><p className="text-sm text-[var(--color-muted)]">Load users or search by name or user ID.</p></div>}</div>
-        {/* Pagination Controls — hidden when results came from a name/ID search */}
-        {!searchMode && users.length > 0 && (userMeta || users.length >= 1) && (
-          <div className="mt-4 flex items-center justify-between">
-            <button
-              onClick={() => loadUsers(userPage - 1)}
-              disabled={!hasPrev || !!busy}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/[.08]"
-            >
-              <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> Previous
+
+  const tabs = [
+    { key: 'overview', label: t('adminx.tabOverview') },
+    { key: 'users', label: t('adminx.tabUsers') },
+    { key: 'sync', label: t('adminx.tabSync') },
+    { key: 'themes', label: t('adminx.tabThemes') },
+  ]
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-5">
+      <BackButton fallback="/profile" />
+
+      <div className="flex items-center gap-3 px-1">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl" style={{ background: 'var(--color-electric)' }}>
+          <Shield className="h-6 w-6 text-[#ffffff]" aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-[.14em] text-[var(--color-emerald)]">{t('adminx.restrictedArea')}</p>
+          <h1 className="large-title !mb-0">{t('profile.adminPanel')}</h1>
+        </div>
+      </div>
+
+      <Notice error={error} />
+
+      <StickyTabs items={tabs} value={tab} onChange={setTab} layoutId="admin-tabs" ariaLabel={t('profile.adminPanel')} scrollable />
+
+      {tab === 'overview' && (
+        <div className="space-y-5">
+          <ListGroup>
+            <ListRow icon={Users} tint="blue" label={t('adminx.statUsers')} value={users.length || '—'} chevron={false} />
+            <ListRow icon={Palette2} tint="purple" label={t('adminx.statThemes')} value={themeCount ?? '—'} chevron={false} />
+          </ListGroup>
+          <ListGroup title={t('adminx.quickActions')}>
+            <ListRow icon={Users} tint="blue" label={t('adminx.goToUsers')} onClick={() => setTab('users')} />
+            <ListRow icon={Database} tint="orange" label={t('adminx.runSync')} onClick={() => setTab('sync')} />
+            <ListRow icon={Palette2} tint="purple" label={t('adminx.goToThemes')} onClick={() => setTab('themes')} />
+          </ListGroup>
+        </div>
+      )}
+
+      {tab === 'users' && (
+        <div className="space-y-5">
+          <Section
+            title={t('adminx.userDirectory')}
+            action={<button type="button" onClick={load} disabled={!!busy} className="admin-action gap-1.5 text-[var(--color-emerald)]">
+              {busy === 'users' ? <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}{t('adminx.loadUsers')}
+            </button>}
+          >
+            <p className="mb-3 text-xs text-[var(--color-muted)]">{t('adminx.userDirectoryDesc')}</p>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input value={searchName} onChange={(e) => setSearchName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (searchName.trim() || searchId.trim())) { e.preventDefault(); searchUsers() } }} placeholder={t('adminx.searchByName')} className="admin-input flex-1" autoCapitalize="none" />
+              <input value={searchId} onChange={(e) => setSearchId(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (searchName.trim() || searchId.trim())) { e.preventDefault(); searchUsers() } }} placeholder={t('adminx.searchById')} className="admin-input flex-1" autoCapitalize="none" />
+              <button type="button" onClick={searchUsers} disabled={!!busy || (!searchName.trim() && !searchId.trim())} className="admin-btn admin-btn-solid shrink-0">
+                {busy === 'lookup' ? <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Search className="h-4 w-4" aria-hidden="true" />}
+                {t('adminx.search')}
+              </button>
+            </div>
+            <p className="mt-2 text-xs text-[var(--color-muted-dim)]">{t('adminx.searchHint')}</p>
+          </Section>
+
+          {users.length > 0 ? (
+            <ListGroup>
+              {users.map((user, index) => <UserRow key={user?._id || user?.id || index} user={user} busy={busy} onToggleBan={toggleBan} onEdit={setEditingUser} />)}
+            </ListGroup>
+          ) : (
+            <div className="list-group px-4 py-12 text-center">
+              <Search className="mx-auto mb-2 h-6 w-6 text-[var(--color-muted-dim)]" aria-hidden="true" />
+              <p className="text-sm text-[var(--color-muted)]">{t('adminx.emptyUsers')}</p>
+            </div>
+          )}
+
+          {!searchMode && users.length > 0 && (
+            <div className="flex items-center justify-between px-1">
+              <button type="button" onClick={() => loadUsers(userPage - 1)} disabled={!hasPrev || !!busy} className="admin-btn disabled:opacity-40">
+                <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" /> {t('adminx.previous')}
+              </button>
+              <span className="text-xs text-[var(--color-muted-dim)]">
+                {userMeta?.totalPages ? t('adminx.pageOf', { page: userMeta?.page ?? userPage, total: userMeta.totalPages }) : t('adminx.pageN', { page: userMeta?.page ?? userPage })}
+              </span>
+              <button type="button" onClick={() => loadUsers(userPage + 1)} disabled={!hasNext || !!busy} className="admin-btn disabled:opacity-40">
+                {t('adminx.next')} <ChevronRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'sync' && (
+        <Section title={t('adminx.dataSync')}>
+          <p className="mb-4 text-xs text-[var(--color-muted)]">{t('adminx.dataSyncDesc')}</p>
+          <div className="space-y-2.5">
+            <button type="button" disabled={!!busy} onClick={() => call('leagues', api.syncLeagues, t('adminx.syncLeaguesStarted'))} className="admin-btn w-full justify-between">
+              {t('adminx.syncLeagues')} {busy === 'leagues' && <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />}
             </button>
-            <span className="text-xs text-[var(--color-muted-dim)]">
-              Page {userMeta?.page ?? userPage}{userMeta?.totalPages ? ` / ${userMeta.totalPages}` : ''}
-            </span>
-            <button
-              onClick={() => loadUsers(userPage + 1)}
-              disabled={!hasNext || !!busy}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/[.08]"
-            >
-              Next <ChevronRight className="w-4 h-4 rtl:-scale-x-100" />
+            <button type="button" disabled={!!busy} onClick={() => call('details', api.syncLeagueDetails, t('adminx.syncDetailsStarted'))} className="admin-btn w-full justify-between">
+              {t('adminx.syncAllDetails')} {busy === 'details' && <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />}
             </button>
+            <button type="button" disabled={!!busy} onClick={() => call('matches', api.syncMatchDetails, t('adminx.syncMatchesStarted'))} className="admin-btn w-full justify-between">
+              {t('adminx.syncMatches')} {busy === 'matches' && <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            </button>
+            <div className="flex gap-2 pt-1">
+              <input value={leagueId} onChange={(e) => setLeagueId(e.target.value)} placeholder={t('adminx.leagueIdPlaceholder')} className="admin-input flex-1" inputMode="numeric" />
+              <button type="button" disabled={!!busy || !leagueId} onClick={() => call('league', () => api.syncLeagueDetail(leagueId), t('adminx.syncLeagueStarted'))} className="admin-btn admin-btn-solid shrink-0">
+                {busy === 'league' ? <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" /> : t('adminx.sync')}
+              </button>
+            </div>
           </div>
-        )}
-      </GlassCard></div>
-    {/* ===== THEME MANAGEMENT ===== */}
-    <ThemeManagement />
-    {editingUser && <EditUserModal user={editingUser} busy={busy === `edit-${editingUser?._id || editingUser?.id}`} onCancel={() => setEditingUser(null)} onSave={saveUser}/>}</div>
+        </Section>
+      )}
+
+      {tab === 'themes' && <ThemeManagement />}
+
+      {editingUser && <EditUserModal user={editingUser} busy={busy === `edit-${editingUser?._id || editingUser?.id}`} onCancel={() => setEditingUser(null)} onSave={saveUser} />}
+    </div>
+  )
 }

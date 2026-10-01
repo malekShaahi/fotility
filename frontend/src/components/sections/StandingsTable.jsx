@@ -10,7 +10,7 @@ export default function StandingsTable({ rows }) {
     <div className="rounded-2xl overflow-hidden glass overflow-x-auto">
       <table className="w-full text-sm min-w-[500px]">
         <thead>
-          <tr className="text-[11px] uppercase tracking-wide text-[var(--color-muted)] border-b border-white/5 bg-white/[.02]">
+          <tr className="text-xs uppercase tracking-wide text-[var(--color-muted)] border-b border-white/5 bg-white/[.02]">
             <th className="text-start font-medium py-3 px-3">{t('standings.position')}</th>
             <th className="text-start font-medium py-3 px-3">{t('standings.team')}</th>
             <th className="text-center font-medium py-3 px-2">{t('standings.played')}</th>

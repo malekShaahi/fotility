@@ -91,7 +91,7 @@ const computeControlPoints = (points) => {
 const PADDING = { top: 28, right: 16, bottom: 52, left: 56 }
 const CHART_HEIGHT = 260
 
-export default function MarketValueChart({ values = [], careerEntries = [], accent = '#12e29a' }) {
+export default function MarketValueChart({ values = [], careerEntries = [], accent = '#30d158' }) {
   const containerRef = useRef(null)
   const svgRef = useRef(null)
   const [width, setWidth] = useState(600)
@@ -485,19 +485,19 @@ export default function MarketValueChart({ values = [], careerEntries = [], acce
               </p>
               <div className="mt-1.5 flex items-center gap-2">
                 {hoveredData.teamName && (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-white/5 px-1.5 py-0.5 text-[10px] font-medium">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-white/5 px-1.5 py-0.5 text-xs font-medium">
                     <span className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />
                     {hoveredData.teamName}
                   </span>
                 )}
                 {getSeason(hoveredData.date) && (
-                  <span className="text-[10px] text-[var(--color-muted-dim)]">
+                  <span className="text-xs text-[var(--color-muted-dim)]">
                     {getSeason(hoveredData.date)}
                   </span>
                 )}
               </div>
               {hoveredData.lowerBound != null && hoveredData.upperBound != null && (
-                <p className="mt-1 text-[10px] text-[var(--color-muted-dim)]">
+                <p className="mt-1 text-xs text-[var(--color-muted-dim)]">
                   Range: {formatMoney(hoveredData.lowerBound, hoveredData.currency)} \u2013{' '}
                   {formatMoney(hoveredData.upperBound, hoveredData.currency)}
                 </p>

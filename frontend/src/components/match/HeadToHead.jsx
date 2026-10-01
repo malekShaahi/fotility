@@ -35,7 +35,7 @@ function fmtDateShort(iso) {
 function ScorePill({ score, result }) {
   if (score == null) {
     return (
-      <span className="text-[11px] font-mono text-[var(--color-muted-dim)]">--</span>
+      <span className="text-xs font-mono text-[var(--color-muted-dim)]">--</span>
     )
   }
   const bg =
@@ -43,7 +43,7 @@ function ScorePill({ score, result }) {
       ? 'var(--color-primary-a15)'
       : result === 'away'
         ? 'rgba(239,68,68,0.15)'
-        : 'rgba(255,255,255,0.05)'
+        : 'color-mix(in srgb, var(--color-white) 5%, transparent)'
   const color =
     result === 'home'
       ? 'var(--color-emerald)'
@@ -67,12 +67,12 @@ function FormBadge({ type }) {
   const isW = type === 'home'
   const isL = type === 'away'
   const label = isW ? 'W' : isL ? 'L' : 'D'
-  const bg = isW ? 'var(--color-primary-a18)' : isL ? 'rgba(239,68,68,0.18)' : 'rgba(255,255,255,0.06)'
+  const bg = isW ? 'var(--color-primary-a18)' : isL ? 'rgba(239,68,68,0.18)' : 'color-mix(in srgb, var(--color-white) 6%, transparent)'
   const color = isW ? 'var(--color-emerald)' : isL ? 'var(--color-red)' : 'var(--color-muted)'
 
   return (
     <span
-      className="inline-flex items-center justify-center w-[26px] h-[26px] rounded-md font-display font-bold text-[11px]"
+      className="inline-flex items-center justify-center w-[26px] h-[26px] rounded-md font-display font-bold text-xs"
       style={{ background: bg, color }}
     >
       {label}
@@ -95,7 +95,7 @@ function StatRow({ icon: Icon, label, value }) {
 
 /** Divider */
 function Divider() {
-  return <div className="h-px w-full my-1" style={{ background: 'rgba(255,255,255,0.06)' }} />
+  return <div className="h-px w-full my-1" style={{ background: 'color-mix(in srgb, var(--color-white) 6%, transparent)' }} />
 }
 
 // ─── Main Component ───────────────────────────────────────────────
@@ -113,7 +113,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
       <div className="flex flex-col items-center justify-center py-16 text-[var(--color-muted)]">
         <div
           className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4"
-          style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
+          style={{ background: 'color-mix(in srgb, var(--color-white) 3%, transparent)', border: '1px solid color-mix(in srgb, var(--color-white) 6%, transparent)' }}
         >
           <TrendingUp className="w-6 h-6" />
         </div>
@@ -142,13 +142,13 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
         className="rounded-2xl p-4"
-        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
+        style={{ background: 'color-mix(in srgb, var(--color-white) 3%, transparent)', border: '1px solid color-mix(in srgb, var(--color-white) 6%, transparent)' }}
       >
         <div className="flex items-center">
           {/* Home team */}
           <Link to={`/team/${homeId}`} className={`flex flex-col items-center flex-1 gap-1.5 ${homeLeading ? 'scale-105' : ''}`}>
             <TeamLogo name={homeName} src={logoUrl(homeId)} size={40} />
-            <span className="text-[11px] font-semibold text-center truncate max-w-full leading-tight hover:text-[var(--color-emerald)] transition-colors">
+            <span className="text-xs font-semibold text-center truncate max-w-full leading-tight hover:text-[var(--color-emerald)] transition-colors">
               {homeName}
             </span>
             <span
@@ -157,24 +157,24 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
             >
               {hw}
             </span>
-            <span className="text-[9px] text-[var(--color-muted-dim)] uppercase tracking-wider">{t('h2h.wins')}</span>
+            <span className="text-xs text-[var(--color-muted-dim)] uppercase tracking-wider">{t('h2h.wins')}</span>
           </Link>
 
           {/* Center: Draws + Total */}
           <div className="flex flex-col items-center gap-1.5 px-3 shrink-0">
             <div
               className="w-11 h-11 rounded-full flex items-center justify-center"
-              style={{ background: 'rgba(255,255,255,0.04)' }}
+              style={{ background: 'color-mix(in srgb, var(--color-white) 4%, transparent)' }}
             >
               <span className="font-display text-lg font-bold tabular-nums text-[var(--color-muted)]">{dr}</span>
             </div>
-            <span className="text-[9px] text-[var(--color-muted-dim)]">{t('h2h.draws')}</span>
+            <span className="text-xs text-[var(--color-muted-dim)]">{t('h2h.draws')}</span>
           </div>
 
           {/* Away team */}
           <Link to={`/team/${awayId}`} className={`flex flex-col items-center flex-1 gap-1.5 ${awayLeading ? 'scale-105' : ''}`}>
             <TeamLogo name={awayName} src={logoUrl(awayId)} size={40} />
-            <span className="text-[11px] font-semibold text-center truncate max-w-full leading-tight hover:text-[var(--color-emerald)] transition-colors">
+            <span className="text-xs font-semibold text-center truncate max-w-full leading-tight hover:text-[var(--color-emerald)] transition-colors">
               {awayName}
             </span>
             <span
@@ -183,13 +183,13 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
             >
               {aw}
             </span>
-            <span className="text-[9px] text-[var(--color-muted-dim)] uppercase tracking-wider">{t('h2h.wins')}</span>
+            <span className="text-xs text-[var(--color-muted-dim)] uppercase tracking-wider">{t('h2h.wins')}</span>
           </Link>
         </div>
 
         {/* Total matches */}
-        <div className="text-center mt-3 pt-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-          <span className="text-[10px] font-mono text-[var(--color-muted-dim)]">
+        <div className="text-center mt-3 pt-3" style={{ borderTop: '1px solid color-mix(in srgb, var(--color-white) 6%, transparent)' }}>
+          <span className="text-xs font-mono text-[var(--color-muted-dim)]">
             {total} {total !== 1 ? t('h2h.previousMeetings') : t('h2h.previousMeeting')}
           </span>
         </div>
@@ -202,7 +202,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, delay: 0.05 }}
           className="rounded-2xl p-4"
-          style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
+          style={{ background: 'color-mix(in srgb, var(--color-white) 3%, transparent)', border: '1px solid color-mix(in srgb, var(--color-white) 6%, transparent)' }}
         >
           <div className="flex items-center gap-2 mb-3">
             <Zap className="w-3.5 h-3.5 text-[var(--color-muted)]" />
@@ -213,18 +213,18 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
               <FormBadge key={i} type={r} />
             ))}
           </div>
-          <div className="flex items-center gap-4 mt-2.5 pt-2.5" style={{ borderTop: '1px solid rgba(255,255,255,0.04)' }}>
+          <div className="flex items-center gap-4 mt-2.5 pt-2.5" style={{ borderTop: '1px solid color-mix(in srgb, var(--color-white) 4%, transparent)' }}>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-sm" style={{ background: 'var(--color-emerald)' }} />
-              <span className="text-[10px] text-[var(--color-muted-dim)]">{homeName}</span>
+              <span className="text-xs text-[var(--color-muted-dim)]">{homeName}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-sm" style={{ background: 'var(--color-muted)' }} />
-              <span className="text-[10px] text-[var(--color-muted-dim)]">Draw</span>
+              <span className="text-xs text-[var(--color-muted-dim)]">Draw</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-sm" style={{ background: 'var(--color-red)' }} />
-              <span className="text-[10px] text-[var(--color-muted-dim)]">{awayName}</span>
+              <span className="text-xs text-[var(--color-muted-dim)]">{awayName}</span>
             </div>
           </div>
         </motion.div>
@@ -238,8 +238,8 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
           transition={{ duration: 0.25, delay: 0.1 }}
           className="rounded-2xl p-4 relative overflow-hidden"
           style={{
-            background: 'rgba(255,255,255,0.03)',
-            border: '1px solid rgba(255,255,255,0.08)',
+            background: 'color-mix(in srgb, var(--color-white) 3%, transparent)',
+            border: '1px solid color-mix(in srgb, var(--color-white) 8%, transparent)',
           }}
         >
           {/* Accent line */}
@@ -264,14 +264,14 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
           <div className="flex items-center justify-between mb-3">
             {lastMatch.league && (
               <span
-                className="text-[10px] font-medium px-2 py-0.5 rounded-md"
-                style={{ background: 'rgba(255,255,255,0.04)', color: 'var(--color-muted)' }}
+                className="text-xs font-medium px-2 py-0.5 rounded-md"
+                style={{ background: 'color-mix(in srgb, var(--color-white) 4%, transparent)', color: 'var(--color-muted)' }}
               >
                 {lastMatch.league}
               </span>
             )}
             {lastMatch.date && (
-              <span className="text-[10px] font-mono text-[var(--color-muted-dim)]">
+              <span className="text-xs font-mono text-[var(--color-muted-dim)]">
                 {fmtDate(lastMatch.date)}
               </span>
             )}
@@ -299,7 +299,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
           {lastMatch.result && lastMatch.result !== 'draw' && (
             <div className="text-center mt-2.5">
               <span
-                className="text-[10px] font-medium"
+                className="text-xs font-medium"
                 style={{
                   color: lastMatch.result === 'home' ? 'var(--color-emerald)' : 'var(--color-red)',
                 }}
@@ -310,7 +310,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
           )}
           {lastMatch.result === 'draw' && (
             <div className="text-center mt-2.5">
-              <span className="text-[10px] font-medium text-[var(--color-muted)]">Draw</span>
+              <span className="text-xs font-medium text-[var(--color-muted)]">Draw</span>
             </div>
           )}
         </motion.div>
@@ -322,7 +322,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25, delay: 0.15 }}
         className="rounded-2xl p-4"
-        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
+        style={{ background: 'color-mix(in srgb, var(--color-white) 3%, transparent)', border: '1px solid color-mix(in srgb, var(--color-white) 6%, transparent)' }}
       >
         <div className="flex items-center gap-2 mb-2">
           <BarChart2 className="w-3.5 h-3.5 text-[var(--color-muted)]" />
@@ -382,7 +382,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
         <div className="flex items-center gap-2 mb-3 px-1">
           <Calendar className="w-3.5 h-3.5 text-[var(--color-muted)]" />
           <span className="text-xs font-semibold">{t('h2h.allPreviousMeetings')}</span>
-          <span className="text-[10px] font-mono text-[var(--color-muted-dim)] ml-auto">
+          <span className="text-xs font-mono text-[var(--color-muted-dim)] ml-auto">
             {matches.length}
           </span>
         </div>
@@ -400,22 +400,22 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
                 transition={{ duration: 0.2, delay: 0.22 + i * 0.02 }}
                 className="rounded-xl px-3.5 py-3"
                 style={{
-                  background: 'rgba(255,255,255,0.02)',
-                  border: '1px solid rgba(255,255,255,0.04)',
+                  background: 'color-mix(in srgb, var(--color-white) 2%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--color-white) 4%, transparent)',
                 }}
               >
                 {/* Competition + Date */}
                 <div className="flex items-center justify-between mb-2">
                   {m.league ? (
                     <span
-                      className="text-[10px] font-medium px-1.5 py-px rounded"
-                      style={{ background: 'rgba(255,255,255,0.04)', color: 'var(--color-muted)' }}
+                      className="text-xs font-medium px-1.5 py-px rounded"
+                      style={{ background: 'color-mix(in srgb, var(--color-white) 4%, transparent)', color: 'var(--color-muted)' }}
                     >
                       {m.league}
                     </span>
                   ) : <span />}
                   {m.date && (
-                    <span className="text-[10px] font-mono text-[var(--color-muted-dim)]">
+                    <span className="text-xs font-mono text-[var(--color-muted-dim)]">
                       {fmtDate(m.date)}
                     </span>
                   )}
@@ -425,7 +425,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
                 <div className="flex items-center gap-2.5">
                   <div className="flex items-center gap-1.5 flex-1 min-w-0">
                     <TeamLogo name={m.home.name} src={logoUrl(m.home.id)} size={18} />
-                    <span className="text-[11px] font-medium truncate">{getLocalizedName(m.home, language) || m.home.name}</span>
+                    <span className="text-xs font-medium truncate">{getLocalizedName(m.home, language) || m.home.name}</span>
                   </div>
 
                   <ScorePill
@@ -434,7 +434,7 @@ export default function HeadToHead({ data, homeTeam, awayTeam }) {
                   />
 
                   <div className="flex items-center gap-1.5 flex-1 min-w-0 justify-end">
-                    <span className="text-[11px] font-medium truncate text-end">{getLocalizedName(m.away, language) || m.away.name}</span>
+                    <span className="text-xs font-medium truncate text-end">{getLocalizedName(m.away, language) || m.away.name}</span>
                     <TeamLogo name={m.away.name} src={logoUrl(m.away.id)} size={18} />
                   </div>
                 </div>

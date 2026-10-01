@@ -63,13 +63,13 @@ function CustomCalendar({ selectedDate, onDateChange, onClose }) {
   }
 
   return (
-    <div className="absolute right-0 top-full mt-2 z-50 w-72 overflow-hidden rounded-2xl border border-white/10 bg-[var(--color-surface)] p-3 shadow-2xl">
+    <div className="absolute end-0 top-full mt-2 z-50 w-72 overflow-hidden rounded-2xl border border-white/10 bg-[var(--color-surface)] p-3 shadow-2xl">
       <div className="mb-3 flex items-center justify-between">
-        <button onClick={prevMonth} className="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-white/10">
+        <button type="button" aria-label="‹" onClick={prevMonth} className="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-white/10">
           <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" />
         </button>
         <span className="text-sm font-semibold">{new Date(year, month, 1).toLocaleDateString(typeof document !== 'undefined' && document.documentElement.lang === 'fa' ? 'fa-IR' : 'en-US', { month: 'long', year: 'numeric' })}</span>
-        <button onClick={nextMonth} className="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-white/10">
+        <button type="button" aria-label="›" onClick={nextMonth} className="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-white/10">
           <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
         </button>
       </div>
@@ -78,7 +78,7 @@ function CustomCalendar({ selectedDate, onDateChange, onClose }) {
         {(typeof document !== 'undefined' && document.documentElement.lang === 'fa'
         ? ['ی','د','س','چ','پ','ج','ش']
         : ['Su','Mo','Tu','We','Th','Fr','Sa']).map((wd) => (
-          <div key={wd} className="py-1 text-center text-[10px] font-semibold uppercase tracking-wider text-[var(--color-muted-dim)]">
+          <div key={wd} className="py-1 text-center text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-dim)]">
             {wd}
           </div>
         ))}
@@ -87,10 +87,11 @@ function CustomCalendar({ selectedDate, onDateChange, onClose }) {
       <div className="grid grid-cols-7 gap-0.5">
         {days.map((day, i) => (
           <button
+            type="button"
             key={i}
             disabled={!day}
             onClick={() => day && selectDay(day)}
-            className={`grid h-9 place-items-center rounded-lg text-sm font-medium transition ${
+            className={`grid h-10 place-items-center rounded-lg text-sm font-medium transition ${
               !day ? 'invisible' :
               isSelected(day)
                 ? 'bg-[var(--color-emerald)] text-[#06070A] font-bold'
@@ -105,6 +106,7 @@ function CustomCalendar({ selectedDate, onDateChange, onClose }) {
       </div>
 
       <button
+        type="button"
         onClick={goToday}
         className="mt-3 w-full rounded-xl bg-[var(--color-primary-a10)] py-2 text-xs font-semibold text-[var(--color-emerald)] transition hover:bg-[var(--color-primary-a18)]"
       >
@@ -115,9 +117,16 @@ function CustomCalendar({ selectedDate, onDateChange, onClose }) {
 }
 
 export default function DateNavigation({ selectedDate, onDateChange }) {
+  const { t } = useLanguage()
+  const todayIso = toLocalISODate(new Date())
+  const quick = [
+    { key: 'yesterday', iso: shiftDate(todayIso, -1) },
+    { key: 'today', iso: todayIso },
+    { key: 'tomorrow', iso: shiftDate(todayIso, 1) },
+  ]
   const [calendarOpen, setCalendarOpen] = useState(false)
   const calendarRef = useRef(null)
-  const controlClass = 'h-11 w-11 shrink-0 rounded-xl grid place-items-center transition-colors hover:bg-white/8 active:scale-95'
+  const controlClass = 'h-11 w-11 shrink-0 rounded-full grid place-items-center text-[var(--color-emerald)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-white)_8%,transparent)] active:scale-95'
 
   useEffect(() => {
     if (!calendarOpen) return
@@ -131,7 +140,7 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
   }, [calendarOpen])
 
   return (
-    <div className="sticky top-0 z-20 -mx-1 mb-6 rounded-b-2xl px-1 pt-2 pb-3 glass-strong">
+    <div className="sticky sticky-below-header z-20 -mx-1 mb-6 rounded-3xl px-2 pt-2 pb-2.5 glass-strong">
       <div className="flex items-center gap-2 sm:gap-3" aria-label="Match date navigation">
         <button
           type="button"
@@ -139,7 +148,7 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
           onClick={() => onDateChange(shiftDate(selectedDate, -1))}
           aria-label={typeof document !== 'undefined' && document.documentElement.lang === 'fa' ? 'روز قبل' : 'Previous day'}
         >
-          <ChevronLeft aria-hidden="true" className="text-xl rtl:-scale-x-100" />
+          <ChevronLeft aria-hidden="true" className="h-5 w-5 rtl:-scale-x-100" />
         </button>
 
         <motion.div
@@ -147,16 +156,10 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.18 }}
-          className="min-w-0 flex-1 rounded-xl border px-3 py-2 text-center"
-          style={{
-            background: 'var(--color-primary-a12)',
-            borderColor: 'var(--color-primary-a36)',
-            color: 'var(--color-emerald)',
-          }}
+          className="min-w-0 flex-1 px-2 py-1 text-center"
           aria-live="polite"
         >
-          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] opacity-75">{typeof document !== 'undefined' && document.documentElement.lang === 'fa' ? 'تاریخ انتخاب‌شده' : 'Selected date'}</div>
-          <div className="truncate font-display text-sm font-semibold">{dateLabel(selectedDate)}</div>
+          <div className="truncate font-display text-base font-semibold tracking-tight">{dateLabel(selectedDate)}</div>
         </motion.div>
 
         <div ref={calendarRef} className="relative">
@@ -166,7 +169,7 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
             onClick={() => setCalendarOpen((o) => !o)}
             aria-label={typeof document !== 'undefined' && document.documentElement.lang === 'fa' ? 'انتخاب تاریخ' : 'Choose a date'}
           >
-            <Calendar aria-hidden="true" className="text-lg" />
+            <Calendar aria-hidden="true" className="h-5 w-5" />
           </button>
           <AnimatePresence>
             {calendarOpen && (
@@ -192,8 +195,26 @@ export default function DateNavigation({ selectedDate, onDateChange }) {
           onClick={() => onDateChange(shiftDate(selectedDate, 1))}
           aria-label={typeof document !== 'undefined' && document.documentElement.lang === 'fa' ? 'روز بعد' : 'Next day'}
         >
-          <ChevronRight aria-hidden="true" className="text-xl rtl:-scale-x-100" />
+          <ChevronRight aria-hidden="true" className="h-5 w-5 rtl:-scale-x-100" />
         </button>
+      </div>
+      {/* One-tap shortcuts: most people only ever want yesterday, today or tomorrow. */}
+      <div className="mt-2 flex items-center gap-2" role="group">
+        {quick.map(({ key, iso }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => onDateChange(iso)}
+            aria-pressed={selectedDate === iso}
+            className={`min-h-10 flex-1 rounded-xl border px-3 text-sm font-semibold transition ${
+              selectedDate === iso
+                ? 'border-[var(--color-emerald)]/50 bg-[var(--color-primary-a14)] text-[var(--color-emerald)]'
+                : 'border-white/10 text-[var(--color-muted)] hover:bg-white/5 hover:text-[var(--color-white)]'
+            }`}
+          >
+            {t(`common.${key}`)}
+          </button>
+        ))}
       </div>
     </div>
   )

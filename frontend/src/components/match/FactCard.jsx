@@ -41,7 +41,7 @@ function FactCard({ fact }) {
       }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
       className="relative overflow-hidden rounded-2xl p-3.5 flex items-start gap-3"
-      style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)' }}
+      style={{ background: 'color-mix(in srgb, var(--color-white) 2%, transparent)', border: '1px solid color-mix(in srgb, var(--color-white) 6%, transparent)' }}
     >
       <motion.span
         aria-hidden
@@ -58,7 +58,7 @@ function FactCard({ fact }) {
         <Icon className="w-4 h-4" style={{ color }} />
       </span>
       <div className="relative min-w-0 flex-1">
-        <p className="text-[11px] text-[var(--color-muted)] leading-tight truncate">{title}</p>
+        <p className="text-xs text-[var(--color-muted)] leading-tight truncate">{title}</p>
         <p
           className="text-sm font-semibold leading-snug truncate transition-colors duration-300"
           style={{ color: pulse ? color : 'var(--color-white)' }}
@@ -66,7 +66,7 @@ function FactCard({ fact }) {
           {fact.value}
         </p>
         {fact.description && (
-          <p className="text-[10px] text-[var(--color-muted-dim)] mt-0.5 truncate">{fact.description}</p>
+          <p className="text-xs text-[var(--color-muted-dim)] mt-0.5 truncate">{fact.description}</p>
         )}
       </div>
     </motion.div>

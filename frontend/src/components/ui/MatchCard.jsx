@@ -9,6 +9,7 @@ import { useGoalFlash } from '@/hooks/useGoalFlash'
 import { useLanguage } from '@/context/LanguageContext'
 import { getLocalizedName } from '@/utils/getLocalizedName'
 import { isMatchLive, formatKickoffDate, formatKickoffTime, sanitizeNumber } from '@/utils/formatters'
+import Countdown from './Countdown'
 
 const RedCardDots = memo(function RedCardDots({ count }) {
   const redCardsCount = Math.min(Math.max(Math.round(sanitizeNumber(count, 0)), 0), 5)
@@ -76,12 +77,12 @@ function MatchCard({ match, compact = false }) {
         <div className="flex flex-col items-center pb-3 mb-1 border-b border-white/5">
           {m.kickoff && (
             <>
-              <span className="text-[10px] text-[var(--color-muted-dim)] mb-0.5">{formatKickoffDate(m.kickoff, language)}</span>
+              <Countdown kickoff={m.kickoff} className="mb-0.5 text-xs" fallback={<span className="text-xs text-[var(--color-muted-dim)] mb-0.5">{formatKickoffDate(m.kickoff, language)}</span>} />
               <span className="text-sm font-display font-semibold">{formatKickoffTime(m.kickoff, language)}</span>
             </>
           )}
           {m.leagueName && (
-            <span className="text-[10px] text-[var(--color-muted)] mt-1">{m.leagueName}</span>
+            <span className="text-xs text-[var(--color-muted)] mt-1">{m.leagueName}</span>
           )}
         </div>
       )}
@@ -90,7 +91,7 @@ function MatchCard({ match, compact = false }) {
         {/* Status row for started matches */}
         {!isUpcoming && (
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-medium text-[var(--color-muted)] truncate">
+            <span className="text-xs font-medium text-[var(--color-muted)] truncate">
               {m?.leagueName ?? ''}
             </span>
             <LiveBadge minute={m?.minute || m?.status || ''} />

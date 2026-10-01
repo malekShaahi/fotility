@@ -6,7 +6,8 @@ import GoalCelebration from '@/components/animations/GoalCelebration'
 import { useGoalCelebration } from '@/hooks/useGoalCelebration'
 import { useLanguage } from '@/context/LanguageContext'
 import { getLocalizedName } from '@/utils/getLocalizedName'
-import { formatKickoffFull, sanitizeNumber } from '@/utils/formatters'
+import { formatKickoffFull, formatKickoffTime, sanitizeNumber } from '@/utils/formatters'
+import Countdown from '@/components/ui/Countdown'
 
 export default function Scoreboard({ detail }) {
   const { language, t } = useLanguage()
@@ -23,31 +24,19 @@ export default function Scoreboard({ detail }) {
 
   return (
     <div
-      className="match-scoreboard relative rounded-[28px] overflow-hidden mb-5"
-      style={{ border: '1px solid rgba(255,255,255,0.07)' }}
+      className="match-scoreboard list-group relative mb-4"
+      style={isLive ? { background: 'linear-gradient(180deg, color-mix(in srgb, var(--color-red) 10%, var(--color-surface)) 0%, var(--color-surface) 70%)' } : undefined}
     >
-      {/* Background mesh */}
-      <div className="absolute inset-0 bg-[var(--color-surface)]">
-        <div
-          className="absolute inset-0"
-          style={{
-            background: isLive
-              ? 'radial-gradient(70% 60% at 20% 0%, var(--color-danger-a15), transparent 60%), radial-gradient(60% 50% at 90% 20%, var(--color-primary-a18), transparent 60%)'
-              : 'radial-gradient(70% 60% at 20% 0%, var(--color-primary-a22), transparent 60%), radial-gradient(60% 50% at 90% 20%, var(--color-secondary-a20), transparent 60%)',
-          }}
-        />
-      </div>
-
       {/* Goal celebration overlay */}
       <AnimatePresence>
         {activeGoal && <GoalCelebration goal={activeGoal} color={goalColor} />}
       </AnimatePresence>
 
-      <div className="match-scoreboard-inner relative z-10 p-6 lg:p-8">
+      <div className="match-scoreboard-inner relative z-10 px-4 pb-5 pt-5 lg:p-8">
         {/* Status badge + league */}
-        <div className="match-scoreboard-meta flex items-center justify-center gap-2 mb-6">
+        <div className="match-scoreboard-meta mb-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
           <LiveBadge minute={header?.status?.short || ''} size="md" />
-          <span className="text-xs text-[var(--color-muted)]">
+          <span className="text-sm text-[var(--color-muted)]">
             {general?.leagueName ?? ''}
             {general?.leagueName && general?.round ? ' · ' : ''}
             {general?.round ?? ''}
@@ -68,7 +57,7 @@ export default function Scoreboard({ detail }) {
           />
 
           {hasStarted ? (
-            <div className="scoreboard-score font-display text-5xl font-bold tabular-nums tracking-tight px-4 pt-2">
+            <div className="scoreboard-score font-display text-6xl font-bold tabular-nums tracking-tight px-4 pt-2">
               <ScoreDigit
                 value={homeScore}
                 pulse={scorePulseSide === 'home'}
@@ -82,18 +71,7 @@ export default function Scoreboard({ detail }) {
               />
             </div>
           ) : (
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="flex flex-col items-center px-4 pt-2"
-            >
-              <span className="text-[10px] uppercase tracking-wide text-[var(--color-muted)] mb-1.5">
-                {t('match.kickoff')}
-              </span>
-              <span className="font-display text-lg lg:text-xl font-semibold tracking-tight text-center whitespace-nowrap">
-                {formatKickoffFull(general?.kickoff, language)}
-              </span>
-            </motion.div>
+            <span className="px-2 pt-5 font-display text-lg font-semibold text-[var(--color-muted)]">{t('match.vs')}</span>
           )}
 
           <TeamCol
@@ -108,8 +86,18 @@ export default function Scoreboard({ detail }) {
           />
         </div>
 
+        {/* Kick-off time sits under the teams so long dates never squeeze the team names */}
+        {!hasStarted && (
+          <div className="mt-5">
+            <Countdown kickoff={general?.kickoff} variant="hero" fallback={<p className="text-center font-display text-lg font-semibold">{formatKickoffFull(general?.kickoff, language)}</p>} />
+            <p className="mt-3 text-center text-sm text-[var(--color-muted)]">
+              {t('countdown.kickoffAt', { time: formatKickoffTime(general?.kickoff, language) })}
+            </p>
+          </div>
+        )}
+
         {/* Venue info */}
-        <div className="match-scoreboard-venue flex flex-wrap justify-center gap-x-5 gap-y-1.5 mt-7 text-[11px] font-mono text-[var(--color-muted)]">
+        <div className="match-scoreboard-venue mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 border-t border-[color-mix(in_srgb,var(--color-white)_10%,transparent)] pt-4 text-[0.8125rem] text-[var(--color-muted)]">
           {general?.venue && <span>{general.venue}</span>}
           {general?.referee && <span>{t('match.referee')}: {general.referee}</span>}
           {general?.attendance != null && (
@@ -144,7 +132,7 @@ function TeamName({ name, redCards, fifaRank }) {
   return (
     <div className="text-center">
       <div className="flex items-center justify-center gap-1">
-        <div className="text-sm font-semibold leading-tight hover:text-[var(--color-emerald)] transition-colors">{name}</div>
+        <div className="break-words text-[0.9375rem] font-semibold leading-tight">{name}</div>
         {redCardsCount > 0 && (
           <span className="inline-flex items-center" aria-label={`${redCardsCount} red card${redCardsCount > 1 ? 's' : ''}`}>
             {Array.from({ length: redCardsCount }).map((_, i) => (
@@ -154,7 +142,7 @@ function TeamName({ name, redCards, fifaRank }) {
         )}
       </div>
       {fifaRank != null && (
-        <div className="text-[10px] font-mono text-[var(--color-muted)] mt-0.5">
+        <div className="text-xs font-mono text-[var(--color-muted)] mt-0.5">
           FIFA #{fifaRank}
         </div>
       )}
@@ -164,6 +152,7 @@ function TeamName({ name, redCards, fifaRank }) {
 
 /* Team column with goal-glow, clickable team name + scorer list */
 function TeamCol({ team, scorers, side, highlight, newScorer, glowColor, redCards, language }) {
+  const { t } = useLanguage()
   const name = getLocalizedName(team, language) || '—'
   const teamId = team?.id
   const fifaRank = team?.fifaRank
@@ -171,14 +160,14 @@ function TeamCol({ team, scorers, side, highlight, newScorer, glowColor, redCard
 
   const teamContent = (
     <>
-      <TeamLogo name={name} src={team?.logo} size={48} />
+      <TeamLogo name={name} src={team?.logo} size={56} />
       <TeamName name={name} redCards={redCards} fifaRank={fifaRank} />
     </>
   )
 
   return (
     <motion.div
-      className="scoreboard-team relative flex flex-col items-center gap-2.5 w-28 rounded-2xl -m-2 p-2"
+      className="scoreboard-team relative flex min-w-0 max-w-[9.5rem] flex-1 flex-col items-center gap-2.5 rounded-2xl -m-2 p-2"
     >
       <motion.div
         aria-hidden
@@ -209,7 +198,7 @@ function TeamCol({ team, scorers, side, highlight, newScorer, glowColor, redCard
             return (
               <motion.div
                 key={`${g.player ?? i}-${g.minute ?? i}`}
-                className="text-[10px] leading-tight text-[var(--color-muted)] truncate"
+                className="text-xs leading-tight text-[var(--color-muted)] truncate"
                 title={g?.player ? `${g.player} ${g.minute || ''}` : undefined}
                 animate={shouldAnimate ? { opacity: [0, 1], x: [-10, 0] } : {}}
                 transition={{ duration: 0.4, ease: 'easeOut' }}

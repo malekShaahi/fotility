@@ -37,7 +37,7 @@ function FeaturedLeagues({ leagues }) {
                   <div className="text-sm font-semibold leading-snug transition-colors duration-200 group-hover:text-[var(--color-emerald)]">
                     {l?.name}
                   </div>
-                  <div className="text-[11px] text-[var(--color-muted-dim)] mt-1">
+                  <div className="text-xs text-[var(--color-muted-dim)] mt-1">
                     {l?.country}
                   </div>
                 </div>

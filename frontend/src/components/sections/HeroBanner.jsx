@@ -8,7 +8,7 @@ import LiveBadge from '@/components/ui/LiveBadge'
 import GoalFlash from '@/components/animations/GoalFlash'
 import { useGoalFlash } from '@/hooks/useGoalFlash'
 import { isMatchLive, formatKickoffTime, sanitizeNumber } from '@/utils/formatters'
-import { dayLabel } from '@/utils/dateGroups'
+import Countdown from '@/components/ui/Countdown'
 import { useLanguage } from '@/context/LanguageContext'
 import { getLocalizedName } from '@/utils/getLocalizedName'
 
@@ -59,10 +59,8 @@ export default function HeroBanner({ matches, loading }) {
 
   if (loading) {
     return (
-      <div className="relative rounded-[28px] overflow-hidden mb-6 lg:mb-8" style={{ border: '1px solid rgba(255,255,255,0.07)' }}>
-        <div className="absolute inset-0 bg-[var(--color-surface)]">
-          <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 60% at 15% 20%, var(--color-primary-a28), transparent 60%)' }} />
-        </div>
+      <div className="relative rounded-3xl overflow-hidden mb-6 lg:mb-8" style={{ border: '1px solid color-mix(in srgb, var(--color-white) 7%, transparent)' }}>
+        <div className="absolute inset-0 bg-[var(--color-surface)]" />
         <div className="relative z-10 p-6 lg:p-9 flex flex-col items-center gap-5 animate-pulse">
           <div className="h-6 w-28 rounded-full bg-white/5" />
           <div className="flex items-center gap-8">
@@ -78,10 +76,10 @@ export default function HeroBanner({ matches, loading }) {
   if (!list.length || !currentMatch) {
     return (
       <div
-        className="relative rounded-[28px] overflow-hidden mb-6 lg:mb-8 flex flex-col items-center justify-center py-14 px-6 text-center"
-        style={{ border: '1px solid rgba(255,255,255,0.07)', background: 'var(--color-surface)' }}
+        className="relative rounded-3xl overflow-hidden mb-6 lg:mb-8 flex flex-col items-center justify-center py-14 px-6 text-center"
+        style={{ border: '1px solid color-mix(in srgb, var(--color-white) 7%, transparent)', background: 'var(--color-surface)' }}
       >
-        <div className="w-12 h-12 rounded-full flex items-center justify-center mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+        <div className="w-12 h-12 rounded-full flex items-center justify-center mb-3" style={{ background: 'color-mix(in srgb, var(--color-white) 4%, transparent)' }}>
           <SoccerBall className="w-6 h-6 text-[var(--color-muted)]" />
         </div>
         <p className="text-sm text-[var(--color-muted)]">{t('match.noMatchesScheduled')}</p>
@@ -103,30 +101,19 @@ export default function HeroBanner({ matches, loading }) {
         onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); match.id != null && navigate(`/match/${match.id}`) } }}
         role="button"
         tabIndex={match.id != null ? 0 : undefined}
-        aria-label={match.id != null ? `View ${getLocalizedName(match.home, language) || 'home'} versus ${getLocalizedName(match.away, language) || 'away'}` : undefined}
-        className="relative rounded-[28px] overflow-hidden cursor-pointer"
-        style={{ border: '1px solid rgba(255,255,255,0.07)' }}
+        aria-label={match.id != null ? `${getLocalizedName(match.home, language) || t('prediction.home')} ${t('match.vs')} ${getLocalizedName(match.away, language) || t('prediction.away')}` : undefined}
+        className="relative rounded-3xl overflow-hidden cursor-pointer"
+        style={{ border: '1px solid color-mix(in srgb, var(--color-white) 7%, transparent)' }}
       >
-        {/* Mesh gradient backdrop */}
-        <div className="absolute inset-0 bg-[var(--color-surface)]">
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                isLive
-                  ? 'radial-gradient(70% 60% at 15% 20%, var(--color-danger-a18), transparent 60%), radial-gradient(60% 50% at 90% 10%, var(--color-primary-a22), transparent 60%)'
-                  : 'radial-gradient(70% 60% at 15% 20%, var(--color-primary-a28), transparent 60%), radial-gradient(60% 50% at 90% 10%, var(--color-secondary-a24), transparent 60%), radial-gradient(50% 50% at 50% 100%, var(--color-accent-a18), transparent 60%)',
-            }}
-          />
-          <div
-            className="hero-blob absolute w-[380px] h-[380px] rounded-full"
-            style={{
-              '--blob-color': isLive ? 'var(--color-danger-a12)' : 'var(--color-primary-a16)',
-              top: '-10%',
-              left: '-5%',
-            }}
-          />
-        </div>
+        {/* Flat surface with a soft wash — no mesh, no blobs */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: isLive
+              ? 'linear-gradient(180deg, color-mix(in srgb, var(--color-red) 10%, var(--color-surface)) 0%, var(--color-surface) 75%)'
+              : 'linear-gradient(180deg, color-mix(in srgb, var(--color-emerald) 9%, var(--color-surface)) 0%, var(--color-surface) 75%)',
+          }}
+        />
 
         <div className="relative z-10 p-6 lg:p-9">
           {/* Status badge + league info */}
@@ -134,7 +121,7 @@ export default function HeroBanner({ matches, loading }) {
             {isLive ? (
               <LiveBadge minute={match?.minute || match?.status || ''} size="md" />
             ) : isFinished ? (
-              <span className="text-xs font-semibold text-[var(--color-muted)] rounded-full px-3 py-1" style={{ background: 'rgba(255,255,255,0.05)' }}>FT</span>
+              <span className="text-xs font-semibold text-[var(--color-muted)] rounded-full px-3 py-1" style={{ background: 'color-mix(in srgb, var(--color-white) 5%, transparent)' }}>{t('statusx.FT')}</span>
             ) : null}
             {match?.leagueName && (
               <span className="text-xs font-medium text-[var(--color-muted)]">
@@ -146,7 +133,7 @@ export default function HeroBanner({ matches, loading }) {
           {/* Upcoming: day label + time + competition ABOVE the teams */}
           {isUpcoming && match.kickoff && (
             <div className="flex flex-col items-center mb-5">
-              <span className="text-xs font-medium text-[var(--color-emerald)] mb-0.5">{dayLabel(match.kickoff, language)}</span>
+              <Countdown kickoff={match.kickoff} className="mb-0.5 text-sm" />
               <span className="text-xl font-display font-semibold tracking-tight">{formatKickoffTime(match.kickoff, language)}</span>
               {match?.leagueName && (
                 <span className="text-xs text-[var(--color-muted)] mt-1">{match.leagueName}</span>
@@ -166,7 +153,7 @@ export default function HeroBanner({ matches, loading }) {
                 </div>
               )}
               {match?.venue && (
-                <span className="text-[11px] font-mono text-[var(--color-muted)]">{match.venue}</span>
+                <span className="text-xs font-mono text-[var(--color-muted)]">{match.venue}</span>
               )}
             </div>
             <TeamBlock team={match?.away ?? {}} redCards={match?.away?.redCards} language={language} />
@@ -183,7 +170,7 @@ export default function HeroBanner({ matches, loading }) {
             onClick={(e) => { e.stopPropagation(); setIdx((i) => (i - 1 + list.length) % list.length); startTimer() }}
             aria-label={t('match.previousMatch')}
             className="w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center transition-colors hover:bg-white/5"
-            style={{ border: '1px solid rgba(255,255,255,0.08)' }}
+            style={{ border: '1px solid color-mix(in srgb, var(--color-white) 8%, transparent)' }}
           >
             <ChevronLeft className="w-4 h-4 text-[var(--color-muted)] rtl:-scale-x-100" />
           </button>
@@ -191,7 +178,7 @@ export default function HeroBanner({ matches, loading }) {
           {/* Counter badge — no overflow, works with any number of matches */}
           <div
             className="flex items-center gap-1.5 px-3 py-1 rounded-full"
-            style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)' }}
+            style={{ background: 'color-mix(in srgb, var(--color-white) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--color-white) 8%, transparent)' }}
           >
             <span className="text-xs font-semibold tabular-nums" style={{ color: 'var(--color-emerald)' }}>
               {idx + 1}
@@ -204,7 +191,7 @@ export default function HeroBanner({ matches, loading }) {
             onClick={(e) => { e.stopPropagation(); setIdx((i) => (i + 1) % list.length); startTimer() }}
             aria-label={t('match.nextMatch')}
             className="w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center transition-colors hover:bg-white/5"
-            style={{ border: '1px solid rgba(255,255,255,0.08)' }}
+            style={{ border: '1px solid color-mix(in srgb, var(--color-white) 8%, transparent)' }}
           >
             <ChevronRight className="w-4 h-4 text-[var(--color-muted)] rtl:-scale-x-100" />
           </button>

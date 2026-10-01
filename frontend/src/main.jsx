@@ -9,6 +9,7 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import { CustomThemeProvider } from "@/context/CustomThemeContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { LevelUpProvider, useLevelUp } from "@/context/LevelUpContext";
+import { ToastProvider } from "@/context/ToastContext";
 
 import App from "./App.jsx";
 import "./styles/index.css";
@@ -43,9 +44,11 @@ createRoot(document.getElementById("root")).render(
             <AuthProvider>
               <SocketProvider>
                 <LevelUpProvider>
-                  <BrowserRouter>
-                    <AppShell />
-                  </BrowserRouter>
+                  <ToastProvider>
+                    <BrowserRouter>
+                      <AppShell />
+                    </BrowserRouter>
+                  </ToastProvider>
                 </LevelUpProvider>
               </SocketProvider>
             </AuthProvider>

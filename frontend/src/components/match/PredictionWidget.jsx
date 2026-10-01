@@ -18,15 +18,15 @@ export default function PredictionWidget({ prediction, homeShort, awayShort }) {
   const winnerLabel = labels[winner]
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/[.07] bg-white/[.025]">
-      <div className="border-b border-white/[.06] px-4 py-3.5 sm:px-5">
+    <div className="overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--color-white)_8%,transparent)] bg-white/[.025]">
+      <div className="border-b border-[color-mix(in_srgb,var(--color-white)_8%,transparent)] px-4 py-3.5 sm:px-5">
         <div className="flex items-center gap-2.5">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-[var(--color-primary-a10)] text-[var(--color-emerald)]">
             <BarChart3 className="h-4 w-4" />
           </span>
           <div className="min-w-0">
             <p className="text-sm font-semibold">{t('prediction.matchPrediction')}</p>
-            <p className="text-[11px] text-[var(--color-muted-dim)]">{t('prediction.estimatedProbability')}</p>
+            <p className="text-xs text-[var(--color-muted-dim)]">{t('prediction.estimatedProbability')}</p>
           </div>
         </div>
       </div>
@@ -42,11 +42,11 @@ export default function PredictionWidget({ prediction, homeShort, awayShort }) {
                     key={labels[i]}
                     className="rounded-xl border px-2.5 py-3 text-center transition"
                     style={{
-                      borderColor: active ? 'var(--color-primary-a28)' : 'rgba(255,255,255,.06)',
-                      background: active ? 'var(--color-primary-a08)' : 'rgba(255,255,255,.02)',
+                      borderColor: active ? 'var(--color-primary-a28)' : 'color-mix(in srgb, var(--color-white) 6%, transparent)',
+                      background: active ? 'var(--color-primary-a08)' : 'color-mix(in srgb, var(--color-white) 2%, transparent)',
                     }}
                   >
-                    <p className="truncate text-[10px] font-medium uppercase tracking-wide text-[var(--color-muted-dim)]">
+                    <p className="truncate text-xs font-medium uppercase tracking-wide text-[var(--color-muted-dim)]">
                       {labels[i]}
                     </p>
                     <p className="mt-1 font-display text-xl font-bold tabular-nums">
@@ -58,7 +58,7 @@ export default function PredictionWidget({ prediction, homeShort, awayShort }) {
             </div>
 
             <div className="mt-4">
-              <div className="h-2.5 overflow-hidden rounded-full bg-white/[.05]">
+              <div className="h-2.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--color-white)_6%,transparent)]">
                 {[
                   ['home', home, 'var(--color-emerald)'],
                   ['draw', draw, 'var(--color-muted-dim)'],
@@ -74,16 +74,16 @@ export default function PredictionWidget({ prediction, homeShort, awayShort }) {
                   />
                 ))}
               </div>
-              <div className="mt-2 flex justify-between text-[10px] text-[var(--color-muted-dim)]">
+              <div className="mt-2 flex justify-between text-xs text-[var(--color-muted-dim)]">
                 <span>{labels[0]}</span>
                 <span>{labels[1]}</span>
                 <span>{labels[2]}</span>
               </div>
             </div>
 
-            <div className="mt-4 flex items-center gap-2 rounded-xl border border-white/[.06] bg-black/10 px-3 py-2.5">
+            <div className="mt-4 flex items-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--color-white)_8%,transparent)] bg-black/10 px-3 py-2.5">
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--color-emerald)]" />
-              <p className="text-[11px] text-[var(--color-muted)]">
+              <p className="text-xs text-[var(--color-muted)]">
                 {t('prediction.highestProbability')} <span className="font-semibold text-[var(--color-white)]">{winnerLabel}</span>
               </p>
             </div>

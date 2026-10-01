@@ -103,7 +103,7 @@ const playerImageFrom = (data) => {
   return `${raw}.png`
 }
 
-const ensureHex = (c) => (c && c.startsWith('#') ? c : c ? `#${c}` : '#12e29a')
+const ensureHex = (c) => (c && c.startsWith('#') ? c : c ? `#${c}` : '#30d158')
 
 /**
  * Player avatar for lineups. Rendered directly from the fotmob image URL
@@ -116,7 +116,7 @@ function ProfileImage({ id, name, small = false, size }) {
 
   return (
     <span
-      className={`relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-white/5 ring-1 ring-white/10 ${small ? '' : 'shadow-lg'}`}
+      className={`relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--color-white)_6%,transparent)] ring-1 ring-white/10 ${small ? '' : 'shadow-lg'}`}
       style={{ width: dim, height: dim }}
     >
       {src ? (
@@ -138,8 +138,8 @@ function ProfileImage({ id, name, small = false, size }) {
 
 function StatChip({ label, value, accent }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl bg-white/[.04] px-3 py-2.5">
-      <p className="text-[9px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">{label}</p>
+    <div className="flex flex-col items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--color-white)_5%,transparent)] px-3 py-2.5">
+      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)]">{label}</p>
       <p className="mt-0.5 text-sm font-bold" style={accent ? { color: accent } : undefined}>{value ?? '\u2014'}</p>
     </div>
   )
@@ -188,7 +188,7 @@ function PlayerModal({ player, onClose }) {
   const position = data?.position?.label || player?.pos || ''
   const image = playerImageFrom(data)
   const teamColors = data?.primaryTeam?.teamColors || {}
-  const teamColor = ensureHex(teamColors.color || '#12e29a')
+  const teamColor = ensureHex(teamColors.color || '#30d158')
 
   const goToPlayer = () => {
     onClose()
@@ -232,7 +232,7 @@ function PlayerModal({ player, onClose }) {
             <button
               aria-label={t('match.closePlayerProfile')}
               onClick={onClose}
-              className="absolute end-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-white/[.06] text-[var(--color-muted)] transition hover:bg-white/10 hover:text-white"
+              className="absolute end-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-[color-mix(in_srgb,var(--color-white)_7%,transparent)] text-[var(--color-muted)] transition hover:bg-white/10 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -284,7 +284,7 @@ function PlayerModal({ player, onClose }) {
                   )}
                   {position && (
                     <span
-                      className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
+                      className="shrink-0 rounded-md px-1.5 py-0.5 text-xs font-semibold"
                       style={{ background: `${teamColor}18`, color: teamColor }}
                     >
                       {position}
@@ -296,7 +296,7 @@ function PlayerModal({ player, onClose }) {
           </div>
 
           {/* Divider */}
-          <div className="mx-5 h-px bg-white/[.06]" />
+          <div className="mx-5 h-px bg-[color-mix(in_srgb,var(--color-white)_7%,transparent)]" />
 
           {/* Body */}
           <div className="overflow-y-auto px-5 py-4" style={{ maxHeight: 'calc(min(85vh, 520px) - 210px)' }}>
@@ -318,13 +318,13 @@ function PlayerModal({ player, onClose }) {
                 {/* Additional info rows */}
                 <div className="mt-3 space-y-2">
                   {data?.shirt != null && (
-                    <div className="flex items-center justify-between rounded-xl bg-white/[.03] px-3.5 py-2.5">
+                    <div className="flex items-center justify-between rounded-xl bg-[color-mix(in_srgb,var(--color-white)_4%,transparent)] px-3.5 py-2.5">
                       <span className="text-xs text-[var(--color-muted)]">{t('match.shirtNumber')}</span>
                       <span className="font-mono text-sm font-bold" style={{ color: teamColor }}>#{data.shirt}</span>
                     </div>
                   )}
                   {data?.status && (
-                    <div className="flex items-center justify-between rounded-xl bg-white/[.03] px-3.5 py-2.5">
+                    <div className="flex items-center justify-between rounded-xl bg-[color-mix(in_srgb,var(--color-white)_4%,transparent)] px-3.5 py-2.5">
                       <span className="text-xs text-[var(--color-muted)]">{t('match.status')}</span>
                       <span className="text-xs font-semibold">{data.status}</span>
                     </div>
@@ -333,7 +333,7 @@ function PlayerModal({ player, onClose }) {
 
                 {/* CTA hint */}
                 <div className="mt-3 rounded-xl px-3 py-3 text-center">
-                  <p className="text-[11px] leading-relaxed text-[var(--color-muted-dim)]">
+                  <p className="text-xs leading-relaxed text-[var(--color-muted-dim)]">
                     {t('lineups.tapViewPlayer')}
                   </p>
                 </div>
@@ -342,7 +342,7 @@ function PlayerModal({ player, onClose }) {
           </div>
 
           {/* Footer - fixed at bottom */}
-          <div className="border-t border-white/[.05] px-5 py-3.5">
+          <div className="border-t border-[color-mix(in_srgb,var(--color-white)_8%,transparent)] px-5 py-3.5">
             <button
               onClick={goToPlayer}
               className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
@@ -374,7 +374,7 @@ function SubBadge({ minute, dir }) {
     <span
       className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-[2px] text-[8px] font-bold leading-none tabular-nums"
       style={{
-        background: isIn ? 'rgba(18,226,154,.14)' : 'rgba(255,92,114,.14)',
+        background: isIn ? 'rgba(48,209,88,.14)' : 'rgba(255,69,58,.14)',
         color: isIn ? 'var(--color-emerald)' : 'var(--color-red)',
       }}
     >
@@ -404,7 +404,7 @@ function Dot({ player, rating, onOpen, offMinute, onMinute }) {
     >
       {offMinute || onMinute ? <SubBadge minute={offMinute || onMinute} dir={offMinute ? 'out' : 'in'} /> : null}
       <span
-        className="text-[10px] font-bold tabular-nums"
+        className="text-xs font-bold tabular-nums"
         style={{ color: r == null ? 'var(--color-muted-dim)' : ratingColor(r) }}
       >
         {r == null ? '\u2014' : r.toFixed(1)}
@@ -412,7 +412,7 @@ function Dot({ player, rating, onOpen, offMinute, onMinute }) {
       <span className="transition-transform duration-150 group-hover:scale-110 group-active:scale-95">
         <ProfileImage id={id} name={player?.name} small />
       </span>
-      <span className="flex w-full items-center justify-center gap-0.5 text-[9px] leading-tight text-[var(--color-muted)]">
+      <span className="flex w-full items-center justify-center gap-0.5 text-xs leading-tight text-[var(--color-muted)]">
         {player?.num != null && (
           <span className="font-semibold tabular-nums text-[var(--color-muted-dim)]">{player.num}</span>
         )}
@@ -434,7 +434,7 @@ function SubInIndicator({ subEvent, onOpen }) {
     <button
       type="button"
       onClick={() => sub.id && onOpen({ id: sub.id, name: sub.surname || sub.name, num: sub.num })}
-      className="mt-0.5 flex flex-col items-center border-t border-white/[.06] pt-1 transition-opacity hover:opacity-80"
+      className="mt-0.5 flex flex-col items-center border-t border-[color-mix(in_srgb,var(--color-white)_8%,transparent)] pt-1 transition-opacity hover:opacity-80"
     >
       <SubBadge minute={subEvent.minute} dir="in" />
       <span className="mt-0.5 max-w-[60px] truncate text-center text-[8px] leading-tight text-[var(--color-emerald)]">
@@ -458,17 +458,17 @@ function SubRow({ player, onOpen, rating, subEvent }) {
   return (
     <button
       onClick={() => onOpen(player)}
-      className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors duration-150 hover:bg-white/[.04] active:bg-white/[.06]"
+      className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-start transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--color-white)_5%,transparent)] active:bg-[color-mix(in_srgb,var(--color-white)_7%,transparent)]"
     >
       <ProfileImage id={id} small size={28} />
       <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
         {player?.num != null && (
-          <span className="me-1 font-semibold tabular-nums text-[11px] text-[var(--color-muted-dim)]">{player.num}</span>
+          <span className="me-1 font-semibold tabular-nums text-xs text-[var(--color-muted-dim)]">{player.num}</span>
         )}
         {displayName || t('match.bench')}
       </span>
       {subEvent?.out?.surname ? (
-        <span className="hidden shrink-0 text-[10px] text-[var(--color-muted-dim)] sm:inline">
+        <span className="hidden shrink-0 text-xs text-[var(--color-muted-dim)] sm:inline">
           {t('match.for')} {subEvent.out.surname}
         </span>
       ) : null}
@@ -541,7 +541,7 @@ function Team({ team, ratings, onOpen, flip }) {
       <p className="mb-2.5 text-center text-xs font-medium text-[var(--color-muted)]">
         {team?.formation || ''}
       </p>
-      <div className="rounded-2xl bg-white/[.03] p-3">
+      <div className="rounded-2xl bg-[color-mix(in_srgb,var(--color-white)_4%,transparent)] p-3">
         {starters.length ? (
           <div className={`flex flex-col gap-6 py-2 ${flip ? 'flex-col-reverse' : ''}`}>
             {rows.map((row, i) => (
@@ -574,7 +574,7 @@ function Team({ team, ratings, onOpen, flip }) {
       </div>
       {subs?.length ? (
         <div className="mt-3 space-y-1">
-          <p className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--color-muted-dim)]">
+          <p className="mb-1.5 px-1 text-xs font-semibold uppercase tracking-[.15em] text-[var(--color-muted-dim)]">
             {t('match.substitutes')}
           </p>
           {usedSubs.map((p, i) => (
@@ -587,7 +587,7 @@ function Team({ team, ratings, onOpen, flip }) {
             />
           ))}
           {usedSubs.length > 0 && benchSubs.length > 0 ? (
-            <p className="mb-1.5 mt-3 px-1 text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--color-muted-dim)]">
+            <p className="mb-1.5 mt-3 px-1 text-xs font-semibold uppercase tracking-[.15em] text-[var(--color-muted-dim)]">
               {t('match.bench')}
             </p>
           ) : null}

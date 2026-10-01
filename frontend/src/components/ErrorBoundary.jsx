@@ -57,8 +57,8 @@ export default class ErrorBoundary extends Component {
               textAlign: 'center',
               padding: 28,
               borderRadius: 24,
-              background: 'rgba(255,255,255,0.04)',
-              border: '1px solid rgba(255,255,255,0.08)',
+              background: 'color-mix(in srgb, var(--color-white) 4%, transparent)',
+              border: '1px solid color-mix(in srgb, var(--color-white) 8%, transparent)',
               backdropFilter: 'blur(8px)',
             }}
           >
@@ -73,7 +73,7 @@ export default class ErrorBoundary extends Component {
                 justifyContent: 'center',
                 background:
                   'linear-gradient(135deg, var(--color-primary-a18), rgba(255,77,77,0.18))',
-                border: '1px solid rgba(255,255,255,0.08)',
+                border: '1px solid color-mix(in srgb, var(--color-white) 8%, transparent)',
                 fontSize: 26,
               }}
               aria-hidden
@@ -110,10 +110,10 @@ export default class ErrorBoundary extends Component {
                   margin: '0 0 16px',
                   padding: 10,
                   borderRadius: 10,
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.06)',
+                  background: 'color-mix(in srgb, var(--color-white) 4%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--color-white) 6%, transparent)',
                   overflowX: 'auto',
-                  color: 'rgba(255,255,255,0.65)',
+                  color: 'color-mix(in srgb, var(--color-white) 65%, transparent)',
                   fontFamily:
                     'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
                 }}
@@ -147,8 +147,8 @@ export default class ErrorBoundary extends Component {
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
-                  background: 'rgba(255,255,255,0.06)',
-                  border: '1px solid rgba(255,255,255,0.1)',
+                  background: 'color-mix(in srgb, var(--color-white) 6%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--color-white) 10%, transparent)',
                   color: 'var(--color-white, #fff)',
                 }}
               >

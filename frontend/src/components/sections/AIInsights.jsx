@@ -27,7 +27,7 @@ export default function AIInsights({ match }) {
           <div className="h-full" style={{ width: `${draw}%`, background: 'var(--color-muted-dim)' }} />
           <div className="h-full" style={{ width: `${away}%`, background: 'var(--color-electric)' }} />
         </div>
-        <div className="flex justify-between mt-2 text-[11px] font-mono text-[var(--color-muted)]">
+        <div className="flex justify-between mt-2 text-xs font-mono text-[var(--color-muted)]">
           <span>{homeLabel} {t('match.win')} {home}%</span>
           <span>{t('common.draw')} {draw}%</span>
           <span>{awayLabel} {t('match.win')} {away}%</span>

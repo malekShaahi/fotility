@@ -145,7 +145,7 @@ export default function AvatarUploadModal({ open, onClose }) {
             role="dialog"
             aria-modal="true"
             aria-label="Update profile picture"
-            className="glass-strong my-auto w-full max-w-md rounded-3xl p-5 shadow-2xl sm:p-6"
+            className="glass my-auto w-full max-w-md rounded-3xl p-5 shadow-2xl sm:p-6"
             initial={{ opacity: 0, scale: 0.95, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
@@ -226,7 +226,7 @@ export default function AvatarUploadModal({ open, onClose }) {
                     <motion.p
                       initial={{ opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="flex items-start gap-2 rounded-xl bg-red-500/10 p-3 text-sm text-red-300"
+                      className="flex items-start gap-2 rounded-xl bg-red-500/10 p-3 text-sm text-[var(--color-red)]"
                     >
                       <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
                       <span>{error}</span>

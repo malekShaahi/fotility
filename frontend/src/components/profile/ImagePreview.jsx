@@ -36,6 +36,7 @@ function PreviewTile({ label, src, name, highlight = false }) {
 }
 
 export default function ImagePreview({ currentSrc, newSrc, fileName, fileSize }) {
+  const { t } = useLanguage()
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}

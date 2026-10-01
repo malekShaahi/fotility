@@ -58,7 +58,7 @@ function LiveMatchCard({ facts, eventFeed, statusShort, isLive }) {
       {/* Chronological live event feed */}
       {feed.length > 0 && (
         <>
-          <div className="border-t border-white/5 pt-3 mb-2">
+          <div className="border-t border-[color-mix(in_srgb,var(--color-white)_8%,transparent)] pt-3 mb-2">
             <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)] mb-2 px-0.5">
               {t('match.liveEvents')}
             </h4>

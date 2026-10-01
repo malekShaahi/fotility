@@ -17,7 +17,7 @@ export default function FactsSection({ facts }) {
     return (
       <GlassCard tilt={false} className="p-5">
         <div className="flex flex-col items-center justify-center py-10 text-[var(--color-muted)]">
-          <div className="w-10 h-10 rounded-full flex items-center justify-center mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+          <div className="w-10 h-10 rounded-full flex items-center justify-center mb-3" style={{ background: 'color-mix(in srgb, var(--color-white) 4%, transparent)' }}>
             <Clock className="w-5 h-5" />
           </div>
           <p className="text-sm">{t('match.noFacts')}</p>

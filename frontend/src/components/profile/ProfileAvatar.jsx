@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Pencil } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { userAvatarUrl } from '@/services/user.service'
+import { useLanguage } from '@/context/LanguageContext'
 
 // The modal (and its animation/upload machinery) is only needed once the
 // user taps the pencil — never pay for it up front.
@@ -17,6 +18,7 @@ const displayName = (user) => user?.name || user?.username || user?.email?.split
 
 export default function ProfileAvatar({ user, size = 'md', editable = true, className = '' }) {
   const { setUser } = useAuth()
+  const { t } = useLanguage()
   const [open, setOpen] = useState(false)
   const [failed, setFailed] = useState(false)
   const src = userAvatarUrl(user)
@@ -43,7 +45,7 @@ export default function ProfileAvatar({ user, size = 'md', editable = true, clas
         {editable && (
           <button
             type="button"
-            aria-label={`Edit ${name}'s profile picture`}
+            aria-label={t('profilex.editPhoto')}
             onClick={() => setOpen(true)}
             className={`absolute ${s.penBox} grid place-items-center rounded-full border border-white/20 text-[#06070A] shadow-lg shadow-black/40 transition-transform duration-200 hover:scale-110 hover:-rotate-8 active:scale-90`}
             style={{ background: 'linear-gradient(135deg,var(--color-emerald),var(--color-cyan))' }}

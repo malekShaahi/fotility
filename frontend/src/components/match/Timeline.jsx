@@ -28,7 +28,7 @@ export default function Timeline({ events, homeName }) {
   if (!list.length) {
     return (
       <div className="flex flex-col items-center justify-center py-10 text-[var(--color-muted)]">
-        <div className="w-10 h-10 rounded-full flex items-center justify-center mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+        <div className="w-10 h-10 rounded-full flex items-center justify-center mb-3" style={{ background: 'color-mix(in srgb, var(--color-white) 4%, transparent)' }}>
           <Clock className="w-5 h-5" />
         </div>
         <p className="text-sm">No events yet.</p>
@@ -77,7 +77,7 @@ export default function Timeline({ events, homeName }) {
                   </span>
                   {meta.badge && (
                     <span
-                      className="text-[9px] font-bold px-1.5 py-px rounded"
+                      className="text-xs font-bold px-1.5 py-px rounded"
                       style={{
                         background: `color-mix(in srgb, ${meta.color} 13%, transparent)`,
                         color: meta.color,
@@ -88,7 +88,7 @@ export default function Timeline({ events, homeName }) {
                     </span>
                   )}
                   {isPeriod && (
-                    <span className="text-[11px] font-semibold" style={{ color: meta.color }}>
+                    <span className="text-xs font-semibold" style={{ color: meta.color }}>
                       {e?.text ?? ''}
                     </span>
                   )}
@@ -118,7 +118,7 @@ export default function Timeline({ events, homeName }) {
                           <p className="text-sm text-[var(--color-muted-dim)] italic">Substitution</p>
                         )}
                         {e?.team && (
-                          <span className="text-[10px] text-[var(--color-muted-dim)] mt-0.5 block">
+                          <span className="text-xs text-[var(--color-muted-dim)] mt-0.5 block">
                             {isHome ? (homeName || 'Home') : 'Away'}
                           </span>
                         )}
@@ -133,10 +133,10 @@ export default function Timeline({ events, homeName }) {
                           )}
                         </p>
                         {e?.text && e?.text !== 'Goal' && e?.text !== 'Red Card' && e?.text !== 'Yellow Card' && (
-                          <p className="text-[11px] text-[var(--color-muted)] mt-px">{e.text}</p>
+                          <p className="text-xs text-[var(--color-muted)] mt-px">{e.text}</p>
                         )}
                         {e?.team && (
-                          <span className="text-[10px] text-[var(--color-muted-dim)] mt-0.5 block">
+                          <span className="text-xs text-[var(--color-muted-dim)] mt-0.5 block">
                             {isHome ? (homeName || 'Home') : 'Away'}
                           </span>
                         )}

@@ -127,7 +127,7 @@ export default function GoalCelebration({ goal, color }) {
 
       {/* ── Team name (large) ── */}
       <motion.p
-        className="relative z-10 text-lg font-bold text-white mt-2 tracking-wide"
+        className="relative z-10 text-lg font-bold text-[#ffffff] mt-2 tracking-wide"
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.0, duration: 0.35, ease: 'easeOut' }}

@@ -12,9 +12,9 @@ function FactsFeedItem({ item }) {
       initial={{ opacity: 0, x: -8 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}
-      className="flex items-center gap-3 py-2 px-1 border-b border-white/5 last:border-0"
+      className="flex items-center gap-3 py-2 px-1 border-b border-[color-mix(in_srgb,var(--color-white)_8%,transparent)] last:border-0"
     >
-      <span className="font-mono text-[11px] w-9 shrink-0 tabular-nums" style={{ color }}>
+      <span className="font-mono text-xs w-9 shrink-0 tabular-nums" style={{ color }}>
         {item.minute}
       </span>
       <span
@@ -25,7 +25,7 @@ function FactsFeedItem({ item }) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-[13px] font-medium leading-snug truncate">{item.title}</p>
-        <p className="text-[11px] text-[var(--color-muted)] leading-snug truncate">{item.value}</p>
+        <p className="text-xs text-[var(--color-muted)] leading-snug truncate">{item.value}</p>
       </div>
     </motion.div>
   )

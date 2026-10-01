@@ -5,7 +5,8 @@ import { toLocalISODate } from "@/utils/dateGroups";
 import HeroBanner from "@/components/sections/HeroBanner";
 import FeaturedLeagues from "@/components/sections/FeaturedLeagues";
 import TodaysMatches from "@/components/sections/TodaysMatches";
-import NewsSection from "@/components/sections/NewsSection";
+import HomePrompt from "@/components/sections/HomePrompt";
+import ErrorState from "@/components/ui/ErrorState";
 import useLiveMatchesSocket from "@/hooks/useLiveMatchesSocket";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -19,6 +20,8 @@ export default function Home() {
   const [homeSectionLabelKey, setHomeSectionLabelKey] = useState("common.todaysMatches");
   const [loading, setLoading] = useState(true);
   const [hasLive, setHasLive] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   // const timerRef = useRef(null);
   const aliveRef = useRef(true);
 
@@ -63,18 +66,23 @@ export default function Home() {
       const res = await api.getMatchesByDate(iso);
         return (res?.matchData || []).map(mapMatch).filter(Boolean);
       } catch {
-        return [];
+        // null (not []) = "the request failed", so the page can tell
+        // "nothing scheduled" apart from "we couldn't load it".
+        return null;
       }
     };
 
     const today = await getDay(0);
+    if (today === null) {
+      return { matches: [], labelKey: "common.todaysMatches", failed: true };
+    }
     if (today.length > 0) {
       return { matches: today, labelKey: "common.todaysMatches" };
     }
 
     for (let offset = 1; offset <= 7; offset += 1) {
       const matches = await getDay(offset);
-      if (matches.length > 0) {
+      if (matches && matches.length > 0) {
         return { matches, labelKey: "common.upcomingMatches" };
       }
     }
@@ -234,6 +242,7 @@ export default function Home() {
   useEffect(() => {
     aliveRef.current = true;
     setLoading(true);
+    setLoadError(false);
 
     async function init() {
       // Resolve hero FIRST (live check → upcoming fallback).
@@ -254,6 +263,7 @@ export default function Home() {
           return newFromInit.length > 0 ? [...prev, ...newFromInit] : prev;
         });
         setHomeSectionLabelKey(homeResult.labelKey);
+        if (homeResult.failed) setLoadError(true);
       }
 
       try {
@@ -272,7 +282,7 @@ export default function Home() {
     return () => {
       aliveRef.current = false;
     };
-  }, [resolveHero, fetchHomeMatches]);
+  }, [resolveHero, fetchHomeMatches, reloadKey]);
 
   /* ────────────────────────────────────────────
      Live polling – same interval as MatchDetails
@@ -313,9 +323,21 @@ export default function Home() {
   return (
     <div>
       <HeroBanner matches={heroMatches} loading={loading} />
+
+      {/* Today's matches come first — they are what most people open the app for. */}
+      {loadError && !loading ? (
+        <ErrorState
+          className="mb-8"
+          title={t("home.loadFailedTitle")}
+          message={t("errors.network")}
+          onRetry={() => setReloadKey((n) => n + 1)}
+        />
+      ) : (
+        <TodaysMatches title={t(homeSectionLabelKey)} matches={homeMatches} />
+      )}
+
       <FeaturedLeagues leagues={leagues} />
-      <TodaysMatches title={t(homeSectionLabelKey)} matches={homeMatches} />
-      <NewsSection />
+      <HomePrompt />
     </div>
   );
 }

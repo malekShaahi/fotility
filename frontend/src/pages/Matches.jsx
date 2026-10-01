@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CircleAlert, Calendar, ChevronDown } from 'lucide-react'
+import { Calendar, ChevronDown } from 'lucide-react'
 import MatchCard from '@/components/ui/MatchCard'
 import GlassCard from '@/components/ui/GlassCard'
+import ErrorState from '@/components/ui/ErrorState'
+import { friendlyMessage } from '@/utils/friendlyError'
 import DateNavigation from '@/components/matches/DateNavigation'
 import useDateMatches from '@/hooks/useDateMatches'
 import { useLanguage } from '@/context/LanguageContext'
@@ -10,8 +12,9 @@ import { toLocalISODate } from '@/utils/dateGroups'
 import { getLeagueIcon } from '@/utils/leagueIcons'
 
 function MatchSkeletons() {
+  const { t } = useLanguage()
   return (
-    <div className="space-y-3" {...{"aria-label": "Loading matches"}} aria-busy="true">
+    <div className="space-y-3" aria-label={t('pages.loadingMatches')} aria-busy="true">
       {Array.from({ length: 4 }).map((_, index) => (
         <div key={index} className="skeleton h-28 rounded-3xl" />
       ))}
@@ -54,7 +57,7 @@ function LeagueSection({ league, collapsed, onToggle }) {
       <button
         type="button"
         onClick={onToggle}
-        className="glass flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-left transition-colors hover:border-white/15 sm:px-4"
+        className="glass flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-start transition-colors hover:border-white/15 sm:px-4"
         aria-expanded={!collapsed}
         aria-controls={contentId}
       >
@@ -63,7 +66,7 @@ function LeagueSection({ league, collapsed, onToggle }) {
           <span className="block truncate font-display text-sm font-semibold text-[var(--color-white)]">
             {league.name}
           </span>
-          <span className="block text-[10px] text-[var(--color-muted)]">
+          <span className="block text-xs text-[var(--color-muted)]">
             {league.matches.length} {league.matches.length === 1 ? t('common.matchSingular') : t('common.matchPlural')}
           </span>
         </span>
@@ -134,7 +137,7 @@ export default function Matches() {
     })
 
     return Array.from(grouped.values())
-  }, [matches])
+  }, [matches, t])
 
   useEffect(() => {
     // A newly selected day starts with every competition open.
@@ -153,7 +156,7 @@ export default function Matches() {
   return (
     <div>
       <div className="mb-3 flex min-h-10 items-start justify-between gap-3">
-        <h1 className="font-display text-2xl font-semibold tracking-tight">Matches</h1>
+        <h1 className="large-title">{t('pages.matches')}</h1>
         <div className="flex min-h-9 min-w-[4.5rem] justify-end">
           <AnimatePresence initial={false}>
             {!isToday && (
@@ -171,7 +174,7 @@ export default function Matches() {
                   boxShadow: '0 8px 24px var(--color-primary-a20)',
                 }}
               >
-                Today
+                {t('common.today')}
               </motion.button>
             )}
           </AnimatePresence>
@@ -181,13 +184,7 @@ export default function Matches() {
       <DateNavigation selectedDate={selectedDate} onDateChange={selectDate} />
 
       {isLoading ? <MatchSkeletons /> : error ? (
-        <GlassCard className="p-10 text-center">
-          <CircleAlert className="mx-auto mb-3 text-2xl text-[var(--color-red)]" aria-hidden="true" />
-          <p className="text-sm text-[var(--color-muted)]">We couldn’t load matches for this date.</p>
-          <button type="button" onClick={retry} className="mt-3 text-sm font-semibold text-[var(--color-emerald)]">
-            Try again
-          </button>
-        </GlassCard>
+        <ErrorState title={t('pages.matchesFailed')} message={friendlyMessage(error)} onRetry={retry} />
       ) : leagues.length > 0 ? (
         <AnimatePresence mode="wait">
           <motion.div
@@ -213,8 +210,8 @@ export default function Matches() {
           <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-white/4">
             <Calendar className="text-2xl text-[var(--color-muted)]" aria-hidden="true" />
           </div>
-          <p className="text-sm text-[var(--color-muted)]">No matches scheduled</p>
-          <p className="mt-1 text-xs text-[var(--color-muted-dim)]">Try selecting a different date</p>
+          <p className="text-sm font-semibold">{t('pages.matchesNone')}</p>
+          <p className="mt-1 text-sm text-[var(--color-muted)]">{t('pages.matchesNoneHint')}</p>
         </GlassCard>
       )}
     </div>

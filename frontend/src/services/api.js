@@ -1,3 +1,5 @@
+import { networkErrorMessage, messageForStatus, isTechnicalMessage } from '@/utils/friendlyError'
+
 // The API supports both its HTTP-only cookie session and bearer-token sessions.
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1'
 const TOKEN_KEY = 'fotility.authToken'
@@ -47,18 +49,33 @@ async function request(path, { params, body, headers, auth = false, ...options }
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, value)
   })
   const token = auth ? getAuthToken() : ''
-  const response = await fetch(url, {
-    credentials: 'include',
-    headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    ...options,
-  })
+  let response
+  try {
+    response = await fetch(url, {
+      credentials: 'include',
+      headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      ...options,
+    })
+  } catch (cause) {
+    // Aborted requests are intentional (navigation, new keystroke) — let callers filter on AbortError.
+    if (cause?.name === 'AbortError') throw cause
+    // Offline / DNS / CORS / server down: say so in plain language instead of "Failed to fetch".
+    const error = new Error(networkErrorMessage())
+    error.status = 0
+    error.isNetworkError = true
+    throw error
+  }
   const text = await response.text()
   let data = null
   try { data = text ? JSON.parse(text) : null } catch { data = text }
   const failedBody = data && typeof data === 'object' && ['fail', 'failed', 'error'].includes(String(data.status || '').toLowerCase())
   if (!response.ok || failedBody) {
-    const error = new Error(errorMessage(data, `Request failed (${response.status})`))
+    // Keep specific validation text from the backend ("Email already in use"),
+    // but never show transport noise like "Request failed (500)" to a person.
+    let message = errorMessage(data, '')
+    if (isTechnicalMessage(message) || (response.status >= 500 && !failedBody)) message = messageForStatus(response.status)
+    const error = new Error(message)
     error.status = response.status
     error.data = data
     // Only an authenticated request can prove that the stored session is no longer valid.
@@ -78,7 +95,9 @@ export const api = {
   // Teams come with { id, name, teamLogo } ready to use.
   searchAll: async (q, limit = 10, signal) => {
     if (!q || !q.trim()) return { players: [], matches: [], leagues: [], teams: [] }
-    const res = await request('/search', { params: { name: q, limit }, signal }).catch(() => null)
+    // Errors propagate on purpose: the Search page shows a real "search isn't
+    // working" message instead of a misleading "No results found".
+    const res = await request('/search', { params: { name: q, limit }, signal })
     if (!res) return { players: [], matches: [], leagues: [], teams: [] }
 
     const players = (res.players || []).filter(Boolean).slice(0, limit).map((p) => ({ ...p, type: 'player' }))
@@ -95,32 +114,34 @@ export const api = {
   getTeam: (id, signal) => request(`/team/${encodeURIComponent(id)}`, { signal }),
   followTeam: (id) => protectedRequest(`/team/${encodeURIComponent(id)}/follow`, { method: 'POST' }),
   unfollowTeam: (id) => protectedRequest(`/team/${encodeURIComponent(id)}/follow`, { method: 'DELETE' }),
-  register: (payload) => request('/register', { method: 'POST', body: payload }),
-  login: async (payload) => { clearAuthToken(); const data = await request('/login', { method: 'POST', body: payload }); setAuthToken(extractToken(data)); return data },
-  logout: () => protectedRequest('/logout'), me: () => protectedRequest('/me'),
-  verifyEmail: async (token) => { const data = await request(`/verify-email/${encodeURIComponent(token)}`); setAuthToken(extractToken(data)); return data },
-  resendEmail: (email) => request('/resend-email', { method: 'POST', body: { email } }),
-  updateMe: (payload) => protectedRequest('/me', { method: 'PATCH', body: payload }), deleteMe: () => protectedRequest('/me', { method: 'DELETE' }),
-  changePassword: (payload) => protectedRequest('/change-password', { method: 'POST', body: payload }), forgotPassword: (payload) => request('/forgot-password', { method: 'POST', body: payload }),
-  resetPassword: (token, payload) => request(`/reset-password/${encodeURIComponent(token)}`, { method: 'PATCH', body: payload }),
-  getSessions: () => protectedRequest('/users/sessions'), removeSession: (id) => protectedRequest(`/users/session/${id}`, { method: 'PATCH' }),
+  register: (payload) => request('/auth/register', { method: 'POST', body: payload }),
+  login: async (payload) => { clearAuthToken(); const data = await request('/auth/login', { method: 'POST', body: payload }); setAuthToken(extractToken(data)); return data },
+  logout: () => protectedRequest('/auth/logout'), me: () => protectedRequest('/user/me'),
+  verifyEmail: async (token) => { const data = await request(`/auth/verify-email/${encodeURIComponent(token)}`, { method: 'POST' }); setAuthToken(extractToken(data)); return data },
+  resendEmail: (email) => request('/auth/resend-email', { method: 'POST', body: { email } }),
+  updateMe: (payload) => protectedRequest('/user/me', { method: 'PATCH', body: payload }),
+  // NOTE: account deletion really is DELETE /me (no "/user" prefix) — confirmed against the backend's Postman collection; every other "me" route uses /user/me.
+  deleteMe: () => protectedRequest('/me', { method: 'DELETE' }),
+  changePassword: (payload) => protectedRequest('/auth/change-password', { method: 'POST', body: payload }), forgotPassword: (payload) => request('/auth/forgot-password', { method: 'POST', body: payload }),
+  resetPassword: (token, payload) => request(`/auth/reset-password/${encodeURIComponent(token)}`, { method: 'PATCH', body: payload }),
+  getSessions: () => protectedRequest('/user/sessions'), removeSession: (id) => protectedRequest(`/user/session/${id}`, { method: 'PATCH' }),
   // Gamification / daily challenges. `options` may carry an AbortSignal.
-  getChallenges: (options) => protectedRequest('/challenges', options),
-  getMyChallenges: (options) => protectedRequest('/me/challenges', options),
-  reportActivity: (payload) => protectedRequest('/activity', { method: 'POST', body: payload }),
+  getChallenges: (options) => protectedRequest('/challenge', options),
+  getMyChallenges: (options) => protectedRequest('/challenge/me', options),
+  reportActivity: (payload) => protectedRequest('/challenge/activity', { method: 'POST', body: payload }),
   // Browse users with pagination (kept for the "Load users" button).
-  getUsers: ({ page, limit } = {}) => protectedRequest('/users', { params: { page: page || 1, limit: limit || 10 } }),
+  getUsers: ({ page, limit } = {}) => protectedRequest('/user', { params: { page: page || 1, limit: limit || 10 } }),
   // Admin search: POST /users with { name, id } — only one field is required.
   // The backend returns users matching the supplied name and/or id.
-  searchUsers: (payload = {}) => protectedRequest('/users', { method: 'POST', body: payload }),
-  getUser: (id) => protectedRequest(`/users/${id}`), setUserBan: (id) => protectedRequest(`/users/${id}/ban`, { method: 'PATCH' }), banUser: (id) => protectedRequest(`/users/${id}/ban`, { method: 'PATCH' }),
-  updateUser: (id, payload) => protectedRequest(`/users/${id}`, { method: 'PATCH', body: payload }), syncLeagues: () => protectedRequest('/sync/leagues'), syncLeagueDetails: () => protectedRequest('/sync/league/detail'), syncLeagueDetail: (id) => protectedRequest(`/sync/league/detail/${encodeURIComponent(id)}`), syncMatchDetails: () => protectedRequest('/sync/matches/detail'),
+  searchUsers: (payload = {}) => protectedRequest('/user', { method: 'POST', body: payload }),
+  getUser: (id) => protectedRequest(`/user/${id}`), setUserBan: (id) => protectedRequest(`/user/${id}/ban`, { method: 'PATCH' }), banUser: (id) => protectedRequest(`/user/${id}/ban`, { method: 'PATCH' }),
+  updateUser: (id, payload) => protectedRequest(`/user/${id}`, { method: 'PATCH', body: payload }), syncLeagues: () => protectedRequest('/sync/leagues'), syncLeagueDetails: () => protectedRequest('/sync/league/detail'), syncLeagueDetail: (id) => protectedRequest(`/sync/league/detail/${encodeURIComponent(id)}`), syncMatchDetails: () => protectedRequest('/sync/matches/detail'),
   // ── User match predictions ──
-  submitPrediction: (matchId, { homeScore, awayScore }) => protectedRequest(`/matche/prediction`, { method: 'POST', body: { homeScore, awayScore, matchId: String(matchId) } }),
-  getPrediction: (matchId) => protectedRequest(`/matche/${matchId}/prediction`),
+  submitPrediction: (matchId, { homeScore, awayScore }) => protectedRequest(`/matches/prediction`, { method: 'POST', body: { homeScore, awayScore, matchId: String(matchId) } }),
+  getPrediction: (matchId) => protectedRequest(`/matches/${matchId}/prediction`),
   // ── Theme management ──
   getThemes: () => protectedRequest('/themes'),
-  createTheme: (payload) => protectedRequest('/theme/create', { method: 'POST', body: payload }),
+  createTheme: (payload) => protectedRequest('/themes/create', { method: 'POST', body: payload }),
   deleteTheme: (name) => protectedRequest(`/themes/${encodeURIComponent(name)}/delete`, { method: 'DELETE' }),
   activateTheme: (name) => protectedRequest(`/user/theme/${encodeURIComponent(name)}/active`, { method: 'PATCH' }),
   removeActiveTheme: () => protectedRequest('/user/theme/remove', { method: 'DELETE' }),

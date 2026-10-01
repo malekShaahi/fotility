@@ -5,10 +5,10 @@ import { sanitizeNumber } from '@/utils/formatters'
  *
  * Consumes two backend endpoints:
  *
- *   GET /challenges        → { status, challenges: [{ _id, type, target, rewardXp, date }] }
- *   GET /me/challenges     → { status, userChallenges: [{ completed, challengeId: { type, target, rewardXp }, progress }] }
+ *   GET /challenge          → { status, challenges: [{ _id, type, target, rewardXp, date }] }
+ *   GET /challenge/me       → { status, userChallenges: [{ completed, challengeId: { type, target, rewardXp }, progress }] }
  *
- * And optionally an auth user object from GET /me that may carry xp / level.
+ * And optionally an auth user object from GET /user/me that may carry xp / level.
  *
  * Always produces one flat structure for the UI:
  *

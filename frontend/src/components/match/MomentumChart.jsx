@@ -15,7 +15,7 @@ export default function MomentumChart({ data, homeShort, awayShort }) {
 
   return (
     <div>
-      <div className="flex justify-between text-[11px] font-mono text-[var(--color-muted)] mb-2">
+      <div className="flex justify-between text-xs font-mono text-[var(--color-muted)] mb-2">
         <span style={{ color: 'var(--color-emerald)' }}>{homeShort}</span>
         <span>{t('momentum.label', 'Momentum')}</span>
         <span style={{ color: 'var(--color-electric)' }}>{awayShort}</span>

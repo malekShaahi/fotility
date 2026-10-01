@@ -37,7 +37,7 @@ export default function PlayerRatings({ ratings, homeName, awayName }) {
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       {p?.isMotm && (
-                        <span className="text-[10px] px-1.5 py-[1px] rounded-full font-bold shrink-0"
+                        <span className="text-xs px-1.5 py-[1px] rounded-full font-bold shrink-0"
                           style={{ background: 'rgba(255,215,0,0.2)', color: '#ffd700' }}
                         >
                           MOTM

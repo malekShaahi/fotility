@@ -3,6 +3,7 @@ import TeamLogo from '@/components/ui/TeamLogo'
 import { useLanguage } from '@/context/LanguageContext'
 import { getLocalizedName } from '@/utils/getLocalizedName'
 import { formatKickoffTime, formatKickoffDate } from '@/utils/formatters'
+import Countdown from '@/components/ui/Countdown'
 
 /**
  * Compact bracket match card.
@@ -14,8 +15,8 @@ function BracketMatch({ match, label }) {
   if (!match) {
     return (
       <div
-        className="rounded-lg px-3 py-2 text-[11px] text-[var(--color-muted-dim)]"
-        style={{ background: 'rgba(255,255,255,0.02)', border: '1px dashed rgba(255,255,255,0.08)' }}
+        className="rounded-lg px-3 py-2 text-xs text-[var(--color-muted-dim)]"
+        style={{ background: 'color-mix(in srgb, var(--color-white) 2%, transparent)', border: '1px dashed color-mix(in srgb, var(--color-white) 8%, transparent)' }}
       >
         {label ? `${label} · ` : ''}TBD
       </div>
@@ -32,18 +33,18 @@ function BracketMatch({ match, label }) {
   return (
     <div
       className="rounded-lg overflow-hidden"
-      style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}
+      style={{ background: 'color-mix(in srgb, var(--color-white) 3%, transparent)', border: '1px solid color-mix(in srgb, var(--color-white) 7%, transparent)' }}
       title={label}
     >
       {/* Show kickoff info for upcoming matches */}
       {isUpcoming && match.kickoff && (
         <div className="flex flex-col items-center py-1.5 border-b border-white/5">
-          <span className="text-[9px] text-[var(--color-muted-dim)]">{formatKickoffDate(match.kickoff, language)}</span>
-          <span className="text-[10px] font-mono font-medium text-[var(--color-electric)]">{formatKickoffTime(match.kickoff, language)}</span>
+          <Countdown kickoff={match.kickoff} className="text-xs" fallback={<span className="text-xs text-[var(--color-muted-dim)]">{formatKickoffDate(match.kickoff, language)}</span>} />
+          <span className="text-xs font-mono font-medium text-[var(--color-electric)]">{formatKickoffTime(match.kickoff, language)}</span>
         </div>
       )}
       <Row team={home} score={homeScore} won={homeWins} language={language} />
-      <div style={{ height: 1, background: 'rgba(255,255,255,0.05)' }} />
+      <div style={{ height: 1, background: 'color-mix(in srgb, var(--color-white) 5%, transparent)' }} />
       <Row team={away} score={awayScore} won={awayWins} language={language} />
     </div>
   )
@@ -78,7 +79,7 @@ function RoundColumn({ title, matches, side }) {
   const ordered = side === 'right' ? [...matches].reverse() : matches
   return (
     <div className="flex flex-col justify-around gap-3 flex-1 min-w-[170px]">
-      <div className="text-[10px] uppercase tracking-wider text-[var(--color-muted-dim)] font-mono text-center">
+      <div className="text-xs uppercase tracking-wider text-[var(--color-muted-dim)] font-mono text-center">
         {title}
       </div>
       <div className="flex flex-col gap-3">
@@ -99,9 +100,9 @@ export default function PlayoffBracket({ playoffs = [] }) {
     return (
       <div
         className="rounded-2xl p-6 text-center text-sm text-[var(--color-muted)]"
-        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}
+        style={{ background: 'color-mix(in srgb, var(--color-white) 3%, transparent)', border: '1px solid color-mix(in srgb, var(--color-white) 7%, transparent)' }}
       >
-        <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+        <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'color-mix(in srgb, var(--color-white) 4%, transparent)' }}>
           <Trophy className="w-5 h-5 text-[var(--color-muted)]" />
         </div>
         No playoff fixtures yet.
@@ -143,7 +144,7 @@ export default function PlayoffBracket({ playoffs = [] }) {
           <div
             key={stage?.code}
             className="rounded-2xl p-4"
-            style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}
+            style={{ background: 'color-mix(in srgb, var(--color-white) 3%, transparent)', border: '1px solid color-mix(in srgb, var(--color-white) 7%, transparent)' }}
           >
             <h3 className="font-bold mb-3 text-sm">{stage?.stage || stage?.code}</h3>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -174,7 +175,7 @@ export default function PlayoffBracket({ playoffs = [] }) {
   return (
     <div
       className="rounded-2xl p-4 lg:p-6 overflow-x-auto"
-      style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)' }}
+      style={{ background: 'color-mix(in srgb, var(--color-white) 2%, transparent)', border: '1px solid color-mix(in srgb, var(--color-white) 7%, transparent)' }}
     >
       <div className="flex items-stretch gap-3 lg:gap-5 min-w-max">
         {LEFT_ROUNDS.map((r) => (
@@ -183,7 +184,7 @@ export default function PlayoffBracket({ playoffs = [] }) {
 
         {/* Center: Final + Bronze */}
         <div className="flex flex-col justify-center gap-3 px-2 lg:px-3 min-w-[180px]">
-          <div className="text-[10px] uppercase tracking-wider text-[var(--color-muted-dim)] font-mono text-center">
+          <div className="text-xs uppercase tracking-wider text-[var(--color-muted-dim)] font-mono text-center">
             Final
           </div>
           <div
@@ -199,7 +200,7 @@ export default function PlayoffBracket({ playoffs = [] }) {
 
           {bronzeMatch && (
             <>
-              <div className="text-[10px] uppercase tracking-wider text-[var(--color-muted-dim)] font-mono text-center mt-1">
+              <div className="text-xs uppercase tracking-wider text-[var(--color-muted-dim)] font-mono text-center mt-1">
                 Bronze
               </div>
               <BracketMatch match={bronzeMatch} label={t('round.thirdPlace')} />

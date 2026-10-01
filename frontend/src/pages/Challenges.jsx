@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Trophy, ArrowLeft, CheckCircle2, Target, Zap } from 'lucide-react'
 import GlassCard from '@/components/ui/GlassCard'
 import useGamification from '@/hooks/useGamification'
 import LevelProgress from '@/components/profile/LevelProgress'
 import MissionProgress from '@/components/profile/MissionProgress'
 import { useLanguage } from '@/context/LanguageContext'
+import { useAuth } from '@/context/AuthContext'
 
 function Skeleton() {
   return (
@@ -62,25 +63,25 @@ function SummaryCard({ level, xp, nextLevelXp, progress, missions }) {
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <div className="rounded-2xl border border-white/5 bg-white/[.03] px-3 py-3 text-center">
         <p className="font-display text-xl font-bold">{active.length}</p>
-        <p className="mt-0.5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">{t('challenges.active')}</p>
+        <p className="mt-0.5 text-xs uppercase tracking-wide text-[var(--color-muted)]">{t('challenges.active')}</p>
       </div>
       <div className="rounded-2xl border border-white/5 bg-white/[.03] px-3 py-3 text-center">
         <p className="font-display text-xl font-bold text-[var(--color-emerald)]">{completed.length}</p>
-        <p className="mt-0.5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">{t('challenges.completed')}</p>
+        <p className="mt-0.5 text-xs uppercase tracking-wide text-[var(--color-muted)]">{t('challenges.completed')}</p>
       </div>
       <div className="rounded-2xl border border-white/5 bg-white/[.03] px-3 py-3 text-center">
         <p className="font-display text-xl font-bold text-[var(--color-electric)]">{totalReward}</p>
-        <p className="mt-0.5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">{t('challenges.xpAvailable')}</p>
+        <p className="mt-0.5 text-xs uppercase tracking-wide text-[var(--color-muted)]">{t('challenges.xpAvailable')}</p>
       </div>
       <div className="rounded-2xl border border-white/5 bg-white/[.03] px-3 py-3 text-center">
         <p className="font-display text-xl font-bold text-[var(--color-cyan)]">{completedReward}</p>
-        <p className="mt-0.5 text-[10px] uppercase tracking-wide text-[var(--color-muted)]">{t('challenges.xpEarned')}</p>
+        <p className="mt-0.5 text-xs uppercase tracking-wide text-[var(--color-muted)]">{t('challenges.xpEarned')}</p>
       </div>
     </div>
   )
 }
 
-export default function Challenges() {
+function ChallengesMember() {
   const { t } = useLanguage()
   const { level, xp, nextLevelXp, progress, missions, loading, error, refetch } = useGamification()
   const [tab, setTab] = useState('active')
@@ -105,7 +106,7 @@ export default function Challenges() {
               <Trophy className="h-4 w-4" />
             </span>
             <div>
-              <h1 className="font-display text-2xl font-semibold tracking-tight">{t('challenges.title')}</h1>
+              <h1 className="large-title">{t('challenges.title')}</h1>
               <p className="text-sm text-[var(--color-muted)]">{t('challenges.subtitle')}</p>
             </div>
           </div>
@@ -207,4 +208,45 @@ export default function Challenges() {
       )}
     </div>
   )
+}
+
+
+/** Signed-out visitors get an explanation and a way in, instead of an unexplained redirect to a login form. */
+function ChallengesGuest() {
+  const { t } = useLanguage()
+  const location = useLocation()
+  const points = ['challengesGuest.point1', 'challengesGuest.point2', 'challengesGuest.point3']
+  return (
+    <div className="mx-auto max-w-lg">
+      <GlassCard tilt={false} className="p-6 sm:p-8">
+        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[var(--color-primary-a14)] text-[var(--color-emerald)]">
+          <Trophy className="h-6 w-6" aria-hidden="true" />
+        </span>
+        <h1 className="large-title mt-4">{t('challengesGuest.title')}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">{t('challengesGuest.body')}</p>
+        <ul className="mt-5 space-y-2.5 text-sm">
+          {points.map((key) => (
+            <li key={key} className="flex items-center gap-2.5">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--color-emerald)]" aria-hidden="true" />
+              {t(key)}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link to="/login" state={{ from: location, reason: 'challenges' }} className="inline-flex min-h-11 items-center rounded-full bg-[var(--color-emerald)] px-5 text-sm font-semibold text-[#06070A] transition hover:brightness-110">
+            {t('challengesGuest.cta')}
+          </Link>
+          <Link to="/register" state={{ from: location, reason: 'challenges' }} className="inline-flex min-h-11 items-center rounded-xl border border-white/10 px-5 text-sm font-semibold transition hover:bg-white/5">
+            {t('challengesGuest.create')}
+          </Link>
+        </div>
+      </GlassCard>
+    </div>
+  )
+}
+
+export default function Challenges() {
+  const { loggedIn, loading } = useAuth()
+  if (loading) return null
+  return loggedIn ? <ChallengesMember /> : <ChallengesGuest />
 }

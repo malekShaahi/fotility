@@ -69,7 +69,7 @@ export default function useDateMatches(initialDate) {
         if (requestError?.name === 'AbortError' || requestId !== requestRef.current) return
         // Some upstream date endpoints use 404/422 (or a no-data message) for an empty fixture list.
         const message = String(requestError?.message || '').toLowerCase()
-        const noMatches = [404, 422].includes(requestError?.status) && /match|fixture|not found|no data|empty/.test(message)
+        const noMatches = [404, 422].includes(requestError?.status) && /match|fixture|not found|no data|empty|find what you|دنبالش/.test(message)
         if (noMatches) { cacheRef.current.set(selectedDate, []); setMatches([]); setError(null); return }
         setMatches([])
         setError(requestError)

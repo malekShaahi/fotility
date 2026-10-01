@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, Clock, ChevronRight, Loader2 } from "lucide-react";
 import { api } from "@/services/api";
@@ -19,7 +19,10 @@ import HeadToHead from "@/components/match/HeadToHead";
 import FactsSection from "@/components/match/FactsSection";
 import FactGroup from "@/components/match/FactGroup";
 import LiveMatchCard from "@/components/match/LiveMatchCard";
-import GlassCard from "@/components/ui/GlassCard";
+import ErrorState from "@/components/ui/ErrorState";
+import Section from "@/components/ui/Section";
+import BackButton from "@/components/ui/BackButton";
+import InfoTip from "@/components/ui/InfoTip";
 import { useAuth } from "@/context/AuthContext";
 import useGamification from "@/hooks/useGamification";
 
@@ -116,6 +119,7 @@ export default function MatchDetails() {
   const { loggedIn } = useAuth();
   const { reportActivity } = useGamification();
   const { language, t } = useLanguage();
+  const navigate = useNavigate();
   const [tab, setTab] = useState("Overview");
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -245,20 +249,23 @@ export default function MatchDetails() {
     );
   }
 
+  const goBack = () => {
+    // Return to where the person came from (Matches, a team, search…), not always Home.
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate("/");
+  };
+
   if (error) {
     return (
-      <div className="py-20 text-center">
-        <ChevronLeft className="w-5 h-5 mx-auto mb-4 text-[var(--color-muted)]" />
-        <p className="text-sm text-[var(--color-muted)]">
-          {t('match.couldNotLoad')}
-        </p>
-        <Link
-          to="/"
-          className="text-sm text-[var(--color-emerald)] hover:underline mt-2 inline-block"
-        >
-          {t('common.goHome')}
-        </Link>
-      </div>
+      <ErrorState
+        className="mt-6"
+        title={t('match.couldNotLoad')}
+        onRetry={() => { setError(false); setLoading(true); fetchDetail(matchId); }}
+      >
+        <button type="button" onClick={goBack} className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--color-emerald)] hover:underline">
+          {t('common.back')}
+        </button>
+      </ErrorState>
     );
   }
 
@@ -280,12 +287,7 @@ export default function MatchDetails() {
 
   return (
     <div className="match-details-page">
-      <Link
-        to="/"
-        className="match-details-back inline-flex items-center gap-1 text-sm text-[var(--color-muted)] hover:text-[var(--color-white)] mb-4 transition-colors"
-      >
-        <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> {t('common.back')}
-      </Link>
+      <BackButton fallback="/matches" className="match-details-back mb-1" />
 
       <Scoreboard detail={detail} />
       <MatchTabs active={tab} onChange={setTab} />
@@ -301,62 +303,48 @@ export default function MatchDetails() {
           transition={{ duration: 0.2 }}
         >
           {tab === "Overview" && (
-            <div className="match-details-sections space-y-4">
-              {facts?.matchInfo && (
-                <GlassCard tilt={false} className="p-5">
-                  <FactGroup
-                    name={facts.matchInfo.name}
-                    items={facts.matchInfo.items}
-                  />
-                </GlassCard>
-              )}
-
-              {momentum && momentum.length > 0 && (
-                <GlassCard tilt={false} className="p-5">
-                  <h3 className="text-sm font-semibold mb-4">{t('match.momentum')}</h3>
-                  <MomentumChart
-                    data={momentum}
-                    homeShort={homeShort}
-                    awayShort={awayShort}
-                  />
-                </GlassCard>
-              )}
-
-              {prediction && (
-                <GlassCard tilt={false} className="p-5">
-                  <h3 className="text-sm font-semibold mb-4">
-                    {t('match.matchPrediction')}
-                  </h3>
-                  <PredictionWidget
-                    prediction={prediction}
-                    homeShort={homeShort}
-                    awayShort={awayShort}
-                  />
-                </GlassCard>
-              )}
-
-              <GlassCard tilt={false} className="p-5">
-                <h3 className="text-sm font-semibold mb-4">
-                  {t('match.yourPrediction')}
-                </h3>
+            <div className="match-details-sections space-y-5">
+              {/* 1. The one thing people can DO here comes first */}
+              <Section title={t('match.yourPrediction')}>
                 <UserPrediction
                   matchId={id}
                   home={header?.home ?? {}}
                   away={header?.away ?? {}}
                   status={header?.status ?? {}}
                 />
-              </GlassCard>
+              </Section>
 
-              <GlassCard tilt={false} className="p-5">
-                <h3 className="text-sm font-semibold mb-4">{t('match.keyStats')}</h3>
+              {/* 2. Key numbers */}
+              <Section title={t('match.keyStats')} action={stats.length > 5 ? (
+                <button type="button" onClick={() => setTab("Stats")} className="inline-flex min-h-9 items-center font-medium text-[var(--color-emerald)]">{t('profilex.seeAll')}</button>
+              ) : null}>
                 {stats.length > 0 ? (
-                  stats
-                    .slice(0, 5)
-                    .map((s, i) => <StatBar key={s?.key ?? i} stat={s} />)
+                  stats.slice(0, 5).map((s, i) => <StatBar key={s?.key ?? i} stat={s} />)
                 ) : (
                   <EmptyState message={t('match.noStats')} />
                 )}
-              </GlassCard>
+              </Section>
+
+              {/* 3. Who is likely to win */}
+              {prediction && (
+                <Section title={<>{t('match.matchPrediction')}<InfoTip text={t('glossary.prediction')} /></>}>
+                  <PredictionWidget prediction={prediction} homeShort={homeShort} awayShort={awayShort} />
+                </Section>
+              )}
+
+              {/* 4. Momentum */}
+              {momentum && momentum.length > 0 && (
+                <Section title={<>{t('match.momentum')}<InfoTip text={t('glossary.momentum')} /></>}>
+                  <MomentumChart data={momentum} homeShort={homeShort} awayShort={awayShort} />
+                </Section>
+              )}
+
+              {/* 5. Where and when */}
+              {facts?.matchInfo && (
+                <Section>
+                  <FactGroup name={facts.matchInfo.name} items={facts.matchInfo.items} />
+                </Section>
+              )}
             </div>
           )}
 
@@ -369,18 +357,18 @@ export default function MatchDetails() {
                 isLive={isLive}
               />
 
-              <GlassCard tilt={false} className="p-5">
+              <div className="list-group p-4 sm:p-5">
                 {stats.length ? (
                   stats.map((s, i) => <StatBar key={s?.key ?? i} stat={s} />)
                 ) : (
                   <EmptyState message={t('match.noStats')} />
                 )}
-              </GlassCard>
+              </div>
             </div>
           )}
 
           {tab === "Lineups" && (
-            <GlassCard tilt={false} className="p-5">
+            <div className="list-group p-4 sm:p-5">
               {lineups ? (
                 <Lineups
                   lineups={lineups}
@@ -391,11 +379,11 @@ export default function MatchDetails() {
               ) : (
                 <EmptyState message={t('match.lineupsNotAvailable')} />
               )}
-            </GlassCard>
+            </div>
           )}
 
           {tab === "Timeline" && (
-            <GlassCard tilt={false} className="p-5">
+            <div className="list-group p-4 sm:p-5">
               {events.length ? (
                 <Timeline
                   events={events}
@@ -404,7 +392,7 @@ export default function MatchDetails() {
               ) : (
                 <EmptyState message={t('match.noEvents')} />
               )}
-            </GlassCard>
+            </div>
           )}
 
           {tab === "Facts" && <FactsSection facts={facts} />}
@@ -429,7 +417,7 @@ export default function MatchDetails() {
                   <button
                     onClick={h2hPrev}
                     disabled={!h2hHasPrev || h2hLoading}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.04] px-3.5 py-2 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/[.08]"
+                    className="inline-flex items-center gap-1.5 min-h-11 rounded-full bg-white/[.07] px-4 py-2 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/[.08]"
                   >
                     <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> {t('common.previous')}
                   </button>
@@ -441,7 +429,7 @@ export default function MatchDetails() {
                   <button
                     onClick={h2hNext}
                     disabled={!h2hHasNext || h2hLoading}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.04] px-3.5 py-2 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/[.08]"
+                    className="inline-flex items-center gap-1.5 min-h-11 rounded-full bg-white/[.07] px-4 py-2 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/[.08]"
                   >
                     {t('common.next')} <ChevronRight className="w-4 h-4 rtl:-scale-x-100" />
                   </button>
@@ -460,7 +448,7 @@ function EmptyState({ message }) {
     <div className="flex flex-col items-center justify-center py-10 text-[var(--color-muted)]">
       <div
         className="w-10 h-10 rounded-full flex items-center justify-center mb-3"
-        style={{ background: "rgba(255,255,255,0.04)" }}
+        style={{ background: "color-mix(in srgb, var(--color-white) 4%, transparent)" }}
       >
         <Clock className="w-5 h-5" />
       </div>

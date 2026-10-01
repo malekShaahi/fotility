@@ -8,27 +8,34 @@
    ========================================================================== */
 
 @theme {
-  --font-display: "Space Grotesk", "Inter", "Vazirmatn", sans-serif;
-  --font-body: "Inter", "Vazirmatn", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
-  --font-fa: "Vazirmatn", "Inter", sans-serif;
+  /* Apple system type: SF on Apple devices, native UI fonts elsewhere.
+     Vazirmatn stays for Persian. No web-font download for Latin text. */
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, "Vazirmatn", Roboto, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, "Vazirmatn", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --font-fa: "Vazirmatn", -apple-system, system-ui, sans-serif;
 
-  --color-void: #06070a;
-  --color-surface: #0d1016;
-  --color-surface-2: #12151c;
-  --color-elevated: #171b24;
-  --color-border: #23272f;
+  /* iOS dark system colours: black canvas, grouped surfaces stepping up in lightness */
+  --color-void: #000000;
+  --color-surface: #1c1c1e;
+  --color-surface-2: #2c2c2e;
+  --color-elevated: #2c2c2e;
+  --color-border: #38383a;
 
-  --color-emerald: #12e29a;
-  --color-emerald-dim: #0c9a6b;
-  --color-electric: #3e7bfa;
-  --color-violet: #8b5cf6;
-  --color-cyan: #22f0e0;
-  --color-white: #f4f6f8;
-  --color-muted: #8a93a6;
-  --color-muted-dim: #565c6b;
-  --color-red: #ff5c72;
-  --color-amber: #ffb84d;
+  --color-emerald: #30d158;      /* systemGreen (dark) */
+  --color-emerald-dim: #248a3d;
+  --color-electric: #0a84ff;     /* systemBlue */
+  --color-violet: #bf5af2;       /* systemPurple */
+  --color-cyan: #64d2ff;         /* systemCyan */
+  --color-white: #ffffff;        /* label */
+  --color-muted: #98989f;        /* secondaryLabel */
+  --color-muted-dim: #8e8e93;    /* tertiary-ish, still >4.5:1 on black */
+  --color-red: #ff453a;          /* systemRed */
+  --color-amber: #ff9f0a;        /* systemOrange */
+
+  --color-fill: rgba(118, 118, 128, 0.24);   /* segmented-control track */
+  --color-thumb: #636366;                    /* segmented-control thumb */
+  --ease-spring: cubic-bezier(0.2, 0.9, 0.3, 1.15);
 
   --animate-pulse-ring: pulse-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --animate-float: float 6s ease-in-out infinite;
@@ -40,126 +47,129 @@
   color-scheme: dark;
 
   /* ---- Primary (emerald) alpha variants ---- */
-  --color-primary-a4: rgba(18,226,154,0.04);
-  --color-primary-a8: rgba(18,226,154,0.08);
-  --color-primary-a10: rgba(18,226,154,0.10);
-  --color-primary-a12: rgba(18,226,154,0.12);
-  --color-primary-a13: rgba(18,226,154,0.13);
-  --color-primary-a14: rgba(18,226,154,0.14);
-  --color-primary-a15: rgba(18,226,154,0.15);
-  --color-primary-a16: rgba(18,226,154,0.16);
-  --color-primary-a17: rgba(18,226,154,0.17);
-  --color-primary-a18: rgba(18,226,154,0.18);
-  --color-primary-a20: rgba(18,226,154,0.20);
-  --color-primary-a22: rgba(18,226,154,0.22);
-  --color-primary-a25: rgba(18,226,154,0.25);
-  --color-primary-a28: rgba(18,226,154,0.28);
-  --color-primary-a30: rgba(18,226,154,0.30);
-  --color-primary-a32: rgba(18,226,154,0.32);
-  --color-primary-a35: rgba(18,226,154,0.35);
-  --color-primary-a36: rgba(18,226,154,0.36);
-  --color-primary-a40: rgba(18,226,154,0.40);
-  --color-primary-a45: rgba(18,226,154,0.45);
-  --color-primary-a50: rgba(18,226,154,0.50);
-  --color-primary-a55: rgba(18,226,154,0.55);
+  --color-primary-a4: rgba(48,209,88,0.04);
+  --color-primary-a8: rgba(48,209,88,0.08);
+  --color-primary-a10: rgba(48,209,88,0.10);
+  --color-primary-a12: rgba(48,209,88,0.12);
+  --color-primary-a13: rgba(48,209,88,0.13);
+  --color-primary-a14: rgba(48,209,88,0.14);
+  --color-primary-a15: rgba(48,209,88,0.15);
+  --color-primary-a16: rgba(48,209,88,0.16);
+  --color-primary-a17: rgba(48,209,88,0.17);
+  --color-primary-a18: rgba(48,209,88,0.18);
+  --color-primary-a20: rgba(48,209,88,0.20);
+  --color-primary-a22: rgba(48,209,88,0.22);
+  --color-primary-a25: rgba(48,209,88,0.25);
+  --color-primary-a28: rgba(48,209,88,0.28);
+  --color-primary-a30: rgba(48,209,88,0.30);
+  --color-primary-a32: rgba(48,209,88,0.32);
+  --color-primary-a35: rgba(48,209,88,0.35);
+  --color-primary-a36: rgba(48,209,88,0.36);
+  --color-primary-a40: rgba(48,209,88,0.40);
+  --color-primary-a45: rgba(48,209,88,0.45);
+  --color-primary-a50: rgba(48,209,88,0.50);
+  --color-primary-a55: rgba(48,209,88,0.55);
 
   /* ---- Secondary (electric) alpha variants ---- */
-  --color-secondary-a10: rgba(62,123,250,0.10);
-  --color-secondary-a13: rgba(62,123,250,0.15);
-  --color-secondary-a14: rgba(62,123,250,0.15);
-  --color-secondary-a18: rgba(62,123,250,0.15);
-  --color-secondary-a20: rgba(62,123,250,0.20);
-  --color-secondary-a24: rgba(62,123,250,0.15);
-  --color-secondary-a25: rgba(62,123,250,0.15);
-  --color-secondary-a28: rgba(62,123,250,0.15);
+  --color-secondary-a10: rgba(10,132,255,0.10);
+  --color-secondary-a13: rgba(10,132,255,0.15);
+  --color-secondary-a14: rgba(10,132,255,0.15);
+  --color-secondary-a18: rgba(10,132,255,0.15);
+  --color-secondary-a20: rgba(10,132,255,0.20);
+  --color-secondary-a24: rgba(10,132,255,0.15);
+  --color-secondary-a25: rgba(10,132,255,0.15);
+  --color-secondary-a28: rgba(10,132,255,0.15);
 
   /* ---- Accent (violet) alpha variants ---- */
-  --color-accent-a8: rgba(139,92,246,0.15);
-  --color-accent-a10: rgba(139,92,246,0.10);
-  --color-accent-a12: rgba(139,92,246,0.15);
-  --color-accent-a16: rgba(139,92,246,0.15);
-  --color-accent-a18: rgba(139,92,246,0.15);
-  --color-accent-a34: rgba(139,92,246,0.15);
-  --color-accent-a40: rgba(139,92,246,0.40);
+  --color-accent-a8: rgba(191,90,242,0.15);
+  --color-accent-a10: rgba(191,90,242,0.10);
+  --color-accent-a12: rgba(191,90,242,0.15);
+  --color-accent-a16: rgba(191,90,242,0.15);
+  --color-accent-a18: rgba(191,90,242,0.15);
+  --color-accent-a34: rgba(191,90,242,0.15);
+  --color-accent-a40: rgba(191,90,242,0.40);
 
   /* ---- Danger (red) alpha variants ---- */
-  --color-danger-a12: rgba(255,92,114,0.15);
-  --color-danger-a15: rgba(255,92,114,0.15);
-  --color-danger-a18: rgba(255,92,114,0.15);
-  --color-danger-a25: rgba(255,92,114,0.15);
-  --color-danger-a55: rgba(255,92,114,0.15);
+  --color-danger-a12: rgba(255,69,58,0.15);
+  --color-danger-a15: rgba(255,69,58,0.15);
+  --color-danger-a18: rgba(255,69,58,0.15);
+  --color-danger-a25: rgba(255,69,58,0.15);
+  --color-danger-a55: rgba(255,69,58,0.15);
 }
 
 /* ---- Light mode: same materials, swapped colors ---- */
 :root.light {
   color-scheme: light;
 
-  --color-void: #f3f5f8;
+  --color-void: #f2f2f7;         /* systemGroupedBackground */
   --color-surface: #ffffff;
-  --color-surface-2: #eef1f5;
+  --color-surface-2: #e9e9ee;
   --color-elevated: #ffffff;
-  --color-border: #dde2e8;
+  --color-border: #d1d1d6;
 
-  --color-emerald: #0a9e6e;
-  --color-emerald-dim: #078055;
-  --color-electric: #2f66e0;
-  --color-violet: #7c4fe0;
-  --color-cyan: #0aa8a0;
-  --color-white: #12151c;
-  --color-muted: #5b6472;
-  --color-muted-dim: #838d9c;
-  --color-red: #d93a54;
-  --color-amber: #c9791a;
+  --color-emerald: #248a3d;      /* systemGreen darkened for text contrast on white */
+  --color-emerald-dim: #1c6f31;
+  --color-electric: #007aff;
+  --color-violet: #af52de;
+  --color-cyan: #0a84b8;
+  --color-white: #000000;
+  --color-muted: #6c6c70;
+  --color-muted-dim: #6c6c70;
+  --color-red: #d70015;
+  --color-amber: #b25000;
+
+  --color-fill: rgba(118, 118, 128, 0.12);
+  --color-thumb: #ffffff;
 
   /* ---- Primary alpha (light) ---- */
-  --color-primary-a4: rgba(10,158,110,0.04);
-  --color-primary-a8: rgba(10,158,110,0.08);
-  --color-primary-a10: rgba(10,158,110,0.10);
-  --color-primary-a12: rgba(10,158,110,0.12);
-  --color-primary-a13: rgba(10,158,110,0.13);
-  --color-primary-a14: rgba(10,158,110,0.14);
-  --color-primary-a15: rgba(10,158,110,0.15);
-  --color-primary-a16: rgba(10,158,110,0.16);
-  --color-primary-a17: rgba(10,158,110,0.17);
-  --color-primary-a18: rgba(10,158,110,0.18);
-  --color-primary-a20: rgba(10,158,110,0.20);
-  --color-primary-a22: rgba(10,158,110,0.22);
-  --color-primary-a25: rgba(10,158,110,0.25);
-  --color-primary-a28: rgba(10,158,110,0.28);
-  --color-primary-a30: rgba(10,158,110,0.30);
-  --color-primary-a32: rgba(10,158,110,0.32);
-  --color-primary-a35: rgba(10,158,110,0.35);
-  --color-primary-a36: rgba(10,158,110,0.36);
-  --color-primary-a40: rgba(10,158,110,0.40);
-  --color-primary-a45: rgba(10,158,110,0.45);
-  --color-primary-a50: rgba(10,158,110,0.50);
-  --color-primary-a55: rgba(10,158,110,0.55);
+  --color-primary-a4: rgba(36,138,61,0.04);
+  --color-primary-a8: rgba(36,138,61,0.08);
+  --color-primary-a10: rgba(36,138,61,0.10);
+  --color-primary-a12: rgba(36,138,61,0.12);
+  --color-primary-a13: rgba(36,138,61,0.13);
+  --color-primary-a14: rgba(36,138,61,0.14);
+  --color-primary-a15: rgba(36,138,61,0.15);
+  --color-primary-a16: rgba(36,138,61,0.16);
+  --color-primary-a17: rgba(36,138,61,0.17);
+  --color-primary-a18: rgba(36,138,61,0.18);
+  --color-primary-a20: rgba(36,138,61,0.20);
+  --color-primary-a22: rgba(36,138,61,0.22);
+  --color-primary-a25: rgba(36,138,61,0.25);
+  --color-primary-a28: rgba(36,138,61,0.28);
+  --color-primary-a30: rgba(36,138,61,0.30);
+  --color-primary-a32: rgba(36,138,61,0.32);
+  --color-primary-a35: rgba(36,138,61,0.35);
+  --color-primary-a36: rgba(36,138,61,0.36);
+  --color-primary-a40: rgba(36,138,61,0.40);
+  --color-primary-a45: rgba(36,138,61,0.45);
+  --color-primary-a50: rgba(36,138,61,0.50);
+  --color-primary-a55: rgba(36,138,61,0.55);
 
   /* ---- Secondary alpha (light) ---- */
-  --color-secondary-a10: rgba(47,102,224,0.10);
-  --color-secondary-a13: rgba(47,102,224,0.13);
-  --color-secondary-a14: rgba(47,102,224,0.14);
-  --color-secondary-a18: rgba(47,102,224,0.18);
-  --color-secondary-a20: rgba(47,102,224,0.20);
-  --color-secondary-a24: rgba(47,102,224,0.24);
-  --color-secondary-a25: rgba(47,102,224,0.25);
-  --color-secondary-a28: rgba(47,102,224,0.28);
+  --color-secondary-a10: rgba(0,122,255,0.10);
+  --color-secondary-a13: rgba(0,122,255,0.13);
+  --color-secondary-a14: rgba(0,122,255,0.14);
+  --color-secondary-a18: rgba(0,122,255,0.18);
+  --color-secondary-a20: rgba(0,122,255,0.20);
+  --color-secondary-a24: rgba(0,122,255,0.24);
+  --color-secondary-a25: rgba(0,122,255,0.25);
+  --color-secondary-a28: rgba(0,122,255,0.28);
 
   /* ---- Accent alpha (light) ---- */
-  --color-accent-a8: rgba(124,79,224,0.08);
-  --color-accent-a10: rgba(124,79,224,0.10);
-  --color-accent-a12: rgba(124,79,224,0.12);
-  --color-accent-a16: rgba(124,79,224,0.16);
-  --color-accent-a18: rgba(124,79,224,0.18);
-  --color-accent-a34: rgba(124,79,224,0.34);
-  --color-accent-a40: rgba(124,79,224,0.40);
+  --color-accent-a8: rgba(175,82,222,0.08);
+  --color-accent-a10: rgba(175,82,222,0.10);
+  --color-accent-a12: rgba(175,82,222,0.12);
+  --color-accent-a16: rgba(175,82,222,0.16);
+  --color-accent-a18: rgba(175,82,222,0.18);
+  --color-accent-a34: rgba(175,82,222,0.34);
+  --color-accent-a40: rgba(175,82,222,0.40);
 
   /* ---- Danger alpha (light) ---- */
-  --color-danger-a12: rgba(217,58,84,0.12);
-  --color-danger-a15: rgba(217,58,84,0.15);
-  --color-danger-a18: rgba(217,58,84,0.18);
-  --color-danger-a25: rgba(217,58,84,0.25);
-  --color-danger-a55: rgba(217,58,84,0.55);
+  --color-danger-a12: rgba(215,0,21,0.12);
+  --color-danger-a15: rgba(215,0,21,0.15);
+  --color-danger-a18: rgba(215,0,21,0.18);
+  --color-danger-a25: rgba(215,0,21,0.25);
+  --color-danger-a55: rgba(215,0,21,0.55);
 }
 
 :root.light body::before {
@@ -299,7 +309,16 @@ body::after {
 }
 
 :focus-visible {
-  outline: none;
+  outline: 2px solid var(--color-emerald);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+/* Form fields show their own focus ring (border colour) — keep the outline
+   subtle so it isn't doubled up. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline-offset: 0;
 }
 
 /* ---- Reusable material classes ---- */
@@ -952,73 +971,78 @@ input {
     animation: none;
   }
 }
-.admin-btn {
-  border: 1px solid var(--color-primary-a28);
-  border-radius: 0.75rem;
-  padding: 0.55rem 0.75rem;
-  font-size: 0.875rem;
-  color: var(--color-emerald);
-  background: var(--color-primary-a8);
-}
-.admin-btn:disabled {
-  opacity: 0.5;
-}
-.admin-input {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 0.75rem;
-  background: rgba(255, 255, 255, 0.05);
-  padding: 0.55rem 0.75rem;
-  font-size: 0.875rem;
-  max-width: 10rem;
-}
-
-/* Account administration controls */
+/* Account administration controls — capsule buttons, iOS-style fields */
 .admin-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  border: 1px solid var(--color-primary-a28);
-  border-radius: 0.75rem;
-  padding: 0.6rem 0.8rem;
-  font-size: 0.825rem;
+  min-height: 2.75rem;
+  border-radius: 9999px;
+  padding: 0.6rem 1rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-emerald);
-  background: var(--color-primary-a8);
-  transition:
-    background 0.2s,
-    border-color 0.2s;
+  background: var(--color-primary-a10);
+  transition: background 0.2s, opacity 0.2s;
 }
 .admin-btn:hover:not(:disabled) {
-  background: var(--color-primary-a15);
-  border-color: var(--color-primary-a45);
+  background: var(--color-primary-a18);
+}
+.admin-btn:disabled {
+  opacity: 0.5;
+}
+.admin-btn-solid {
+  color: #06070a;
+  background: var(--color-emerald);
+}
+:root.light .admin-btn-solid {
+  color: #ffffff;
+}
+.admin-btn-solid:hover:not(:disabled) {
+  filter: brightness(1.08);
+  background: var(--color-emerald);
 }
 .admin-input {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 0.75rem;
-  background: rgba(255, 255, 255, 0.05);
-  padding: 0.6rem 0.75rem;
-  font-size: 0.875rem;
+  width: 100%;
+  min-height: 2.75rem;
+  border: 0.5px solid color-mix(in srgb, var(--color-white) 14%, transparent);
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--color-white) 5%, transparent);
+  padding: 0.6rem 0.9rem;
+  font-size: 0.9375rem;
   min-width: 0;
   color: var(--color-white);
 }
+.admin-input:focus-visible {
+  outline: 2px solid var(--color-emerald);
+  outline-offset: 1px;
+}
 .admin-action {
   display: inline-flex;
+  min-height: 2.25rem;
   align-items: center;
   gap: 0.3rem;
-  border-radius: 0.5rem;
-  padding: 0.35rem 0.45rem;
-  font-size: 0.75rem;
+  border-radius: 9999px;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   transition: background 0.2s;
 }
 .admin-action:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--color-white) 8%, transparent);
 }
 /* Keep native select controls aligned with the account-admin form. */
 .admin-input option {
-  background: var(--color-surface, #11131a);
+  background: var(--color-surface);
   color: var(--color-white);
+}
+.color-swatch {
+  display: inline-block;
+  height: 0.875rem;
+  width: 0.875rem;
+  border-radius: 9999px;
+  border: 0.5px solid color-mix(in srgb, var(--color-white) 16%, transparent);
 }
 
 /* ---- Player Stats Chart animations (FotMob-style) ---- */
@@ -1039,5 +1063,372 @@ input {
   100% {
     opacity: 1;
     transform: translateX(0);
+  }
+}
+
+
+/* ==========================================================================
+   UX OVERHAUL
+   ========================================================================== */
+
+/* Height of the sticky mobile header. Anything that sticks to the top of the
+   screen (date bar, match tabs, league headings) must sit BELOW it — before
+   this variable they all used top:0 and slid underneath the header. */
+:root {
+  --mobile-header-h: calc(3.75rem + env(safe-area-inset-top, 0px));
+  --sticky-top: var(--mobile-header-h);
+}
+@media (min-width: 1024px) {
+  :root {
+    --sticky-top: 0px;
+  }
+}
+.sticky-below-header {
+  top: var(--sticky-top);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: calc(var(--sticky-top) + 1rem);
+}
+
+/* iOS Safari zooms the page when a focused field has text under 16px, which
+   feels like the app is broken. Keep fields at 16px on phones. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Comfortable minimum touch target for icon-only controls */
+.tap-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Toast / offline banner motion (respects reduced-motion below) */
+@keyframes ux-slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.ux-slide-up {
+  animation: ux-slide-up 0.2s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ux-slide-up { animation: none; }
+}
+
+/* ==========================================================================
+   iOS 26 DESIGN LANGUAGE ("Liquid Glass") — web adaptation
+   Principles, taken from Apple's HIG / the swiftui-liquid-glass guidance:
+   1. Glass is for the NAVIGATION + CONTROL layer only (bars, sticky headers,
+      floating controls, sheets, toasts). Content sits on opaque grouped
+      surfaces — never glass-on-glass.
+   2. Prominence comes from tint and scale, not from gradients or glow.
+   3. System type, big "large titles", 44pt hit targets, capsule buttons.
+   4. Always keep an opaque fallback: no backdrop-filter support, or the
+      person asked for reduced transparency.
+   5. Motion is springy but short, and disabled for reduced-motion.
+   ========================================================================== */
+
+/* Flat, system-style canvas: drop the decorative gradient + noise layers. */
+body::before,
+body::after,
+:root.light body::before,
+:root.light body::after {
+  display: none;
+}
+
+body {
+  font-size: 1rem;
+  line-height: 1.45;
+  letter-spacing: -0.011em;
+}
+.font-display {
+  letter-spacing: -0.022em;
+}
+
+/* Large title — the iOS navigation title that opens every screen. */
+.large-title {
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* ---- Content layer: opaque "grouped" surfaces (no blur) ---- */
+.glass {
+  background: var(--color-surface);
+  border: 0.5px solid color-mix(in srgb, var(--color-white) 8%, transparent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+.glass:hover {
+  border-color: color-mix(in srgb, var(--color-white) 14%, transparent);
+}
+
+/* ---- Navigation / control layer: real translucent glass ---- */
+.glass-strong,
+.nav-glass,
+.glass-control,
+.bottomnav-bar {
+  background: color-mix(in srgb, var(--color-surface) 62%, transparent);
+  border: 0.5px solid color-mix(in srgb, var(--color-white) 16%, transparent);
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, #ffffff 26%, transparent),
+    0 8px 32px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+}
+:root.light .glass-strong,
+:root.light .nav-glass,
+:root.light .glass-control,
+:root.light .bottomnav-bar {
+  background: color-mix(in srgb, #ffffff 68%, transparent);
+  border-color: color-mix(in srgb, #000000 8%, transparent);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.9),
+    0 6px 24px rgba(0, 0, 0, 0.08);
+}
+@media (hover: hover) and (pointer: fine) {
+  .glass-strong,
+  .nav-glass,
+  .glass-control,
+  .bottomnav-bar {
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+  }
+}
+
+/* Sticky top header: edge-to-edge glass with a hairline, no card edges. */
+.nav-glass {
+  border-width: 0 0 0.5px 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Icon buttons in the top bar: round glass controls. */
+.glass-control {
+  border-radius: 9999px;
+  box-shadow: inset 0 0.5px 0 color-mix(in srgb, #ffffff 22%, transparent);
+}
+
+/* Floating capsule tab bar. */
+.bottomnav-bar {
+  border-radius: 9999px;
+  padding-bottom: 0.375rem;
+}
+.nav-active-pill {
+  border-radius: 9999px;
+}
+
+/* Fallbacks: opaque when blur is unavailable or the person opted out. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-strong,
+  .nav-glass,
+  .glass-control,
+  .bottomnav-bar {
+    background: var(--color-surface);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-strong,
+  .nav-glass,
+  .glass-control,
+  .bottomnav-bar {
+    background: var(--color-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* iOS-style segmented control (used for in-page tabs). */
+.segmented {
+  background: var(--color-fill);
+  border-radius: 9999px;
+  padding: 3px;
+}
+.segmented-thumb {
+  background: var(--color-thumb);
+  border-radius: 9999px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+
+/* Springy press feedback. */
+.pressable {
+  transition: transform 0.28s var(--ease-spring);
+}
+.pressable:active {
+  transform: scale(0.975);
+}
+button:not(:disabled):active {
+  transition: transform 0.12s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pressable,
+  .pressable:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+h1.large-title { margin-bottom: 0.75rem; }
+
+/* Filled green buttons: white label in light mode (systemGreen-dark background) for contrast. */
+:root.light .text-\[\#06070A\] { color: #ffffff; }
+
+/* Fields embedded in a rounded container (search bars) let the container show
+   focus via :focus-within — no second outline inside it. */
+input.bg-transparent:focus-visible {
+  outline: none;
+}
+[role="search"]:focus-within,
+.glass:focus-within:has(> input.bg-transparent),
+.glass:has(input.bg-transparent:focus-visible) {
+  border-color: var(--color-emerald);
+}
+
+/* ---- iOS "grouped inset" lists (Profile, settings) ---- */
+.list-group {
+  background: var(--color-surface);
+  border: 0.5px solid color-mix(in srgb, var(--color-white) 8%, transparent);
+  border-radius: 1.25rem;
+  overflow: hidden;
+}
+.list-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5rem 1rem;
+  text-align: start;
+  transition: background-color 0.15s ease;
+}
+a.list-row:hover,
+button.list-row:hover {
+  background: color-mix(in srgb, var(--color-white) 5%, transparent);
+}
+a.list-row:active,
+button.list-row:active {
+  background: color-mix(in srgb, var(--color-white) 9%, transparent);
+}
+/* Hairline separators, inset past the icon like iOS Settings */
+.list-row + .list-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline-start: 3.75rem;
+  inset-inline-end: 0;
+  height: 0.5px;
+  background: color-mix(in srgb, var(--color-white) 12%, transparent);
+}
+.list-row.no-icon + .list-row::before,
+.list-row + .list-row.no-icon::before {
+  inset-inline-start: 1rem;
+}
+.list-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 0.5rem;
+  color: #fff;
+}
+.list-header {
+  margin: 0 1rem 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.list-footer {
+  margin: 0.4rem 1rem 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+
+/* ==========================================================================
+   LIGHT MODE POLISH
+   ========================================================================== */
+:root.light .glass-control {
+  background: #ffffff;
+  border: 0.5px solid rgba(60, 60, 67, 0.16);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+:root.light .glass-strong {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+:root.light .nav-glass {
+  background: color-mix(in srgb, #f2f2f7 78%, transparent);
+  border-bottom: 0.5px solid rgba(60, 60, 67, 0.18);
+}
+:root.light .bottomnav-bar {
+  background: color-mix(in srgb, #ffffff 78%, transparent);
+  border: 0.5px solid rgba(60, 60, 67, 0.14);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+}
+:root.light .glass,
+:root.light .list-group {
+  border-color: rgba(60, 60, 67, 0.12);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+:root.light .list-row + .list-row::before {
+  background: rgba(60, 60, 67, 0.16);
+}
+:root.light .list-header,
+:root.light .list-footer {
+  color: #6c6c70;
+}
+:root.light .segmented {
+  background: rgba(118, 118, 128, 0.12);
+}
+:root.light .segmented-thumb {
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+:root.light .skeleton {
+  background: rgba(118, 118, 128, 0.14);
+}
+:root.light .skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+}
+/* Placeholder + selection legibility */
+:root.light ::placeholder {
+  color: #8e8e93;
+}
+:root.light ::selection {
+  background: rgba(36, 138, 61, 0.22);
+}
+/* Native controls (scrollbars, date pickers) follow the theme */
+:root { color-scheme: dark; }
+:root.light { color-scheme: light; }
+:root { --tint-mix: 26%; }
+:root.light { --tint-mix: 13%; }
+
+/* On desktop the tab bar floats on the page itself — no full-width glass band. */
+@media (min-width: 1024px) {
+  .sticky-tabs,
+  :root.light .sticky-tabs {
+    background: transparent;
+    border: 0;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
   }
 }

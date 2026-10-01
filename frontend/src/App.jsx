@@ -4,6 +4,7 @@ import AppShell from '@/components/layout/AppShell'
 import PageTransition from '@/components/animations/PageTransition'
 import RouteFallback from '@/components/animations/RouteFallback'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
+import NotFound from '@/pages/NotFound'
 import useSocket from '@/hooks/useSocket'
 
 const Home = lazy(() => import('@/pages/Home'))
@@ -70,11 +71,7 @@ export default function App() {
             />
             <Route
               path="/challenges"
-              element={
-                <ProtectedRoute>
-                  {page(Challenges)}
-                </ProtectedRoute>
-              }
+              element={page(Challenges)}
             />
             <Route
               path="/admin"
@@ -86,14 +83,7 @@ export default function App() {
             />
             <Route
               path="*"
-              element={
-                <div className="py-16 text-center">
-                  <h1 className="font-display text-2xl font-semibold">Page not found</h1>
-                  <a href="/" className="mt-3 inline-block text-[var(--color-emerald)]">
-                    Go home
-                  </a>
-                </div>
-              }
+              element={<NotFound />}
             />
           </Routes>
         </Suspense>

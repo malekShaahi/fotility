@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
-import { Search, Bell, Sun, Moon, User, Languages, Check } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Search, Sun, Moon, Languages, Check } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useTheme } from '@/context/ThemeContext'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/context/LanguageContext'
@@ -37,8 +37,8 @@ function LanguageSwitcher({ size = 'md' }) {
     }
   }, [open])
 
-  const dim = size === 'sm' ? 'h-9 w-9' : 'w-10 h-10'
-  const iconDim = size === 'sm' ? 'h-[17px] w-[17px]' : 'w-[17px] h-[17px]'
+  const dim = size === 'sm' ? 'h-10 w-10' : 'w-10 h-10'
+  const iconDim = 'h-[18px] w-[18px]'
 
   return (
     <div ref={ref} className="relative">
@@ -48,7 +48,7 @@ function LanguageSwitcher({ size = 'md' }) {
         aria-label={t('languageSwitcher.switchTo')}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className={`${size === 'sm' ? 'grid place-items-center rounded-xl' : 'relative rounded-2xl flex items-center justify-center'} ${dim} glass text-[var(--color-muted)] hover:border-white/20 transition-colors`}
+        className={`${size === 'sm' ? 'grid place-items-center' : 'relative flex items-center justify-center'} ${dim} glass-control text-[var(--color-muted)] transition-colors`}
       >
         <Languages className={iconDim} />
       </button>
@@ -80,13 +80,58 @@ function LanguageSwitcher({ size = 'md' }) {
   )
 }
 
-export default function TopBar() {
+function AccountButton({ compact = false }) {
   const navigate = useNavigate()
-  const { theme, mode, toggleTheme } = useTheme()
+  const location = useLocation()
   const { user, loggedIn } = useAuth()
   const { t } = useLanguage()
   const name = displayName(user)
   const avatar = userAvatarUrl(user)
+
+  if (!loggedIn) {
+    // A plain "Sign in" label beats an anonymous person icon nobody recognises as a button.
+    return (
+      <button
+        type="button"
+        onClick={() => navigate('/login', { state: { from: location } })}
+        className="inline-flex h-10 items-center rounded-full bg-[var(--color-emerald)] px-4 text-sm font-semibold text-[#06070A] transition hover:brightness-110 active:scale-[.97]"
+      >
+        {t('auth.signIn')}
+      </button>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      aria-label={t('topbar.openProfile')}
+      onClick={() => navigate('/profile')}
+      className={compact
+        ? 'grid h-10 w-10 place-items-center overflow-hidden rounded-xl text-xs font-bold text-[#06070A]'
+        : 'flex h-10 max-w-48 items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-2.5 text-sm font-semibold transition-colors hover:border-[var(--color-primary-a30)] hover:bg-white/10'}
+      style={compact ? { background: 'linear-gradient(135deg,var(--color-emerald),var(--color-cyan))' } : undefined}
+    >
+      {compact ? (
+        avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : name.slice(0, 2).toUpperCase()
+      ) : (
+        <>
+          <span className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-xl text-xs font-bold text-[#06070A]" style={{ background: 'linear-gradient(135deg,var(--color-emerald),var(--color-cyan))' }}>
+            {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : name.slice(0, 2).toUpperCase()}
+          </span>
+          <span className="truncate">{name}</span>
+        </>
+      )}
+    </button>
+  )
+}
+
+export default function TopBar() {
+  const navigate = useNavigate()
+  const { theme, toggleTheme } = useTheme()
+  const { loggedIn } = useAuth()
+  const { t } = useLanguage()
+  const themeLabel = theme === 'light' ? t('topbar.switchToDark') : t('topbar.switchToLight')
+  const ThemeIcon = theme === 'light' ? Moon : Sun
 
   // ⌘K / Ctrl+K shortcut to open search from anywhere.
   useEffect(() => {
@@ -102,54 +147,77 @@ export default function TopBar() {
 
   return (
     <>
-      {/* Mobile top bar — gives access to search on phones */}
-      <header className="lg:hidden sticky top-0 z-30 -mx-4 mb-4 flex items-center justify-between gap-3 bg-[var(--color-void)] px-4 py-3">
+      {/* Mobile top bar. Fixed height + safe-area padding: sticky elements below use --sticky-top to sit under it. */}
+      <header
+        className="lg:hidden sticky top-0 z-30 -mx-4 mb-3 flex items-center justify-between gap-2 nav-glass px-4"
+        style={{ height: 'var(--mobile-header-h)', paddingTop: 'env(safe-area-inset-top, 0px)' }}
+      >
         <button
+          type="button"
           onClick={() => navigate('/')}
-          className="font-display text-lg font-bold tracking-tight"
-          aria-label="Fotility home"
+          className="flex min-w-0 items-center gap-2 font-display text-lg font-bold tracking-tight"
+          aria-label={t('topbar.home')}
         >
-          Fotility
+          <img src="/favicon.webp" alt="" className="h-8 w-8 shrink-0 rounded-[9px] object-contain" />
+          <span className="hidden min-[400px]:inline">Fotility</span>
         </button>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
+            type="button"
             onClick={() => navigate('/search')}
             aria-label={t('common.search')}
-            className="grid h-9 w-9 place-items-center rounded-xl glass text-[var(--color-muted)] hover:text-[var(--color-emerald)]"
+            className="grid h-10 w-10 place-items-center glass-control text-[var(--color-muted)] hover:text-[var(--color-emerald)]"
           >
-            <Search className="h-[17px] w-[17px]" />
+            <Search className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
           <LanguageSwitcher size="sm" />
           <button
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
-            className="grid h-9 w-9 place-items-center rounded-xl glass text-[var(--color-muted)]"
-          >
-            {theme === 'light' ? <Moon className="h-[17px] w-[17px]" /> : <Sun className="h-[17px] w-[17px]" />}
-          </button>
-          <button
             type="button"
-            aria-label={loggedIn ? `Open ${name}'s profile` : 'Open profile'}
-            onClick={() => navigate(loggedIn ? '/profile' : '/login')}
-            className="grid h-9 w-9 place-items-center overflow-hidden rounded-xl text-xs font-bold text-[#06070A]"
-            style={{ background: 'linear-gradient(135deg,var(--color-emerald),var(--color-cyan))' }}
+            onClick={toggleTheme}
+            aria-label={themeLabel}
+            className="grid h-10 w-10 place-items-center glass-control text-[var(--color-muted)]"
           >
-            {loggedIn && avatar ? <img src={avatar} alt={name} className="h-full w-full object-cover" /> : (loggedIn ? name.slice(0, 2).toUpperCase() : <User />)}
+            <ThemeIcon className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
+          <AccountButton compact />
         </div>
       </header>
 
       {/* Desktop top bar */}
       <header className="hidden lg:flex items-center justify-between mb-8">
-        <div><h1 className="font-display text-2xl font-semibold tracking-tight">{getGreeting(t)}</h1><p className="text-sm text-[var(--color-muted)] mt-0.5">{t('header.subtitle')}</p></div>
+        <div>
+          <p className="font-display text-lg font-semibold tracking-tight">{getGreeting(t)}</p>
+          <p className="text-sm text-[var(--color-muted)] mt-0.5">{t('header.subtitle')}</p>
+        </div>
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/search')} className="group flex items-center gap-2.5 w-72 rounded-full ps-4 pe-3 py-2.5 glass text-sm text-[var(--color-muted)] transition-colors duration-200 hover:border-[var(--color-primary-a35)] hover:text-[var(--color-white)]"><Search className="w-4 h-4 shrink-0 transition-colors group-hover:text-[var(--color-emerald)]"/><span className="truncate">{t('common.searchPlaceholder')}</span><span className="ms-auto shrink-0 font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-white/5 text-[var(--color-muted-dim)]">⌘K</span></button>
-          <LanguageSwitcher />
-          <button onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme${mode === 'system' ? ' (currently following system)' : ''}`} className="relative w-10 h-10 rounded-2xl glass flex items-center justify-center hover:border-white/20 transition-colors">{theme === 'light' ? <Moon className="w-[17px] h-[17px] text-[var(--color-muted)]"/> : <Sun className="w-[17px] h-[17px] text-[var(--color-muted)]"/>}</button>
-          <button type="button" aria-label={t('common.notifications')} className="relative w-10 h-10 rounded-2xl glass flex items-center justify-center hover:border-white/20 transition-colors"><Bell className="w-[17px] h-[17px] text-[var(--color-muted)]"/><span className="absolute top-2 end-2.5 w-1.5 h-1.5 rounded-full bg-[var(--color-emerald)]"/></button>
-          <button type="button" aria-label={loggedIn ? `Open ${name}'s profile` : 'Open profile'} onClick={() => navigate(loggedIn ? '/profile' : '/login')} className="flex h-10 max-w-48 items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-2.5 text-sm font-semibold transition-colors hover:border-[var(--color-primary-a30)] hover:bg-white/10">
-            <span className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-xl text-xs font-bold text-[#06070A]" style={{ background: 'linear-gradient(135deg,var(--color-emerald),var(--color-cyan))' }}>{loggedIn && avatar ? <img src={avatar} alt={name} className="h-full w-full object-cover" /> : (loggedIn ? name.slice(0, 2).toUpperCase() : <User/>)}</span><span className="truncate">{name}</span>
+          <button
+            type="button"
+            onClick={() => navigate('/search')}
+            className="group flex w-72 items-center gap-2.5 rounded-full py-2.5 ps-4 pe-3 glass-control text-sm text-[var(--color-muted)] transition-colors duration-200 hover:border-[var(--color-primary-a35)] hover:text-[var(--color-white)]"
+          >
+            <Search className="h-4 w-4 shrink-0 transition-colors group-hover:text-[var(--color-emerald)]" aria-hidden="true" />
+            <span className="truncate">{t('common.searchPlaceholder')}</span>
+            <span className="ms-auto shrink-0 rounded-md bg-white/5 px-1.5 py-0.5 font-mono text-xs text-[var(--color-muted-dim)]">⌘K</span>
           </button>
+          <LanguageSwitcher />
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={themeLabel}
+            className="relative flex h-10 w-10 items-center justify-center glass-control transition-colors hover:border-white/20"
+          >
+            <ThemeIcon className="h-[18px] w-[18px] text-[var(--color-muted)]" aria-hidden="true" />
+          </button>
+          {!loggedIn && (
+            <button
+              type="button"
+              onClick={() => navigate('/register')}
+              className="inline-flex h-10 items-center rounded-full glass-control px-4 text-sm font-semibold"
+            >
+              {t('auth.createAccount')}
+            </button>
+          )}
+          <AccountButton />
         </div>
       </header>
     </>

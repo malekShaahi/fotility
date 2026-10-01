@@ -141,7 +141,7 @@ export default function LeagueDetails() {
             onClick={() => setTab(t)}
             className="px-4 py-2 rounded-xl capitalize text-sm font-medium transition-all duration-200 hover:scale-105 active:scale-95"
             style={{
-              background: tab === t ? 'var(--color-primary-a14)' : 'rgba(255,255,255,0.06)',
+              background: tab === t ? 'var(--color-primary-a14)' : 'color-mix(in srgb, var(--color-white) 6%, transparent)',
               border: `1px solid ${tab === t ? 'var(--color-primary-a35)' : 'transparent'}`,
               color: tab === t ? 'var(--color-emerald)' : 'var(--color-muted)',
             }}
@@ -163,7 +163,7 @@ export default function LeagueDetails() {
                 paged.map((m) => <MatchCard key={m.id} match={m} />)
               ) : (
                 <GlassCard className="p-6 text-center text-sm text-[var(--color-muted)]">
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'color-mix(in srgb, var(--color-white) 4%, transparent)' }}>
                     <CalendarX className="w-5 h-5 text-[var(--color-muted)]" />
                   </div>
                   No matches found
@@ -206,7 +206,7 @@ export default function LeagueDetails() {
             ))
           ) : (
             <GlassCard className="p-6 text-center text-sm text-[var(--color-muted)]">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+              <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'color-mix(in srgb, var(--color-white) 4%, transparent)' }}>
                 <ChartColumn className="w-5 h-5 text-[var(--color-muted)]" />
               </div>
               No table available
@@ -224,7 +224,7 @@ export default function LeagueDetails() {
             <PlayoffBracket playoffs={playoffs} />
           ) : (
             <GlassCard className="p-6 text-center text-sm text-[var(--color-muted)]">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+              <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'color-mix(in srgb, var(--color-white) 4%, transparent)' }}>
                 <Trophy className="w-5 h-5 text-[var(--color-muted)]" />
               </div>
               No playoff fixtures yet.

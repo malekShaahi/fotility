@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback, useRef, forwardRef } from 'react'
-import { Link } from 'react-router-dom'
-import { Loader2, Lock, CheckCircle2, AlertCircle, LogIn } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { Loader2, Lock, CheckCircle2, AlertCircle, LogIn, Minus, Plus } from 'lucide-react'
 import { api, errorMessage } from '@/services/api'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/context/LanguageContext'
 import TeamLogo from '@/components/ui/TeamLogo'
+import { useToast } from '@/context/ToastContext'
+import { friendlyMessage } from '@/utils/friendlyError'
 
 /**
  * User prediction form for a match.
@@ -19,6 +21,8 @@ import TeamLogo from '@/components/ui/TeamLogo'
 export default function UserPrediction({ matchId, home, away, status }) {
   const { loggedIn, loading: authLoading } = useAuth()
   const { t } = useLanguage()
+  const toast = useToast()
+  const location = useLocation()
 
   const hasStarted = !!status?.started
   const isCancelled = !!status?.cancelled
@@ -32,8 +36,8 @@ export default function UserPrediction({ matchId, home, away, status }) {
   const [submitError, setSubmitError] = useState(null)
   const [locked, setLocked] = useState(isLocked)        // may become true from API error
 
-  const homeInput = useState('0')
-  const awayInput = useState('0')
+  const homeInput = useState('')
+  const awayInput = useState('')
   const [homeVal, setHomeVal] = homeInput
   const [awayVal, setAwayVal] = awayInput
   const homeRef = useRef(null)
@@ -54,8 +58,8 @@ export default function UserPrediction({ matchId, home, away, status }) {
     const requestId = ++requestSeqRef.current
 
     setPrediction(null)
-    setHomeVal('0')
-    setAwayVal('0')
+    setHomeVal('')
+    setAwayVal('')
     setSubmitError(null)
     setLocked(isLocked)
 
@@ -82,8 +86,8 @@ export default function UserPrediction({ matchId, home, away, status }) {
       if (!mountedRef.current || requestId !== requestSeqRef.current) return
       // 404/no prediction is a normal state. Do not retain the previous match.
       setPrediction(null)
-      setHomeVal('0')
-      setAwayVal('0')
+      setHomeVal('')
+      setAwayVal('')
     } finally {
       if (mountedRef.current && requestId === requestSeqRef.current) {
         setFetching(false)
@@ -124,6 +128,13 @@ export default function UserPrediction({ matchId, home, away, status }) {
     }
   }
 
+  const bump = (setter, current, delta) => {
+    const n = parseScore(current)
+    const base = typeof n === 'number' ? n : (delta > 0 ? 0 : 1)
+    setter(String(Math.min(99, Math.max(0, base + delta))))
+    setSubmitError(null)
+  }
+
   const handleKeyDown = (e, nextRef) => {
     if (e.key === 'Enter' || e.key === 'Tab') {
       if (nextRef) {
@@ -156,6 +167,7 @@ export default function UserPrediction({ matchId, home, away, status }) {
       setPrediction({ homeScore, awayScore, evaluated: false })
       setHomeVal(String(homeScore))
       setAwayVal(String(awayScore))
+      toast.success(t('predictx.savedToast'))
     } catch (err) {
       if (!mountedRef.current) return
       const msg = errorMessage(err.data, '')
@@ -166,7 +178,7 @@ export default function UserPrediction({ matchId, home, away, status }) {
       } else if (err.status === 401 || err.status === 403) {
         setSubmitError(t('prediction.pleaseLogin'))
       } else {
-        setSubmitError(msg || t('prediction.failedToSave'))
+        setSubmitError(msg || friendlyMessage(err, t('prediction.failedToSave')))
       }
     } finally {
       if (mountedRef.current) setSubmitting(false)
@@ -206,7 +218,8 @@ export default function UserPrediction({ matchId, home, away, status }) {
         </p>
         <Link
           to="/login"
-          className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium transition"
+          state={{ from: location, reason: 'predict' }}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold transition"
           style={{
             background: 'var(--color-primary-a15)',
             color: 'var(--color-emerald)',
@@ -253,8 +266,8 @@ export default function UserPrediction({ matchId, home, away, status }) {
       )
     }
     return (
-      <div className="rounded-2xl border border-white/[.06] bg-white/[.02] flex flex-col items-center justify-center py-8 text-center">
-        <div className="w-11 h-11 rounded-full flex items-center justify-center mb-3 bg-white/[.04]">
+      <div className="rounded-2xl border border-[color-mix(in_srgb,var(--color-white)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-white)_3%,transparent)] flex flex-col items-center justify-center py-8 text-center">
+        <div className="w-11 h-11 rounded-full flex items-center justify-center mb-3 bg-[color-mix(in_srgb,var(--color-white)_5%,transparent)]">
           <Lock className="w-5 h-5 text-[var(--color-muted-dim)]" />
         </div>
         <p className="text-sm font-medium">{t('prediction.predictionClosed')}</p>
@@ -264,58 +277,52 @@ export default function UserPrediction({ matchId, home, away, status }) {
   }
 
   // ── Prediction form (match not started) ──
-  const canSubmit = !submitting && (homeVal.trim() !== '' || awayVal.trim() !== '')
+  const canSubmit = !submitting && homeVal.trim() !== '' && awayVal.trim() !== ''
   const isDirty = (parseScore(homeVal) !== prediction?.homeScore) || (parseScore(awayVal) !== prediction?.awayScore)
 
   return (
-    <div className="rounded-2xl border border-white/[.07] bg-white/[.025] p-4 sm:p-5">
+    <div className="rounded-2xl border border-[color-mix(in_srgb,var(--color-white)_8%,transparent)] bg-white/[.025] p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3 mb-5">
         <div>
           <p className="text-sm font-semibold">{t('prediction.predictScore')}</p>
-          <p className="mt-0.5 text-[11px] text-[var(--color-muted-dim)]">
-            {t('prediction.lockedWhenStarts')}
+          <p className="mt-0.5 text-xs text-[var(--color-muted-dim)]">
+            {t('predictx.howTo')} {t('prediction.lockedWhenStarts')}
           </p>
         </div>
         {prediction && (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--color-primary-a20)] bg-[var(--color-primary-a08)] px-2.5 py-1 text-[10px] font-semibold text-[var(--color-emerald)]">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--color-primary-a20)] bg-[var(--color-primary-a08)] px-2.5 py-1 text-xs font-semibold text-[var(--color-emerald)]">
             <CheckCircle2 className="h-3 w-3" />
             {t('prediction.saved')}
           </span>
         )}
       </div>
 
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
-        <PredictionTeam
-          name={homeName}
-          logo={homeLogo}
-          align="right"
-        />
-
-        <div className="flex items-center gap-2 sm:gap-2.5">
-          <ScoreInput
-            ref={homeRef}
-            value={homeVal}
-            onChange={(e) => { handleScoreChange(setHomeVal)(e); setSubmitError(null) }}
-            onKeyDown={(e) => handleKeyDown(e, awayRef)}
-            disabled={submitting}
-            ariaLabel={`${homeName} predicted score`}
-          />
-          <span className="text-sm font-bold text-[var(--color-muted-dim)]">:</span>
-          <ScoreInput
-            ref={awayRef}
-            value={awayVal}
-            onChange={(e) => { handleScoreChange(setAwayVal)(e); setSubmitError(null) }}
-            onKeyDown={(e) => handleKeyDown(e, null)}
-            disabled={submitting}
-            ariaLabel={`${awayName} predicted score`}
-          />
-        </div>
-
-        <PredictionTeam
-          name={awayName}
-          logo={awayLogo}
-          align="left"
-        />
+      {/* One row per team: who it is on the left, − score + on the right. Stays readable on a 320px phone. */}
+      <div className="space-y-3">
+        {[
+          { key: 'home', name: homeName, logo: homeLogo, value: homeVal, set: setHomeVal, ref: homeRef, next: awayRef },
+          { key: 'away', name: awayName, logo: awayLogo, value: awayVal, set: setAwayVal, ref: awayRef, next: null },
+        ].map((row) => (
+          <div key={row.key} className="flex items-center justify-between gap-3">
+            <PredictionTeam name={row.name} logo={row.logo} align="left" />
+            <Stepper
+              onMinus={() => bump(row.set, row.value, -1)}
+              onPlus={() => bump(row.set, row.value, 1)}
+              minusLabel={t('predictx.decrease', { team: row.name })}
+              plusLabel={t('predictx.increase', { team: row.name })}
+              disabled={submitting}
+            >
+              <ScoreInput
+                ref={row.ref}
+                value={row.value}
+                onChange={(e) => { handleScoreChange(row.set)(e); setSubmitError(null) }}
+                onKeyDown={(e) => handleKeyDown(e, row.next)}
+                disabled={submitting}
+                ariaLabel={`${row.name} predicted score`}
+              />
+            </Stepper>
+          </div>
+        ))}
       </div>
 
       {submitError && (
@@ -329,14 +336,15 @@ export default function UserPrediction({ matchId, home, away, status }) {
       )}
 
       <div className="mt-5 flex items-center justify-between gap-3">
-        <span className="text-[10px] text-[var(--color-muted-dim)]">
+        <span className="text-xs text-[var(--color-muted-dim)]">
           {prediction ? (isDirty ? t('prediction.changesNotSaved') : t('prediction.upToDate')) : t('prediction.enterBothScores')}
         </span>
 
         <button
+          type="button"
           onClick={handleSubmit}
           disabled={!canSubmit || submitting}
-          className="inline-flex min-w-[145px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed"
+          className="inline-flex min-h-11 min-w-[145px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed"
           style={{
             background: canSubmit && !submitting ? 'var(--color-emerald)' : 'var(--color-primary-a10)',
             color: canSubmit && !submitting ? 'var(--color-void)' : 'var(--color-muted-dim)',
@@ -366,16 +374,13 @@ export default function UserPrediction({ matchId, home, away, status }) {
 
 }
 
-function PredictionTeam({ name, logo, align = 'center' }) {
-  const isRight = align === 'right'
+function PredictionTeam({ name, logo }) {
   return (
-    <div className={`flex min-w-0 items-center gap-2.5 ${isRight ? 'justify-end text-right' : 'justify-start text-left'}`}>
-      <span className="min-w-0 text-xs font-semibold leading-tight">
-        {name}
-      </span>
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/[.07] bg-black/10">
+    <div className="flex min-w-0 flex-1 items-center gap-2.5">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[color-mix(in_srgb,var(--color-white)_8%,transparent)] bg-black/10">
         <TeamLogo name={name} src={logo} size={32} />
       </span>
+      <span className="min-w-0 text-sm font-semibold leading-tight">{name}</span>
     </div>
   )
 }
@@ -395,7 +400,7 @@ function LockedPrediction({ homeScore, awayScore, homeName, awayName, homeLogo, 
           <div
             className="w-12 h-12 rounded-xl flex items-center justify-center font-display text-xl font-bold tabular-nums"
             style={{
-              background: 'rgba(255,255,255,0.04)',
+              background: 'color-mix(in srgb, var(--color-white) 4%, transparent)',
               color: 'var(--color-emerald)',
             }}
           >
@@ -405,7 +410,7 @@ function LockedPrediction({ homeScore, awayScore, homeName, awayName, homeLogo, 
           <div
             className="w-12 h-12 rounded-xl flex items-center justify-center font-display text-xl font-bold tabular-nums"
             style={{
-              background: 'rgba(255,255,255,0.04)',
+              background: 'color-mix(in srgb, var(--color-white) 4%, transparent)',
               color: 'var(--color-electric)',
             }}
           >
@@ -429,6 +434,18 @@ function LockedPrediction({ homeScore, awayScore, homeName, awayName, homeLogo, 
   )
 }
 
+/* ── −  [score]  + ── big tap targets so nobody has to fight a tiny keyboard field ── */
+function Stepper({ onMinus, onPlus, minusLabel, plusLabel, disabled, children }) {
+  const btn = 'grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[color-mix(in_srgb,var(--color-white)_12%,transparent)] bg-[color-mix(in_srgb,var(--color-white)_6%,transparent)] text-[var(--color-white)] transition hover:bg-white/10 active:scale-95 disabled:opacity-50'
+  return (
+    <div className="flex items-center gap-1.5">
+      <button type="button" onClick={onMinus} disabled={disabled} aria-label={minusLabel} className={btn}><Minus className="h-4 w-4" aria-hidden="true" /></button>
+      {children}
+      <button type="button" onClick={onPlus} disabled={disabled} aria-label={plusLabel} className={btn}><Plus className="h-4 w-4" aria-hidden="true" /></button>
+    </div>
+  )
+}
+
 /* ── Score input field ── */
 const ScoreInput = forwardRef(function ScoreInput({ value, onChange, onKeyDown, disabled, ariaLabel }, ref) {
   return (
@@ -442,10 +459,11 @@ const ScoreInput = forwardRef(function ScoreInput({ value, onChange, onKeyDown, 
       onKeyDown={onKeyDown}
       disabled={disabled}
       aria-label={ariaLabel}
+      placeholder="?"
       className="w-12 h-12 rounded-xl text-center font-display text-xl font-bold tabular-nums focus:outline-none transition-colors"
       style={{
-        background: 'rgba(255,255,255,0.05)',
-        border: '1px solid rgba(255,255,255,0.10)',
+        background: 'color-mix(in srgb, var(--color-white) 5%, transparent)',
+        border: '1px solid color-mix(in srgb, var(--color-white) 10%, transparent)',
         color: 'var(--color-white)',
         caretColor: 'var(--color-emerald)',
       }}

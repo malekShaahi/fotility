@@ -26,7 +26,7 @@ function TeamLogo({ name, src, size = 28, className = '' }) {
           fontSize: size * 0.34,
           background: 'linear-gradient(135deg, var(--color-primary-a18), var(--color-secondary-a18))',
           color: 'var(--color-white)',
-          border: '1px solid rgba(255,255,255,0.08)',
+          border: '1px solid color-mix(in srgb, var(--color-white) 8%, transparent)',
         }}
       >
         {initials(name)}

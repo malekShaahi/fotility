@@ -91,7 +91,7 @@ export const formatFileSize = (bytes) => {
 
 /**
  * Upload the authenticated user's profile image.
- * Sends `avatar` as a multipart/form-data field to PATCH /users/upload/profile.
+ * Sends `avatar` as a multipart/form-data field to PATCH /user/me/upload/profile.
  * XMLHttpRequest is used so real upload progress can be reported; auth handling
  * (token, credentials, 401 cleanup) mirrors the shared API client.
  */
@@ -101,7 +101,7 @@ export const uploadProfileImage = (file, onProgress) =>
     form.append("avatar", file);
 
     const xhr = new XMLHttpRequest();
-    xhr.open("PATCH", `${API_BASE_URL}/users/upload/profile`);
+    xhr.open("PATCH", `${API_BASE_URL}/user/me/upload/profile`);
     xhr.withCredentials = true;
     const token = getAuthToken();
     if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
