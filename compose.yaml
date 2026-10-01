@@ -1,0 +1,22 @@
+services:
+  mongo:
+    image: mongo:8
+    container_name: mongo
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - mongo-data:/data/db
+
+  fotility:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fotility
+    env_file:
+      - ./backend/.env
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongo
+
+volumes:
+  mongo-data:
