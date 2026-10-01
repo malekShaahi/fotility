@@ -2,7 +2,7 @@ import {
   followPlayer,
   unfollowPlayer,
   getPlayerById,
-  getPlayerProfileById,
+  getPlayerDetailById,
 } from "../services/player.service.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
 
@@ -38,7 +38,7 @@ export const unfollowPlayerController = catchAsync(async (req, res) => {
 export const getPlayerWithId = catchAsync(async (req, res) => {
   const { id } = req.params;
 
-  const player = await getPlayerById(id);
+  const player = await getPlayerDetailById(id);
 
   return res.status(200).json({ status: "success", player });
 });
@@ -48,7 +48,7 @@ export const getPlayerWithId = catchAsync(async (req, res) => {
 export const getPlayerProfile = catchAsync(async (req, res) => {
   const { id } = req.params;
 
-  const player = await getPlayerProfileById(id);
+  const player = await getPlayerById(id);
 
   return res.status(200).json({ status: "success", player });
 });

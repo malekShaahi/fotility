@@ -25,10 +25,8 @@ export const getPlayerById = async (playerId) => {
   return playerDoc;
 };
 
-export const getPlayerProfileById = async (playerId) => {
-  let playerDoc = await PlayerInfo.findOne({ id: playerId })
-    .select("age country id name playerIcon position status team -_id")
-    .lean();
+export const getPlayerDetailById = async (playerId) => {
+  let playerDoc = await Player.findOne({ id: playerId }).lean();
 
   if (!playerDoc) {
     const getPlayerFromFotmob = await getPlayer(playerId);
@@ -36,10 +34,8 @@ export const getPlayerProfileById = async (playerId) => {
     if (!getPlayerFromFotmob)
       throw new ApiError(404, "The requested player was not found.");
 
-    await Player.create(getPlayerFromFotmob);
-    playerDoc = await PlayerInfo.create(
-      playerInfoMapper(getPlayerFromFotmob.data[0]),
-    );
+    await PlayerInfo.create(playerInfoMapper(getPlayerFromFotmob.data[0]));
+    playerDoc = await Player.create(getPlayerFromFotmob);
   }
 
   return playerDoc;
