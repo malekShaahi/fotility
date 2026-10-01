@@ -29,4 +29,4 @@ COPY backend/ ./
 
 COPY --from=frontend-builder /app/frontend/dist /app/backend/public
 
-CMD ["node", "server.js"]
+CMD ["npm", "start"]
