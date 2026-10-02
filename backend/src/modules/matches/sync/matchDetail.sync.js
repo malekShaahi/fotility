@@ -16,38 +16,24 @@ const processMatches = async (cursor) => {
   const tasks = [];
 
   for await (const match of cursor) {
-    tasks.push(limit(() => updateMatchDitail(match.matchId)));
+    tasks.push(limit(() => updateMatchDitail(match.matchId, match.fotmobEtag)));
   }
 
   await Promise.all(tasks);
 };
 
-const updateMatchDitail = async (mId) => {
+const updateMatchDitail = async (mId, oldEtag) => {
   try {
     let start = performance.now();
     console.log(`========================================`);
-    const getMatchs = await getMatchDetail(mId);
+    const { data, etag, notModified } = await getMatchDetail(mId, oldEtag);
     logger.info(`GetMatchData: ${(performance.now() - start).toFixed(2)}ms`);
 
+    if (notModified) return;
+
     start = performance.now();
-    const detail = extractMatchDetail(getMatchs);
+    const detail = extractMatchDetail(data);
     logger.info(`Detail: ${(performance.now() - start).toFixed(2)}ms`);
-
-    // GET HASH DATA
-    start = performance.now();
-    const newHash = await hashData(detail);
-    logger.info(`Hash: ${(performance.now() - start).toFixed(2)}ms`);
-
-    start = performance.now();
-    const old = await MatchDitail.findOne({ matchId: mId })
-      .select("apiHash")
-      .lean();
-    logger.info(`old Hash: ${(performance.now() - start).toFixed(2)}ms`);
-
-    if (old?.apiHash === newHash) {
-      logger.info(`Match ${mId} unchanged`);
-      return null;
-    }
 
     start = performance.now();
     const operations = detail.map((match) => ({
@@ -58,7 +44,7 @@ const updateMatchDitail = async (mId) => {
         update: {
           $set: {
             ...match,
-            apiHash: newHash,
+            fotmobEtag: etag,
           },
         },
         upsert: true,
@@ -73,7 +59,7 @@ const updateMatchDitail = async (mId) => {
 
     // send on websocket
     start = performance.now();
-    const data = await MatchDitail.findOne({ matchId: mId }).lean();
+    const webSocektData = await MatchDitail.findOne({ matchId: mId }).lean();
     logger.info(`read data: ${(performance.now() - start).toFixed(2)}ms`);
     console.log(`========================================`);
 
@@ -84,13 +70,13 @@ const updateMatchDitail = async (mId) => {
     // console.log("EMIT TO:", `match:${mId}`);
 
     const enricher = new MatchDataEnricher();
-    const matches = await enricher.attachTeamsToMatch(data);
+    const matches = await enricher.attachTeamsToMatch(webSocektData);
     const players = await enricher.attachPlayersToTeam(matches);
 
     io.to(`match:${mId}`).emit("match-update", players);
     // log the updated match
     logger.info(`Match ${mId} details updated`);
-    return data;
+    return webSocektData;
   } catch (error) {
     logger.error(error, `Update match detail error`);
   }
@@ -115,7 +101,7 @@ const updateAllMatchDitail = async () => {
           },
         ],
       },
-      { matchId: 1, _id: 0 },
+      { matchId: 1, _id: 0, fotmobEtag: 1 },
     )
       .lean()
       .cursor();
@@ -153,7 +139,7 @@ const updateMatches20D = async () => {
           $lte: next20Days,
         },
       },
-      { matchId: 1, _id: 0 },
+      { matchId: 1, _id: 0, fotmobEtag: 1 },
     )
       .lean()
       .cursor();
