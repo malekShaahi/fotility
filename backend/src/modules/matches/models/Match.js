@@ -37,7 +37,7 @@ const matchSchema = new mongoose.Schema({
   statusLong: String,
   pageUrl: String,
   // teams: [eventTeamDitails],
-  apiHash: String,
+  fotmobEtag: String,
 });
 
 matchSchema.index(
@@ -48,6 +48,7 @@ matchSchema.index(
     cancelled: 1,
     leagueId: 1,
     utcTime: 1,
+    fotmobEtag: 1,
   },
   { unique: true },
 );
