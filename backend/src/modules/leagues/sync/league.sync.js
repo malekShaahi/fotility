@@ -1,45 +1,68 @@
-import dotenv from "dotenv";
-import League from "../models/League.js";
-import getLeagues from "../../../integrations/fotmob/services/leagues.service.js";
+import pLimit from "p-limit";
+import LeagueDetail from "../models/LeagueDetail.js";
+import getLeagueDetail from "../../../integrations/fotmob/services/leagueDetail.service.js";
 import { acquire, release } from "../../../core/utils/lockManager.js";
+import { extractDetail } from "../mappers/leagueMappers.js";
 import logger from "../../../config/logger.js";
+
+const limit = pLimit(8);
 
 const updateLeagues = async () => {
   if (!acquire("league-sync")) return;
 
   try {
-    logger.info(`Start Sync Leagues`);
-    const apiLeagues = await getLeagues();
-    const dataBaseLeagues = await League.find().select("-__v -_id");
+    logger.info("Start Sync Leagues");
 
-    const dbMap = new Map(dataBaseLeagues.map((l) => [l.id, l]));
+    const leagues = await LeagueDetail.find().select("leagueId").lean();
 
-    for (const league of apiLeagues) {
-      const dbLeague = dbMap.get(league.id);
+    const leagueIds = [...new Set(leagues.map((league) => league.leagueId))];
 
-      if (!dbLeague) {
-        await League.create({
-          id: league.id,
-          name: league.name,
-          ccode: league.ccode,
-        });
-        logger.info("Leagues Updated");
+    const operations = [];
 
-        continue;
-      }
+    await Promise.all(
+      leagueIds.map((leagueId) =>
+        limit(async () => {
+          try {
+            const apiData = await getLeagueDetail(leagueId);
 
-      if (dbLeague.name !== league.name || dbLeague.ccode !== league.ccode) {
-        const updateleague = await League.updateOne(
-          { id: league.id },
-          { $set: { name: league.name, ccode: league.ccode } },
-          { upsert: true },
-        );
-        logger.info(`updated ${league.name}`);
-      }
+            const detail = extractDetail(apiData, leagueId);
+
+            operations.push({
+              updateOne: {
+                filter: {
+                  leagueId: detail.leagueId,
+                  season: detail.season,
+                },
+                update: {
+                  $set: {
+                    ...detail,
+                    updatedAt: new Date(),
+                  },
+                },
+                upsert: true,
+              },
+            });
+          } catch (error) {
+            logger.error(error, `Failed to sync league ${leagueId}`);
+          }
+        }),
+      ),
+    );
+
+    if (!operations.length) {
+      logger.info("No league details to update");
+      return;
     }
-    logger.info(`league updated successfully`);
+
+    const result = await LeagueDetail.bulkWrite(operations, {
+      ordered: false,
+    });
+
+    logger.info(
+      `League sync completed: ${result.modifiedCount} updated, ${result.upsertedCount} inserted`,
+    );
   } catch (error) {
-    logger.error(error, `League sync error`);
+    logger.error(error, "League sync error");
   } finally {
     release("league-sync");
   }
