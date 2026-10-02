@@ -6,7 +6,7 @@ import Playoff from "../../matches/models/Playoff.js";
 import MatchDataEnricher from "../../../core/utils/MatchDataEnricher.js";
 
 export const getAllLeague = async () => {
-  return League.find().select("-_id -__v").lean();
+  return LeagueDetail.find().select("-_id -__v -allAvailableSeasons").lean();
 };
 
 export const getTableWithLeagueId = async (leagueId, season) => {
