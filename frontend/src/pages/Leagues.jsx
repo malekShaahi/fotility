@@ -77,8 +77,8 @@ export default function Leagues() {
             const Icon = getLeagueIcon(l?.name)
             return (
               <GlassCard
-                key={l?.id}
-                onClick={() => navigate(`/leagues/${l?.id}`, { state: { league: l } })}
+                key={l?.id ?? l?.leagueId}
+                onClick={() => l?.id != null && navigate(`/leagues/${l.id}`, { state: { league: l } })}
                 whileTap={{ scale: 0.97 }}
                 className="cursor-pointer group"
               >

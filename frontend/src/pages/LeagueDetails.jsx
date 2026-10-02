@@ -50,7 +50,7 @@ export default function LeagueDetails() {
     if (!location.state?.league) {
       api.getLeagues().then((r) => {
         if (!alive) return
-        const found = (r?.leagueData || []).map(mapLeague).find((l) => String(l.id) === String(id))
+        const found = (r?.leagueData || []).map(mapLeague).find((l) => String(l.id ?? l.leagueId) === String(id))
         if (found) setLeagueMeta(found)
       })
     }
