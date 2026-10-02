@@ -25,7 +25,9 @@ const updateLeagues = async () => {
           try {
             const apiData = await getLeagueDetail(leagueId);
 
-            const detail = extractDetail(apiData, leagueId);
+            const season = apiData.details?.latestSeason;
+
+            const detail = extractDetail(apiData, leagueId, season);
 
             operations.push({
               updateOne: {

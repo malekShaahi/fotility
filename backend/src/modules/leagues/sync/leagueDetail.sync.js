@@ -35,19 +35,20 @@ const updateLeagueDetail = async (leagueId) => {
     let start = performance.now();
     const apiData = await getLeagueDetail(leagueId);
     logger.info(`api data: ${(performance.now() - start).toFixed(2)}ms`);
+    const season = apiData.details?.latestSeason;
 
     start = performance.now();
-    const detail = extractDetail(apiData, leagueId);
-    await LeagueDetail.findOneAndUpdate({ leagueId }, detail, {
+    const detail = extractDetail(apiData, leagueId, season);
+    await LeagueDetail.findOneAndUpdate({ leagueId, season }, detail, {
       upsert: true,
       returnDocument: "after",
     });
     logger.info(`detail: ${(performance.now() - start).toFixed(2)}ms`);
 
     start = performance.now();
-    const table = extractTable(apiData, leagueId);
+    const table = extractTable(apiData, leagueId, season);
     if (table) {
-      await Table.findOneAndUpdate({ leagueId }, table, {
+      await Table.findOneAndUpdate({ leagueId, season }, table, {
         upsert: true,
         returnDocument: "after",
       });
@@ -55,7 +56,7 @@ const updateLeagueDetail = async (leagueId) => {
     logger.info(`table: ${(performance.now() - start).toFixed(2)}ms`);
 
     start = performance.now();
-    const matches = extractMatches(apiData, leagueId);
+    const matches = extractMatches(apiData, leagueId, season);
     logger.info(`extractMatches: ${(performance.now() - start).toFixed(2)}ms`);
 
     if (matches.length) {
@@ -100,9 +101,9 @@ const updateLeagueDetail = async (leagueId) => {
 
     start = performance.now();
 
-    const playoff = extractPlayoff(apiData, leagueId);
+    const playoff = extractPlayoff(apiData, leagueId, season);
     if (playoff) {
-      await Playoff.findOneAndUpdate({ leagueId }, playoff, {
+      await Playoff.findOneAndUpdate({ leagueId, season }, playoff, {
         upsert: true,
         returnDocument: "after",
       });

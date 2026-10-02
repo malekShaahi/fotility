@@ -19,7 +19,7 @@ export const getAllLeague = async () => {
 
 export const getTableWithLeagueId = async (leagueId, season) => {
   return Table.findOne({
-    leagueId,
+    leagueId: Number(leagueId),
     $or: [
       { season: season.withNextYear },
       { season: season.fullYear },
@@ -37,7 +37,7 @@ export const getMatchWithLeagueId = async (
   options = { page: 1, limit: 10 },
 ) => {
   return Match.find({
-    leagueId,
+    leagueId: Number(leagueId),
     $or: [
       { season: season.withNextYear },
       { season: season.fullYear },
@@ -53,7 +53,7 @@ export const getMatchWithLeagueId = async (
 
 export const getPlayOffWithLeagueId = async (leagueId, season) => {
   return Playoff.findOne({
-    leagueId,
+    leagueId: Number(leagueId),
     $or: [
       { season: season.withNextYear },
       { season: season.fullYear },
@@ -67,7 +67,7 @@ export const getPlayOffWithLeagueId = async (leagueId, season) => {
 
 export const getLeagueDetailWithId = async (leagueId, season) => {
   return LeagueDetail.findOne({
-    leagueId,
+    leagueId: Number(leagueId),
     $or: [
       { season: season.withNextYear },
       { season: season.fullYear },
