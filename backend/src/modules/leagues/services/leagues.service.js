@@ -5,8 +5,12 @@ import Match from "../../matches/models/Match.js";
 import Playoff from "../../matches/models/Playoff.js";
 import MatchDataEnricher from "../../../core/utils/MatchDataEnricher.js";
 
-export const getAllLeague = async () => {
-  return LeagueDetail.find().select("-_id -__v -allAvailableSeasons").lean();
+export const getAllLeague = async (season) => {
+  return LeagueDetail.find({
+    $or: [{ season: season.withNextYear }, { season: season.fullYear }],
+  })
+    .select("-_id -__v -allAvailableSeasons")
+    .lean();
 };
 
 export const getTableWithLeagueId = async (leagueId, season) => {

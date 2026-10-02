@@ -12,7 +12,9 @@ import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
 
 export const getLeagues = catchAsync(async (req, res) => {
-  const leagueData = await getAllLeague();
+  const season = getSeason(new Date());
+
+  const leagueData = await getAllLeague(season);
 
   if (!leagueData.length) throw new ApiError(404, "not found any league");
 
