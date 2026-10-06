@@ -280,7 +280,7 @@ function PlayerModal({ player, onClose }) {
                     </span>
                   )}
                   {teamName && position && (
-                    <span className="text-[var(--color-muted-dim)]">\u00b7</span>
+                    <span aria-hidden="true" className="text-[var(--color-muted-dim)]">{'\u00b7'}</span>
                   )}
                   {position && (
                     <span

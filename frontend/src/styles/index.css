@@ -201,6 +201,10 @@
 
 html,
 body {
+  /* Never let the page scroll sideways. `clip` (unlike `hidden`) keeps
+     position: sticky working and does not create a scroll container. */
+  overflow-x: clip;
+  max-width: 100%;
   background: var(--color-void);
   color: var(--color-white);
   font-family: var(--font-body);

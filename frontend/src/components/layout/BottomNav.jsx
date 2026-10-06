@@ -7,7 +7,7 @@ export default function BottomNav() {
   const { t } = useLanguage()
   const liveCount = useLiveCount()
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40" aria-label={t('topbar.mainNav')}>
+    <nav className="lg:hidden fixed inset-x-0 bottom-0 z-40 max-w-full" aria-label={t('topbar.mainNav')}>
       {/* iOS-style translucent glass bar. Blur is applied via CSS only on
           devices with a real pointer — on phones the bar is near-opaque so
           scrolling content behind it never triggers blur repaints. */}

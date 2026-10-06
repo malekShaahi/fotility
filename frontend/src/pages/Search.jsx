@@ -11,6 +11,7 @@ import Countdown from '@/components/ui/Countdown'
 import { friendlyMessage } from '@/utils/friendlyError'
 import { useLanguage } from '@/context/LanguageContext'
 import { getLocalizedName } from '@/utils/getLocalizedName'
+import { playerImageUrl } from '@/utils/images'
 
 const idOf = (p) => p?.playerId ?? p?.id ?? p?._id
 // Player images are served from the playerIcon field. Some payloads omit the
@@ -48,7 +49,8 @@ function PlayerRow({ p, onOpen }) {
   const id = idOf(p)
   const name = getLocalizedName({ name: p?.name || p?.playerName, nameFa: p?.nameFa }, language) || t('common.unknownPlayer')
   const sub = p?.teamName || p?.team?.name || p?.position || p?.positionName || ''
-  const img = imageOf(p)
+  // FotMob photo by id first-class, API field only as a backup.
+  const img = playerImageUrl(id) || imageOf(p)
   return (
     <button
       disabled={!id}

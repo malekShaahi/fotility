@@ -1,4 +1,5 @@
 import { getLocalizedName } from '@/utils/getLocalizedName'
+import { playerImageUrl, teamLogoUrl } from '@/utils/images'
 
 export const userName = (user) => user?.name || user?.username || user?.email?.split('@')[0] || 'Fan'
 export const userUsername = (user) => user?.username || user?.name || ''
@@ -16,7 +17,7 @@ export const teamView = (team, language) => {
   return {
     id,
     name: getLocalizedName({ name: team?.name || team?.teamName, nameFa: team?.nameFa }, language) || `Team ${id}`,
-    logo: team?.teamLogo || team?.logo || `https://images.fotmob.com/image_resources/logo/teamlogo/${id}.png`,
+    logo: team?.teamLogo || team?.logo || teamLogoUrl(id),
     sub: team?.primaryLeagueName || team?.leagueName || '',
   }
 }
@@ -28,7 +29,10 @@ export const playerView = (player, language) => {
   return {
     id,
     name: getLocalizedName({ name: player?.name || player?.playerName, nameFa: player?.nameFa }, language) || `Player ${id}`,
-    logo: player?.playerIcon || player?.imageUrl || player?.image || '',
+    // The photo is always built from the FotMob id, so it shows even when the
+    // API did not send an image field. The API value is only a backup.
+    logo: playerImageUrl(id),
+    altLogo: player?.playerIcon || player?.imageUrl || player?.image || '',
     sub: player?.primaryTeam?.name || player?.teamName || '',
   }
 }

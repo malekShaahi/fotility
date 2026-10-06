@@ -9,13 +9,16 @@ import { friendlyMessage } from '@/utils/friendlyError'
 import { ListGroup, ListRow } from './ListGroup'
 import { playerView, teamView } from './profileHelpers'
 
-function Thumb({ src, name, kind }) {
-  const [failed, setFailed] = useState(false)
+function Thumb({ src, altSrc, name, kind }) {
+  // Try the primary image first, then the backup, then the icon.
+  const [step, setStep] = useState(0)
   const Fallback = kind === 'team' ? Shield : User
+  const candidates = [src, altSrc].filter(Boolean)
+  const current = candidates[step]
   return (
     <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-white/[.06]">
-      {src && !failed ? (
-        <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} className={`h-full w-full ${kind === 'team' ? 'object-contain p-1' : 'object-cover'}`} />
+      {current ? (
+        <img key={current} src={current} alt="" loading="lazy" onError={() => setStep((n) => n + 1)} className={`h-full w-full ${kind === 'team' ? 'object-contain p-1' : 'object-cover'}`} />
       ) : (
         <Fallback className="h-5 w-5 text-[var(--color-muted)]" aria-hidden="true" />
       )}
@@ -43,7 +46,7 @@ export function FollowStrip({ title, items, kind, onSeeAll, emptyText, findLabel
             <li key={item.id} className="w-[4.75rem] shrink-0">
               <Link to={`/${kind}/${item.id}`} className="pressable flex flex-col items-center gap-1.5 text-center">
                 <span className="grid h-16 w-16 place-items-center overflow-hidden rounded-2xl list-group">
-                  <Thumb src={item.logo} name={item.name} kind={kind} />
+                  <Thumb src={item.logo} altSrc={item.altLogo} name={item.name} kind={kind} />
                 </span>
                 <span className="w-full truncate text-xs font-medium">{item.name}</span>
               </Link>
@@ -87,7 +90,7 @@ export default function ProfileFollowing({ teams, players }) {
           <ListRow
             key={item.id}
             to={`/${kind}/${item.id}`}
-            leading={<Thumb src={item.logo} name={item.name} kind={kind} />}
+            leading={<Thumb src={item.logo} altSrc={item.altLogo} name={item.name} kind={kind} />}
             label={item.name}
             description={item.sub}
             chevron={false}

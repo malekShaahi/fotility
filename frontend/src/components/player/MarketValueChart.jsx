@@ -498,7 +498,7 @@ export default function MarketValueChart({ values = [], careerEntries = [], acce
               </div>
               {hoveredData.lowerBound != null && hoveredData.upperBound != null && (
                 <p className="mt-1 text-xs text-[var(--color-muted-dim)]">
-                  Range: {formatMoney(hoveredData.lowerBound, hoveredData.currency)} \u2013{' '}
+                  Range: {formatMoney(hoveredData.lowerBound, hoveredData.currency)} {'\u2013'}{' '}
                   {formatMoney(hoveredData.upperBound, hoveredData.currency)}
                 </p>
               )}

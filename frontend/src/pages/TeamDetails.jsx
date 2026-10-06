@@ -22,6 +22,7 @@ import { api } from '@/services/api'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/context/LanguageContext'
 import { getLocalizedName } from '@/utils/getLocalizedName'
+import { teamLogoUrl } from '@/utils/images'
 import useGamification from '@/hooks/useGamification'
 
 // ========== Helpers ==========
@@ -414,7 +415,7 @@ function MatchCard({ m, onClick, teamId, accent }) {
   const isHome = Number(home.id) === Number(teamId)
   const opponent = isHome ? away : home
   const opponentName = getLocalizedName(opponent, language)
-  const opponentLogo = opponent.id ? `https://images.fotmob.com/image_resources/logo/teamlogo/${opponent.id}.png` : ''
+  const opponentLogo = teamLogoUrl(opponent.id)
   const date = readDate(m?.status?.utcTime)
   const finished = m?.status?.finished
   const scoreStr = m?.status?.scoreStr || (m?.home?.score != null ? `${m.home.score} - ${m.away.score}` : '')
@@ -428,7 +429,7 @@ function MatchCard({ m, onClick, teamId, accent }) {
     <button
       disabled={!id}
       onClick={() => id && onClick(id)}
-      className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-start transition hover:bg-[color-mix(in_srgb,var(--color-white)_6%,transparent)] disabled:opacity-60"
+      className="flex w-full min-w-0 items-center gap-3 rounded-xl px-2 py-2.5 text-start transition hover:bg-[color-mix(in_srgb,var(--color-white)_6%,transparent)] disabled:opacity-60"
     >
       {finished && result && (
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-xs font-bold" style={{ background: `${resultColor}18`, color: resultColor }}>{result}</span>
@@ -708,14 +709,14 @@ export default function TeamDetails() {
       {tab === 'overview' && (
         <div className="space-y-5">
           {(nextMatch || lastMatch) ? (
-            <div className="grid gap-5 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               {nextMatch && (
-                <Section title={t('team.nextMatch')}>
+                <Section title={t('team.nextMatch')} className="min-w-0">
                   <MatchCard m={nextMatch} onClick={openMatch} teamId={id} accent={primary} />
                 </Section>
               )}
               {lastMatch && (
-                <Section title={t('team.lastMatch')}>
+                <Section title={t('team.lastMatch')} className="min-w-0">
                   <MatchCard m={lastMatch} onClick={openMatch} teamId={id} accent={primary} />
                 </Section>
               )}

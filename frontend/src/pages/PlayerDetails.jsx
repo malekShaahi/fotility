@@ -21,6 +21,7 @@ import { api } from '@/services/api'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/context/LanguageContext'
 import { getLocalizedName } from '@/utils/getLocalizedName'
+import { playerImageUrl } from '@/utils/images'
 import useGamification from '@/hooks/useGamification'
 import { sanitizeNumber, ratingColor, formatKickoffFull } from '@/utils/formatters'
 
@@ -496,7 +497,7 @@ export default function PlayerDetails() {
   const onPrimary = readableTextOn(primary)
 
   const name = getLocalizedName({ name: first(player, 'name', 'playerName', 'fullName'), nameFa: player?.nameFa }, language) || t('common.unknownPlayer', t('player.unknownPlayer', 'Unknown player'))
-  const image = playerImageFrom(player)
+  const image = playerImageFrom(player) || playerImageUrl(player?.id ?? player?.playerId ?? id)
 
   const info = player?.playerInformation || []
   const infoMap = useMemo(() => {
