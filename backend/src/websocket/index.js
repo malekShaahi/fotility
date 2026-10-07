@@ -1,4 +1,5 @@
 import { Server } from "socket.io";
+import { authenticateSocket } from "../core/middlewares/websocket.js";
 
 let io;
 
@@ -10,6 +11,8 @@ export const initSocket = (server) => {
       credentials: true,
     },
   });
+
+  authenticateSocket(io);
 
   return io;
 };
