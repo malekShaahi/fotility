@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { api, clearAuthToken, getAuthToken } from '@/services/api'
 import { useCustomTheme } from '@/context/CustomThemeContext'
+import { socket } from '@/services/socket'
+import { mergeProfileUpdate } from '@/services/user.service'
 
 const AuthContext = createContext(null)
 const extractUser = (data) => data?.user || data?.data?.user || data?.data || data
@@ -55,6 +57,23 @@ export function AuthProvider({ children }) {
   }, [loadFromUser, clearTheme])
 
   useEffect(() => { refresh().catch(() => {}).finally(() => setLoading(false)) }, [refresh])
+
+  // Realtime profile updates: the backend emits `change_profile` with the changed
+  // fields, e.g. { avatar: 'avatars/<id>.webp?v=21' }. Merge them into the user so
+  // every avatar (TopBar, Profile) re-renders instantly; the changing `?v=` also
+  // busts the browser image cache.
+  useEffect(() => {
+    const onChangeProfile = (data) => {
+      if (!validUser(data)) return
+      setUser((prev) => (prev ? mergeProfileUpdate(prev, data) : prev))
+    }
+    socket.on('change_profile', onChangeProfile)
+    return () => socket.off('change_profile', onChangeProfile)
+  }, [])
+
+  // Let the socket authenticate as the current user after login / logout.
+  const userId = user?.id ?? user?._id ?? null
+  useEffect(() => { socket.reauth() }, [userId])
 
   const login = async (values) => {
     const data = await api.login(values)

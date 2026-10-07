@@ -73,14 +73,36 @@ const extractAvatar = (response) => {
   return nested && typeof nested === "object" ? userAvatarUrl(nested) : "";
 };
 
+/** Make sure the avatar URL carries a `?v=` version so the browser never serves a cached (304) old image. */
+const withVersion = (src) =>
+  /[?&]v=/.test(src) ? src : `${src}${src.includes("?") ? "&" : "?"}v=${Date.now()}`;
+
+/**
+ * Merge a profile update (e.g. the websocket `change_profile` payload
+ * { avatar: 'avatars/<id>.webp?v=21' }) into the user object.
+ * userAvatarUrl() checks several keys in order (userPic first), so any older
+ * avatar key is dropped — otherwise the stale one would win over the new avatar.
+ */
+export const mergeProfileUpdate = (user, data) => {
+  const next = { ...(user || {}), ...(data || {}) };
+  const incoming = AVATAR_KEYS.map((k) => data?.[k]).find(
+    (v) => typeof v === "string" && v.trim(),
+  );
+  if (incoming) {
+    AVATAR_KEYS.forEach((k) => delete next[k]);
+    next.avatar = withVersion(incoming.trim());
+  }
+  return next;
+};
+
 /** Merge the uploaded avatar into the current user object without a full /me round-trip. */
 export const applyAvatarToUser = (user, response) => {
   const avatar = extractAvatar(response);
   if (!avatar) return user;
   const embedded = response?.user || response?.data?.user || response?.data;
   if (embedded && typeof embedded === "object" && embedded !== user)
-    return { ...embedded, avatar };
-  return { ...(user || {}), avatar };
+    return mergeProfileUpdate(embedded, { avatar });
+  return mergeProfileUpdate(user, { avatar });
 };
 
 export const formatFileSize = (bytes) => {
@@ -141,5 +163,6 @@ export const userApi = {
   validateProfileImage,
   userAvatarUrl,
   applyAvatarToUser,
+  mergeProfileUpdate,
 };
 export default userApi;
