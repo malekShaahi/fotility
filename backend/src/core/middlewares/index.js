@@ -43,7 +43,7 @@ class InitMiddleware {
         },
         contentSecurityPolicy: {
           directives: {
-            imgSrc: ["'self'", "data:", "https://images.fotmob.com"],
+            imgSrc: ["'self'", "data:", "blob:", "https://images.fotmob.com"],
           },
         },
       }),
