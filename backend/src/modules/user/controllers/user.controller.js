@@ -13,6 +13,7 @@ import {
 } from "../services/user.service.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
+import { getIO } from "../../../websocket/index.js";
 // Get Me
 export const getMe = catchAsync(async (req, res) => {
   const userId = req.user;
@@ -156,7 +157,16 @@ export const uploadImageProfile = catchAsync(async (req, res) => {
 
   if (!avatar) throw new ApiError(400, "error in process image");
 
-  await updateUserFields(user._id, { userPic: avatar.filename });
+  const userObj = await updateUserFields(user._id, {
+    userPic: avatar.filename,
+  });
+
+  const io = getIO();
+
+  io.to(`user-${user._id}`).emit("change_profile", {
+    avatar: `${avatar.filename}?v=${Math.floor(Math.random() * 100)}`,
+  });
+
   return res.status(200).json({
     status: "success",
     message: "successful update profile",
