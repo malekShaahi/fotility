@@ -1,6 +1,13 @@
+import logger from "../config/logger.js";
+
 export const registerEvents = (io) => {
   io.on("connection", (socket) => {
-    // console.log("web socket connected", socket.id);
+    // logger.info("web socket connected", socket.id);
+    const socketUserId = socket.data.userId;
+
+    if (socketUserId) {
+      socket.join(`user-${socket.data.userId}`);
+    }
 
     socket.on("join-match", (matchId) => {
       // console.log(`Joined: ${matchId}`);
