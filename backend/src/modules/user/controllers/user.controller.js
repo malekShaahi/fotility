@@ -99,11 +99,19 @@ export const getUser = catchAsync(async (req, res) => {
 export const banUser = catchAsync(async (req, res) => {
   const { id } = req.params;
 
-  const banMessage = await toggleUserBan(id);
+  const user = await toggleUserBan(id);
+
+  const status = user.status === "banned" ? true : false;
+
+  const io = getIO();
+  io.of("/admin").emit("ban_status", {
+    banStatus: status,
+    userStatus: user.status,
+  });
 
   return res.status(200).json({
     status: "success",
-    message: `User ${banMessage} successfully`,
+    message: `User ${user.status} successfully`,
   });
 });
 
@@ -115,6 +123,15 @@ export const updateUserWithId = catchAsync(async (req, res) => {
   const user = await updateUserById(id, { name, email, role });
 
   if (!user) throw new ApiError(400, "Error in update user");
+
+  const io = getIO();
+
+  io.of("/admin").emit("update_user_by_admin", {
+    name: user.name,
+    banStatus: user.status,
+    role: user.role,
+    email: user.email,
+  });
 
   return res.status(200).json({
     status: "success",

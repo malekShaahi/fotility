@@ -4,8 +4,8 @@ import ApiError from "../../../core/errors/ApiError.js";
 import User from "../models/User.js";
 import Theme from "../../theme/models/Theme.js";
 
-export const getUserById = async (user, options = {}) => {
-  let query = User.findById(user);
+export const getUserById = async (userId, options = {}) => {
+  let query = User.findById(userId);
 
   if (options.select) {
     query = query.select(options.select);
@@ -127,9 +127,7 @@ export const toggleUserBan = async (id) => {
 
   const message = user.status === "banned" ? "banned" : "unbanned";
 
-  await user.save({ validateBeforeSave: false });
-
-  return message;
+  return await user.save({ validateBeforeSave: false });
 };
 
 export const getUserSessions = async (id) => {
