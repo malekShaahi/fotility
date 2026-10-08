@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, Database, Palette as Palette2, Pencil, RefreshCw, Search, Shield, Users } from 'lucide-react'
 import { api } from '@/services/api'
 import { useLanguage } from '@/context/LanguageContext'
 import { useToast } from '@/context/ToastContext'
 import { friendlyMessage } from '@/utils/friendlyError'
+import useAdminSocket from '@/hooks/useAdminSocket'
 import { Field, Notice, Submit } from '@/components/auth/AuthLayout'
 import Section from '@/components/ui/Section'
 import BackButton from '@/components/ui/BackButton'
@@ -20,6 +21,17 @@ const paginationFrom = (response) => response?.pagination || response?.meta || r
 const isUserBanned = (user) => user?.status === 'banned'
 const accountStatus = (user) => ['active', 'banned', 'deleted'].includes(user?.status) ? user.status : 'active'
 const userFrom = (response) => response?.user || response?.data?.user || response?.data || response
+const STATUSES = ['active', 'banned', 'deleted']
+/** Accepts a status string ("active" | "banned" | "deleted") or a boolean ban flag (true = banned). */
+const toStatus = (value) => (typeof value === 'boolean' ? (value ? 'banned' : 'active') : STATUSES.includes(value) ? value : undefined)
+/** Applies a live `update_user_by_admin` payload ({ name, banStatus, role, email }) to a user row. */
+const applyLiveUpdate = (user, data) => ({
+  ...user,
+  ...(data.name !== undefined && { name: data.name }),
+  ...(data.email !== undefined && { email: data.email }),
+  ...(data.role !== undefined && { role: data.role }),
+  ...(toStatus(data.banStatus) && { status: toStatus(data.banStatus) }),
+})
 const sessionSummary = (session) => [session?.device?.model, session?.browser?.name, session?.os?.name].filter(Boolean).join(' · ')
 
 function EditUserModal({ user, busy, onCancel, onSave }) {
@@ -89,7 +101,7 @@ function UserRow({ user, busy, onToggleBan, onEdit }) {
       {id && (
         <div className="flex shrink-0 gap-2">
           {status !== 'deleted' && (
-            <button type="button" onClick={() => onToggleBan(user)} className={`admin-action ${isUserBanned(user) ? 'text-[var(--color-emerald)]' : 'text-[var(--color-amber)]'}`}>
+            <button type="button" disabled={busy === `ban-${id}`} onClick={() => onToggleBan(user)} className={`admin-action ${isUserBanned(user) ? 'text-[var(--color-emerald)]' : 'text-[var(--color-amber)]'}`}>
               {busy === `ban-${id}` ? <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
               {isUserBanned(user) ? t('adminx.unban') : t('adminx.ban')}
             </button>
@@ -122,6 +134,40 @@ export default function Admin() {
   useEffect(() => {
     api.getThemes().then((res) => setThemeCount((res?.themes || res?.data?.themes || []).length)).catch(() => {})
   }, [])
+
+  // Realtime: `update_user_by_admin` on the `/admin` socket namespace. The payload
+  // carries no id, so the row is matched by id when present, otherwise by email.
+  const onUserUpdatedLive = useCallback((data) => {
+    if (!data || typeof data !== 'object') return
+    const liveId = data.id ?? data._id ?? data.userId
+    const liveEmail = String(data.email || '').trim().toLowerCase()
+    setUsers((current) => current.map((user) => {
+      const matches = liveId != null
+        ? (user?._id || user?.id) === liveId
+        : !!liveEmail && String(user?.email || '').trim().toLowerCase() === liveEmail
+      return matches ? applyLiveUpdate(user, data) : user
+    }))
+  }, [])
+
+  // Realtime: `ban_status` -> { banStatus: boolean, userStatus: 'active' | 'banned' | 'deleted' }.
+  // The payload has no user identifier, so it applies to the row whose ban toggle
+  // this admin just triggered (banTargetRef), unless an id/email is included.
+  const banTargetRef = useRef(null)
+  const onBanStatusLive = useCallback((data) => {
+    if (!data || typeof data !== 'object') return
+    const status = toStatus(data.userStatus) ?? toStatus(data.banStatus)
+    if (!status) return
+    const liveId = data.id ?? data._id ?? data.userId ?? banTargetRef.current
+    const liveEmail = String(data.email || '').trim().toLowerCase()
+    if (liveId == null && !liveEmail) return
+    setUsers((current) => current.map((user) => {
+      const matches = liveId != null
+        ? (user?._id || user?.id) === liveId
+        : String(user?.email || '').trim().toLowerCase() === liveEmail
+      return matches ? { ...user, status } : user
+    }))
+  }, [])
+  useAdminSocket({ onUserUpdated: onUserUpdatedLive, onBanStatus: onBanStatusLive })
 
   const call = async (key, action, success) => {
     setError(''); setBusy(key)
@@ -156,15 +202,21 @@ export default function Admin() {
     const id = user?._id || user?.id
     if (!id) return
     const wasBanned = isUserBanned(user)
+    const previousStatus = accountStatus(user)
+    const setStatus = (status) => setUsers((current) => current.map((entry) => ((entry?._id || entry?.id) === id ? { ...entry, status } : entry)))
+    banTargetRef.current = id
+    // Optimistic: flip right away. The `ban_status` socket event confirms it.
+    // The HTTP response body is deliberately NOT merged into the row: it is
+    // usually `{ status: 'success', ... }` (which would overwrite the user's
+    // `status`) or a stale copy of the user, and it can arrive after the event.
+    setStatus(wasBanned ? 'active' : 'banned')
     call(`ban-${id}`, async () => {
-      const response = await api.setUserBan(id)
-      const updated = userFrom(response)
-      setUsers((current) => current.map((entry) => {
-        if ((entry?._id || entry?.id) !== id) return entry
-        if (updated && typeof updated === 'object' && !Array.isArray(updated)) return { ...entry, ...updated }
-        return { ...entry, status: wasBanned ? 'active' : 'banned' }
-      }))
-      return response
+      try {
+        return await api.setUserBan(id)
+      } catch (error) {
+        setStatus(previousStatus)
+        throw error
+      }
     }, wasBanned ? t('adminx.userUnbanned') : t('adminx.userBanned'))
   }
   const saveUser = (payload) => {
@@ -173,7 +225,11 @@ export default function Admin() {
     call(`edit-${id}`, async () => {
       const response = await api.updateUser(id, payload)
       const updatedUser = userFrom(response)
-      setUsers((current) => current.map((user) => (user?._id || user?.id) === id ? { ...user, ...payload, ...(updatedUser && typeof updatedUser === 'object' ? updatedUser : {}) } : user))
+      // Only take real user fields from the response (never its `status`, which is
+      // often the request status, e.g. 'success'), and let what the admin just
+      // saved win over a stale response.
+      const { status: _ignored, ...responseFields } = updatedUser && typeof updatedUser === 'object' && !Array.isArray(updatedUser) ? updatedUser : {}
+      setUsers((current) => current.map((user) => (user?._id || user?.id) === id ? { ...user, ...responseFields, ...payload } : user))
       setEditingUser(null)
       return response
     }, t('adminx.userUpdated'))

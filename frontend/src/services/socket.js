@@ -21,6 +21,9 @@ const base =
     ? pageOrigin
     : origin;
 
+/** Server origin shared by the default socket and the `/admin` namespace. */
+export const SOCKET_URL = base || pageOrigin || "http://localhost:3000";
+
 let realSocket = null;
 let loadPromise = null;
 
@@ -44,7 +47,7 @@ export function initSocket() {
 
   if (!loadPromise) {
     loadPromise = import("socket.io-client").then(({ io }) => {
-      realSocket = io(base || `${pageOrigin || "http://localhost:3000"}`, {
+      realSocket = io(SOCKET_URL, {
         // Function form: evaluated on every (re)connect, so a token obtained
         // after login is used instead of the stale one from page load.
         auth: (cb) => {
