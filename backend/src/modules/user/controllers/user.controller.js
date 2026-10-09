@@ -45,7 +45,7 @@ export const getMe = catchAsync(async (req, res) => {
 export const updateMe = catchAsync(async (req, res) => {
   const userObject = req.user;
 
-  const updateUser = await updateUserById(userObject._id, updateBody);
+  const updateUser = await updateUserById(userObject._id, req.body);
 
   const io = getIO();
 
@@ -162,7 +162,7 @@ export const removeSession = catchAsync(async (req, res) => {
     sessions: userDoc.sessions,
   });
 
-  console.log(io.sockets.sockets);
+  io.in(`session-${req.params.session}`).disconnectSockets(true);
 
   return res
     .status(200)
