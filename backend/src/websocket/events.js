@@ -7,6 +7,7 @@ export const registerEvents = (io) => {
 
     if (socketUserId) {
       socket.join(`user-${socket.data.userId}`);
+      socket.join(`session-${socket.data.sessionId}`);
     }
 
     socket.on("join-match", (matchId) => {
