@@ -38,7 +38,7 @@ export const loginController = catchAsync(async (req, res) => {
 
   const io = getIO();
 
-  io.to(`user-${user._id}`).emit("sessions_onlogin", {
+  io.of("/profile").to(`user-${user._id}`).emit("sessions_onlogin", {
     sessions: sessions,
   });
 
@@ -60,7 +60,7 @@ export const logoutController = catchAsync(async (req, res) => {
   res.clearCookie("token");
 
   const io = getIO();
-  io.to(`user-${req.user._id}`).emit("logout_sessions", {
+  io.of("/profile").to(`user-${req.user._id}`).emit("logout_sessions", {
     sessions: userDoc.sessions,
   });
 

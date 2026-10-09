@@ -96,7 +96,9 @@ const updateLeagueDetail = async (leagueId) => {
     const matchesEnricher = await enricher.attachTeams(liveMatches);
 
     start = performance.now();
-    io.to("home-live").emit("live-match-update", matchesEnricher);
+    io.of("/matches")
+      .to("home-live")
+      .emit("live-match-update", matchesEnricher);
     logger.info(`Get Teams: ${(performance.now() - start).toFixed(2)}ms`);
 
     start = performance.now();

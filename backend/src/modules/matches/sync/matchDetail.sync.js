@@ -73,7 +73,7 @@ const updateMatchDitail = async (mId, oldEtag) => {
     const matches = await enricher.attachTeamsToMatch(webSocektData);
     const players = await enricher.attachPlayersToTeam(matches);
 
-    io.to(`match:${mId}`).emit("match-update", players);
+    io.of("/matches").to(`match:${mId}`).emit("match-update", players);
     // log the updated match
     logger.info(`Match ${mId} details updated`);
     return webSocektData;

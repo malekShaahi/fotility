@@ -49,7 +49,7 @@ export const updateMe = catchAsync(async (req, res) => {
 
   const io = getIO();
 
-  io.to(`user-${userObject._id}`).emit("update_me", {
+  io.of("/profile").to(`user-${userObject._id}`).emit("update_me", {
     name: updateUser.name,
     email: updateUser.email,
   });
@@ -158,11 +158,13 @@ export const removeSession = catchAsync(async (req, res) => {
 
   const io = getIO();
 
-  io.to(`user-${user._id}`).emit("delete_session", {
+  io.of("/profile").to(`user-${user._id}`).emit("delete_session", {
     sessions: userDoc.sessions,
   });
 
-  io.in(`session-${req.params.session}`).disconnectSockets(true);
+  io.of("/profile")
+    .in(`session-${req.params.session}`)
+    .disconnectSockets(false);
 
   return res
     .status(200)
@@ -187,9 +189,11 @@ export const uploadImageProfile = catchAsync(async (req, res) => {
 
   const io = getIO();
 
-  io.to(`user-${user._id}`).emit("change_profile", {
-    avatar: `${avatar.filename}?v=${Math.floor(Math.random() * 100)}`,
-  });
+  io.of("/profile")
+    .to(`user-${user._id}`)
+    .emit("change_profile", {
+      avatar: `${avatar.filename}?v=${Math.floor(Math.random() * 100)}`,
+    });
 
   return res.status(200).json({
     status: "success",
