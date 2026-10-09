@@ -127,31 +127,34 @@ const SECTION_TITLES = {
 }
 
 export default function ProfileSettings({ section, onOpenSection, onCloseSection }) {
-  const { user, setUser, logout } = useAuth()
+  const { user, setUser, logout, sessions: liveSessions, setSessions } = useAuth()
   const { mode } = useTheme()
   const { t, language } = useLanguage()
   const toast = useToast()
   const navigate = useNavigate()
 
-  const [sessions, setSessions] = useState([])
   const [sessionsError, setSessionsError] = useState('')
   const [sessionsLoading, setSessionsLoading] = useState(false)
-  const [sessionsLoaded, setSessionsLoaded] = useState(false)
   const [logoutOpen, setLogoutOpen] = useState(false)
   const [logoutBusy, setLogoutBusy] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleteBusy, setDeleteBusy] = useState(false)
   const [deleteError, setDeleteError] = useState('')
 
+  // The list lives in AuthContext so the socket events (delete_session, sessions_onlogin,
+  // logout_sessions) keep it current; the HTTP fetch below only seeds / refreshes it.
+  const sessions = liveSessions || []
+  const sessionsLoaded = liveSessions !== null
+
   const loadSessions = useCallback(async () => {
     setSessionsLoading(true); setSessionsError('')
-    try { setSessions(sessionsFrom(await api.getSessions())); setSessionsLoaded(true) }
+    try { setSessions(sessionsFrom(await api.getSessions())) }
     catch (error) { setSessionsError(friendlyMessage(error)) }
     finally { setSessionsLoading(false) }
-  }, [])
+  }, [setSessions])
 
   // Sessions are only fetched once someone actually opens the Devices screen.
-  useEffect(() => { if (section === 'devices' && !sessionsLoaded && !sessionsLoading) loadSessions() }, [section, sessionsLoaded, sessionsLoading, loadSessions])
+  useEffect(() => { if (section === 'devices' && !sessionsLoaded && !sessionsLoading && !sessionsError) loadSessions() }, [section, sessionsLoaded, sessionsLoading, sessionsError, loadSessions])
 
   const removeSession = async (id) => {
     try { await api.removeSession(id); toast.success(t('profilex.signOutDevice')); await loadSessions() }
@@ -190,8 +193,10 @@ export default function ProfileSettings({ section, onOpenSection, onCloseSection
           onSubmit={async (form) => {
             const next = form.get('username')?.trim()
             if (!next) throw Error(t('profile.usernameEmpty'))
-            const data = await api.updateMe({ username: next, name: next })
-            setUser(data?.user || data?.data?.user || data?.data || { ...user, username: next, name: next })
+            // The API only accepts `name` here (no `username`).
+            const data = await api.updateMe({ name: next })
+            const returned = data?.user || data?.data?.user || data?.data
+            setUser((prev) => ({ ...(prev || {}), ...(returned && typeof returned === 'object' && !Array.isArray(returned) ? returned : {}), name: next }))
             return t('profile.usernameUpdated')
           }}
         >

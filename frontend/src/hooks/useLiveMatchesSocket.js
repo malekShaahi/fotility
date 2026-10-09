@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { socket } from "../services/socket";
+import { matchesSocket as socket } from "../services/matchesSocket";
 
 /**
  * Subscribes to the global "live matches" websocket room.

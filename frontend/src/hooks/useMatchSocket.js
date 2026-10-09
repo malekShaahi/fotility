@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { socket } from "../services/socket";
+import { matchesSocket as socket } from "../services/matchesSocket";
 import { socketEvents } from "../services/socketEvents";
 
 export default function useMatchSocket(matchId, onUpdate) {

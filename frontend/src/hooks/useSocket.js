@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { socket } from "../services/socket.js";
+import { matchesSocket as socket } from "../services/matchesSocket.js";
 
 export default function useSocket() {
   const [connected, setConnected] = useState(socket.connected);

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { socket } from "../services/socket";
+import { matchesSocket as socket } from "../services/matchesSocket";
 
 export default function useHomeLiveSocket(onUpdate) {
   const onUpdateRef = useRef(onUpdate);

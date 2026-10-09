@@ -1,4 +1,4 @@
-import { socket } from "./socket";
+import { matchesSocket as socket } from "./matchesSocket";
 
 export const socketEvents = {
   joinMatch(matchId) {

@@ -6,7 +6,7 @@
 // the admin panel is mounted, so regular users never connect to it.
 // socket.io-client is imported dynamically, like in ./socket.js.
 
-import { SOCKET_URL } from "./socket";
+import { SOCKET_URL } from "./socketBase";
 import { getAuthToken } from "./api";
 
 export const ADMIN_NAMESPACE = "/admin";
