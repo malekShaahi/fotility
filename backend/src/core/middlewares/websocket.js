@@ -7,10 +7,10 @@ import User from "../../modules/user/models/User.js";
 import logger from "../../config/logger.js";
 
 export const authenticateSocket = (io) => {
-  io.use(async (socket, next) => {
+  io.of("/profile").use(async (socket, next) => {
     const token = socket.handshake.auth.jwt;
 
-    if (!token) return next();
+    if (!token) return next(new Error("invalid token"));
 
     try {
       const userId = jwt.verify(token, config.jwt.secret);
