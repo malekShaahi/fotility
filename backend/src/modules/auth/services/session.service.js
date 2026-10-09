@@ -11,6 +11,7 @@ const getIp = (req) => {
 };
 
 export const createSession = async (user, token, req, shouldSave = true) => {
+  let sessions;
   const userData = UAParser(req.headers["user-agent"]);
 
   const tokenHash = await hashToken(token);
@@ -31,12 +32,16 @@ export const createSession = async (user, token, req, shouldSave = true) => {
   };
 
   if (shouldSave) {
-    await User.findByIdAndUpdate(user._id, {
-      $push: {
-        sessions: session,
+    sessions = await User.findByIdAndUpdate(
+      user._id,
+      {
+        $push: {
+          sessions: session,
+        },
       },
-    });
+      { returnDocument: "after" },
+    );
   }
 
-  return session;
+  return { session, sessions: sessions.sessions };
 };

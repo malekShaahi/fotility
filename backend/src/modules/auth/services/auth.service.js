@@ -46,13 +46,14 @@ export const login = async ({ identifier, password }, req) => {
   // 6 => create jwt
   const token = signToken(user._id);
   // 7 => create sessions
-  await createSession(user, token, req);
+  const { sessions } = await createSession(user, token, req);
 
   // 8 => return data
 
   return {
     user,
     token,
+    sessions,
   };
 };
 
@@ -98,7 +99,7 @@ export const logout = async (user, token) => {
   // 1 => Hashing the token
   const hashedToken = await hashToken(token);
   // 2 => Find user by ID and remove the seesion
-  await updateUserFields(user, {
+  return await updateUserFields(user, {
     $pull: {
       sessions: {
         tokenHash: hashedToken,
@@ -188,7 +189,7 @@ export const verifyEmail = async (token, req) => {
   // 3 => create login token
   const loginToken = signToken(token);
   // 4 => create session
-  const session = await createSession(user, loginToken, req, false);
+  const { session } = await createSession(user, loginToken, req, false);
   // 5 => push sessions
   user.sessions = user.sessions.push(session);
   // 6 => save user

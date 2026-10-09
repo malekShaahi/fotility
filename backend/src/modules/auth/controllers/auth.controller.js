@@ -15,6 +15,7 @@ import {
 } from "../../user/services/user.service.js";
 import User from "../../user/models/User.js";
 import ApiError from "../../../core/errors/ApiError.js";
+import { getIO } from "../../../websocket/index.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
 
 // register user controller
@@ -33,14 +34,20 @@ export const registerController = catchAsync(async (req, res) => {
 export const loginController = catchAsync(async (req, res) => {
   const { identifier, password } = req.body;
 
-  const { user, token } = await login({ identifier, password }, req);
+  const { user, token, sessions } = await login({ identifier, password }, req);
+
+  const io = getIO();
+
+  io.to(`user-${user._id}`).emit("sessions_onlogin", {
+    sessions: sessions,
+  });
 
   // send token to cookie
   return res
     .cookie("token", token, {
       httpOnly: true,
       sameSite: "none",
-      secure: false,
+      secure: true,
       maxAge: 80 * 24 * 60 * 60 * 1000,
     })
     .json({ status: "success", message: `Welcome Back ${user.name}`, token });
@@ -48,9 +55,14 @@ export const loginController = catchAsync(async (req, res) => {
 
 export const logoutController = catchAsync(async (req, res) => {
   const token = req.cookies.token || req.headers.authorization.split(" ")[1];
-  await logout(req.user._id, token);
+  const userDoc = await logout(req.user._id, token);
 
   res.clearCookie("token");
+
+  const io = getIO();
+  io.to(`user-${req.user._id}`).emit("logout_sessions", {
+    sessions: userDoc.sessions,
+  });
 
   return res.status(httpStatus.NO_CONTENT).send();
 });
