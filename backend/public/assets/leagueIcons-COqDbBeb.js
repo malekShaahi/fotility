@@ -1,0 +1,1 @@
+import{S as t}from"./icons-BROJJo5c.js";import{E as o,c as n,t as a}from"./react-vendor-kqgFnRel.js";function s(e=""){const r=e.toLowerCase();return r==="all"?o:r.includes("world cup")?n:r.includes("champions")||r.includes("elite")?a:t}export{s as g};
