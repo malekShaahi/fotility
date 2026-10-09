@@ -1,10 +1,12 @@
 import Joi from "joi";
 
 export const updateUser = {
-  body: Joi.object().keys({
-    name: Joi.string().required(),
-    email: Joi.string().required().email(),
-  }),
+  body: Joi.object()
+    .keys({
+      name: Joi.string(),
+      email: Joi.string().email(),
+    })
+    .or("name", "email"),
 };
 
 export const validQuery = {

@@ -153,6 +153,7 @@ export const removeUserSession = async (sessionId, userId) => {
         },
       },
     },
+    { returnDocument: "after" },
   );
 };
 

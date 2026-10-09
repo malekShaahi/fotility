@@ -45,15 +45,14 @@ export const getMe = catchAsync(async (req, res) => {
 export const updateMe = catchAsync(async (req, res) => {
   const userObject = req.user;
 
-  const allowedFields = ["email", "name"];
-
-  const updateBody = Object.fromEntries(
-    Object.entries(req.body).filter(
-      ([key, value]) => allowedFields.includes(key) && value !== undefined,
-    ),
-  );
-
   const updateUser = await updateUserById(userObject._id, updateBody);
+
+  const io = getIO();
+
+  io.to(`user-${userObject._id}`).emit("update_me", {
+    name: updateUser.name,
+    email: updateUser.email,
+  });
 
   return res.status(200).json({ status: "success", updateUser });
 });
@@ -156,6 +155,14 @@ export const removeSession = catchAsync(async (req, res) => {
   const userDoc = await removeUserSession(session, user._id);
 
   if (!userDoc) throw new ApiError(400, "Remove session field");
+
+  const io = getIO();
+
+  io.to(`user-${user._id}`).emit("delete_session", {
+    sessions: userDoc.sessions,
+  });
+
+  console.log(io.sockets.sockets);
 
   return res
     .status(200)
