@@ -5,14 +5,21 @@ const LanguageContext = createContext(null)
 const STORAGE_KEY = 'fotility-language'
 const SUPPORTED = new Set(LANGUAGES.map((l) => l.code))
 
+// First launch (nothing stored yet): Persian device/browser → fa, anything else → en.
+function detectDeviceLanguage() {
+  if (typeof navigator === 'undefined') return DEFAULT_LANGUAGE
+  const langs = navigator.languages?.length ? navigator.languages : [navigator.language]
+  return String(langs[0] || '').toLowerCase().startsWith('fa') ? 'fa' : 'en'
+}
+
 function getStoredLanguage() {
   if (typeof window === 'undefined') return DEFAULT_LANGUAGE
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY)
     if (SUPPORTED.has(stored)) return stored
-    return DEFAULT_LANGUAGE
+    return detectDeviceLanguage()
   } catch {
-    return DEFAULT_LANGUAGE
+    return detectDeviceLanguage()
   }
 }
 
