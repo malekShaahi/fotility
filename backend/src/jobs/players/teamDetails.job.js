@@ -2,7 +2,7 @@ import cron from "node-cron";
 import { updateAllPlayerDetails } from "../../modules/players/sync/playerDetail.sync.js";
 
 export function registerPlayerDetailJob() {
-  cron.schedule("0 */6 * * *", async () => {
+  cron.schedule("0 5 */3 * *", async () => {
     await updateAllPlayerDetails();
   });
 }
