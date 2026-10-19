@@ -81,7 +81,7 @@ const updateLeagueDetail = async (leagueId) => {
         logger.error(err, `Some matches failed for league ${leagueId}:`);
       }
     }
-    const io = getIO();
+    const io = getIO(true);
     start = performance.now();
     const liveMatches = await Match.find({
       started: true,
