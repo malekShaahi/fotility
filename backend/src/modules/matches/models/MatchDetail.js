@@ -325,5 +325,5 @@ const matchDetailSchema = new mongoose.Schema({
     teams: [eventTeamDitails],
   },
 });
-matchDetailSchema.index({ matchId: 1, apiHash: 1 }, { unique: true });
+matchDetailSchema.index({ matchId: 1 }, { unique: true });
 export default mongoose.model("MatchDetail", matchDetailSchema);

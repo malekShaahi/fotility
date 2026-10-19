@@ -24,7 +24,7 @@ export const getAllTodayMatch = catchAsync(async (req, res) => {
 
   const enricher = new MatchDataEnricher();
   const matches = await enricher.attachTeams(todayMatches);
-
+  res.set("Cache-Control", "public, max-age=15");
   return res.status(200).json({ status: "success", todayMatches: matches });
 });
 
@@ -41,7 +41,6 @@ export const getMatchDetail = catchAsync(async (req, res) => {
   const enricher = new MatchDataEnricher();
   const matches = await enricher.attachTeamsToMatch(MatchDetailData);
   const players = await enricher.attachPlayersToTeam(matches);
-
   return res.status(200).json({ status: "success", MatchDetailData: players });
 });
 
@@ -66,7 +65,6 @@ export const liveMatches = catchAsync(async (req, res) => {
 
   const enricher = new MatchDataEnricher();
   const matches = await enricher.attachTeams(liveMatches);
-
   return res.status(200).json({ status: "success", liveMatches: matches });
 });
 
@@ -101,6 +99,5 @@ export const getPredictionMatch = catchAsync(async (req, res) => {
 
   if (!prediction)
     throw new ApiError(400, "This user or match ID was not found.");
-
   return res.status(200).json({ status: "success", prediction });
 });

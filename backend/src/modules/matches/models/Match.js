@@ -40,17 +40,9 @@ const matchSchema = new mongoose.Schema({
   fotmobEtag: String,
 });
 
-matchSchema.index(
-  {
-    matchId: 1,
-    started: 1,
-    finished: 1,
-    cancelled: 1,
-    leagueId: 1,
-    utcTime: 1,
-    fotmobEtag: 1,
-  },
-  { unique: true },
-);
+matchSchema.index({ matchId: 1 }, { unique: true });
+matchSchema.index({ utcTime: 1 });
+matchSchema.index({ started: 1, finished: 1, cancelled: 1, utcTime: 1 });
+matchSchema.index({ leagueId: 1, season: 1, utcTime: 1 });
 
 export default mongoose.model("Match", matchSchema);

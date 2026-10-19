@@ -39,7 +39,7 @@ const updateMatchDitail = async (mId, oldEtag) => {
     const operations = detail.map((match) => ({
       updateOne: {
         filter: {
-          "general.matchId": mId,
+          matchId: mId,
         },
         update: {
           $set: {
@@ -59,24 +59,35 @@ const updateMatchDitail = async (mId, oldEtag) => {
 
     // send on websocket
     start = performance.now();
-    const webSocektData = await MatchDitail.findOne({ matchId: mId }).lean();
-    logger.info(`read data: ${(performance.now() - start).toFixed(2)}ms`);
-    console.log(`========================================`);
 
-    // console.log(`match id: ${mId}, data: ${data}`);
     const io = getIO();
-    // log for check ws connection
-    // console.log("ROOMS:", io.sockets.adapter.rooms);
-    // console.log("EMIT TO:", `match:${mId}`);
+    const nsp = io.of("/matches");
+    const room = `match:${mId}`;
+    const roomSize = nsp.adapter.rooms.get(room)?.size ?? 0;
 
-    const enricher = new MatchDataEnricher();
-    const matches = await enricher.attachTeamsToMatch(webSocektData);
-    const players = await enricher.attachPlayersToTeam(matches);
+    if (roomSize > 0) {
+      logger.info("get update from web socket");
+      const webSocektData = await MatchDitail.findOne({ matchId: mId }).lean();
 
-    io.of("/matches").to(`match:${mId}`).emit("match-update", players);
+      logger.info(`read data: ${(performance.now() - start).toFixed(2)}ms`);
+      console.log(`========================================`);
+
+      // console.log(`match id: ${mId}, data: ${data}`);
+      // log for check ws connection
+      // console.log("ROOMS:", io.sockets.adapter.rooms);
+      // console.log("EMIT TO:", `match:${mId}`);
+
+      const enricher = new MatchDataEnricher();
+      const matches = await enricher.attachTeamsToMatch(webSocektData);
+      const players = await enricher.attachPlayersToTeam(matches);
+
+      io.of("/matches").to(`match:${mId}`).emit("match-update", players);
+
+      return webSocektData;
+    }
+
     // log the updated match
     logger.info(`Match ${mId} details updated`);
-    return webSocektData;
   } catch (error) {
     logger.error(error, `Update match detail error`);
   }
