@@ -140,9 +140,9 @@ export const updateUserWithId = catchAsync(async (req, res) => {
 
 // get all sessions
 export const getAllSessions = catchAsync(async (req, res) => {
-  const { id } = req.user;
+  const user = req.user;
 
-  const userSessions = await getUserSessions(id);
+  const userSessions = await getUserSessions(user._id);
 
   return res.status(200).json({ status: "success", userSessions });
 });
