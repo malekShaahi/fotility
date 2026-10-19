@@ -222,5 +222,6 @@ const playerSchema = new mongoose.Schema(
   { _id: true },
 );
 
+playerSchema.index({ id: 1 }, { unique: true });
 playerSchema.index({ id: 1, hash: 1 });
 export default mongoose.model("Player", playerSchema);

@@ -225,6 +225,6 @@ const TeamSchema = new mongoose.Schema({
   },
 });
 
-TeamSchema.index({ "details.id": 1, hash: 1 });
+TeamSchema.index({ "details.id": 1 }, { unique: true });
 
 export default mongoose.model("Teams", TeamSchema);

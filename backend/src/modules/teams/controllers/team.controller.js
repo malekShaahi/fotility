@@ -34,6 +34,6 @@ export const getTeamWithId = catchAsync(async (req, res) => {
   const { id } = req.params;
 
   const team = await getTeamDetailById(id);
-
+  res.set("Cache-Control", "public, max-age=15");
   return res.status(200).json({ status: "success", team });
 });
