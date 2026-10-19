@@ -28,11 +28,15 @@ const isAuthicated = async (req, res, next) => {
         .json({ status: "fail", message: "User not found" });
 
     // const userId = decode.userId;
-    const user = await User.findById(decode.userId).select(
-      "+sessions.tokenHash",
-    );
     // hash token
     const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+    const user = await User.findOne({
+      _id: decode.userId,
+      "sessions.tokenHash": hashedToken,
+    })
+      .select("name role status")
+      .lean();
+
     // check user exists
     if (!user)
       return res.status(401).json({ status: "fail", message: "Unauthorized" });
@@ -41,7 +45,7 @@ const isAuthicated = async (req, res, next) => {
       return res
         .status(403)
         .json({ status: "fail", message: "Account deleted" });
-    if (!user.sessions.find((t) => t.tokenHash === hashedToken))
+    if (!user)
       // check token is valid
       return res.status(403).json({ status: "fail", message: "Token expired" });
     // check user is ban
