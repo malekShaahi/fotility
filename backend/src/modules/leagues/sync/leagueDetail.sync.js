@@ -31,7 +31,6 @@ const processleagues = async (cursor) => {
 
 const updateLeagueDetail = async (leagueId) => {
   try {
-    console.log("================================");
     let start = performance.now();
     const apiData = await getLeagueDetail(leagueId);
     logger.info(`api data: ${(performance.now() - start).toFixed(2)}ms`);
@@ -114,8 +113,6 @@ const updateLeagueDetail = async (leagueId) => {
     logger.info(`playoffs: ${(performance.now() - start).toFixed(2)}ms`);
 
     logger.info(`League ${leagueId} (${apiData.details?.name}) updated`);
-
-    console.log("================================");
   } catch (error) {
     logger.error(error, `update league ditail error`);
   }
