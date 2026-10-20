@@ -9,6 +9,7 @@ import MatchCard from '@/components/ui/MatchCard'
 import StandingsTable from '@/components/sections/StandingsTable'
 import PlayoffBracket from '@/components/league/PlayoffBracket'
 import { useLanguage } from '@/context/LanguageContext'
+import useDocumentMeta from '@/hooks/useDocumentMeta'
 
 // Knockout-stage round codes in bracket order. Group-stage matches use plain
 // numeric round codes ("1", "2", "3"...) and are excluded from the bracket.
@@ -58,6 +59,12 @@ export default function LeagueDetails() {
       alive = false
     }
   }, [id])
+
+  const seoLeague = leagueMeta?.name
+  useDocumentMeta(
+    seoLeague ? t('seo.leagueTitle', { name: seoLeague }) : undefined,
+    seoLeague ? t('seo.leagueDescription', { name: seoLeague }) : undefined,
+  )
 
   if (loading) {
     return (

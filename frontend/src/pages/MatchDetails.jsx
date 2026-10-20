@@ -7,6 +7,7 @@ import useMatchSocket from "@/hooks/useMatchSocket";
 import { mapMatchDetail } from "@/services/matchDetailMapper";
 import { useLanguage } from "@/context/LanguageContext";
 import { getLocalizedName } from "@/utils/getLocalizedName";
+import useDocumentMeta from "@/hooks/useDocumentMeta";
 import Scoreboard from "@/components/match/Scoreboard";
 import MatchTabs from "@/components/match/MatchTabs";
 import StatBar from "@/components/match/StatBar";
@@ -237,6 +238,13 @@ export default function MatchDetails() {
   const h2hHasNext = h2hMeta
     ? (h2hMeta.hasNextPage ?? (h2hMeta.page < h2hMeta.totalPages))
     : (h2hData?.matches?.length >= 10);
+
+  const seoHome = getLocalizedName(detail?.header?.home, language);
+  const seoAway = getLocalizedName(detail?.header?.away, language);
+  useDocumentMeta(
+    seoHome && seoAway ? t("seo.matchTitle", { home: seoHome, away: seoAway }) : undefined,
+    seoHome && seoAway ? t("seo.matchDescription", { home: seoHome, away: seoAway }) : undefined,
+  );
 
   if (loading) {
     return (

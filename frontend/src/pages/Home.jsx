@@ -322,6 +322,9 @@ export default function Home() {
      ──────────────────────────────────────────── */
   return (
     <div>
+      {/* Crawlable heading + intro for search engines (fa/en). */}
+      <h1 className="sr-only">{t("seo.homeH1")}</h1>
+      <p className="sr-only">{t("seo.homeIntro")}</p>
       <HeroBanner matches={heroMatches} loading={loading} />
 
       {/* Today's matches come first — they are what most people open the app for. */}

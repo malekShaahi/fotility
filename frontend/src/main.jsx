@@ -12,6 +12,7 @@ import { LevelUpProvider, useLevelUp } from "@/context/LevelUpContext";
 import { ToastProvider } from "@/context/ToastContext";
 
 import App from "./App.jsx";
+import { langFromPathname, withLangPrefix } from "@/utils/seo";
 import "./styles/index.css";
 
 // framer-motion is ~⅓ of the old initial bundle; the celebration only needs
@@ -35,6 +36,24 @@ function AppShell() {
   );
 }
 
+// One URL per language: Persian at /…, English at /en/…
+// Returning visitors who explicitly chose English (and first-time visitors on
+// a non-Persian device) are sent to the English URL. Crawlers never are, so
+// the Persian pages stay indexable at their own addresses.
+(function redirectToPreferredLanguage() {
+  const { pathname, search, hash } = window.location;
+  if (langFromPathname(pathname) === "en") return;
+  if (/bot|crawl|spider|slurp|googlebot|bingbot|yandex|baidu|duckduck|lighthouse/i.test(navigator.userAgent)) return;
+  let stored = null;
+  try { stored = window.localStorage.getItem("fotility-language"); } catch { /* ignore */ }
+  const deviceIsPersian = String((navigator.languages && navigator.languages[0]) || navigator.language || "")
+    .toLowerCase().startsWith("fa");
+  const wantsEnglish = stored ? stored === "en" : !deviceIsPersian;
+  if (wantsEnglish) window.location.replace(withLangPrefix(pathname, "en") + search + hash);
+})();
+
+const routerBasename = langFromPathname(window.location.pathname) === "en" ? "/en" : "/";
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <ErrorBoundary>
@@ -45,7 +64,7 @@ createRoot(document.getElementById("root")).render(
               <SocketProvider>
                 <LevelUpProvider>
                   <ToastProvider>
-                    <BrowserRouter>
+                    <BrowserRouter basename={routerBasename}>
                       <AppShell />
                     </BrowserRouter>
                   </ToastProvider>

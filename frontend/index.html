@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fa" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.webp" />
@@ -11,8 +11,54 @@
 
     <meta
       name="description"
-      content="Fotility — live football scores, stats and insights."
+      content="فوتیلیتی (فوتیلتی) مرجع نتایج زنده فوتبال: اسکور لحظه‌ای بازی‌ها، برنامه مسابقات امروز، جدول لیگ‌ها و آمار تیم‌ها و بازیکنان. Fotility — live football scores, fixtures and stats."
     />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="keywords" content="فوتیلیتی, فوتیلتی, fotility, نتایج زنده فوتبال, نتایج زنده, اسکور زنده فوتبال, فوتبال, برنامه بازی‌ها, جدول لیگ, live football scores, football live results, live score" />
+    <meta name="application-name" content="Fotility" />
+
+    <!-- Open Graph / Twitter (overridden per page + language by RouteSeo) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="فوتیلیتی | Fotility" />
+    <meta property="og:title" content="فوتیلیتی | نتایج زنده فوتبال، برنامه بازی‌ها و جدول لیگ‌ها" />
+    <meta property="og:description" content="اسکور لحظه‌ای بازی‌ها، برنامه مسابقات امروز، جدول لیگ‌ها و آمار فوتبال. Live football scores, fixtures and stats." />
+    <meta property="og:url" content="https://fotility.ir/" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="فوتیلیتی | نتایج زنده فوتبال" />
+    <meta name="twitter:description" content="Fotility — live football scores, fixtures and stats. نتایج زنده فوتبال." />
+
+    <!-- Structured data: brand names in both languages + sitelinks search box -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://fotility.ir/#org",
+            "name": "Fotility",
+            "alternateName": ["فوتیلیتی", "فوتیلتی", "fotility"],
+            "url": "https://fotility.ir/",
+            "logo": "https://fotility.ir/favicon.webp"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://fotility.ir/#website",
+            "url": "https://fotility.ir/",
+            "name": "Fotility",
+            "alternateName": ["فوتیلیتی", "فوتیلتی", "نتایج زنده فوتبال"],
+            "inLanguage": ["fa", "en"],
+            "publisher": { "@id": "https://fotility.ir/#org" },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://fotility.ir/search?name={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          }
+        ]
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Font CSS loads async: system fonts render first (display=swap on the
@@ -37,10 +83,28 @@
     <meta name="apple-mobile-web-app-title" content="Fotility" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="apple-touch-icon" href="/favicon.webp" />
-    <title>Fotility — Live Football Scores &amp; Stats</title>
+    <title>فوتیلیتی | نتایج زنده فوتبال، برنامه بازی‌ها و جدول لیگ‌ها — Fotility</title>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:720px;margin:2rem auto;padding:0 1rem;font-family:Tahoma,Arial,sans-serif;line-height:1.9">
+        <h1>فوتیلیتی (فوتیلتی) — نتایج زنده فوتبال</h1>
+        <p>اسکور لحظه‌ای بازی‌ها، برنامه مسابقات امروز، جدول لیگ‌ها و آمار تیم‌ها و بازیکنان.</p>
+        <nav>
+          <a href="/live">نتایج زنده فوتبال</a> ·
+          <a href="/matches">برنامه بازی‌ها</a> ·
+          <a href="/leagues">لیگ‌ها</a>
+        </nav>
+        <h2 dir="ltr" style="text-align:left">Fotility — Live Football Scores</h2>
+        <p dir="ltr" style="text-align:left">Real-time football results, fixtures, league tables and stats.</p>
+        <nav dir="ltr" style="text-align:left">
+          <a href="/en/live">Live scores</a> ·
+          <a href="/en/matches">Fixtures</a> ·
+          <a href="/en/leagues">Leagues</a>
+        </nav>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

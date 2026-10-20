@@ -22,6 +22,7 @@ import { api } from '@/services/api'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/context/LanguageContext'
 import { getLocalizedName } from '@/utils/getLocalizedName'
+import useDocumentMeta from '@/hooks/useDocumentMeta'
 import { teamLogoUrl } from '@/utils/images'
 import useGamification from '@/hooks/useGamification'
 
@@ -594,6 +595,10 @@ export default function TeamDetails() {
   // Team details
   const details = team?.details || {}
   const name = getLocalizedName({ name: details.name || team?.name, nameFa: details.nameFa || team?.nameFa }, language) || 'Unknown Team'
+  useDocumentMeta(
+    team ? t('seo.teamTitle', { name }) : undefined,
+    team ? t('seo.teamDescription', { name }) : undefined,
+  )
   const logo = teamLogoFrom(team, id)
   const country = details.country || ''
   const leagueName = details.primaryLeagueName || ''

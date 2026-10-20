@@ -6,6 +6,7 @@ import RouteFallback from '@/components/animations/RouteFallback'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
 import NotFound from '@/pages/NotFound'
 import useSocket from '@/hooks/useSocket'
+import RouteSeo from '@/components/seo/RouteSeo'
 
 const Home = lazy(() => import('@/pages/Home'))
 const LiveMatches = lazy(() => import('@/pages/LiveMatches'))
@@ -43,6 +44,7 @@ export default function App() {
 
   return (
     <AppShell>
+      <RouteSeo />
       <PageTransition key={location.pathname}>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
