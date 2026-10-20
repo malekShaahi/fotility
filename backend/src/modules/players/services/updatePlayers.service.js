@@ -40,6 +40,24 @@ export const updatePlayersOnEndMatch = async (players) => {
     return;
   }
 
-  await Player.bulkWrite(operations);
-  logger.info(`${playerIds.length} players updated`);
+  const failedResults = results.filter((r) => r.status === "rejected");
+
+  if (failedResults > 0) {
+    logger.warn(
+      { failedCount: failedResults.length },
+      "Some team requests failed",
+    );
+  }
+
+  const result = await Player.bulkWrite(operations);
+
+  logger.info(
+    {
+      requested: playerIds.length,
+      received: playersData.length,
+      modified: result.modifiedCount,
+      failed: failedResults.length,
+    },
+    "Finished updating players",
+  );
 };
