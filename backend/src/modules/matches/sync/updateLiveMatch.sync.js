@@ -4,6 +4,7 @@ import { updateLeagueDetail } from "../../leagues/sync/leagueDetail.sync.js";
 import { updateMatchDitail } from "./matchDetail.sync.js";
 import { evaluateMatchPredictions } from "../services/prediction.service.js";
 import { updatePlayersOnEndMatch } from "../../players/services/updatePlayers.service.js";
+import { updateTeamsOnEndMatch } from "../../teams/services/updateTeam.js";
 import logger from "../../../config/logger.js";
 
 const limit = pLimit(10);
@@ -34,37 +35,26 @@ export const updateLiveMatches = async () => {
       ),
     ]);
 
-    const finishedMatches = matchDetails.filter(
-      (match) => match?.general?.finished,
-    );
+    const finishedMatches = matchDetails.filter((match) => match?.finished);
 
     await Promise.all(
-      finishedMatches.map(async (match) => {
+      finishedMatches.map(async ({ matchId, playerIds, teamIds }) => {
         try {
-          await evaluateMatchPredictions(match.matchId);
+          await evaluateMatchPredictions(matchId);
         } catch (error) {
           logger.error(
-            { err: error, matchId: match.matchId },
-            "Failed to process finished match",
+            { err: error, matchId },
+            "Failed to evaluate predictions",
           );
         }
-        try {
-          const players = [
-            ...(match?.content?.lineup?.awayTeam.subs || []),
-            ...(match?.content?.lineup?.awayTeam.starters || []),
-            ...(match?.content?.lineup?.homeTeam.subs || []),
-            ...(match?.content?.lineup?.homeTeam.starters || []),
-          ]
-            .map((player) => player.id)
-            .filter((id) => id != null);
 
-          if (players.length) {
-            await updatePlayersOnEndMatch(players);
-          }
+        try {
+          if (teamIds.length) await updateTeamsOnEndMatch(teamIds);
+          if (playerIds.length) await updatePlayersOnEndMatch(playerIds);
         } catch (error) {
           logger.error(
-            { err: error, matchId: match.matchId },
-            "Failed to process finished match",
+            { err: error, matchId },
+            "Failed to update teams/players",
           );
         }
       }),

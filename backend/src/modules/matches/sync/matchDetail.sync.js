@@ -25,7 +25,6 @@ const processMatches = async (cursor) => {
 const updateMatchDitail = async (mId, oldEtag) => {
   try {
     let start = performance.now();
-    console.log(`========================================`);
     const { data, etag, notModified } = await getMatchDetail(mId, oldEtag);
     logger.info(`GetMatchData: ${(performance.now() - start).toFixed(2)}ms`);
 
@@ -66,11 +65,10 @@ const updateMatchDitail = async (mId, oldEtag) => {
     const roomSize = nsp.adapter.rooms.get(room)?.size ?? 0;
 
     if (roomSize > 0) {
-      logger.info("get update from web socket");
       const webSocektData = await MatchDitail.findOne({ matchId: mId }).lean();
+      logger.info("get update from web socket");
 
       logger.info(`read data: ${(performance.now() - start).toFixed(2)}ms`);
-      console.log(`========================================`);
 
       // console.log(`match id: ${mId}, data: ${data}`);
       // log for check ws connection
@@ -82,12 +80,30 @@ const updateMatchDitail = async (mId, oldEtag) => {
       const players = await enricher.attachPlayersToTeam(matches);
 
       io.of("/matches").to(`match:${mId}`).emit("match-update", players);
-
-      return webSocektData;
     }
+
+    const finished = !!detail[0]?.general.finished;
+
+    if (!finished) return { matchId: mId, finished: false };
+
+    const lineup = detail[0]?.content?.lineup;
+    const playerIds = [
+      ...(lineup?.homeTeam?.starters ?? []),
+      ...(lineup?.homeTeam?.subs ?? []),
+      ...(lineup?.awayTeam?.starters ?? []),
+      ...(lineup?.awayTeam?.subs ?? []),
+    ]
+      .map((p) => p.id)
+      .filter((id) => id != null);
+
+    const teamIds = [
+      detail[0]?.general?.homeTeam?.id,
+      detail[0]?.general?.awayTeam?.id,
+    ].filter((id) => id != null);
 
     // log the updated match
     logger.info(`Match ${mId} details updated`);
+    return { matchId: mId, finished: true, playerIds, teamIds };
   } catch (error) {
     logger.error(error, `Update match detail error`);
   }
