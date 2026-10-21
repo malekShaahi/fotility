@@ -3,8 +3,7 @@ import Match from "../models/Match.js";
 import { updateLeagueDetail } from "../../leagues/sync/leagueDetail.sync.js";
 import { updateMatchDitail } from "./matchDetail.sync.js";
 import { evaluateMatchPredictions } from "../services/prediction.service.js";
-import { updatePlayersOnEndMatch } from "../../players/services/updatePlayers.service.js";
-import { updateTeamsOnEndMatch } from "../../teams/services/updateTeam.js";
+import { addMatchToQueue } from "../queues/endMatchQueue.js";
 import logger from "../../../config/logger.js";
 
 const limit = pLimit(10);
@@ -49,8 +48,7 @@ export const updateLiveMatches = async () => {
         }
 
         try {
-          if (teamIds.length) await updateTeamsOnEndMatch(teamIds);
-          if (playerIds.length) await updatePlayersOnEndMatch(playerIds);
+          addMatchToQueue({ matchId, playerIds, teamIds });
         } catch (error) {
           logger.error(
             { err: error, matchId },
