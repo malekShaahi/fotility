@@ -2,10 +2,10 @@ import Analytics from "../models/Analytics.js";
 import ApiError from "../../../core/errors/ApiError.js";
 
 export const checkVistorExsists = async (visitorId, { today, tomorrow }) => {
-  return await !!Analytics.findOne({
+  return !!(await Analytics.findOne({
     visitorId,
     createdAt: { $gte: today, $lt: tomorrow },
-  });
+  }));
 };
 
 export const createVist = async ({ visitorId, event }, req) => {
