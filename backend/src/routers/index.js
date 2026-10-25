@@ -11,6 +11,7 @@ import searchRoute from "../modules/search/search.router.js";
 import teamRouter from "../modules/teams/team.route.js";
 import themesRouter from "../modules/theme/theme.route.js";
 import userRouter from "../modules/user/user.route.js";
+import visitorRoute from "../modules/user/visitor.route.js";
 
 const router = Router();
 
@@ -25,5 +26,6 @@ router.use("/player", playerRouter);
 router.use("/team", teamRouter);
 router.use("/themes", themesRouter);
 router.use("/user", userRouter);
+router.use("/analytics", visitorRoute);
 
 export default router;
