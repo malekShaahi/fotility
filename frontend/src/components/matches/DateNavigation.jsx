@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m as motion, AnimatePresence } from 'framer-motion'
 import { Calendar, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { toLocalISODate } from '@/utils/dateGroups'
 import { useLanguage } from '@/context/LanguageContext'

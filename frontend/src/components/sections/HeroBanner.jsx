@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { SoccerBall } from '@/components/ui/icons'
@@ -92,17 +91,14 @@ export default function HeroBanner({ matches, loading }) {
 
   return (
     <div className="relative mb-6 lg:mb-8">
-      <motion.div
+      <div
         key={match.id}
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
         onClick={() => match.id != null && navigate(`/match/${match.id}`)}
         onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); match.id != null && navigate(`/match/${match.id}`) } }}
         role="button"
         tabIndex={match.id != null ? 0 : undefined}
         aria-label={match.id != null ? `${getLocalizedName(match.home, language) || t('prediction.home')} ${t('match.vs')} ${getLocalizedName(match.away, language) || t('prediction.away')}` : undefined}
-        className="relative rounded-3xl overflow-hidden cursor-pointer"
+        className="hero-enter relative rounded-3xl overflow-hidden cursor-pointer"
         style={{ border: '1px solid color-mix(in srgb, var(--color-white) 7%, transparent)' }}
       >
         {/* Flat surface with a soft wash — no mesh, no blobs */}
@@ -161,7 +157,7 @@ export default function HeroBanner({ matches, loading }) {
         </div>
 
         <GoalFlash show={!!scorer} color={scorer === 'away' ? 'var(--color-electric)' : isLive ? 'var(--color-red)' : 'var(--color-emerald)'} />
-      </motion.div>
+      </div>
 
       {/* Carousel indicators + navigation */}
       {list.length > 1 && (

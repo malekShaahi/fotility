@@ -1,4 +1,5 @@
 import { StrictMode, lazy, Suspense } from "react";
+import { LazyMotion } from "framer-motion";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
@@ -14,6 +15,9 @@ import { ToastProvider } from "@/context/ToastContext";
 import App from "./App.jsx";
 import { langFromPathname, withLangPrefix } from "@/utils/seo";
 import "./styles/index.css";
+
+const loadMotionFeatures = () =>
+  import("@/utils/motionFeatures").then((mod) => mod.default);
 
 // framer-motion is ~⅓ of the old initial bundle; the celebration only needs
 // it the rare moment a level-up happens, so it is loaded on demand.
@@ -64,9 +68,11 @@ createRoot(document.getElementById("root")).render(
               <SocketProvider>
                 <LevelUpProvider>
                   <ToastProvider>
-                    <BrowserRouter basename={routerBasename}>
-                      <AppShell />
-                    </BrowserRouter>
+                    <LazyMotion features={loadMotionFeatures}>
+                      <BrowserRouter basename={routerBasename}>
+                        <AppShell />
+                      </BrowserRouter>
+                    </LazyMotion>
                   </ToastProvider>
                 </LevelUpProvider>
               </SocketProvider>
@@ -77,6 +83,15 @@ createRoot(document.getElementById("root")).render(
     </ErrorBoundary>
   </StrictMode>,
 );
+
+// Anonymous visitor count: runs once the browser is idle so it never competes
+// with first paint. Sends at most one event per visitor per 24 hours.
+const reportVisit = () => import("@/services/analytics").then((m) => m.trackVisitor());
+if (typeof window.requestIdleCallback === "function") {
+  window.requestIdleCallback(reportVisit, { timeout: 4000 });
+} else {
+  setTimeout(reportVisit, 1500);
+}
 
 // Registered after load so it never competes with boot; dev stays uncached.
 if (import.meta.env.PROD && "serviceWorker" in navigator) {

@@ -976,6 +976,7 @@ export default {
     tabUsers: 'کاربران',
     tabSync: 'همگام‌سازی',
     tabThemes: 'تم‌ها',
+    statVisitors: 'بازدیدکنندگان یکتا',
     statUsers: 'کاربران بارگذاری‌شده',
     statThemes: 'تم‌های سفارشی',
     statPage: 'صفحه',

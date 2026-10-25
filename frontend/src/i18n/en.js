@@ -978,6 +978,7 @@ export default {
     tabUsers: 'Users',
     tabSync: 'Sync',
     tabThemes: 'Themes',
+    statVisitors: 'Unique visitors',
     statUsers: 'Users loaded',
     statThemes: 'Custom themes',
     statPage: 'Page',

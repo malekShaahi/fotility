@@ -139,6 +139,9 @@ export const api = {
   // ── User match predictions ──
   submitPrediction: (matchId, { homeScore, awayScore }) => protectedRequest(`/matches/prediction`, { method: 'POST', body: { homeScore, awayScore, matchId: String(matchId) } }),
   getPrediction: (matchId) => protectedRequest(`/matches/${matchId}/prediction`),
+  // ── Visitor analytics ──
+  trackEvent: (payload) => request('/analytics/events', { method: 'POST', body: payload, keepalive: true }),
+  getVisitorCount: () => protectedRequest('/analytics/count'),
   // ── Theme management ──
   getThemes: () => protectedRequest('/themes'),
   createTheme: (payload) => protectedRequest('/themes/create', { method: 'POST', body: payload }),

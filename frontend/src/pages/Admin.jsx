@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft, ChevronRight, Database, Palette as Palette2, Pencil, RefreshCw, Search, Shield, Users } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Database, Eye, Palette as Palette2, Pencil, RefreshCw, Search, Shield, Users } from 'lucide-react'
 import { api } from '@/services/api'
 import { useLanguage } from '@/context/LanguageContext'
 import { useToast } from '@/context/ToastContext'
@@ -130,9 +130,18 @@ export default function Admin() {
   const [userMeta, setUserMeta] = useState(null)
   const [searchMode, setSearchMode] = useState(false)
   const [themeCount, setThemeCount] = useState(null)
+  const [visitorCount, setVisitorCount] = useState(null)
 
   useEffect(() => {
     api.getThemes().then((res) => setThemeCount((res?.themes || res?.data?.themes || []).length)).catch(() => {})
+  }, [])
+
+  // Unique-visitor count — admin-only endpoint; this page is itself admin-only.
+  useEffect(() => {
+    api.getVisitorCount().then((res) => {
+      const count = Number(res?.visitorCount ?? res?.data?.visitorCount)
+      if (Number.isFinite(count)) setVisitorCount(count)
+    }).catch(() => {})
   }, [])
 
   // Realtime: `update_user_by_admin` on the `/admin` socket namespace. The payload
@@ -263,6 +272,7 @@ export default function Admin() {
       {tab === 'overview' && (
         <div className="space-y-5">
           <ListGroup>
+            <ListRow icon={Eye} tint="green" label={t('adminx.statVisitors')} value={visitorCount !== null ? visitorCount.toLocaleString() : '—'} chevron={false} />
             <ListRow icon={Users} tint="blue" label={t('adminx.statUsers')} value={users.length || '—'} chevron={false} />
             <ListRow icon={Palette2} tint="purple" label={t('adminx.statThemes')} value={themeCount ?? '—'} chevron={false} />
           </ListGroup>

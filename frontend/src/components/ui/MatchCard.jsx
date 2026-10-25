@@ -1,5 +1,4 @@
 import { memo } from 'react'
-import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import TeamLogo from './TeamLogo'
 import LiveBadge from './LiveBadge'
@@ -41,15 +40,13 @@ const TeamRow = memo(function TeamRow({ team, score, isLive, isUpcoming, redCard
         <RedCardDots count={redCards} />
       </div>
       {!isUpcoming && (
-        <motion.span
+        <span
           key={score}
-          initial={isLive ? { scale: 1.5, color: 'var(--color-emerald)' } : false}
-          animate={{ scale: 1, color: 'var(--color-white)' }}
-          transition={{ duration: 0.4 }}
-          className="font-display font-semibold text-base tabular-nums"
+          className={`font-display font-semibold text-base tabular-nums${isLive ? ' score-pop' : ''}`}
+          style={{ color: 'var(--color-white)' }}
         >
           {score ?? '-'}
-        </motion.span>
+        </span>
       )}
     </div>
   )
