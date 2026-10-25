@@ -15,6 +15,9 @@ export const visitorCounting = catchAsync(async (req, res) => {
 export const getVistorCount = catchAsync(async (req, res) => {
   const vistors = await getDialyVistors();
 
+  if (!vistors.length)
+    return res.status(200).json({ status: "success", visitorCount: 0 });
+
   return res
     .status(200)
     .json({ status: "success", visitorCount: vistors[0].visitorsCount });
