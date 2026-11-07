@@ -16,6 +16,7 @@ import {
 import { getIO } from "../../../websocket/index.js";
 import MatchDataEnricher from "../../../core/utils/MatchDataEnricher.js";
 import logger from "../../../config/logger.js";
+import { redisClient } from "../../../redis/cleint.js";
 
 const limit = pLimit(8);
 
@@ -111,6 +112,20 @@ const updateLeagueDetail = async (leagueId) => {
     }
 
     logger.info(`playoffs: ${(performance.now() - start).toFixed(2)}ms`);
+
+    const LEAGUE_CACHE_TTL_SECONDS = 6 * 60 * 60;
+    const redisLeagueKey = `redis:league:${leagueId}`;
+
+    await redisClient.setEx(
+      redisLeagueKey,
+      LEAGUE_CACHE_TTL_SECONDS,
+      JSON.stringify({
+        table,
+        matches,
+        playOff: playoff,
+        leagueDetails: detail,
+      }),
+    );
 
     logger.info(`League ${leagueId} (${apiData.details?.name}) updated`);
   } catch (error) {
