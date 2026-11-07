@@ -3,7 +3,7 @@ import ApiError from "../errors/ApiError.js";
 import logger from "../../config/logger.js";
 
 const RATE_LIMIT_WINDOW_SECONDS = 40;
-const RATE_LIMIT_MAX_REQUESTS = 15;
+const RATE_LIMIT_MAX_REQUESTS = 20;
 
 export const matchRateLimiter = async (req, res, next) => {
   try {
