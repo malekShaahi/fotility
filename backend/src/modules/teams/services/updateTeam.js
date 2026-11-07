@@ -2,6 +2,7 @@ import pLimit from "p-limit";
 import Team from "../models/Team.js";
 import getTeamData from "../../../integrations/fotmob/services/teams.service.js";
 import logger from "../../../config/logger.js";
+import { redisClient } from "../../../redis/cleint.js";
 
 const limit = pLimit(4);
 
@@ -47,6 +48,14 @@ export const updateTeamsOnEndMatch = async (teams) => {
   }
 
   const result = await Team.bulkWrite(operations);
+
+  try {
+    await redisClient.del(
+      ...teamsData.map((team) => `redis:team:${team.details.id}`),
+    );
+  } catch (error) {
+    logger.warn({ error: error.message }, "Failed to invalidate team cache");
+  }
 
   logger.info(
     {

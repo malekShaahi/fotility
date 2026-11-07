@@ -5,6 +5,7 @@ import { hashData } from "../../../core/utils/chackUpdated.js";
 import { acquire, release } from "../../../core/utils/lockManager.js";
 import logger from "../../../config/logger.js";
 import getTeam from "../../../integrations/fotmob/services/teams.service.js";
+import { redisClient } from "../../../redis/cleint.js";
 
 const limit = pLimit(20);
 
@@ -59,6 +60,9 @@ const updateTeamDetails = async (teamId) => {
   }));
 
   await Team.bulkWrite(operations);
+
+  const redisTeamKey = `redis:team:${teamId}`;
+  await redisClient.del(redisTeamKey);
   // log the time for update
   logger.info(
     `update team details: ${(performance.now() - start).toFixed(2)}ms`,

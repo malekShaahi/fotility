@@ -5,8 +5,15 @@ import User from "../../user/models/User.js";
 import getTeamData from "../../../integrations/fotmob/services/teams.service.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import { teamInfoMapper } from "../mappers/teamMappers.js";
+import { redisClient } from "../../../redis/cleint.js";
+
+const TEAM_CACHE_TTL_SECONDS = 3 * 60 * 60;
 
 export const getTeamById = async (teamId) => {
+  const redisTeamKey = `redis:teamInfo:${teamId}`;
+  const cachedTeam = await redisClient.get(redisTeamKey);
+  if (cachedTeam) return JSON.parse(cachedTeam);
+
   let teamDoc = await TeamInfo.findOne({ id: teamId }).lean();
 
   if (!teamDoc) {
@@ -20,10 +27,20 @@ export const getTeamById = async (teamId) => {
     teamDoc = await TeamInfo.create(mappedFotmobData);
   }
 
+  await redisClient.setEx(
+    redisTeamKey,
+    TEAM_CACHE_TTL_SECONDS,
+    JSON.stringify(teamDoc),
+  );
+
   return teamDoc;
 };
 
 export const getTeamDetailById = async (teamId) => {
+  const redisTeamKey = `redis:team:${teamId}`;
+  const cachedTeam = await redisClient.get(redisTeamKey);
+  if (cachedTeam) return JSON.parse(cachedTeam);
+
   let teamDoc = await Team.findOne({ "details.id": teamId }).lean();
 
   if (!teamDoc) {
@@ -36,6 +53,12 @@ export const getTeamDetailById = async (teamId) => {
     await TeamInfo.create(mappedFotmobData);
     teamDoc = await Team.create(dataFromFotmob);
   }
+
+  await redisClient.setEx(
+    redisTeamKey,
+    TEAM_CACHE_TTL_SECONDS,
+    JSON.stringify(teamDoc),
+  );
 
   return teamDoc;
 };
