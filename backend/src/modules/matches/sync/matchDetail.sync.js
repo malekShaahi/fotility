@@ -103,7 +103,12 @@ const updateMatchDitail = async (mId, oldEtag) => {
 
     // log the updated match
     logger.info(`Match ${mId} details updated`);
-    return { matchId: mId, finished: true, playerIds, teamIds };
+    return {
+      matchId: mId,
+      finished: true,
+      playerIds,
+      teamIds,
+    };
   } catch (error) {
     logger.error(error, `Update match detail error`);
   }
