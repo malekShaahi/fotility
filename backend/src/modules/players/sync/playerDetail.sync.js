@@ -5,7 +5,9 @@ import { hashData } from "../../../core/utils/chackUpdated.js";
 import { acquire, release } from "../../../core/utils/lockManager.js";
 import logger from "../../../config/logger.js";
 import getPlayer from "../../../integrations/fotmob/services/player.service.js";
+import { redisClient } from "../../../redis/cleint.js";
 
+const PLAYERS_CACHE_TTL_SECONDS = 3 * 60 * 60;
 const CONCURRENCY = 20;
 const limit = pLimit(CONCURRENCY);
 
@@ -51,6 +53,18 @@ const updatePlayerDetails = async (playerId, oldEtag) => {
   }));
 
   await Player.bulkWrite(operations);
+
+  const redisPlayerKey = `redis:player:${playerId}`;
+
+  try {
+    await redisClient.del(redisPlayerKey);
+  } catch (error) {
+    logger.warn(
+      { playerId, error: error.message },
+      "Failed to update player cache",
+    );
+  }
+
   // log the time for update
   logger.info(
     `update player details: ${(performance.now() - start).toFixed(2)}ms`,
@@ -79,5 +93,7 @@ const updateAllPlayerDetails = async () => {
     release("all-player-detail-sync");
   }
 };
+
+updatePlayerDetails(1398532);
 
 export { updateAllPlayerDetails, updatePlayerDetails };
