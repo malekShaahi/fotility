@@ -6,6 +6,7 @@ import { registerEvents } from "./src/websocket/events.js";
 import startScheduler from "./src/jobs/index.js";
 import dataBase from "./src/config/db.js";
 import logger from "./src/config/logger.js";
+import { connectRedis, disconnectRedis } from "./src/redis/cleint.js";
 
 // create http server
 const server = http.createServer(app);
@@ -19,6 +20,7 @@ registerEvents(io);
 // create server
 const startServer = async function () {
   await dataBase();
+  await connectRedis();
   startScheduler();
 
   server.listen(config.port, () => {
@@ -38,16 +40,18 @@ const exitHandler = () => {
   }
 };
 
-const unexpectedErrorHandler = (error) => {
+const unexpectedErrorHandler = async (error) => {
   logger.error(error);
-  exitHandler();
+  await exitHandler();
 };
 
 process.on("uncaughtException", unexpectedErrorHandler);
 process.on("unhandledRejection", unexpectedErrorHandler);
 
-process.on("SIGTERM", () => {
+process.on("SIGTERM", async () => {
   logger.info("SIGTERM received");
+
+  await disconnectRedis();
 
   if (server) {
     server.close();

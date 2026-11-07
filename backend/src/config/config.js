@@ -27,6 +27,10 @@ const envVarsSchema = joi
     MAIL_PASS: joi.string().description("password for email server'"),
     MAIL_USER: joi.string().description("username for email server'"),
     MAX_SESSIONS: joi.number().default(8),
+    REDIS_URL: joi
+      .string()
+      .default("redis://localhost:6379")
+      .description("url of connect redis"),
   })
   .unknown();
 
@@ -62,5 +66,8 @@ export default {
   },
   sessions: {
     max: envVars.MAX_SESSIONS,
+  },
+  redis: {
+    url: envVars.REDIS_URL,
   },
 };
