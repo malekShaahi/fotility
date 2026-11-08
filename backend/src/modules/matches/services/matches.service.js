@@ -3,6 +3,9 @@ import MatchDetail from "../models/MatchDetail.js";
 import Prediction from "../models/Prediction.js";
 import MatchDataEnricher from "../../../core/utils/MatchDataEnricher.js";
 import ApiError from "../../../core/errors/ApiError.js";
+import { redisClient } from "../../../redis/cleint.js";
+
+const MATCH_CACHE_TTL_SECONDS = 30 * 60;
 
 export const getTodayMatche = async () => {
   const startOfDay = new Date();
@@ -23,7 +26,8 @@ export const getMatchDetailWithId = async (matchId) => {
     .lean();
 };
 
-export const getMathcesWithDate = (date) => {
+export const getMathcesWithDate = async (date) => {
+  // set time for today
   const startOfDay = new Date(date);
   startOfDay.setHours(0, 0, 0, 0);
   const tomorrow = new Date(startOfDay);
@@ -32,13 +36,29 @@ export const getMathcesWithDate = (date) => {
   if (isNaN(startOfDay.getTime()))
     throw new ApiError(400, "invalid date format");
 
-  return Match.find({
+  // get cahe in redis
+  const redisMatchKey = `redis:matchbydate:${startOfDay}`;
+  const cahedMatch = await redisClient.get(redisMatchKey);
+
+  if (cahedMatch) return JSON.parse(cahedMatch);
+
+  // find match by date
+  const match = await Match.find({
     utcTime: { $gte: startOfDay, $lte: tomorrow },
   })
     .select(
       "awayTeam cancelled finished homeTeam leagueId liveTime matchId scoreStr started statusLong statusShort -_id utcTime",
     )
     .lean();
+  // set new cahe
+  await redisClient.setEx(
+    redisMatchKey,
+    MATCH_CACHE_TTL_SECONDS,
+    JSON.stringify(match),
+  );
+
+  // return match data
+  return match;
 };
 
 export const findLiveMatches = () => {
