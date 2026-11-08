@@ -18,6 +18,12 @@ import MatchDataEnricher from "../../../core/utils/MatchDataEnricher.js";
 import logger from "../../../config/logger.js";
 import { redisClient } from "../../../redis/cleint.js";
 
+// set time for today
+const startOfDay = new Date(Date.now());
+startOfDay.setHours(0, 0, 0, 0);
+const tomorrow = new Date(startOfDay);
+tomorrow.setDate(tomorrow.getDate() + 1);
+
 const limit = pLimit(8);
 
 const processleagues = async (cursor) => {
@@ -88,6 +94,15 @@ const updateLeagueDetail = async (leagueId) => {
       finished: false,
       cancelled: false,
     }).lean();
+
+    const updatedMatch = await Match.find({
+      utcTime: { $gte: startOfDay, $lte: tomorrow },
+    })
+      .select(
+        "awayTeam cancelled finished homeTeam leagueId liveTime matchId scoreStr started statusLong statusShort -_id utcTime",
+      )
+      .lean();
+
     logger.info(
       `find live matches: ${(performance.now() - start).toFixed(2)}ms`,
     );
@@ -114,7 +129,15 @@ const updateLeagueDetail = async (leagueId) => {
     logger.info(`playoffs: ${(performance.now() - start).toFixed(2)}ms`);
 
     const LEAGUE_CACHE_TTL_SECONDS = 6 * 60 * 60;
+    const MATCH_CACHE_TTL_SECONDS = 30 * 60;
     const redisLeagueKey = `redis:league:${leagueId}`;
+    const redisMatchKey = `redis:matchbydate:${startOfDay}`;
+
+    await redisClient.setEx(
+      redisMatchKey,
+      MATCH_CACHE_TTL_SECONDS,
+      JSON.stringify(updatedMatch),
+    );
 
     await redisClient.setEx(
       redisLeagueKey,
