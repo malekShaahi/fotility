@@ -69,6 +69,16 @@ async function request(path, { params, body, headers, auth = false, ...options }
   const text = await response.text()
   let data = null
   try { data = text ? JSON.parse(text) : null } catch { data = text }
+  // A session endpoint that answers 200 with an HTML page (login redirect, SPA
+  // fallback, hosting error page) means "not signed in" — never valid JSON data.
+  // Surface it as a 401 so the client can clear the stale token and show login.
+  if (auth && response.ok && typeof data === 'string' && /^\s*<(?:!doctype|html|head|body)/i.test(data)) {
+    const error = new Error(messageForStatus(401))
+    error.status = 401
+    error.data = null
+    error.isHtml = true
+    throw error
+  }
   const failedBody = data && typeof data === 'object' && ['fail', 'failed', 'error'].includes(String(data.status || '').toLowerCase())
   if (!response.ok || failedBody) {
     // Keep specific validation text from the backend ("Email already in use"),
@@ -116,7 +126,19 @@ export const api = {
   unfollowTeam: (id) => protectedRequest(`/team/${encodeURIComponent(id)}/follow`, { method: 'DELETE' }),
   register: (payload) => request('/auth/register', { method: 'POST', body: payload }),
   login: async (payload) => { clearAuthToken(); const data = await request('/auth/login', { method: 'POST', body: payload }); setAuthToken(extractToken(data)); return data },
-  logout: () => protectedRequest('/auth/logout'), me: () => protectedRequest('/user/me'),
+  logout: () => protectedRequest('/auth/logout'),
+  // Some deployments answer an unknown route with the SPA's HTML page. Try the known
+  // spellings of the session endpoint and use the first one that returns JSON.
+  me: async () => {
+    let last
+    for (const path of ['/user/me', '/me', '/auth/me']) {
+      try { return await protectedRequest(path) } catch (e) {
+        last = e
+        if (!(e.isHtml || e.status === 404)) throw e
+      }
+    }
+    throw last
+  },
   verifyEmail: async (token) => { const data = await request(`/auth/verify-email/${encodeURIComponent(token)}`, { method: 'POST' }); setAuthToken(extractToken(data)); return data },
   resendEmail: (email) => request('/auth/resend-email', { method: 'POST', body: { email } }),
   updateMe: (payload) => protectedRequest('/user/me', { method: 'PATCH', body: payload }),

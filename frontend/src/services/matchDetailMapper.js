@@ -519,6 +519,60 @@ function collectRedCardEvents(cardsBlock, isHome) {
   return events;
 }
 
+// ─── Cards / substitutions / VAR / periods from matchFacts.events.events ──
+// Newer payloads deliver these ONLY here (no `content.incidents`), keyed by
+// player name (cards) or player ids (swap). Goals and the header red cards are
+// already collected elsewhere, so they are skipped to avoid duplicates.
+
+const foldName = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+function collectFactEvents(rawEvents, lineupHome, lineupAway) {
+  if (!Array.isArray(rawEvents)) return [];
+  const byId = new Map();
+  const byName = [];
+  [["home", lineupHome], ["away", lineupAway]].forEach(([side, lineup]) => {
+    [...(lineup?.starters || []), ...(lineup?.subs || [])].forEach((p) => {
+      const info = p?.playerInfo || p;
+      const id = info?.id ?? p?.id;
+      if (id != null) byId.set(String(id), side);
+      const name = foldName(info?.name);
+      if (name) byName.push({ side, name, last: name.split(/\s+/).pop() });
+    });
+  });
+  const sideOfName = (full, last) => {
+    const n = foldName(full);
+    const l = foldName(last) || n.split(/\s+/).pop();
+    const hit = byName.find((x) => x.name === n) || byName.find((x) => x.last === l);
+    return hit?.side || null;
+  };
+
+  const out = [];
+  rawEvents.forEach((e) => {
+    if (!e || e.time == null) return;
+    const type = String(e.type || "");
+    const base = { sortMinute: e.time + (e.overloadTime ? e.overloadTime / 100 : 0), minute: buildMinute(e) };
+
+    if (/^card$/i.test(type)) {
+      const red = /red/i.test(String(e.card || ""));
+      const side = sideOfName(e.fullName, e.lastName);
+      if (!side) return;
+      out.push({ ...base, type: red ? "red" : "yellow", team: side, player: e.fullName || e.lastName || null, text: red ? "Red Card" : "Yellow Card" });
+    } else if (/^substitution$/i.test(type)) {
+      if (!Array.isArray(e.swap) || e.swap.length < 2) return;
+      const [on, off] = e.swap;
+      const side = byId.get(String(off?.id)) || byId.get(String(on?.id));
+      if (!side) return;
+      out.push({ ...base, type: "sub", team: side, player: off?.name || null, playerIn: on?.name || null, playerOut: off?.name || null, text: on?.name ? `In: ${on.name}` : "Substitution" });
+    } else if (/^var/i.test(type)) {
+      out.push({ ...base, type: "var", team: null, player: null, text: e.text || e.reason || "VAR" });
+    } else if (/^half$/i.test(type)) {
+      const t = e.time;
+      out.push({ ...base, sortMinute: t + 0.999, type: t === 45 ? "half" : t === 90 ? "full-time" : "period", team: null, player: null, text: t === 45 ? "HT" : t === 90 ? "FT" : t === 105 ? "ET 1" : t === 120 ? "ET" : "" });
+    }
+  });
+  return out;
+}
+
 // ─── Coach events ─────────────────────────────────────────────────
 
 function collectCoachEvents(lineupTeam, isHome) {
@@ -1018,12 +1072,23 @@ export function mapMatchDetail(raw) {
     return true;
   });
 
-  const allEvents = [...goalEvents, ...redCardEvents, ...coachEvents, ...filteredIncidents].sort((a, b) => (a.sortMinute ?? 0) - (b.sortMinute ?? 0));
+  // Merge cards / subs / VAR / periods from matchFacts, dropping anything already present.
+  const known = [...goalEvents, ...redCardEvents, ...filteredIncidents];
+  const evKey = (e) => `${e.type}|${Math.floor(e.sortMinute ?? 0)}|${e.team ?? ""}|${e.type === "red" ? "" : foldName(e.type === "sub" ? e.playerIn || e.player : e.player)}`;
+  const knownKeys = new Set(known.map(evKey));
+  const factEvents = collectFactEvents(content?.matchFacts?.events?.events, lineupHome, lineupAway).filter((e) => {
+    const k = evKey(e);
+    if (knownKeys.has(k)) return false;
+    knownKeys.add(k);
+    return true;
+  });
+
+  const allEvents = [...goalEvents, ...redCardEvents, ...coachEvents, ...filteredIncidents, ...factEvents].sort((a, b) => (a.sortMinute ?? 0) - (b.sortMinute ?? 0));
 
   const homeGoalScorers = goalEvents.filter((e) => e.team === "home").map((e) => ({ player: toSurname(e.player), minute: e.minute, type: e.type }));
   const awayGoalScorers = goalEvents.filter((e) => e.team === "away").map((e) => ({ player: toSurname(e.player), minute: e.minute, type: e.type }));
-  const homeRedCards = redCardEvents.filter((e) => e.team === "home").length;
-  const awayRedCards = redCardEvents.filter((e) => e.team === "away").length;
+  const homeRedCards = allEvents.filter((e) => e.type === "red" && e.team === "home").length;
+  const awayRedCards = allEvents.filter((e) => e.type === "red" && e.team === "away").length;
 
   // ── Build player lookup from matchFacts events (for bare {id} players) ──
   const rawMatchEvents = content?.matchFacts?.events?.events;

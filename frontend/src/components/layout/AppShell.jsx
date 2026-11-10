@@ -3,9 +3,13 @@ import BottomNav from "./BottomNav";
 import TopBar from "./TopBar";
 import OfflineBanner from "@/components/ui/OfflineBanner";
 import { useLanguage } from "@/context/LanguageContext";
+import { useIsDesktop } from "@/hooks/useMediaQuery";
+import MobileShell from "@/mobile/MobileShell";
 
 export default function AppShell({ children }) {
   const { t } = useLanguage();
+  const isDesktop = useIsDesktop();
+  if (!isDesktop) return <MobileShell>{children}</MobileShell>;
   return (
     <div className="min-h-dvh lg:flex lg:items-start lg:gap-6 lg:px-6 lg:pt-6">
       <a

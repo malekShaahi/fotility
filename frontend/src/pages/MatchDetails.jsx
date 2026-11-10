@@ -56,7 +56,7 @@ function lineupsCompleteness(lineups) {
  *  - Preserve current if the new lacks data: lineups, playerRatings, h2h, general
  *  - For team names: keep current if new falls back to "Home"/"Away"
  */
-function mergeMatchDetail(current, incoming) {
+export function mergeMatchDetail(current, incoming) {
   if (!current) return incoming;
   if (!incoming) return current;
 

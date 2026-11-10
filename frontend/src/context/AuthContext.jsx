@@ -3,6 +3,7 @@ import { api, clearAuthToken, getAuthToken } from '@/services/api'
 import { useCustomTheme } from '@/context/CustomThemeContext'
 import { profileSocket as socket, syncProfileSocket } from '@/services/profileSocket'
 import { mergeProfileUpdate } from '@/services/user.service'
+import { messageForStatus } from '@/utils/friendlyError'
 
 const AuthContext = createContext(null)
 const extractUser = (data) => data?.user || data?.data?.user || data?.data || data
@@ -36,6 +37,8 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
   // Signed-in devices. `null` = not known yet; kept live by the session socket events.
   const [sessions, setSessions] = useState(null)
+  // True only when /user/me could not be reached (offline, 5xx) while a token exists.
+  const [sessionUnknown, setSessionUnknown] = useState(false)
   const { loadFromUser, clearTheme } = useCustomTheme()
 
   const refresh = useCallback(async () => {
@@ -43,19 +46,28 @@ export function AuthProvider({ children }) {
       const next = extractUser(await api.me())
       if (validUser(next)) {
         setUser(next)
+        setSessionUnknown(false)
         applyThemeFromUser(next, loadFromUser)
         return next
       }
+      // Not a user object (HTML page, empty body…): the server did not recognise
+      // the session, so we are signed out — drop the stale token too.
+      clearAuthToken()
       setUser(null)
+      setSessionUnknown(false)
       clearTheme()
       return null
     } catch (error) {
       if (error.status === 401 || error.status === 403) {
         clearAuthToken()
         setUser(null)
+        setSessionUnknown(false)
         clearTheme()
         return null
       }
+      // Network / 5xx: we could not verify the session. Keep the token but remember
+      // that the state is unknown so a flaky connection does not log people out.
+      setSessionUnknown(true)
       throw error
     }
   }, [loadFromUser, clearTheme])
@@ -110,14 +122,20 @@ export function AuthProvider({ children }) {
 
   const login = async (values) => {
     const data = await api.login(values)
-    try { await refresh() } catch (error) { if (!getAuthToken()) throw error }
+    let me = null
+    try { me = await refresh() } catch (error) { if (!getAuthToken()) throw error; return data }
+    // Login "succeeded" but the session endpoint still does not know us: report it
+    // instead of silently bouncing between /login and a protected page.
+    if (!me) { const error = new Error(messageForStatus(401)); error.status = 401; throw error }
     return data
   }
   const register = (values) => api.register(values)
   const logout = async () => {
-    try { await api.logout() } finally { clearAuthToken(); setUser(null); clearTheme() }
+    try { await api.logout() } finally { clearAuthToken(); setUser(null); setSessionUnknown(false); clearTheme() }
   }
-  const loggedIn = (!!user || !!getAuthToken()) && user?.status !== 'deleted'
+  // The user object returned by /user/me is the single source of truth. A leftover
+  // token alone no longer counts, except while the server is simply unreachable.
+  const loggedIn = (!!user || (sessionUnknown && !!getAuthToken())) && user?.status !== 'deleted'
   const followedPlayerIds = useMemo(() => followedIdsFrom(user), [user])
   const isPlayerFollowed = useCallback((playerId) => followedPlayerIds.has(Number(playerId) ?? playerId), [followedPlayerIds])
   const followedTeamIds = useMemo(() => followedTeamIdsFrom(user), [user])

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
+import { useIsDesktop } from '@/hooks/useMediaQuery'
 import AppShell from '@/components/layout/AppShell'
 import PageTransition from '@/components/animations/PageTransition'
 import RouteFallback from '@/components/animations/RouteFallback'
@@ -21,6 +22,17 @@ const TeamDetails = lazy(() => import('@/pages/TeamDetails'))
 const Admin = lazy(() => import('@/pages/Admin'))
 const Challenges = lazy(() => import('@/pages/Challenges'))
 
+// Phone layouts (separate views, not the desktop UI with things hidden)
+const MHome = lazy(() => import('@/mobile/pages/MHome'))
+const MLive = lazy(() => import('@/mobile/pages/MLive'))
+const MMatches = lazy(() => import('@/mobile/pages/MMatches'))
+const MMyTeams = lazy(() => import('@/mobile/pages/MMyTeams'))
+const MLeagues = lazy(() => import('@/mobile/pages/MLeagues'))
+const MLeagueDetails = lazy(() => import('@/mobile/pages/MLeagueDetails'))
+const MTeamDetails = lazy(() => import('@/mobile/pages/MTeamDetails'))
+const MMatchDetails = lazy(() => import('@/mobile/pages/MMatchDetails'))
+const MPlayerDetails = lazy(() => import('@/mobile/pages/MPlayerDetails'))
+
 const Login = lazy(() => import('@/pages/AuthPages').then((m) => ({ default: m.Login })))
 const Register = lazy(() => import('@/pages/AuthPages').then((m) => ({ default: m.Register })))
 const ForgotPassword = lazy(() => import('@/pages/AuthPages').then((m) => ({ default: m.ForgotPassword })))
@@ -36,6 +48,8 @@ const page = (C) => (
 
 export default function App() {
   useSocket()
+  const isDesktop = useIsDesktop()
+  const pick = (D, M) => page(isDesktop ? D : M)
   const location = useLocation()
 
   useEffect(() => {
@@ -48,15 +62,16 @@ export default function App() {
       <PageTransition key={location.pathname}>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
-            <Route path="/" element={page(Home)} />
-            <Route path="/live" element={page(LiveMatches)} />
-            <Route path="/matches" element={page(Matches)} />
-            <Route path="/leagues" element={page(Leagues)} />
-            <Route path="/leagues/:id" element={page(LeagueDetails)} />
+            <Route path="/" element={pick(Home, MHome)} />
+            <Route path="/live" element={pick(LiveMatches, MLive)} />
+            <Route path="/matches" element={pick(Matches, MMatches)} />
+            <Route path="/leagues" element={pick(Leagues, MLeagues)} />
+            <Route path="/leagues/:id" element={pick(LeagueDetails, MLeagueDetails)} />
+            <Route path="/my-teams" element={isDesktop ? <Navigate to="/profile?tab=following" replace /> : page(MMyTeams)} />
             <Route path="/search" element={page(Search)} />
-            <Route path="/player/:id" element={page(PlayerDetails)} />
-            <Route path="/team/:id" element={page(TeamDetails)} />
-            <Route path="/match/:id" element={page(MatchDetails)} />
+            <Route path="/player/:id" element={pick(PlayerDetails, MPlayerDetails)} />
+            <Route path="/team/:id" element={pick(TeamDetails, MTeamDetails)} />
+            <Route path="/match/:id" element={pick(MatchDetails, MMatchDetails)} />
             <Route path="/login" element={page(Login)} />
             <Route path="/register" element={page(Register)} />
             <Route path="/forgot-password" element={page(ForgotPassword)} />
