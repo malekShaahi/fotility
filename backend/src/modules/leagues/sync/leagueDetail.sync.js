@@ -13,16 +13,9 @@ import {
   extractMatches,
   extractPlayoff,
 } from "../mappers/leagueMappers.js";
-import { getIO } from "../../../websocket/index.js";
 import MatchDataEnricher from "../../../core/utils/MatchDataEnricher.js";
 import logger from "../../../config/logger.js";
-import { redisClient, redisSubscriber } from "../../../redis/cleint.js";
-
-// set time for today
-const startOfDay = new Date(Date.now());
-startOfDay.setHours(0, 0, 0, 0);
-const tomorrow = new Date(startOfDay);
-tomorrow.setDate(tomorrow.getDate() + 1);
+import { redisClient } from "../../../redis/cleint.js";
 
 const limit = pLimit(8);
 
@@ -38,6 +31,12 @@ const processleagues = async (cursor) => {
 
 const updateLeagueDetail = async (leagueId) => {
   try {
+    // set time for today
+    const startOfDay = new Date(Date.now());
+    startOfDay.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(startOfDay);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
     const LEAGUE_CACHE_TTL_SECONDS = 6 * 60 * 60;
     const MATCH_CACHE_TTL_SECONDS = 30 * 60;
     const redisLeagueKey = `redis:league:${leagueId}`;
@@ -93,7 +92,6 @@ const updateLeagueDetail = async (leagueId) => {
         logger.error(err, `Some matches failed for league ${leagueId}:`);
       }
     }
-    const io = getIO();
 
     start = performance.now();
     const liveMatches = await Match.find({
@@ -123,15 +121,7 @@ const updateLeagueDetail = async (leagueId) => {
       JSON.stringify(matchesEnricher),
     );
 
-    await redisSubscriber.subscribe("live:matches", (data) => {
-      start = performance.now();
-      io.of("/matches")
-        .to("home-live")
-        .emit("live-match-update", JSON.parse(data));
-      logger.info(`Get Teams: ${(performance.now() - start).toFixed(2)}ms`);
-    });
-
-    await redisClient.publish("live:matches", JSON.stringify(matchesEnricher));
+    await redisClient.publish("live:matches", "updated");
 
     start = performance.now();
     const playoff = extractPlayoff(apiData, leagueId, season);
