@@ -61,14 +61,30 @@ export const getMathcesWithDate = async (date) => {
   return match;
 };
 
-export const findLiveMatches = () => {
-  return Match.find({
+export const findLiveMatches = async () => {
+  const redisLieveMatchKey = `redis:matches:live`;
+  const cahedLiveMatched = await redisClient.get(redisLieveMatchKey);
+
+  if (cahedLiveMatched) return JSON.parse(cahedLiveMatched);
+
+  const match = await Match.find({
     started: true,
     finished: false,
     cancelled: false,
   })
     .select("-_id -__v -apiHash -teams -pageUrl")
     .lean();
+
+  const enricher = new MatchDataEnricher();
+  const matches = await enricher.attachTeams(match);
+
+  await redisClient.setEx(
+    redisLieveMatchKey,
+    MATCH_CACHE_TTL_SECONDS,
+    JSON.stringify(matches),
+  );
+
+  return matches;
 };
 
 export const checkMatchExists = async (matchId) => {
