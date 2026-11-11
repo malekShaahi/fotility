@@ -6,9 +6,11 @@ import getMatchDetail from "../../../integrations/fotmob/services/matchDetail.se
 import { getIO } from "../../../websocket/index.js";
 import { extractMatchDetail } from "../mappers/matchMappers.js";
 import { acquire, release } from "../../../core/utils/lockManager.js";
-import { hashData } from "../../../core/utils/chackUpdated.js";
 import MatchDataEnricher from "../../../core/utils/MatchDataEnricher.js";
 import logger from "../../../config/logger.js";
+import { redisClient, redisSubscriber } from "../../../redis/cleint.js";
+
+const MATCH_CACHE_TTL_SECONDS = 30 * 60;
 
 const limit = plimit(30);
 
@@ -24,6 +26,8 @@ const processMatches = async (cursor) => {
 
 const updateMatchDitail = async (mId, oldEtag) => {
   try {
+    const redisMatchDetailKey = `redis:matchDetail:${mId}`;
+
     let start = performance.now();
     const { data, etag, notModified } = await getMatchDetail(mId, oldEtag);
     logger.info(`GetMatchData: ${(performance.now() - start).toFixed(2)}ms`);
@@ -50,37 +54,28 @@ const updateMatchDitail = async (mId, oldEtag) => {
       },
     }));
 
-    await MatchDitail.bulkWrite(operations);
+    const matchData = await MatchDitail.findOneAndUpdate(
+      { matchId: mId },
+      { $set: { ...detail[0], fotmobEtag: etag } },
+      { upsert: true, returnDocument: "after" },
+    );
 
     logger.info(
       `update match details: ${(performance.now() - start).toFixed(2)}ms`,
     );
 
     // send on websocket
-    start = performance.now();
 
-    const io = getIO();
-    const nsp = io.of("/matches");
-    const room = `match:${mId}`;
-    const roomSize = nsp.adapter.rooms.get(room)?.size ?? 0;
+    await redisClient.setEx(
+      redisMatchDetailKey,
+      MATCH_CACHE_TTL_SECONDS,
+      JSON.stringify(matchData),
+    );
 
-    if (roomSize > 0) {
-      const webSocektData = await MatchDitail.findOne({ matchId: mId }).lean();
-      logger.info("get update from web socket");
-
-      logger.info(`read data: ${(performance.now() - start).toFixed(2)}ms`);
-
-      // console.log(`match id: ${mId}, data: ${data}`);
-      // log for check ws connection
-      // console.log("ROOMS:", io.sockets.adapter.rooms);
-      // console.log("EMIT TO:", `match:${mId}`);
-
-      const enricher = new MatchDataEnricher();
-      const matches = await enricher.attachTeamsToMatch(webSocektData);
-      const players = await enricher.attachPlayersToTeam(matches);
-
-      io.of("/matches").to(`match:${mId}`).emit("match-update", players);
-    }
+    await redisClient.publish(
+      `live:match:details`,
+      JSON.stringify({ matchId: mId }),
+    );
 
     const finished = !!detail[0]?.general.finished;
 

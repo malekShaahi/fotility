@@ -21,9 +21,26 @@ export const getTodayMatche = async () => {
 };
 
 export const getMatchDetailWithId = async (matchId) => {
-  return MatchDetail.findOne({ matchId })
+  const redisMatchDetailKey = `redis:matchDetail:${matchId}`;
+  const cahedMatchDetail = await redisClient.get(redisMatchDetailKey);
+
+  if (cahedMatchDetail) return JSON.parse(cahedMatchDetail);
+
+  const matchDetail = await MatchDetail.findOne({ matchId })
     .select("content general header matchId -_id")
     .lean();
+
+  const enricher = new MatchDataEnricher();
+  const matches = await enricher.attachTeamsToMatch(matchDetail);
+  const players = await enricher.attachPlayersToTeam(matches);
+
+  await redisClient.setEx(
+    redisMatchDetailKey,
+    MATCH_CACHE_TTL_SECONDS,
+    JSON.stringify(players),
+  );
+
+  return players;
 };
 
 export const getMathcesWithDate = async (date) => {

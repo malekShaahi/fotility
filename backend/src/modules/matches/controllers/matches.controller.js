@@ -35,10 +35,9 @@ export const getMatchDetail = catchAsync(async (req, res) => {
       .status(200)
       .json({ status: "fail", message: "not found any match with this id" });
 
-  const enricher = new MatchDataEnricher();
-  const matches = await enricher.attachTeamsToMatch(MatchDetailData);
-  const players = await enricher.attachPlayersToTeam(matches);
-  return res.status(200).json({ status: "success", MatchDetailData: players });
+  return res
+    .status(200)
+    .json({ status: "success", MatchDetailData: MatchDetailData });
 });
 
 export const getMatchWithDate = catchAsync(async (req, res) => {
