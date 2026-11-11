@@ -1,4 +1,5 @@
 import { createClient } from "redis";
+import { startSubscribers } from "./index.js";
 import config from "../config/config.js";
 import logger from "../config/logger.js";
 
@@ -27,6 +28,8 @@ redisClient.on("end", () => {
 export async function connectRedis() {
   if (!redisClient.isOpen) await redisClient.connect();
   if (!redisSubscriber.isOpen) await redisSubscriber.connect();
+
+  await startSubscribers();
 
   const pong = await redisClient.ping();
   logger.info(`redis ping response: ${pong}`);
