@@ -2,8 +2,8 @@ import { redisClient } from "../../redis/cleint.js";
 import ApiError from "../errors/ApiError.js";
 import logger from "../../config/logger.js";
 
-const RATE_LIMIT_WINDOW_SECONDS = 40;
-const RATE_LIMIT_MAX_REQUESTS = 20;
+const RATE_LIMIT_WINDOW_SECONDS = 60;
+const RATE_LIMIT_MAX_REQUESTS = 300;
 
 export const matchRateLimiter = async (req, res, next) => {
   try {
