@@ -16,7 +16,7 @@ import {
 import { getIO } from "../../../websocket/index.js";
 import MatchDataEnricher from "../../../core/utils/MatchDataEnricher.js";
 import logger from "../../../config/logger.js";
-import { redisClient } from "../../../redis/cleint.js";
+import { redisClient, redisSubscriber } from "../../../redis/cleint.js";
 
 // set time for today
 const startOfDay = new Date(Date.now());
@@ -38,6 +38,12 @@ const processleagues = async (cursor) => {
 
 const updateLeagueDetail = async (leagueId) => {
   try {
+    const LEAGUE_CACHE_TTL_SECONDS = 6 * 60 * 60;
+    const MATCH_CACHE_TTL_SECONDS = 30 * 60;
+    const redisLeagueKey = `redis:league:${leagueId}`;
+    const redisMatchKey = `redis:matchbydate:${startOfDay}`;
+    const redisLiveMatchKey = `redis:matches:live`;
+
     let start = performance.now();
     const apiData = await getLeagueDetail(leagueId);
     logger.info(`api data: ${(performance.now() - start).toFixed(2)}ms`);
@@ -87,7 +93,8 @@ const updateLeagueDetail = async (leagueId) => {
         logger.error(err, `Some matches failed for league ${leagueId}:`);
       }
     }
-    const io = getIO(true);
+    const io = getIO();
+
     start = performance.now();
     const liveMatches = await Match.find({
       started: true,
@@ -110,14 +117,23 @@ const updateLeagueDetail = async (leagueId) => {
     const enricher = new MatchDataEnricher();
     const matchesEnricher = await enricher.attachTeams(liveMatches);
 
-    start = performance.now();
-    io.of("/matches")
-      .to("home-live")
-      .emit("live-match-update", matchesEnricher);
-    logger.info(`Get Teams: ${(performance.now() - start).toFixed(2)}ms`);
+    await redisClient.setEx(
+      redisLiveMatchKey,
+      MATCH_CACHE_TTL_SECONDS,
+      JSON.stringify(matchesEnricher),
+    );
+
+    await redisSubscriber.subscribe("live:matches", (data) => {
+      start = performance.now();
+      io.of("/matches")
+        .to("home-live")
+        .emit("live-match-update", JSON.parse(data));
+      logger.info(`Get Teams: ${(performance.now() - start).toFixed(2)}ms`);
+    });
+
+    await redisClient.publish("live:matches", JSON.stringify(matchesEnricher));
 
     start = performance.now();
-
     const playoff = extractPlayoff(apiData, leagueId, season);
     if (playoff) {
       await Playoff.findOneAndUpdate({ leagueId, season }, playoff, {
@@ -125,13 +141,7 @@ const updateLeagueDetail = async (leagueId) => {
         returnDocument: "after",
       });
     }
-
     logger.info(`playoffs: ${(performance.now() - start).toFixed(2)}ms`);
-
-    const LEAGUE_CACHE_TTL_SECONDS = 6 * 60 * 60;
-    const MATCH_CACHE_TTL_SECONDS = 30 * 60;
-    const redisLeagueKey = `redis:league:${leagueId}`;
-    const redisMatchKey = `redis:matchbydate:${startOfDay}`;
 
     await redisClient.setEx(
       redisMatchKey,

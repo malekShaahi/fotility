@@ -1,4 +1,3 @@
-import Match from "../models/Match.js";
 import {
   getTodayMatche,
   getMatchDetailWithId,
@@ -8,8 +7,6 @@ import {
   createOrUpdatePrediction,
   getPrediction,
 } from "../services/matches.service.js";
-import MatchDetail from "../models/MatchDetail.js";
-import Prediction from "../models/Prediction.js";
 import MatchDataEnricher from "../../../core/utils/MatchDataEnricher.js";
 import ApiError from "../../../core/errors/ApiError.js";
 import catchAsync from "../../../core/utils/catchAsync.js";
@@ -63,9 +60,7 @@ export const liveMatches = catchAsync(async (req, res) => {
       .status(200)
       .json({ status: "fail", message: "no found any liveMatch" });
 
-  const enricher = new MatchDataEnricher();
-  const matches = await enricher.attachTeams(liveMatches);
-  return res.status(200).json({ status: "success", liveMatches: matches });
+  return res.status(200).json({ status: "success", liveMatches: liveMatches });
 });
 
 // Prediction logic
