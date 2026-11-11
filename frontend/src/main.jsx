@@ -56,6 +56,16 @@ function AppShell() {
   if (wantsEnglish) window.location.replace(withLangPrefix(pathname, "en") + search + hash);
 })();
 
+// Start downloading the home route's chunk right away instead of after the
+// router has rendered and Suspense has asked for it (removes a request waterfall).
+// Same specifiers as App.jsx, so the bundler shares the chunk.
+(function prefetchHomeRoute() {
+  const path = window.location.pathname.replace(/^\/en(?=\/|$)/, "") || "/";
+  if (path !== "/") return;
+  if (window.matchMedia("(min-width: 1024px)").matches) import("@/pages/Home");
+  else import("@/mobile/pages/MHome");
+})();
+
 const routerBasename = langFromPathname(window.location.pathname) === "en" ? "/en" : "/";
 
 createRoot(document.getElementById("root")).render(

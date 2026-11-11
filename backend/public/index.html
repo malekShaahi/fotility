@@ -59,15 +59,30 @@
         ]
       }
     </script>
-    <!-- Vazirmatn is self-hosted (see @font-face in index.css); the Persian
-         subset is preloaded so text renders in its final font on first paint. -->
+    <!-- Vazirmatn is self-hosted (see @font-face in index.css). Only the subset
+         the page actually uses is preloaded: Persian on /…, Latin on /en/… -->
+    <script>
+      (function () {
+        var f = /^\/en(\/|$)/.test(location.pathname) ? "latin" : "arabic";
+        var l = document.createElement("link");
+        l.rel = "preload"; l.as = "font"; l.type = "font/woff2"; l.crossOrigin = "anonymous";
+        l.href = "/fonts/vazirmatn-" + f + "-wght-normal.woff2";
+        document.head.appendChild(l);
+      })();
+    </script>
+    <!-- LCP: the phone hero header paints this background photo. It is only
+         referenced from CSS, so without a preload the browser finds it after
+         the JS has rendered the page (~700 ms late). -->
     <link
       rel="preload"
-      href="/fonts/vazirmatn-arabic-wght-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
+      href="/img/stadium.webp"
+      as="image"
+      type="image/webp"
+      fetchpriority="high"
+      media="(max-width: 1023px)"
     />
+    <link rel="preconnect" href="https://images.fotmob.com" crossorigin />
+    <link rel="dns-prefetch" href="https://images.fotmob.com" />
     <!-- Installable / standalone-app behavior on phones -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -79,7 +94,7 @@
     <meta name="format-detection" content="telephone=no" />
     <link rel="apple-touch-icon" href="/favicon.webp" />
     <title>فوتیلیتی | نتایج زنده فوتبال، برنامه بازی‌ها و جدول لیگ‌ها — Fotility</title>
-    <script type="module" crossorigin src="/assets/index-B0_8ecNG.js"></script>
+    <script type="module" crossorigin src="/assets/index-DFtX8WoC.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/react-vendor-BsrVXT-c.js">
     <link rel="stylesheet" crossorigin href="/assets/index-si9p3yV6.css">
   </head>

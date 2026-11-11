@@ -1,16 +1,20 @@
 import { memo, useEffect, useState } from 'react'
 import { initials } from '@/utils/formatters'
+import { smallLogoUrl } from '@/utils/images'
 
 /**
  * Team logo with graceful fallback to initials.
  * Image is always centered (object-fit: contain; object-position: center)
  * and rendered as block to avoid inline-whitespace offset.
  */
-function TeamLogo({ name, src, size = 28, className = '' }) {
+function TeamLogo({ name, src, size = 28, className = '', eager = false }) {
   const [errored, setErrored] = useState(!src)
+  const [useOriginal, setUseOriginal] = useState(false)
+  const shownSrc = useOriginal ? src : smallLogoUrl(src, size)
 
   useEffect(() => {
     setErrored(!src)
+    setUseOriginal(false)
   }, [src])
 
   if (errored) {
@@ -46,11 +50,12 @@ function TeamLogo({ name, src, size = 28, className = '' }) {
       }}
     >
       <img
-        src={src}
+        src={shownSrc}
         alt={name || ''}
         width={size}
         height={size}
-        loading="lazy"
+        loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={eager ? 'high' : undefined}
         decoding="async"
         className="rounded-full"
         style={{
@@ -60,7 +65,7 @@ function TeamLogo({ name, src, size = 28, className = '' }) {
           objectFit: 'contain',
           objectPosition: 'center',
         }}
-        onError={() => setErrored(true)}
+        onError={() => { if (!useOriginal && shownSrc !== src) setUseOriginal(true); else setErrored(true) }}
       />
     </div>
   )

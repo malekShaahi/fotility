@@ -15,7 +15,7 @@ const isToday = (iso) => {
   return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate()
 }
 
-function Slide({ match: m, fav }) {
+function Slide({ match: m, fav, first = false }) {
   const { t, language } = useLanguage()
   const now = useNow()
   const live = isMatchLive(m)
@@ -45,7 +45,7 @@ function Slide({ match: m, fav }) {
 
       <div className="m-hero-grid">
         <div className="m-hero-team">
-          <Crest team={m.home} size={56} />
+          <Crest team={m.home} size={56} eager={first} />
           <b>{getLocalizedName(m.home, language)}</b>
         </div>
         <div className="m-hero-mid">
@@ -62,7 +62,7 @@ function Slide({ match: m, fav }) {
           )}
         </div>
         <div className="m-hero-team">
-          <Crest team={m.away} size={56} />
+          <Crest team={m.away} size={56} eager={first} />
           <b>{getLocalizedName(m.away, language)}</b>
         </div>
       </div>
@@ -128,7 +128,7 @@ export default function HeroSlider({ matches, loading, isFav, empty }) {
   return (
     <div className="m-hero-wrap">
       <div className="m-hero-track" ref={ref} onScroll={onScroll} onPointerDown={() => { pausedUntil.current = Date.now() + 12000 }} role="region" aria-roledescription="carousel" aria-label={t('mobile.upcoming')}>
-        {matches.map((m) => <Slide key={m.id} match={m} fav={isFav(m)} />)}
+        {matches.map((m, i) => <Slide key={m.id} match={m} fav={isFav(m)} first={i === 0} />)}
       </div>
       {count > 1 ? (
         <div className="m-hero-dots" role="tablist" aria-label={t('mobile.upcoming')}>

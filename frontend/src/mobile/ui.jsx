@@ -91,10 +91,10 @@ export function MTabs({ items, value, onChange, light = false, label }) {
 }
 
 /* ---------- crest ---------- */
-export function Crest({ team, size = 40 }) {
+export function Crest({ team, size = 40, eager = false }) {
   const { language } = useLanguage()
   const name = getLocalizedName(team, language)
-  return <TeamLogo name={name} src={team?.logo} size={size} />
+  return <TeamLogo name={name} src={team?.logo} size={size} eager={eager} />
 }
 
 /* ---------- score digit with a quick pop on change ---------- */

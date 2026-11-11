@@ -95,11 +95,25 @@ async function request(path, { params, body, headers, auth = false, ...options }
   return data
 }
 
+// Several hooks ask for the same GET at the same moment (e.g. /matches/live,
+// /matches?date=…). Share one in-flight request instead of hitting the
+// (weak) server twice. Requests with an AbortSignal are never shared.
+const inflight = new Map()
+const sharedGet = (path, options = {}) => {
+  if (options.signal) return request(path, options)
+  const key = path + JSON.stringify(options.params || {})
+  const hit = inflight.get(key)
+  if (hit) return hit
+  const p = request(path, options).finally(() => inflight.delete(key))
+  inflight.set(key, p)
+  return p
+}
+
 const protectedRequest = (path, options = {}) => request(path, { ...options, auth: true })
 export const api = {
   getLeagues: () => request('/leagues'), searchLeagues: (q) => request('/leagues/search', { params: { q } }),
   getLeagueDetail: (id, opts) => { const p = {}; if (opts?.page != null) p.page = opts.page; if (opts?.limit != null) p.limit = opts.limit; return request(`/leagues/${id}`, { params: Object.keys(p).length ? p : undefined }) }, getMatchesToday: () => request('/matches/today'),
-  getMatchesByDate: (date, signal) => request('/matches', { params: { date }, signal }), getLiveMatches: () => request('/matches/live'), getMatchDetail: (id) => request(`/matches/${id}`), getMatchH2H: (id, { page, limit } = {}) => request(`/matches/${id}/h2h`, { params: { page: page || 1, limit: limit || 10 } }),
+  getMatchesByDate: (date, signal) => sharedGet('/matches', { params: { date }, signal }), getLiveMatches: () => sharedGet('/matches/live'), getMatchDetail: (id) => request(`/matches/${id}`), getMatchH2H: (id, { page, limit } = {}) => request(`/matches/${id}/h2h`, { params: { page: page || 1, limit: limit || 10 } }),
   searchPlayers: (name, signal) => request('/search', { params: { name }, signal }),
   // Unified search — /search returns { status, players[], teams[], match[], league[] }
   // Teams come with { id, name, teamLogo } ready to use.
