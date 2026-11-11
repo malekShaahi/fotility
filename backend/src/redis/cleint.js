@@ -6,6 +6,8 @@ const redisUrl = config.redis.url;
 
 export const redisClient = createClient({ url: redisUrl });
 
+export const redisSubscriber = redisClient.duplicate();
+
 redisClient.on("connect", () => {
   logger.info("Redis clent connected");
 });
@@ -24,6 +26,7 @@ redisClient.on("end", () => {
 
 export async function connectRedis() {
   if (!redisClient.isOpen) await redisClient.connect();
+  if (!redisSubscriber.isOpen) await redisSubscriber.connect();
 
   const pong = await redisClient.ping();
   logger.info(`redis ping response: ${pong}`);
@@ -31,4 +34,5 @@ export async function connectRedis() {
 
 export async function disconnectRedis() {
   if (redisClient.isOpen) await redisClient.quit();
+  if (redisSubscriber.isOpen) await redisSubscriber.quit();
 }
