@@ -1,4 +1,5 @@
 import pLimit from "p-limit";
+import { refreshLiveCahe } from "./match.sync.js";
 import Match from "../models/Match.js";
 import { updateLeagueDetail } from "../../leagues/sync/leagueDetail.sync.js";
 import { updateMatchDitail } from "./matchDetail.sync.js";
@@ -33,6 +34,8 @@ export const updateLiveMatches = async () => {
         ),
       ),
     ]);
+
+    await refreshLiveCahe();
 
     const finishedMatches = matchDetails.filter((match) => match?.finished);
 
