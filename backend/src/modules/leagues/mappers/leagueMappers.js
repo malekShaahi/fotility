@@ -71,39 +71,6 @@ export const extractTable = (apiData, leagueId, season) => {
   return { leagueId, season, legend: tableBlock.legend || [], groups };
 };
 
-export const extractMatches = (apiData, leagueId, season) => {
-  const matches = apiData.fixtures?.allMatches || [];
-
-  return matches.map((m) => ({
-    matchId: m.id,
-    leagueId,
-    season,
-    round: m.round,
-    roundName: m.roundName,
-    group: m.group || null,
-    homeTeam: {
-      id: Number(m.home.id),
-      name: m.home.name,
-      shortName: m.home.shortName,
-    },
-    awayTeam: {
-      id: Number(m.away.id),
-      name: m.away.name,
-      shortName: m.away.shortName,
-    },
-    liveTime: m.status?.liveTime,
-    utcTime: m.status?.utcTime ? new Date(m.status.utcTime) : null,
-    finished: m.status?.finished || false,
-    started: m.status?.started || false,
-    cancelled: m.status?.cancelled || false,
-    scoreStr: m.status?.scoreStr || null,
-    statusShort: m.status?.reason?.short || null,
-    statusLong: m.status?.reason?.long || null,
-    pageUrl: m.pageUrl,
-    apiHash: hashData(m),
-  }));
-};
-
 export const extractPlayoff = (apiData, leagueId, season) => {
   if (!apiData.playoff) return null;
 
