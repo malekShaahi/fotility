@@ -17,6 +17,5 @@ export const subscribeMatchLive = async () => {
       logger.error(error, "Live Match SUB Error");
     }
 
-    logger.info("Match live subscriber started");
   });
 };

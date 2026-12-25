@@ -1,0 +1,1 @@
+import{h as s,r as u}from"./react-vendor-BsrVXT-c.js";import{u as t,ak as r}from"./index-8865LI4d.js";function c(a,e){const{language:n}=t(),{pathname:o}=s();u.useEffect(()=>{a&&r({title:a,description:e,appPath:o,lang:n,noindex:!1})},[a,e,n,o])}export{c as u};
