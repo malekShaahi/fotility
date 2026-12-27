@@ -13,6 +13,8 @@ google*.html
 
 # Build output (already generated at build time)
 backend/public
+frontend/dist
+frontend/.vite
 
 # Local-only repository notes
 github-details.md

@@ -1,13 +1,13 @@
 import { Server } from "socket.io";
 import { authenticateSocket } from "../core/middlewares/websocket.js";
+import config from "../config/config.js";
 
 let io;
 
 export const initSocket = (server) => {
   io = new Server(server, {
     cors: {
-      // origin: ["http://localhost:5173", "http://localhost:5174"], // ["address"]
-      origin: "*",
+      origin: config.cors.origins,
       credentials: true,
     },
   });

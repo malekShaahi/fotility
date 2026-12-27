@@ -22,6 +22,11 @@ const envVarsSchema = joi
       .string()
       .default("http://localhost:3000/")
       .description("for send verfiay email"),
+    CORS_ORIGINS: joi
+      .string()
+      .allow("")
+      .default("")
+      .description("comma-separated allowed CORS origins (defaults to CLIENT_URL)"),
     MAIL_HOST: joi.string().description("server that will send the emails"),
     MAIL_PORT: joi.number().description("port to connect to the email server"),
     MAIL_PASS: joi.string().description("password for email server'"),
@@ -68,6 +73,12 @@ export default {
   health: envVars.HEALTH_API_KEY,
   client: {
     url: envVars.CLIENT_URL,
+  },
+  cors: {
+    origins: (envVars.CORS_ORIGINS || envVars.CLIENT_URL)
+      .split(",")
+      .map((origin) => origin.trim().replace(/\/$/, ""))
+      .filter(Boolean),
   },
   sessions: {
     max: envVars.MAX_SESSIONS,

@@ -5,7 +5,9 @@
  *   Persian (default)  https://fotility.ir/live
  *   English            https://fotility.ir/en/live
  */
-export const SITE_ORIGIN = 'https://fotility.ir'
+export const SITE_ORIGIN = (
+  import.meta.env.VITE_SITE_ORIGIN || 'https://fotility.ir'
+).replace(/\/$/, '')
 export const EN_PREFIX = '/en'
 
 export function langFromPathname(pathname = '/') {

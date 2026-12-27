@@ -54,7 +54,7 @@ class InitMiddleware {
 
     // Configure allowed origins and credentials
     const corsOptions = {
-      origin: "http://fotility.ir",
+      origin: config.cors.origins,
       credentials: true,
     };
     app.use(cors(corsOptions));
