@@ -1,4 +1,5 @@
 import axios from "axios";
+import config from "../../config/config.js";
 import { generateXmasToken } from "./token.js";
 
 /**
@@ -22,8 +23,7 @@ const fotmobClient = axios.create({
     "User-Agent":
       "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
 
-    Cookie:
-      'REDACTED',
+    ...(config.fotmob.cookie ? { Cookie: config.fotmob.cookie } : {}),
   },
 
   responseType: "json",

@@ -31,6 +31,11 @@ const envVarsSchema = joi
       .string()
       .default("redis://localhost:6379")
       .description("url of connect redis"),
+    FOTMOB_COOKIE: joi
+      .string()
+      .allow("")
+      .default("")
+      .description("Cookie header sent with FotMob API requests"),
   })
   .unknown();
 
@@ -69,5 +74,8 @@ export default {
   },
   redis: {
     url: envVars.REDIS_URL,
+  },
+  fotmob: {
+    cookie: envVars.FOTMOB_COOKIE,
   },
 };

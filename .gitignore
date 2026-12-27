@@ -1,5 +1,18 @@
 .directory
 .cursor
 */node_modules
-*/*.env
 google*.html
+
+# Environment files (secrets, including the FotMob Cookie header)
+.env
+.env.*
+!.env.example
+*/*.env
+*/*.env.*
+!*/*.env.example
+
+# Build output (already generated at build time)
+backend/public
+
+# Local-only repository notes
+github-details.md

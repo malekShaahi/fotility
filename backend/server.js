@@ -23,7 +23,7 @@ const startServer = async function () {
   await connectRedis();
   startScheduler();
 
-  server.listen(config.port, () => {
+  server.listen(config.port,() => {
     logger.info(`Server started on port ${config.port}`);
   });
 };

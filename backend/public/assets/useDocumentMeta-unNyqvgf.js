@@ -1,1 +1,0 @@
-import{h as s,r as u}from"./react-vendor-kqgFnRel.js";import{u as t,h as r}from"./index-DmfOx7d9.js";function c(a,e){const{language:n}=t(),{pathname:o}=s();u.useEffect(()=>{a&&r({title:a,description:e,appPath:o,lang:n,noindex:!1})},[a,e,n,o])}export{c as u};
