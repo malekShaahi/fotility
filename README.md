@@ -60,7 +60,6 @@ The project is split into a Node.js/Express backend and a React/Vite frontend.
 │   ├── public/                # Static source assets (icons, fonts)
 │   ├── .env.example           # Frontend environment template
 │   └── vite.config.js
-├── docs/                      # Postman collection
 ├── Dockerfile
 ├── compose.yaml
 └── README.md
@@ -226,9 +225,6 @@ All REST endpoints are prefixed with `/api/v1`:
 - `/analytics` — visitor analytics
 - `/health` — liveness and dependency health checks
 - `/sync` — admin-only manual synchronization triggers
-
-A ready-to-use Postman collection is available at
-`docs/fotility.postman_collection.json`.
 
 ## Notes
 
